@@ -664,6 +664,37 @@ section.lab-section{ margin-top: 56px }
 .docker-stack .label.l3{ bottom: 72px } .docker-stack .label.l4{ bottom: 102px }
 .docker-stack .label.l5{ bottom: 132px }
 
+/* Lean-themed featured card variant (violet → teal) */
+.featured-card.lean-theme::before{
+  background: linear-gradient(135deg, rgba(139,124,255,0.60), rgba(139,124,255,0) 40%, rgba(45,212,191,0.42));
+}
+.featured-card.lean-theme:hover{ border-color: rgba(139,124,255,0.50); box-shadow: 0 36px 90px -30px rgba(139,124,255,0.32), 0 10px 30px -15px rgba(0,0,0,0.7) }
+.featured-card.lean-theme .featured-art{
+  background:
+    radial-gradient(420px 220px at 30% 30%, rgba(139,124,255,0.30), transparent 60%),
+    radial-gradient(380px 220px at 80% 70%, rgba(45,212,191,0.18), transparent 60%),
+    linear-gradient(135deg, rgba(15,10,40,0.30), rgba(139,124,255,0.06));
+}
+.featured-card.lean-theme .tag{
+  color: #e2dcff; background: rgba(139,124,255,0.16); border-color: rgba(139,124,255,0.40);
+}
+/* Mini art: a tactic proof and its goal panel, which ends in "no goals" */
+.lean-art{
+  width: 250px; display: grid; gap: 8px; font: 500 11.5px/1.5 'JetBrains Mono', ui-monospace, monospace;
+  filter: drop-shadow(0 16px 36px rgba(139,124,255,0.45)); animation: floatY 5s ease-in-out infinite;
+}
+.lean-art .ed, .lean-art .goal{ border: 1px solid rgba(139,124,255,0.40); background: #100e22; border-radius: 10px; padding: 8px 10px; color: #cfd3ea; text-align: left }
+.lean-art .ed b{ color: #c792ea; font-weight: 600 } .lean-art .ed i{ font-style: normal; color: #82aaff }
+.lean-art .ed .ln{ display: block; white-space: pre }
+.lean-art .ed .ln{ border-radius: 4px; animation: leanline 6s infinite }
+.lean-art .ed .ln:nth-child(2){ animation-delay: 2s } .lean-art .ed .ln:nth-child(3){ animation-delay: 4s }
+.lean-art .goal{ border-color: rgba(45,212,191,0.40); position: relative; min-height: 40px }
+.lean-art .goal span{ position: absolute; left: 10px; top: 8px; right: 10px; white-space: nowrap; opacity: 0; animation: leangoal 6s infinite }
+.lean-art .goal span:nth-child(2){ animation-delay: 2s } .lean-art .goal span:nth-child(3){ animation-delay: 4s; color: #3fb950; font-weight: 600 }
+.lean-art .goal em{ font-style: normal; color: #8b7cff; font-weight: 700 }
+@keyframes leangoal{ 0%,4%{ opacity: 0 } 8%,30%{ opacity: 1 } 34%,100%{ opacity: 0 } }
+@keyframes leanline{ 0%,4%{ background: transparent } 8%,30%{ background: rgba(139,124,255,0.20) } 34%,100%{ background: transparent } }
+
 /* Memcached-themed featured card variant (emerald) */
 .featured-card.mc-theme::before{
   background: linear-gradient(135deg, rgba(16,185,129,0.55), rgba(5,150,105,0) 40%, rgba(34,211,238,0.40));
@@ -964,6 +995,7 @@ footer a:hover{ color: var(--text) }
     <a class="nav-link" href="#xml">XML</a>
     <a class="nav-link" href="#docker">Docker</a>
     <a class="nav-link" href="#memcached">Memcached</a>
+    <a class="nav-link" href="#lean">Lean</a>
   </div>
   <a class="nav-link primary home-link" href="home.html">Home ↗</a>
 </nav>
@@ -1496,6 +1528,46 @@ footer a:hover{ color: var(--text) }
           <span>build cache · layers</span>
           <span>volumes · networks</span>
           <span>compose · scaling</span>
+        </div>
+        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+  </section>
+
+  <!-- Lean 4 — featured -->
+  <section class="lab-section" id="lean">
+    <div class="section-head">
+      <h2>Lean 4</h2>
+      <span class="count">11 steps · 66 Lean files</span>
+      <p>Programming and proving in one language: expressions and types, functions, structures and inductive types, recursion and lists, type classes, real programs with IO, propositions as types, tactic proofs, induction, verified programs with subtypes, dependent types and specifications, and how a proof assistant checks proofs: proof terms, the kernel, axioms and builds that reject unfinished proofs.</p>
+    </div>
+
+    <a class="featured-card lean-theme" href="lean/index.html">
+      <div class="featured-art">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <div class="lean-art" aria-hidden="true">
+          <div class="ed">
+            <span class="ln"><b>theorem</b> and_swap : p ∧ q → q ∧ p := <b>by</b></span>
+            <span class="ln">  <i>intro</i> h</span>
+            <span class="ln">  <i>exact</i> ⟨h.2, h.1⟩</span>
+          </div>
+          <div class="goal">
+            <span><em>⊢</em> p ∧ q → q ∧ p</span>
+            <span>h : p ∧ q  <em>⊢</em> q ∧ p</span>
+            <span>✓ No goals</span>
+          </div>
+        </div>
+      </div>
+      <div class="featured-body">
+        <span class="tag">New</span>
+        <h3>Lean 4 Lab</h3>
+        <p>One self-contained <code>.lean</code> file per concept, each opening with a comment on what it shows and what to look for. Press <strong>Run</strong> to see what Lean really reported for that file: the result of every line, the error messages, the program output for the IO steps, and for proofs the goal after every tactic. Comes with <code>build.sh</code>, <code>run_all.sh</code>, a README and a Hebrew lecture script.</p>
+        <div class="meta">
+          <span>11 steps · 66 Lean files</span>
+          <span>goal after every tactic</span>
+          <span>edits saved</span>
+          <span>beginner → verified programs</span>
         </div>
         <span class="open">Open the lab <span aria-hidden="true">→</span></span>
       </div>

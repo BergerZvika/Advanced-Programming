@@ -1,0 +1,3193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lean 4 Lab — Advanced Programming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/dracula.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/mode/simple.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/comment/comment.min.js"></script>
+
+<style>
+:root{
+  --bg-0:#04070d;
+  --surface:rgba(255,255,255,0.04);
+  --surface-2:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.09);
+  --border-strong:rgba(255,255,255,0.18);
+  --text:#e8eef9;
+  --text-dim:#9aa5bd;
+  --text-faint:#5e6a86;
+  --cpp-green:#8b7cff;
+  --cpp-green-light:#a78bfa;
+  --cpp-green-deep:#5b4bd6;
+  --cpp-lime:#2dd4bf;
+  --cpp-lime-light:#5eead4;
+  --cpp-glow:rgba(139,124,255,0.45);
+  --kw-color:#7dd3fc;
+  --type-color:#c4b5fd;
+  --string-color:#86efac;
+  --comment-color:#7c8cff;
+  --num-color:#fbbf24;
+  --success:#38d39f;
+  --warn:#ffb547;
+  --error:#ff5a7a;
+  --radius:18px;
+  --shadow-lg: 0 30px 80px -30px rgba(139,124,255,0.32), 0 10px 30px -15px rgba(0,0,0,0.6);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg-0);color:var(--text);font-family:'Inter',system-ui,sans-serif;height:100%;overflow:hidden}
+code,pre,textarea,.mono,.CodeMirror{font-family:'JetBrains Mono',ui-monospace,monospace}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+#bg-3d{
+  position:fixed; inset:0; z-index:-2; display:block;
+  background:
+    radial-gradient(1200px 700px at 8% -10%, rgba(139,124,255,0.30), transparent 60%),
+    radial-gradient(1000px 600px at 110% 0%,  rgba(45,212,191,0.18), transparent 60%),
+    radial-gradient(900px 600px at 50% 130%,  rgba(167,139,250,0.16), transparent 60%),
+    linear-gradient(180deg, #02060e 0%, #050811 50%, #02050a 100%);
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.32;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, #ffffff 100%, transparent),
+    radial-gradient(1px 1px at 70% 60%, #ffffff 100%, transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%, #ffffff 100%, transparent),
+    radial-gradient(1px 1px at 85% 20%, #ffffff 100%, transparent),
+    radial-gradient(1px 1px at 15% 65%, #ffffff 100%, transparent);
+  background-size: 1200px 800px;
+  mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);
+}
+
+.app{ display:grid; grid-template-columns: 320px 1fr; height:100vh }
+@media (max-width: 980px){
+  .app{ grid-template-columns: 1fr; height:auto; min-height:100vh; overflow:auto }
+  html,body{ overflow:auto; height:auto }
+}
+
+.sidebar{
+  padding:22px 16px; position:relative; z-index:5;
+  background:linear-gradient(180deg, rgba(10,15,30,0.85), rgba(6,10,22,0.85));
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-right:1px solid var(--border);
+  overflow-y:auto; scrollbar-width:thin;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:6px}
+
+.brand{ display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:6px 4px;border-radius:14px;user-select:none }
+.brand-cube{
+  width:46px;height:46px;border-radius:12px;position:relative;
+  background:linear-gradient(135deg, var(--cpp-green-deep), var(--cpp-lime-light));
+  box-shadow:
+    0 12px 30px -10px var(--cpp-glow),
+    inset 0 0 0 1px rgba(255,255,255,0.30),
+    inset 0 -10px 20px -8px rgba(0,0,0,0.35);
+  transform: rotate(-6deg);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;color:#fff;letter-spacing:0.3px;
+  animation: floatY 5s ease-in-out infinite;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.18);
+}
+.brand-cube::after{
+  content:""; position:absolute; inset:auto -6px -6px auto;
+  width:100%;height:100%; border-radius:12px;
+  background:linear-gradient(135deg, rgba(139,124,255,0.5), rgba(45,212,191,0.4));
+  filter:blur(14px); z-index:-1;
+}
+@keyframes floatY{ 0%,100%{ transform: rotate(-6deg) translateY(0) } 50%{ transform: rotate(-2deg) translateY(-4px) } }
+.brand h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-0.02em}
+.brand .sub{font-size:11px;color:var(--text-faint);letter-spacing:0.14em;text-transform:uppercase}
+
+.search-wrap{ position:relative; margin-bottom:14px }
+.search{
+  width:100%;padding:10px 14px 10px 34px;border-radius:12px;border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);color:var(--text);font-size:13.5px;outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.search:focus{border-color:var(--cpp-green);box-shadow:0 0 0 3px rgba(139,124,255,0.22)}
+.search-wrap::before{
+  content:"⌕"; position:absolute; left:11px; top:50%; transform:translateY(-50%);
+  color:var(--text-faint); font-size:14px; pointer-events:none;
+}
+
+.section-label{ font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--text-faint); padding:14px 8px 6px }
+
+.file-list{ list-style:none; padding:0; margin:0 }
+.file-list li{ margin:2px 0 }
+.file-btn{
+  width:100%;display:flex;align-items:center;gap:10px;
+  background:transparent;color:var(--text-dim);
+  padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:500;text-align:left;
+  transition: background .15s, color .15s, transform .15s, box-shadow .2s;
+  border:1px solid transparent;
+}
+.file-btn:hover{ background:var(--surface); color:var(--text); transform:translateX(2px) }
+.file-btn.active{
+  background:linear-gradient(135deg,rgba(139,124,255,0.25),rgba(45,212,191,0.10));
+  color:#fff; border-color:rgba(139,124,255,0.32);
+  box-shadow: inset 0 0 0 1px rgba(139,124,255,0.18), 0 8px 24px -16px var(--cpp-glow);
+}
+.file-btn .ico{
+  width:24px; height:24px; flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:6px;
+  background:linear-gradient(135deg, var(--cpp-green-deep), var(--cpp-lime-light));
+  color:#fff; font-weight:800; font-size:9.5px; letter-spacing:0.5px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+  text-shadow:0 1px 0 rgba(0,0,0,0.2);
+}
+.file-btn .label{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.file-btn .lines{
+  font-size:10.5px; color:var(--text-faint); padding:1px 6px; border-radius:20px;
+  background:rgba(255,255,255,0.04); flex-shrink:0;
+}
+.file-btn.active .lines{ background:rgba(139,124,255,0.20); color:#d4f5dd }
+.file-btn.dirty::before{
+  content:""; width:6px; height:6px; border-radius:50%;
+  background:var(--cpp-lime-light); flex-shrink:0;
+  box-shadow: 0 0 8px var(--cpp-lime-light);
+}
+.file-group-head{
+  list-style:none; padding:14px 12px 4px;
+  font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase;
+  color:var(--text-faint); font-weight:600;
+}
+
+.back-link{
+  display:flex;align-items:center;gap:8px;
+  margin-top:18px; padding:10px 12px;border-radius:10px;
+  color:var(--text-dim); font-size:13px; text-decoration:none;
+  border:1px solid var(--border);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.back-link:hover{ background:var(--surface); color:var(--text); border-color:var(--border-strong) }
+
+.editor-pane{
+  position:relative; padding:22px;
+  display:grid;
+  grid-template-columns: var(--col-1, 1fr) 6px var(--col-2, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "topbar  topbar  topbar"
+    "editor  split   preview";
+  gap:14px;
+  min-width:0; min-height:0; overflow:hidden;
+}
+.editor-pane > .top-bar     { grid-area: topbar }
+.editor-pane > .editor-card { grid-area: editor;  min-width: 0 }
+.editor-pane > .preview-card{ grid-area: preview; min-width: 0 }
+
+.splitter{
+  grid-area: split; cursor: col-resize; position: relative;
+  background: transparent; user-select: none; touch-action: none;
+}
+.splitter::before{
+  content: ""; position: absolute;
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 4px; height: 64px; border-radius: 2px;
+  background: var(--border-strong);
+  transition: background .18s, height .18s, box-shadow .18s;
+}
+.splitter:hover::before, .splitter.active::before{
+  background: linear-gradient(180deg, var(--cpp-green-deep), var(--cpp-lime-light));
+  height: 110px;
+  box-shadow: 0 0 16px -2px var(--cpp-glow);
+}
+
+@media (max-width: 980px){
+  .editor-pane{
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr 1fr;
+    grid-template-areas: "topbar" "editor" "preview";
+  }
+  .splitter{ display:none }
+}
+
+.top-bar{
+  display:flex;align-items:center;gap:14px; padding:14px 18px;
+  background: linear-gradient(135deg, rgba(15,25,55,0.7), rgba(10,15,40,0.7));
+  border:1px solid var(--border); border-radius: var(--radius);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: var(--shadow-lg);
+}
+.file-meta{ display:flex; align-items:center; gap:12px; min-width:0 }
+.file-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg, var(--cpp-green-deep), var(--cpp-lime-light));
+  color:#fff; font-weight:800; font-size:13px; letter-spacing:0.5px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow: 0 6px 18px -8px var(--cpp-glow), inset 0 0 0 1px rgba(255,255,255,0.30);
+  flex-shrink:0;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.18);
+}
+.file-name{ font-size:15px; font-weight:600; letter-spacing:-0.01em }
+.file-name .dirty-mark{ color:var(--cpp-lime-light); margin-left:6px; opacity:0; transition:opacity .15s }
+.file-name.dirty .dirty-mark{ opacity:1 }
+.file-sub{ font-size:11.5px; color:var(--text-faint); margin-top:1px; font-family:'JetBrains Mono',monospace }
+.spacer{ flex:1 }
+
+.action-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 14px; border-radius:10px;
+  border:1px solid var(--border); background:rgba(255,255,255,0.03);
+  color:var(--text-dim); font-size:13px; font-weight:600;
+  transition: background .15s, color .15s, border-color .15s, transform .15s;
+  text-decoration: none;
+}
+.action-btn:hover{ background:var(--surface-2); color:var(--text); border-color:var(--border-strong) }
+.action-btn:active{ transform:translateY(1px) }
+.action-btn .k{ font-family:'JetBrains Mono',monospace; font-size:10.5px; opacity:.6; padding:1px 5px; border-radius:5px; background:rgba(255,255,255,0.06) }
+.run-btn{
+  background:linear-gradient(135deg, var(--cpp-green-deep), var(--cpp-lime-light));
+  color:#fff; border-color:transparent; font-weight:700;
+  box-shadow: 0 10px 30px -12px var(--cpp-glow);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.18);
+}
+.run-btn:hover{ filter:brightness(1.08); transform:translateY(-1px); border-color:transparent }
+
+.editor-card{
+  position:relative; min-height:0;
+  background: linear-gradient(180deg, rgba(15,22,45,0.65), rgba(8,12,24,0.65));
+  border:1px solid var(--border); border-radius: var(--radius);
+  overflow:hidden;
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: var(--shadow-lg);
+}
+.editor-card::before{
+  content:""; position:absolute; inset:-1px; border-radius: calc(var(--radius) + 1px); pointer-events:none;
+  background: linear-gradient(135deg, rgba(139,124,255,0.45), rgba(45,212,191,0.0) 40%, rgba(167,139,250,0.30));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  padding:1px; opacity:.55;
+}
+.editor-chrome{
+  display:flex; align-items:center; gap:10px; padding:9px 14px;
+  border-bottom:1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,0.025), transparent);
+}
+.dot{ width:11px; height:11px; border-radius:50% }
+.dot.r{ background:#ff5a7a; box-shadow:0 0 10px rgba(255,90,122,0.55) }
+.dot.y{ background:#ffb547; box-shadow:0 0 10px rgba(255,181,71,0.55) }
+.dot.g{ background:#38d39f; box-shadow:0 0 10px rgba(56,211,159,0.55) }
+
+.file-tabs{
+  display:flex; gap:4px; margin: 0 6px 0 6px;
+  flex:1; min-width:200px; overflow-x:auto; overflow-y:hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139,124,255,0.35) transparent;
+  mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  padding-bottom: 4px;
+}
+.file-tabs::-webkit-scrollbar{ height: 4px }
+.file-tabs::-webkit-scrollbar-track{ background: transparent }
+.file-tabs::-webkit-scrollbar-thumb{ background: rgba(139,124,255,0.35); border-radius: 4px }
+.file-tabs::-webkit-scrollbar-thumb:hover{ background: rgba(139,124,255,0.55) }
+.file-tab{
+  flex-shrink:0;
+  padding: 3px 11px; font-size:11.5px; border-radius:7px;
+  border:1px solid var(--border); background:rgba(255,255,255,0.025);
+  color:var(--text-dim); font-weight:500;
+  font-family:'JetBrains Mono', ui-monospace, monospace;
+  transition: background .15s, color .15s, border-color .15s;
+  white-space:nowrap;
+}
+.file-tab.active{
+  background:linear-gradient(135deg, rgba(139,124,255,0.40), rgba(45,212,191,0.20));
+  color:#fff; border-color:rgba(139,124,255,0.45);
+  box-shadow: 0 0 0 1px rgba(139,124,255,0.25), 0 6px 14px -8px var(--cpp-glow);
+}
+.editor-chrome .badge{
+  font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase;
+  padding:3px 9px; border-radius:20px;
+  background:rgba(139,124,255,0.10); border:1px solid rgba(139,124,255,0.32);
+  color:#d4f5dd;
+}
+.cm-host{ position:relative; height:calc(100% - 41px) }
+.CodeMirror{
+  height:100% !important; background:transparent;
+  font-size:14px; line-height:1.55; padding: 6px 0;
+}
+.CodeMirror-gutters{ background:transparent; border-right:1px solid var(--border) }
+.CodeMirror-linenumber{ color:rgba(154,165,189,0.4) }
+.CodeMirror-cursor{ border-left-color:#fff }
+.CodeMirror-activeline-background{ background:rgba(139,124,255,0.05) !important }
+.CodeMirror-selected{ background:rgba(139,124,255,0.20) !important }
+.CodeMirror-matchingbracket{ color:var(--cpp-lime-light) !important; text-shadow:0 0 8px var(--cpp-glow) }
+
+.preview-card{
+  background: linear-gradient(180deg, #060a14, #04060c);
+  border:1px solid var(--border); border-radius: var(--radius);
+  display:flex; flex-direction:column; min-height:0;
+  box-shadow: var(--shadow-lg);
+  overflow:hidden; position: relative;
+}
+.preview-card::before{
+  content:""; position: absolute; inset:-1px; border-radius: calc(var(--radius) + 1px); pointer-events:none;
+  background: linear-gradient(135deg, rgba(139,124,255,0.45), rgba(45,212,191,0) 40%, rgba(167,139,250,0.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; padding: 1px;
+  opacity: .55;
+}
+.out-titlebar{
+  display:flex; align-items:center; gap:10px; padding:10px 14px;
+  background: linear-gradient(180deg, rgba(8,14,28,0.85), rgba(5,10,22,0.85));
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.out-titlebar .status{
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim);
+}
+.out-titlebar .status::before{
+  content:""; width:8px; height:8px; border-radius:50%; background: var(--text-faint);
+}
+.out-titlebar .status.ok::before{ background: var(--success); box-shadow: 0 0 10px rgba(56,211,159,0.7) }
+.out-titlebar .status.err::before{ background: var(--error); box-shadow: 0 0 10px rgba(255,90,122,0.7) }
+.out-titlebar .status.work::before{ background: var(--cpp-lime-light); box-shadow: 0 0 10px var(--cpp-glow) }
+.out-titlebar .info{
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint);
+}
+.out-titlebar .right{ margin-left: auto; display: flex; gap: 6px; align-items: center }
+.out-titlebar .icon-btn{
+  padding: 4px 10px; border-radius: 7px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.02);
+  color: var(--text-dim); font-size: 11.5px;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.out-titlebar .icon-btn:hover{ background: var(--surface-2); color: var(--text); border-color: var(--border-strong) }
+
+.out-body{
+  flex: 1; min-height: 0; overflow: auto;
+  padding: 14px 18px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px; line-height: 1.55;
+  scrollbar-width: thin;
+}
+.out-body::-webkit-scrollbar{ width: 6px; height: 6px }
+.out-body::-webkit-scrollbar-thumb{ background: rgba(139,124,255,0.18); border-radius: 6px }
+.out-body::-webkit-scrollbar-thumb:hover{ background: rgba(139,124,255,0.40) }
+.out-body .empty{
+  color: var(--text-faint); text-align: center; padding: 40px 12px;
+  font-style: italic; font-family: 'Inter', sans-serif;
+}
+.out-body .ok-banner{
+  background: rgba(56,211,159,0.10);
+  border: 1px solid rgba(56,211,159,0.30);
+  color: #b6f0d2;
+  border-radius: 8px;
+  padding: 8px 14px; margin-bottom: 12px;
+  font-family: 'Inter', sans-serif; font-size: 12.5px;
+}
+.out-body .info-banner{
+  background: rgba(139,124,255,0.10);
+  border: 1px solid rgba(139,124,255,0.30);
+  color: #d4f5dd;
+  border-radius: 8px;
+  padding: 8px 14px; margin-bottom: 12px;
+  font-family: 'Inter', sans-serif; font-size: 12.5px;
+}
+.out-body h4{
+  margin: 14px 0 6px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--cpp-lime-light); font-weight: 600; font-family: 'Inter', sans-serif;
+}
+.out-body h4:first-child{ margin-top: 0 }
+.out-body pre{
+  white-space: pre;
+  color: var(--text);
+  font-size: 12.5px; line-height: 1.6;
+  margin: 0;
+}
+
+.ambient{
+  position:absolute; border-radius:50%; pointer-events:none; z-index:0;
+  filter: blur(60px); opacity:.5;
+}
+.ambient.a{ width:340px;height:340px; background:rgba(139,124,255,0.30); top:-80px; right:-100px; animation:floatA 14s ease-in-out infinite }
+.ambient.b{ width:280px;height:280px; background:rgba(45,212,191,0.28); bottom:-60px; left:8%; animation:floatB 18s ease-in-out infinite }
+@keyframes floatA{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,20px)} }
+@keyframes floatB{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,-20px)} }
+
+.toast{
+  position:fixed; bottom:22px; right:22px; z-index:50;
+  padding:10px 14px; border-radius:12px; font-size:13px;
+  background:linear-gradient(135deg, var(--cpp-green-deep), var(--cpp-lime-light));
+  color:#fff; font-weight:700;
+  box-shadow: 0 18px 40px -18px var(--cpp-glow);
+  transform: translateY(20px); opacity:0;
+  transition: transform .25s ease, opacity .25s ease;
+}
+.toast.show{ transform: translateY(0); opacity:1 }
+.toast.error{ background:linear-gradient(135deg,#ff5a7a,#ff8c5a); color:#fff }
+
+.out-body .msgs{ display:flex; flex-direction:column; gap:8px }
+.out-body .msg{ border-left:3px solid #58a6ff; background:rgba(255,255,255,0.035); border-radius:8px; cursor:pointer }
+.out-body .msg.error{ border-left-color:var(--error); background:rgba(255,90,122,0.07) }
+.out-body .msg.warning{ border-left-color:var(--warn); background:rgba(255,181,71,0.07) }
+.out-body .msg .mh{ display:flex; gap:10px; align-items:center; padding:6px 10px 0; font-size:11.5px; color:var(--text-faint); min-width:0 }
+.out-body .msg .mh .ln{ font-weight:700; letter-spacing:.04em; text-transform:uppercase; flex:none }
+.out-body .msg .mh code{ font-size:11.5px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.out-body .msg pre{ margin:0; border:0; background:none; padding:4px 10px 8px; white-space:pre-wrap; word-break:break-word }
+.out-body .goal pre{ white-space:pre-wrap; word-break:break-word }
+.out-body .msg .arrow{ color:#58a6ff } .out-body .msg .sev{ font-weight:700; color:var(--error) } .out-body .msg.warning .sev{ color:var(--warn) }
+.out-body .bad{ color:var(--error); font-weight:600 }
+.out-body pre.term .prompt{ color:var(--success) }
+.out-body .goals{ display:flex; flex-direction:column; gap:10px }
+.out-body .gstep{ cursor:pointer }
+.out-body .gstep .gl{ font-size:12px; color:var(--text-faint); margin-bottom:4px }
+.out-body .gstep .gl code{ color:var(--text-dim) }
+.out-body .goal{ border:1px solid rgba(139,124,255,0.30); border-radius:8px; overflow:hidden; margin-bottom:4px }
+.out-body .goal .gh{ font-size:11px; padding:3px 10px; color:#2dd4bf; background:rgba(139,124,255,0.10) }
+.out-body .goal pre{ margin:0; border:0; padding:6px 10px; background:none }
+.out-body .goal .hyp b{ color:#2dd4bf; font-weight:600 }
+.out-body .goal .tgt{ display:block; margin-top:3px; padding-top:3px; border-top:1px dashed rgba(255,255,255,0.14); color:#c4b5fd; font-weight:600 }
+.out-body .goal.done{ padding:7px 10px; color:var(--success); border-color:rgba(56,211,159,0.35); font-weight:600 }
+.out-body pre.term{ white-space:pre-wrap; word-break:break-word }
+.CodeMirror, .CodeMirror pre, .CodeMirror-line, .out-body pre, .out-body code{ font-variant-ligatures:none !important; font-feature-settings:'liga' 0, 'calt' 0 !important }
+.out-body .ok-banner code, .out-body .info-banner code{ word-break:break-all }
+.file-icon{ font-size:18px }
+.ref-link{ display:inline-flex; align-items:center; gap:8px; margin-top:6px; padding:4px 10px; border-radius:999px; border:1px solid rgba(139,124,255,0.45); background:rgba(139,124,255,0.12); color:var(--text); font-size:12px; font-weight:600; text-decoration:none; width:max-content; max-width:100% }
+.ref-link span{ font:500 11px 'JetBrains Mono',monospace; color:var(--text-dim) }
+.ref-link:hover{ border-color:#8b7cff; background:rgba(139,124,255,0.22) }
+.ref-link[hidden]{ display:none }
+.runner{ font:600 11.5px 'JetBrains Mono',monospace; padding:5px 10px; border-radius:999px; border:1px solid var(--border); color:var(--text-dim); white-space:nowrap; cursor:help }
+.runner.live{ color:#38d39f; border-color:rgba(56,211,159,0.45); background:rgba(56,211,159,0.08) }
+.out-body .ok-banner.live{ border-color:rgba(56,211,159,0.45) }
+.out-body .info-banner .how{ margin:8px 0 4px }
+.out-body .info-banner pre{ margin:4px 0 6px }
+.out-body .spin{ display:inline-block; width:12px; height:12px; border:2px solid rgba(139,124,255,0.35); border-top-color:#8b7cff; border-radius:50%; animation:leanspin .8s linear infinite; vertical-align:-1px; margin-right:6px }
+@keyframes leanspin{ to{ transform:rotate(360deg) } }
+@media (max-width: 700px){ .runner{ display:none } }
+</style>
+<script src="../theme-toggle.js"></script>
+</head>
+<body>
+<canvas id="bg-3d"></canvas>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-cube">λ</div>
+      <div>
+        <h1>Lean 4 Lab</h1>
+        <div class="sub">program · prove · verify</div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input class="search" id="search" placeholder="Filter steps…" />
+    </div>
+
+    <div class="section-label">Steps</div>
+    <ul class="file-list" id="fileList"></ul>
+
+    <a class="back-link" href="../index.html" style="margin-top:18px">⌂ Home</a>
+  </aside>
+
+  <main class="editor-pane">
+    <div class="ambient a"></div>
+    <div class="ambient b"></div>
+
+    <header class="top-bar">
+      <div class="file-meta">
+        <div class="file-icon">λ</div>
+        <div style="min-width:0">
+          <div class="file-name" id="fileName">Loading…<span class="dirty-mark">●</span></div>
+          <div class="file-sub" id="fileSub"></div>
+          <a class="ref-link" id="refLink" target="_blank" rel="noopener" hidden></a>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <span class="runner" id="runnerBadge"></span>
+      <button class="action-btn" id="resetBtn" title="Revert this file to the original">⟲ Reset</button>
+      <button class="action-btn run-btn" id="runBtn" title="Check the code in the editor with Lean">▶ Run <span class="k">⌘↵</span></button>
+    </header>
+
+    <section class="editor-card">
+      <div class="editor-chrome">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <div class="file-tabs" id="fileTabs"></div>
+        <span class="badge">Lean 4.36.0</span>
+      </div>
+      <div class="cm-host">
+        <textarea id="editor"></textarea>
+      </div>
+    </section>
+
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+    <section class="preview-card">
+      <div class="out-titlebar">
+        <span class="status" id="statusLabel">Ready</span>
+        <span class="info" id="statusInfo"></span>
+        <div class="right">
+          <button class="icon-btn" id="copyOutBtn" title="Copy Lean's output to clipboard">⧉ Copy</button>
+        </div>
+      </div>
+      <div class="out-body" id="outBody">
+        <div class="empty">Press ▶ Run to see what Lean reports for this file.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- =====================================================================
+     Embedded lesson sources — every <script type="text/plain"
+     data-leanfile="…"> block is the verbatim source of one file.
+     ===================================================================== -->
+
+<script type="text/plain" data-leanfile="01a_run_your_first_expression.lean">/-
+  ── Step 1 — First Steps ──
+
+  The problem: Programs have bugs that tests miss: a test checks
+               a few inputs, but a bug can hide in the input
+               nobody tried. In maths class, a proof covers
+               every case — but nobody checks your proof except
+               a tired teacher.
+
+  The idea:    Lean is two things in one: a functional
+               programming language (you write and run programs)
+               and a proof assistant (you write proofs, and the
+               computer checks every step). Everything in Lean
+               is an expression, and every expression has a
+               type. `#eval` runs an expression; `#check` shows
+               its type.
+
+  Lean's official site: https://lean-lang.org/
+
+  Concept: Run your first expression
+
+  Four `#eval` commands: arithmetic, joining two strings with
+  `++`, whole-number division and remainder.
+
+  Why:      `#eval` is the quickest way to see Lean compute.
+            Each line is answered separately.
+  Look for: `10 / 3` is `3`, not `3.33`: these are natural
+            numbers (`Nat`), so division rounds down.
+-/
+
+#eval 2 + 3 * 4
+#eval "Hello, " ++ "Lean!"
+#eval 10 / 3
+#eval 10 % 3
+</script>
+<script type="text/plain" data-leanfile="01b_ask_for_a_type_with_check.lean">/-
+  Concept: Ask for a type with #check
+
+  Asks Lean for the type of five expressions, without running
+  them.
+
+  Why:      In Lean the type tells you what a thing is. Reading
+            types is the most useful skill in this whole lab.
+  Look for: `2 + 2 = 4 : Prop` — a statement is also an
+            expression, of type `Prop` (proposition). `Nat.add :
+            Nat → Nat → Nat`: a function from two `Nat`s to a
+            `Nat`.
+-/
+
+#check 42
+#check "hi"
+#check true
+#check 2 + 2 = 4
+#check Nat.add
+</script>
+<script type="text/plain" data-leanfile="01c_name_a_value_and_a_function_with_def.lean">/-
+  Concept: Name a value and a function with def
+
+  Defines a named value `greeting` and a function `double`, then
+  uses them.
+
+  Why:      `def name (inputs) : ResultType := body` is the
+            shape of almost every definition in Lean.
+  Look for: Calling a function needs no brackets or commas:
+            `double 21`. And `#check double` shows `double (n :
+            Nat) : Nat`.
+-/
+
+def greeting : String := "Hello"
+
+def double (n : Nat) : Nat := n * 2
+
+#eval greeting
+#eval double 21
+#check double
+</script>
+<script type="text/plain" data-leanfile="01d_let_lean_work_out_the_type.lean">/-
+  Concept: Let Lean work out the type
+
+  Defines two things without writing the result type; Lean
+  infers it.
+
+  Why:      You may leave types out when Lean can work them out.
+            Writing them anyway is good documentation.
+  Look for: `answer : Nat` and `shout (s : String) : String` —
+            Lean filled in the types itself. `s.toUpper` calls a
+            function on `s` with dot notation.
+-/
+
+def answer := 6 * 7
+#check answer
+
+def shout (s : String) := s.toUpper ++ "!"
+#eval shout "lean"
+#check shout
+</script>
+<script type="text/plain" data-leanfile="01e_local_names_and_string_interpolation.lean">/-
+  Concept: Local names and string interpolation
+
+  Uses `let` for a local name inside a function, and `s!"..."`
+  to put values into a string.
+
+  Why:      `let` keeps long expressions readable; `s!` is how
+            you build messages.
+  Look for: Inside `s!"…"`, anything in `{ }` is computed and
+            turned into text.
+-/
+
+def describe (name : String) (age : Nat) : String :=
+  let nextYear := age + 1
+  s!"{name} is {age}, next year {nextYear}"
+
+#eval describe "Ada" 36
+</script>
+<script type="text/plain" data-leanfile="01f_read_an_error_message.lean">/-
+  Concept: Read an error message
+
+  Calls `double` with a `String` instead of a `Nat`, on purpose.
+
+  Why:      Errors are how Lean talks to you. Learning to read
+            them early saves hours.
+  Look for: The red line and the message: Lean expected a `Nat`
+            and got a `String`. The error points at the exact
+            argument.
+
+  ⚠ This file fails on purpose: read the error Lean reports.
+-/
+
+def double (n : Nat) : Nat := n * 2
+
+#eval double "four"
+</script>
+<script type="text/plain" data-leanfile="02a_the_basic_types.lean">/-
+  ── Step 2 — Functions and Types ──
+
+  The problem: In many languages you find out that a value has
+               the wrong kind only when the program crashes. And
+               a function that works on lists of numbers has to
+               be written again for lists of strings.
+
+  The idea:    In Lean every function has a type like `Nat → Nat
+               → Nat`: "give me two `Nat`s and I give back a
+               `Nat`". Functions are values: you can pass them
+               to other functions and create them on the spot
+               with `fun`. A type variable like `α` lets one
+               function work for every type.
+
+  Concept: The basic types
+
+  Evaluates one example of each basic type.
+
+  Why:      Choosing the right type changes the answer, as the
+            first two lines show.
+  Look for: `3 - 5` is `0` (a `Nat` cannot go below zero) but
+            `(3 : Int) - 5` is `-2`. `(x : T)` tells Lean which
+            type you mean.
+-/
+
+#eval 3 - 5
+#eval (3 : Int) - 5
+#eval 7.0 / 2
+#eval 'L'
+#eval "Lean".length
+#eval true && !false
+</script>
+<script type="text/plain" data-leanfile="02b_functions_with_several_arguments.lean">/-
+  Concept: Functions with several arguments
+
+  Defines `add` with two arguments, then gives it only one
+  argument.
+
+  Why:      In Lean, `Nat → Nat → Nat` really means "takes one
+            `Nat` and returns a function waiting for the
+            second". This is called currying.
+  Look for: `add 1 : Nat → Nat` — a new function. `inc` is `add`
+            with the first argument fixed.
+-/
+
+def add (a b : Nat) : Nat := a + b
+
+#check add
+#check add 1
+#eval add 1 2
+
+def inc := add 1
+#eval inc 41
+</script>
+<script type="text/plain" data-leanfile="02c_functions_without_a_name.lean">/-
+  Concept: Functions without a name
+
+  Creates functions on the spot with `fun x => …` and the
+  shorter `(· + 1)`.
+
+  Why:      Most of the time a small function is used once, e.g.
+            inside `map`. It does not need a name.
+  Look for: `(· + 1)` means `fun x => x + 1`; the dot marks
+            where the argument goes.
+-/
+
+#eval (fun x => x * x) 7
+#eval [1, 2, 3].map (fun x => x * 10)
+#eval [1, 2, 3].map (· + 1)
+
+def square : Nat → Nat := fun x => x * x
+#eval square 9
+</script>
+<script type="text/plain" data-leanfile="02d_functions_that_take_functions.lean">/-
+  Concept: Functions that take functions
+
+  `twice` takes a function `f` and applies it two times.
+
+  Why:      Passing behaviour as an argument is the heart of
+            functional programming.
+  Look for: The type `(Nat → Nat) → Nat → Nat`: the brackets
+            show the first argument is itself a function.
+-/
+
+def twice (f : Nat → Nat) (x : Nat) : Nat := f (f x)
+
+#eval twice (· * 3) 2
+#eval twice (fun n => n + 10) 0
+#check twice
+</script>
+<script type="text/plain" data-leanfile="02e_one_function_for_every_type.lean">/-
+  Concept: One function for every type
+
+  Writes functions with a type variable `α`, so they work for
+  any type.
+
+  Why:      Write once, use for numbers, strings, anything. The
+            curly braces say: Lean, find `α` yourself.
+  Look for: `identity 5` and `identity "same"` both work. `α ×
+            β` is the type of pairs. `@identity` shows the
+            hidden type argument.
+-/
+
+def identity {α : Type} (x : α) : α := x
+
+#eval identity 5
+#eval identity "same"
+
+def pairUp {α β : Type} (a : α) (b : β) : α × β := (a, b)
+#eval pairUp 1 "one"
+#check @identity
+</script>
+<script type="text/plain" data-leanfile="02f_decide_with_if_then_else.lean">/-
+  Concept: Decide with if-then-else
+
+  Chooses between three answers with `if … then … else`.
+
+  Why:      In Lean `if` is an expression: it has a value, so
+            the `else` is required.
+  Look for: `(-4)` needs brackets, otherwise Lean reads `sign -
+            4`.
+-/
+
+def sign (i : Int) : String :=
+  if i < 0 then "negative"
+  else if i = 0 then "zero"
+  else "positive"
+
+#eval sign (-4)
+#eval sign 0
+#eval sign 9
+</script>
+<script type="text/plain" data-leanfile="03a_group_fields_with_a_structure.lean">/-
+  ── Step 3 — Structures and Inductive Types ──
+
+  The problem: Real data is more than single numbers: a point
+               has x and y; a shape is a circle or a rectangle;
+               a search may find something or nothing. Using
+               `-1` for "not found" or forgetting one kind of
+               shape are classic bugs.
+
+  The idea:    A structure groups named fields (a point = x and
+               y). An inductive type lists every possible form a
+               value can have (a shape is either `circle r` or
+               `rect w h`). Pattern matching with `match`
+               handles each form, and Lean checks that you did
+               not forget one.
+
+  Concept: Group fields with a structure
+
+  Defines `Point` with two fields and builds points in two ways.
+
+  Why:      A structure gives names to related values, and
+            `deriving Repr` lets `#eval` print them.
+  Look for: `⟨3, 4⟩` (angle brackets, typed `\<` `\>`) fills
+            fields in order. `{ p with y := 10 }` makes a copy
+            with one field changed — values are never modified
+            in place.
+-/
+
+structure Point where
+  x : Float
+  y : Float
+  deriving Repr
+
+def origin : Point := { x := 0, y := 0 }
+def p : Point := ⟨3, 4⟩
+
+#eval p
+#eval p.x
+#eval { p with y := 10 }
+</script>
+<script type="text/plain" data-leanfile="03b_functions_on_a_structure_dot_notation.lean">/-
+  Concept: Functions on a structure: dot notation
+
+  Defines functions named `Point.add` and `Point.norm`, and
+  calls them as `p.add p` and `p.norm`.
+
+  Why:      Putting functions in the `Point` namespace makes
+            them read like methods.
+  Look for: `p.norm` means `Point.norm p`. The answer `5.000000`
+            is the length of (3, 4).
+-/
+
+structure Point where
+  x : Float
+  y : Float
+  deriving Repr
+
+def Point.add (a b : Point) : Point := ⟨a.x + b.x, a.y + b.y⟩
+def Point.norm (a : Point) : Float := Float.sqrt (a.x * a.x + a.y * a.y)
+
+def p : Point := ⟨3, 4⟩
+#eval p.add p
+#eval p.norm
+</script>
+<script type="text/plain" data-leanfile="03c_list_every_case_an_enumeration.lean">/-
+  Concept: List every case: an enumeration
+
+  Defines a type with exactly seven values, and a function that
+  matches on them.
+
+  Why:      The type lists all the options, so no invalid day
+            can exist.
+  Look for: `_` matches "anything else". `.saturday` is short
+            for `Weekday.saturday` when the type is known.
+-/
+
+inductive Weekday where
+  | monday | tuesday | wednesday | thursday | friday | saturday | sunday
+  deriving Repr
+
+def Weekday.isWeekend : Weekday → Bool
+  | .saturday => true
+  | .sunday   => true
+  | _         => false
+
+#eval Weekday.friday.isWeekend
+#eval Weekday.sunday.isWeekend
+</script>
+<script type="text/plain" data-leanfile="03d_cases_that_carry_data.lean">/-
+  Concept: Cases that carry data
+
+  A `Shape` is a circle with a radius or a rectangle with width
+  and height.
+
+  Why:      Each case carries its own data, and `match` takes it
+            out by name.
+  Look for: In `| .rect w h => w * h` the names `w` and `h` are
+            created by the pattern.
+-/
+
+inductive Shape where
+  | circle (r : Float)
+  | rect (w h : Float)
+  deriving Repr
+
+def Shape.area : Shape → Float
+  | .circle r => 3.14159 * r * r
+  | .rect w h => w * h
+
+#eval (Shape.circle 1).area
+#eval (Shape.rect 3 4).area
+</script>
+<script type="text/plain" data-leanfile="03e_maybe_a_value_option.lean">/-
+  Concept: Maybe a value: Option
+
+  `safeDiv` returns `some answer` or `none` when dividing by
+  zero; `explain` handles both.
+
+  Why:      `Option` puts "there may be no answer" into the
+            type, so the caller cannot ignore it.
+  Look for: `some 5` and `none` in the output, and `match` with
+            one branch for each.
+-/
+
+def safeDiv (a b : Nat) : Option Nat :=
+  if b == 0 then none else some (a / b)
+
+#eval safeDiv 10 2
+#eval safeDiv 10 0
+
+def explain (r : Option Nat) : String :=
+  match r with
+  | some v => s!"result {v}"
+  | none   => "cannot divide by zero"
+
+#eval explain (safeDiv 10 0)
+</script>
+<script type="text/plain" data-leanfile="03f_forget_a_case_and_lean_tells_you.lean">/-
+  Concept: Forget a case and Lean tells you
+
+  Adds a `triangle` case to `Shape` but does not handle it in
+  `area`.
+
+  Why:      In most languages this compiles and crashes later.
+            Lean refuses to accept the function.
+  Look for: The error lists exactly the missing case:
+            `Shape.triangle _ _`.
+
+  ⚠ This file fails on purpose: read the error Lean reports.
+-/
+
+inductive Shape where
+  | square (side : Nat)
+  | rect (w h : Nat)
+  | triangle (b h : Nat)
+
+def Shape.area : Shape → Nat
+  | .square s => s * s
+  | .rect w h => w * h
+</script>
+<script type="text/plain" data-leanfile="04a_a_recursive_function_on_numbers.lean">/-
+  ── Step 4 — Recursion and Lists ──
+
+  The problem: Lean has no `for` loop inside pure functions and
+               no variables that change. So how do you add up a
+               list or compute a factorial?
+
+  The idea:    With recursion: a function that calls itself on a
+               smaller input. A list is either empty `[]` or a
+               first element followed by the rest `x :: xs`, so
+               a function on lists has two cases. Lean checks
+               that every recursive function terminates, because
+               a function that never ends could "prove"
+               anything.
+
+  Concept: A recursive function on numbers
+
+  Factorial: `fact 0 = 1`, and `fact (n+1) = (n+1) * fact n`.
+
+  Why:      Matching on `0` and `n + 1` is the standard shape of
+            recursion on natural numbers.
+  Look for: `fact 20` is a big number and still exact: `Nat` has
+            no overflow.
+-/
+
+def fact : Nat → Nat
+  | 0     => 1
+  | n + 1 => (n + 1) * fact n
+
+#eval fact 5
+#eval fact 20
+#eval (List.range 8).map fact
+</script>
+<script type="text/plain" data-leanfile="04b_lists_build_and_take_apart.lean">/-
+  Concept: Lists: build and take apart
+
+  Builds a list and uses the basic list functions.
+
+  Why:      Lists are the main collection in functional
+            programming.
+  Look for: `9 :: xs` puts 9 in front. `head?` returns an
+            `Option`, because an empty list has no first
+            element.
+-/
+
+def xs : List Nat := [3, 1, 4, 1, 5]
+
+#eval xs.length
+#eval 9 :: xs
+#eval xs ++ [9, 2]
+#eval xs.reverse
+#eval xs.head?
+#eval ([] : List Nat).head?
+</script>
+<script type="text/plain" data-leanfile="04c_recursion_on_lists.lean">/-
+  Concept: Recursion on lists
+
+  Writes `sum` and `length` ourselves, with the two list cases.
+
+  Why:      Every list function follows this pattern: an answer
+            for `[]`, and a step for `x :: xs`.
+  Look for: The pattern `x :: xs` splits the list into its first
+            element and the rest.
+-/
+
+def mySum : List Nat → Nat
+  | []      => 0
+  | x :: xs => x + mySum xs
+
+def myLength {α : Type} : List α → Nat
+  | []      => 0
+  | _ :: xs => 1 + myLength xs
+
+#eval mySum [1, 2, 3, 4]
+#eval myLength ["a", "b", "c"]
+</script>
+<script type="text/plain" data-leanfile="04d_map_filter_and_fold.lean">/-
+  Concept: map, filter and fold
+
+  Keeps the even numbers, squares every number, adds them all,
+  then chains the three.
+
+  Why:      These three cover most loops you would write in
+            other languages.
+  Look for: `|>.` passes the result on to the next function, so
+            the chain reads left to right.
+-/
+
+def nums := List.range 11
+
+#eval nums.filter (· % 2 == 0)
+#eval nums.map (· ^ 2)
+#eval nums.foldl (· + ·) 0
+#eval nums |>.filter (· % 2 == 0) |>.map (· ^ 2) |>.foldl (· + ·) 0
+</script>
+<script type="text/plain" data-leanfile="04e_lean_checks_that_functions_end.lean">/-
+  Concept: Lean checks that functions end
+
+  `loop` calls itself on a bigger number and is rejected.
+  `countdown` is accepted with `partial`.
+
+  Why:      A function that never ends could be used to prove
+            false things. Lean must see the input shrink.
+  Look for: The error about termination on `loop`. `partial def`
+            turns the check off, but such a function cannot be
+            used in proofs.
+
+  ⚠ This file fails on purpose: read the error Lean reports.
+-/
+
+def loop (n : Nat) : Nat := loop (n + 1)
+
+partial def countdown (n : Nat) : List Nat :=
+  if n == 0 then [0] else n :: countdown (n - 1)
+
+#eval countdown 5
+</script>
+<script type="text/plain" data-leanfile="04f_fast_recursion_with_a_helper.lean">/-
+  Concept: Fast recursion with a helper
+
+  Fibonacci twice: the direct version, and a version that
+  carries the last two numbers in a helper `go`.
+
+  Why:      The direct version recomputes the same values again
+            and again. The helper is tail-recursive and runs
+            like a loop.
+  Look for: Both give the same `fib 25`. `fibFast 90` is
+            instant; `fib 90` would take years.
+-/
+
+def fib : Nat → Nat
+  | 0     => 0
+  | 1     => 1
+  | n + 2 => fib n + fib (n + 1)
+
+def fibFast (n : Nat) : Nat := go n 0 1
+where
+  go : Nat → Nat → Nat → Nat
+    | 0,     a, _ => a
+    | k + 1, a, b => go k b (a + b)
+
+#eval fib 25
+#eval fibFast 25
+#eval fibFast 90
+</script>
+<script type="text/plain" data-leanfile="05a_type_classes_you_already_used.lean">/-
+  ── Step 5 — Type Classes ──
+
+  The problem: `+` works on `Nat`, `Int` and `Float`, and
+               `toString` works on almost everything. But your
+               new `Point` type knows nothing: you cannot print
+               it with `s!` or add two points with `+`.
+
+  The idea:    A type class is a named set of operations, like
+               `Add` (has `+`) or `ToString` (can become text).
+               An instance says how a specific type provides
+               them. When you write `p + q`, Lean finds the `Add
+               Point` instance by itself.
+
+  Concept: Type classes you already used
+
+  Uses `toString` and `+` on several types, and looks at their
+  types.
+
+  Why:      They work on many types because each type has an
+            instance.
+  Look for: `@toString : {α : Type u} → [ToString α] → α →
+            String` — the `[ToString α]` part is the class
+            requirement.
+-/
+
+#eval toString 42
+#eval toString [1, 2, 3]
+#eval 2 + 3
+#eval 2.5 + 3.0
+#check @toString
+#check @HAdd.hAdd
+</script>
+<script type="text/plain" data-leanfile="05b_teach_lean_to_print_your_type.lean">/-
+  Concept: Teach Lean to print your type
+
+  Writes a `ToString Point` instance, so points can be turned
+  into text.
+
+  Why:      Now `toString` and `s!` work for `Point` like for
+            any built-in type.
+  Look for: `s!"… {p}"` now works because Lean finds the
+            instance.
+-/
+
+structure Point where
+  x : Int
+  y : Int
+
+instance : ToString Point where
+  toString p := s!"({p.x}, {p.y})"
+
+def p : Point := ⟨3, -1⟩
+#eval toString p
+#eval s!"the point is {p}"
+</script>
+<script type="text/plain" data-leanfile="05c_give_your_type_a.lean">/-
+  Concept: Give your type a +
+
+  Writes an `Add Point` instance, so `+` works on points.
+
+  Why:      Your own types can use the same operators as
+            numbers.
+  Look for: `a + b + b` works too: `+` is the same operator, now
+            with a meaning for `Point`.
+-/
+
+structure Point where
+  x : Int
+  y : Int
+  deriving Repr
+
+instance : Add Point where
+  add a b := ⟨a.x + b.x, a.y + b.y⟩
+
+def a : Point := ⟨1, 2⟩
+def b : Point := ⟨10, 20⟩
+#eval a + b
+#eval a + b + b
+</script>
+<script type="text/plain" data-leanfile="05d_free_instances_with_deriving.lean">/-
+  Concept: Free instances with deriving
+
+  Asks Lean to write `Repr` (printing) and `BEq` (`==`) for
+  `Color`.
+
+  Why:      For standard behaviour you do not need to write
+            instances by hand.
+  Look for: `==` and `contains` work because of `BEq`; `#eval`
+            prints because of `Repr`.
+-/
+
+inductive Color where
+  | red | green | blue
+  deriving Repr, BEq, DecidableEq
+
+#eval Color.red
+#eval Color.red == Color.blue
+#eval [Color.red, Color.green].contains Color.green
+</script>
+<script type="text/plain" data-leanfile="05e_one_function_every_type_with.lean">/-
+  Concept: One function, every type with +
+
+  `total` adds up a list of any type that has `+` and a zero.
+
+  Why:      The `[Add α]` and `[OfNat α 0]` requirements say
+            exactly what the function needs, nothing more.
+  Look for: The same function adds `Nat`, `Float` and `Int`.
+-/
+
+def total {α : Type} [Add α] [OfNat α 0] (xs : List α) : α :=
+  xs.foldl (· + ·) 0
+
+#eval total [1, 2, 3]
+#eval total [1.5, 2.25]
+#eval total ([-4, 1] : List Int)
+</script>
+<script type="text/plain" data-leanfile="05f_write_your_own_class.lean">/-
+  Concept: Write your own class
+
+  Defines a class `HasArea` with one operation, and instances
+  for two shapes.
+
+  Why:      Classes are how you describe "anything that can …"
+            in your own programs.
+  Look for: `describeArea` works for both shapes without knowing
+            about either.
+-/
+
+class HasArea (α : Type) where
+  area : α → Float
+
+structure Square where side : Float
+structure Circle where r : Float
+
+instance : HasArea Square where area s := s.side * s.side
+instance : HasArea Circle where area c := 3.14159 * c.r * c.r
+
+def describeArea {α : Type} [HasArea α] (x : α) : String :=
+  s!"area = {HasArea.area x}"
+
+#eval describeArea (Square.mk 3)
+#eval describeArea (Circle.mk 1)
+</script>
+<script type="text/plain" data-leanfile="06a_hello_world_as_a_real_program.lean">/-
+  ── Step 6 — Real Programs with IO ──
+
+  The problem: Pure functions always give the same output for
+               the same input, which is great for proofs. But a
+               real program must print, read input and react to
+               the outside world, and those things are not the
+               same every time.
+
+  The idea:    Effects live in the type: an `IO Unit` is a
+               recipe for actions (print, read), not the actions
+               themselves. `main : IO Unit` is the recipe the
+               computer runs. Inside a `do` block you write
+               steps one after another, and you even get `let
+               mut` and `for` loops.
+
+  Concept: Hello, world as a real program
+
+  A complete program: `main` prints one line. Run with `lean
+  --run hello.lean`.
+
+  Why:      This is the smallest program the computer can
+            execute, not just evaluate in the editor.
+  Look for: The terminal output. `IO Unit` means "an action that
+            produces nothing interesting".
+-/
+
+def main : IO Unit :=
+  IO.println "Hello from a real Lean program!"
+</script>
+<script type="text/plain" data-leanfile="06b_several_steps_with_do.lean">/-
+  Concept: Several steps with do
+
+  A `do` block with several actions, a pure `let` and an action
+  result taken with `←`.
+
+  Why:      `do` is how you write effectful code that reads like
+            normal step-by-step code.
+  Look for: `let name := …` is a plain value; `let now ←
+            IO.monoMsNow` runs an action and keeps its result.
+-/
+
+def main : IO Unit := do
+  let name := "Lean"
+  IO.println s!"Hello, {name}!"
+  let now ← IO.monoMsNow
+  IO.println s!"The clock said {now} ms when this step ran"
+  IO.println "Done."
+</script>
+<script type="text/plain" data-leanfile="06c_loops_and_mutable_variables.lean">/-
+  Concept: Loops and mutable variables
+
+  Adds 1 to 5 with a `for` loop and a variable that changes.
+
+  Why:      Inside `do`, Lean allows `let mut` and loops, for
+            code that is easier to write that way.
+  Look for: `[1:6]` is the range 1, 2, 3, 4, 5 (6 not included).
+            Behind the scenes Lean turns this into pure code.
+-/
+
+def main : IO Unit := do
+  let mut total := 0
+  for i in [1:6] do
+    total := total + i
+    IO.println s!"after {i}: total = {total}"
+  IO.println s!"sum 1..5 = {total}"
+</script>
+<script type="text/plain" data-leanfile="06d_read_input_from_the_user.lean">/-
+  Concept: Read input from the user
+
+  Reads one line from the keyboard and answers. (The run here
+  typed `Ada`.)
+
+  Why:      Reading input is an action, so it uses `←`.
+  Look for: `trimAscii` removes the spaces and the newline at
+            the end of what was typed (`.toString` turns the
+            result back into a `String`).
+
+  Run it:   echo "Ada" | lean --run step6_real_programs_with_io/06d_read_input_from_the_user.lean
+-/
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  IO.print "What is your name? "
+  let line ← stdin.getLine
+  let name := line.trimAscii.toString
+  IO.println s!"Nice to meet you, {name}! Your name has {name.length} letters."
+</script>
+<script type="text/plain" data-leanfile="06e_command_line_arguments.lean">/-
+  Concept: Command-line arguments
+
+  `main` receives the command-line arguments as a list of
+  strings. (Run as `lean --run sum.lean 3 4 5`.)
+
+  Why:      Arguments are how scripts get their input.
+  Look for: `String.toNat?` returns an `Option`, and `filterMap`
+            keeps only the ones that were numbers.
+
+  Run it:   lean --run step6_real_programs_with_io/06e_command_line_arguments.lean 3 4 5
+-/
+
+def main (args : List String) : IO Unit := do
+  IO.println s!"got {args.length} arguments: {args}"
+  let nums := args.filterMap String.toNat?
+  IO.println s!"their sum is {nums.foldl (· + ·) 0}"
+</script>
+<script type="text/plain" data-leanfile="06f_handle_errors_with_try_and_catch.lean">/-
+  Concept: Handle errors with try and catch
+
+  `parseAge` fails with `throw` on bad input; `main` catches the
+  error and goes on.
+
+  Why:      Real programs must survive bad input instead of
+            crashing.
+  Look for: `pure n` returns a value from an action. The second
+            input prints the error message and the loop
+            continues.
+-/
+
+def parseAge (s : String) : IO Nat := do
+  match s.toNat? with
+  | some n => pure n
+  | none   => throw <| IO.userError s!"'{s}' is not a number"
+
+def main : IO Unit := do
+  for input in ["42", "forty"] do
+    try
+      let age ← parseAge input
+      IO.println s!"age = {age}"
+    catch e =>
+      IO.println s!"error: {e}"
+</script>
+<script type="text/plain" data-leanfile="07a_statements_are_types.lean">/-
+  ── Step 7 — Propositions and Proofs ──
+
+  The problem: A test can show that `double 2 = 4`. It can never
+               show that `double n = n + n` for every `n`: there
+               are infinitely many. We need a way to state facts
+               and have the computer check a proof of them.
+
+  The idea:    Propositions are types. A statement such as `2 +
+               2 = 4` is a type in `Prop`, and a proof is a
+               value of that type. Writing `theorem name :
+               statement := proof` asks Lean to check that the
+               proof really has that type. If it type-checks, it
+               is proved. This idea is called Curry–Howard.
+
+  Concept: Statements are types
+
+  Asks for the type of a few statements, true and false.
+
+  Why:      Before proving anything, see that a statement is
+            just an expression of type `Prop`.
+  Look for: `2 + 2 = 5 : Prop` is accepted: a false statement is
+            still a statement. Being a `Prop` does not mean
+            being true.
+-/
+
+#check 2 + 2 = 4
+#check 2 + 2 = 5
+#check ∀ n : Nat, n + 0 = n
+#check ∃ n : Nat, n * n = 49
+#check Prop
+</script>
+<script type="text/plain" data-leanfile="07b_your_first_theorem_rfl.lean">/-
+  Concept: Your first theorem: rfl
+
+  Proves four equalities with `rfl`: both sides compute to the
+  same value.
+
+  Why:      `rfl` is the simplest proof there is: "just compute
+            both sides".
+  Look for: No messages means every proof was accepted. `#check
+            two_plus_two` shows its type: the statement.
+-/
+
+theorem two_plus_two : 2 + 2 = 4 := rfl
+
+example : "Le" ++ "an" = "Lean" := rfl
+example : [1, 2] ++ [3] = [1, 2, 3] := rfl
+
+def double (n : Nat) : Nat := n * 2
+theorem double_21 : double 21 = 42 := rfl
+
+#check two_plus_two
+</script>
+<script type="text/plain" data-leanfile="07c_let_lean_decide.lean">/-
+  Concept: Let Lean decide
+
+  Proves comparisons, divisibility and even a statement about
+  all `x < 5` by computation.
+
+  Why:      For statements Lean can check by running code,
+            `decide` writes the proof for you.
+  Look for: The last line covers every `x` below 5 — finitely
+            many, so Lean checks them all. `by` starts a tactic
+            (step 8).
+-/
+
+example : 10 < 20 := by decide
+example : 3 ∣ 12 := by decide
+example : 17 ≠ 18 := by decide
+example : ∀ x, x < 5 → x * x < 25 := by decide
+</script>
+<script type="text/plain" data-leanfile="07d_a_false_claim_cannot_be_proved.lean">/-
+  Concept: A false claim cannot be proved
+
+  Tries to prove `2 + 2 = 5` two ways. Both fail.
+
+  Why:      This is the whole point: Lean cannot be talked into
+            accepting something false.
+  Look for: `decide` reports the statement evaluates to `false`;
+            `rfl` reports the two sides are not equal.
+
+  ⚠ This file fails on purpose: read the error Lean reports.
+-/
+
+example : 2 + 2 = 5 := by decide
+
+example : 2 + 2 = 5 := rfl
+</script>
+<script type="text/plain" data-leanfile="07e_and_or_implies_proofs_as_values.lean">/-
+  Concept: And, or, implies: proofs as values
+
+  Proves three logic facts by building the proof directly: a
+  pair, a choice, a function call.
+
+  Why:      Seeing proofs as ordinary values (pairs and
+            functions) makes logic concrete.
+  Look for: A proof of `p ∧ q` is a pair `⟨_, _⟩`; `h.1` and
+            `h.2` take it apart. `hpq hp`: apply the function `p
+            → q` to a proof of `p`.
+-/
+
+theorem and_swap (p q : Prop) (h : p ∧ q) : q ∧ p :=
+  ⟨h.2, h.1⟩
+
+theorem or_intro (p q : Prop) (hp : p) : p ∨ q :=
+  Or.inl hp
+
+theorem modus_ponens (p q : Prop) (hp : p) (hpq : p → q) : q :=
+  hpq hp
+
+#check and_swap
+</script>
+<script type="text/plain" data-leanfile="07f_prove_facts_about_your_own_code.lean">/-
+  Concept: Prove facts about your own code
+
+  States that `double` distributes over `+` for all `a` and `b`,
+  and proves it.
+
+  Why:      This is what testing cannot do: the theorem covers
+            every pair of numbers.
+  Look for: The `#eval` lines check one case; the theorem proves
+            all of them. `unfold` and `omega` are tactics — the
+            next step.
+-/
+
+def double (n : Nat) : Nat := n * 2
+
+theorem double_add (a b : Nat) : double (a + b) = double a + double b := by
+  unfold double
+  omega
+
+#eval double (3 + 4)
+#eval double 3 + double 4
+</script>
+<script type="text/plain" data-leanfile="08a_constructor_and_exact.lean">/-
+  ── Step 8 — Tactics ──
+
+  The problem: Building proof terms by hand like `⟨h.2, h.1⟩`
+               gets hard fast. For a long proof you want to work
+               like on paper: "assume this, now it is enough to
+               show that …".
+
+  The idea:    After `by` you write tactics: commands that
+               change the goal (what is left to prove) step by
+               step. Lean shows the current goal after every
+               line: the hypotheses you may use above, and the
+               target after `⊢`. A proof is done when no goals
+               are left. In this step, press Run to see the goal
+               after each tactic.
+
+  Concept: constructor and exact
+
+  Proves `p ∧ q` from `hp : p` and `hq : q`, one tactic per
+  line.
+
+  Why:      The first tactic proof: watch the goal change after
+            each line.
+  Look for: Before: one goal `⊢ p ∧ q`. After `constructor`: two
+            goals, `p` and `q`. Each `· exact` closes one.
+-/
+
+example (p q : Prop) (hp : p) (hq : q) : p ∧ q := by
+  constructor
+  · exact hp
+  · exact hq
+</script>
+<script type="text/plain" data-leanfile="08b_intro_and_apply.lean">/-
+  Concept: intro and apply
+
+  Chains two implications: from `p → q` and `q → r`, prove `p →
+  r`.
+
+  Why:      `intro` and `apply` are the tactics you will use
+            most.
+  Look for: `intro hp` moves `p` up into the hypotheses. `apply
+            hqr` turns the target `r` into `q` — working
+            backwards, like on paper.
+-/
+
+example (p q r : Prop) (hpq : p → q) (hqr : q → r) : p → r := by
+  intro hp
+  apply hqr
+  apply hpq
+  exact hp
+</script>
+<script type="text/plain" data-leanfile="08c_split_cases_with_rcases.lean">/-
+  Concept: Split cases with rcases
+
+  Proves that "or" can be swapped by looking at both cases.
+
+  Why:      With `h : p ∨ q` you do not know which side is true,
+            so you handle each.
+  Look for: After `rcases`, two goals: one with `hp : p`, one
+            with `hq : q`.
+-/
+
+example (p q : Prop) : p ∨ q → q ∨ p := by
+  intro h
+  rcases h with hp | hq
+  · exact Or.inr hp
+  · exact Or.inl hq
+</script>
+<script type="text/plain" data-leanfile="08d_rewrite_with_rw.lean">/-
+  Concept: Rewrite with rw
+
+  Uses two equations to turn `a + 1 = c + 1` into something
+  obviously true.
+
+  Why:      `rw` is "replace equals by equals", the basic move
+            of algebra.
+  Look for: After `rw [h1]` every `a` became `b`. After `rw
+            [h2]` the goal is `c + 1 = c + 1`, and `rw` closes
+            it with `rfl` by itself.
+-/
+
+example (a b c : Nat) (h1 : a = b) (h2 : b = c) : a + 1 = c + 1 := by
+  rw [h1]
+  rw [h2]
+</script>
+<script type="text/plain" data-leanfile="08e_let_simp_simplify.lean">/-
+  Concept: Let simp simplify
+
+  `simp` uses hundreds of known facts (like `xs ++ [] = xs`, `a
+  + 0 = a`) to simplify the goal.
+
+  Why:      Most small steps are boring simplifications; `simp`
+            does them for you.
+  Look for: In the second proof `simp` leaves the goal `a = b`,
+            and `exact h` finishes.
+-/
+
+example (xs : List Nat) : (xs ++ []).length = xs.length := by
+  simp
+
+example (a b : Nat) (h : a = b) : (a + 0) * 1 = b := by
+  simp
+  exact h
+</script>
+<script type="text/plain" data-leanfile="08f_arithmetic_with_omega.lean">/-
+  Concept: Arithmetic with omega
+
+  `omega` solves goals with `+`, `-`, `<`, `≤`, `%` and
+  multiplication by constants on `Nat` and `Int`.
+
+  Why:      Inequalities like these appear in almost every
+            program proof, and `omega` proves them instantly.
+  Look for: One tactic, and the goal is gone. `omega` does not
+            handle `x * y` of two variables.
+-/
+
+example (x y : Nat) (h : x < y) : x + 1 ≤ y := by
+  omega
+
+example (n : Nat) (h : n % 2 = 1) : (n + 1) % 2 = 0 := by
+  omega
+</script>
+<script type="text/plain" data-leanfile="08g_when_a_tactic_fails.lean">/-
+  Concept: When a tactic fails
+
+  Tries to prove `p ∧ q` with only `hp : p`. The second part
+  cannot be done.
+
+  Why:      Seeing what a failing proof looks like is as
+            important as seeing a good one.
+  Look for: The error on the last `exact hp`: the goal is `q`
+            but `hp` has type `p`. The goal panel shows exactly
+            what is missing.
+
+  ⚠ This file fails on purpose: read the error Lean reports.
+-/
+
+example (p q : Prop) (hp : p) : p ∧ q := by
+  constructor
+  · exact hp
+  · exact hp
+</script>
+<script type="text/plain" data-leanfile="09a_your_first_induction.lean">/-
+  ── Step 9 — Induction ──
+
+  The problem: `decide` checks finitely many cases, and `omega`
+               only knows arithmetic. To prove something about
+               every `n`, or about a recursive function like
+               `mySum`, you need a new idea.
+
+  The idea:    Induction mirrors recursion. Prove the statement
+               for `0` (base case), then prove: if it holds for
+               `k` (the induction hypothesis `ih`), it holds for
+               `k + 1`. Together they cover every number. For
+               lists: prove it for `[]`, and for `x :: xs`
+               assuming it for `xs`.
+
+  Concept: Your first induction
+
+  Proves `0 + n = n` for every `n` by induction.
+
+  Why:      Addition is defined by recursion on the second
+            number, so `0 + n` does not just compute; it needs
+            induction.
+  Look for: In the `succ` case the panel shows `ih : 0 + k = k`
+            and the target `0 + (k + 1) = k + 1`. `Nat.add_succ`
+            moves the `+ 1` out, then `ih` finishes.
+-/
+
+theorem zero_add' (n : Nat) : 0 + n = n := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    rw [Nat.add_succ, ih]
+</script>
+<script type="text/plain" data-leanfile="09b_prove_a_recursive_function_correct.lean">/-
+  Concept: Prove a recursive function correct
+
+  Proves Gauss's formula: `1 + 2 + … + n` times 2 equals
+  `n(n+1)`, for every `n`.
+
+  Why:      A real property of a recursive function, proved once
+            for all inputs.
+  Look for: After `simp only [sumTo]` the definition is unfolded
+            one step. `grind` combines `ih` with algebra to
+            finish.
+-/
+
+def sumTo : Nat → Nat
+  | 0     => 0
+  | n + 1 => (n + 1) + sumTo n
+
+theorem sumTo_formula (n : Nat) : 2 * sumTo n = n * (n + 1) := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    simp only [sumTo]
+    grind
+
+#eval (sumTo 100, 100 * 101 / 2)
+</script>
+<script type="text/plain" data-leanfile="09c_induction_on_lists.lean">/-
+  Concept: Induction on lists
+
+  Proves that our `myLength` from step 4 always agrees with the
+  library's `List.length`.
+
+  Why:      Induction on lists has the same two cases as
+            recursion on lists: `[]` and `x :: rest`.
+  Look for: In the `cons` case, `ih : myLength rest =
+            rest.length`. `simp [myLength, ih]` unfolds and uses
+            it; `omega` swaps `1 + n` into `n + 1`.
+-/
+
+def myLength {α : Type} : List α → Nat
+  | []      => 0
+  | _ :: xs => 1 + myLength xs
+
+theorem myLength_eq {α : Type} (xs : List α) : myLength xs = xs.length := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih =>
+    simp [myLength, ih]
+    omega
+</script>
+<script type="text/plain" data-leanfile="09d_length_of_two_joined_lists.lean">/-
+  Concept: Length of two joined lists
+
+  Proves that joining two lists adds their lengths.
+
+  Why:      Induction on the first list, because `++` is defined
+            by recursion on it.
+  Look for: Choosing which variable to do induction on matters:
+            here `xs`, the one `++` takes apart.
+-/
+
+theorem length_append' {α : Type} (xs ys : List α) :
+    (xs ++ ys).length = xs.length + ys.length := by
+  induction xs with
+  | nil => simp
+  | cons x rest ih =>
+    simp [ih]
+    omega
+</script>
+<script type="text/plain" data-leanfile="09e_use_a_lemma_in_the_step.lean">/-
+  Concept: Use a lemma in the step
+
+  Proves that factorial is always positive, using the library
+  fact `Nat.mul_pos`.
+
+  Why:      `omega` cannot multiply two unknowns, so we use a
+            lemma: a product of positives is positive.
+  Look for: `Nat.mul_pos : 0 < m → 0 < n → 0 < m * n`. We give
+            it the two proofs it needs; one of them is `ih`.
+-/
+
+def fact : Nat → Nat
+  | 0     => 1
+  | n + 1 => (n + 1) * fact n
+
+theorem fact_pos (n : Nat) : 0 < fact n := by
+  induction n with
+  | zero => decide
+  | succ k ih =>
+    simp only [fact]
+    exact Nat.mul_pos (Nat.succ_pos k) ih
+</script>
+<script type="text/plain" data-leanfile="10a_a_number_with_a_guarantee.lean">/-
+  ── Step 10 — Verified Programs ──
+
+  The problem: Tests and comments say "this index is in range"
+               or "the result is sorted", but nothing enforces
+               it. In Lean, programs and proofs live in the same
+               language, so the promise can be part of the
+               program.
+
+  The idea:    Put the facts in the types. A subtype `{ n : Nat
+               // n > 0 }` holds a number and a proof that it is
+               positive. An array access `a[i]` needs a proof
+               that `i < a.size`. A dependent type like `Vec α
+               n` has its length in the type. And a
+               specification is a theorem about your function.
+
+  Concept: A number with a guarantee
+
+  `Pos` is a number together with a proof it is positive. `5`
+  works; `0` is rejected.
+
+  Why:      `safeDivide` can never divide by zero: its type does
+            not allow a zero divisor.
+  Look for: The error is on the last line only: `decide` cannot
+            prove `0 > 0`. A bad value cannot even be created.
+
+  ⚠ This file fails on purpose: read the error Lean reports.
+-/
+
+def Pos := { n : Nat // n > 0 }
+
+def five : Pos := ⟨5, by decide⟩
+#eval five.val
+
+def safeDivide (a : Nat) (b : Pos) : Nat := a / b.val
+#eval safeDivide 20 five
+
+def zero : Pos := ⟨0, by decide⟩
+</script>
+<script type="text/plain" data-leanfile="10b_array_access_with_a_proof.lean">/-
+  Concept: Array access with a proof
+
+  Three ways to read an array: with a proof, with `?` (gives an
+  `Option`), with `!` (may panic).
+
+  Why:      `getChecked` takes the proof `h` as an argument, so
+            inside it the access is always safe.
+  Look for: `a[7]?` is `none`; `a[7]!` returns the default `0`
+            and Lean reports a panic. `a[1]` works because Lean
+            proves `1 < 3` itself.
+-/
+
+def a : Array Nat := #[10, 20, 30]
+
+#eval a[1]
+#eval a[7]?
+#eval a[7]!
+
+def getChecked (xs : Array Nat) (i : Nat) (h : i < xs.size) : Nat := xs[i]
+
+#eval getChecked a 2 (by decide)
+</script>
+<script type="text/plain" data-leanfile="10c_the_length_inside_the_type.lean">/-
+  Concept: The length inside the type
+
+  `Vec α n` is a list whose length `n` is part of its type.
+
+  Why:      `Vec.head` only accepts vectors of length `n + 1`,
+            so "head of an empty list" cannot happen.
+  Look for: `Vec.head` has no `nil` case and Lean agrees: that
+            case is impossible. `#check v` shows `Vec String 2`.
+-/
+
+inductive Vec (α : Type) : Nat → Type where
+  | nil  : Vec α 0
+  | cons : α → Vec α n → Vec α (n + 1)
+
+def Vec.head : Vec α (n + 1) → α
+  | .cons x _ => x
+
+def Vec.toList : Vec α n → List α
+  | .nil => []
+  | .cons x xs => x :: xs.toList
+
+def v : Vec String 2 := .cons "a" (.cons "b" .nil)
+#eval v.head
+#eval v.toList
+#check v
+</script>
+<script type="text/plain" data-leanfile="10d_write_a_specification_and_prove_it.lean">/-
+  Concept: Write a specification and prove it
+
+  Two theorems that together say what `maxOf` means: it is at
+  least `a`, and it is one of its inputs.
+
+  Why:      A specification is a precise description of correct
+            behaviour, checked forever.
+  Look for: `split` turns the `if` into two cases (`a ≥ b` and
+            not). `<;>` runs the next tactic on every resulting
+            goal.
+-/
+
+def maxOf (a b : Nat) : Nat := if a ≥ b then a else b
+
+theorem maxOf_ge_left (a b : Nat) : a ≤ maxOf a b := by
+  unfold maxOf
+  split
+  · omega
+  · omega
+
+theorem maxOf_is_one (a b : Nat) : maxOf a b = a ∨ maxOf a b = b := by
+  unfold maxOf
+  split <;> simp
+</script>
+<script type="text/plain" data-leanfile="10e_a_sorting_function_that_keeps_its_elemen.lean">/-
+  Concept: A sorting function that keeps its elements
+
+  Insertion sort, and a proof that it never loses or adds
+  elements (the length stays the same).
+
+  Why:      This is the whole lab in one card: a recursive
+            program, induction, `split`, a lemma, and `#eval`.
+  Look for: `isort_length` uses `ins_length` as a lemma. The
+            `#eval` shows it sorts; the theorems show a property
+            for every list.
+-/
+
+def ins (x : Nat) : List Nat → List Nat
+  | []      => [x]
+  | y :: ys => if x ≤ y then x :: y :: ys else y :: ins x ys
+
+def isort : List Nat → List Nat
+  | []      => []
+  | x :: xs => ins x (isort xs)
+
+theorem ins_length (x : Nat) (xs : List Nat) :
+    (ins x xs).length = xs.length + 1 := by
+  induction xs with
+  | nil => rfl
+  | cons y ys ih =>
+    simp only [ins]
+    split <;> simp [ih]
+
+theorem isort_length (xs : List Nat) : (isort xs).length = xs.length := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih =>
+    simp [isort, ins_length, ih]
+
+#eval isort [5, 2, 9, 1, 5, 6]
+</script>
+<script type="text/plain" data-leanfile="10f_nothing_was_skipped_check_the_axioms.lean">/-
+  Concept: Nothing was skipped: check the axioms
+
+  Compares a real proof with one that uses `sorry` (a
+  placeholder for "prove later").
+
+  Why:      `sorry` lets you sketch a proof, but it proves
+            anything, even false things. `#print axioms` reveals
+            it.
+  Look for: Lean warns "declaration uses `sorry`", and `cheat`
+            depends on `sorryAx`. `honest` only uses `propext`,
+            one of Lean's standard axioms.
+-/
+
+theorem honest (n : Nat) : n + 0 = n := by simp
+
+theorem cheat (n : Nat) : n * 0 = 1 := by sorry
+
+#print axioms honest
+#print axioms cheat
+</script>
+<script type="text/plain" data-leanfile="11a_a_paper_style_proof_checked_line_by_line.lean">/-
+  ── Step 11 — Proof Assistant: How Lean Checks Proofs ──
+
+  The problem: A proof on paper is only as good as the person
+               checking it. Steps get skipped ("clearly …"), and
+               famous published proofs have turned out to be
+               wrong years later. If a computer checks the
+               proof, why should we trust the computer?
+
+  The idea:    A proof assistant does two jobs. You write the
+               proof with its help (tactics, goals, automation),
+               and it checks every step. The tactics you write
+               are turned into a proof term, and a small,
+               separate program called the kernel checks that
+               term. Only the kernel has to be trusted, together
+               with a short list of axioms that `#print axioms`
+               shows for every theorem.
+
+  Concept: A paper-style proof, checked line by line
+
+  Proves (a + b)² = a² + 2ab + b² as a `calc` chain: each line
+  is one step with its own justification, like on paper.
+
+  Why:      This is how a proof assistant checks a human proof:
+            no step may be "clear", each one must be justified.
+  Look for: No messages for the proof: every step was accepted.
+            Each `_ = …` line states its own goal and names the
+            rule it uses (`Nat.add_mul`, `Nat.mul_add` …). Try
+            deleting one rule from a `rw`: Lean points at
+            exactly that step.
+-/
+
+theorem square_of_sum (a b : Nat) :
+    (a + b) * (a + b) = a * a + 2 * a * b + b * b := by
+  calc (a + b) * (a + b)
+      = a * (a + b) + b * (a + b) := by rw [Nat.add_mul]
+    _ = a * a + a * b + (b * a + b * b) := by rw [Nat.mul_add, Nat.mul_add]
+    _ = a * a + 2 * a * b + b * b := by
+        rw [Nat.mul_comm b a, Nat.mul_assoc, Nat.two_mul]
+        omega
+
+#eval (3 + 4) * (3 + 4) == 3 * 3 + 2 * 3 * 4 + 4 * 4
+</script>
+<script type="text/plain" data-leanfile="11b_what_a_tactic_proof_really_is.lean">/-
+  Concept: What a tactic proof really is
+
+  Proves two theorems with tactics, then prints the proof terms
+  the tactics built.
+
+  Why:      Tactics are only a way to build a proof. What the
+            kernel checks is the term underneath.
+  Look for: `and_swap` became `fun p q h => ⟨h.right, h.left⟩`,
+            the same function we wrote by hand in step 7.
+            `decide` built a term based on `Eq.refl true`.
+-/
+
+theorem and_swap (p q : Prop) : p ∧ q → q ∧ p := by
+  intro h
+  exact ⟨h.2, h.1⟩
+
+#print and_swap
+
+theorem two_plus_two : 2 + 2 = 4 := by decide
+
+#print two_plus_two
+</script>
+<script type="text/plain" data-leanfile="11c_check_a_proof_someone_else_wrote.lean">/-
+  Concept: Check a proof someone else wrote
+
+  Uses two library theorems as proofs, and then tries to use the
+  theorem about `+` to prove a fact about `*`.
+
+  Why:      You never have to read a library proof to trust it:
+            its statement (its type) is checked every time you
+            use it.
+  Look for: The first two examples are accepted. The last one
+            fails: `Nat.add_comm a b` proves `a + b = b + a`,
+            not `a  b = b  a`. The right one is `Nat.mul_comm`.
+
+  ⚠ This file fails on purpose: read the error Lean reports.
+-/
+
+#check Nat.add_comm
+#check @Nat.le_trans
+
+example (a b : Nat) : a + b = b + a := Nat.add_comm a b
+example (x y z : Nat) (h1 : x ≤ y) (h2 : y ≤ z) : x ≤ z := Nat.le_trans h1 h2
+
+example (a b : Nat) : a * b = b * a := Nat.add_comm a b
+</script>
+<script type="text/plain" data-leanfile="11d_lean_finds_the_bug_in_an_obvious_claim.lean">/-
+  Concept: Lean finds the bug in an "obvious" claim
+
+  Claims that `n - 1 + 1 = n`, which looks obvious. Lean
+  refuses; the fixed version adds `0 < n`.
+
+  Why:      For `n = 0`, `0 - 1` is `0` in `Nat`, so the result
+            is `1`, not `0`. A human reader easily misses this;
+            the checker cannot.
+  Look for: `decide` reports the statement is false. The `#eval`
+            shows the counterexample: `0 - 1 + 1` is `1`. With
+            the hypothesis `0 < n` the proof goes through.
+
+  ⚠ This file fails on purpose: read the error Lean reports.
+-/
+
+theorem pred_then_succ : ∀ n, n < 10 → n - 1 + 1 = n := by
+  decide
+
+theorem pred_then_succ_fixed (n : Nat) (h : 0 < n) : n - 1 + 1 = n := by
+  omega
+
+#eval (0 - 1 + 1, 5 - 1 + 1)
+</script>
+<script type="text/plain" data-leanfile="11e_what_do_you_have_to_trust.lean">/-
+  Concept: What do you have to trust?
+
+  Proves things four ways and asks Lean what each proof depends
+  on.
+
+  Why:      `#print axioms` is how you audit a proof: it lists
+            everything that was accepted without being checked
+            by the kernel.
+  Look for: `by_decide`: no axioms at all. `by_classical`:
+            Lean's three standard axioms. `by_native`: an extra
+            axiom for trusting compiled code. `by_sorry`:
+            `sorryAx`, and even `1 = 2` was "proved".
+-/
+
+theorem by_decide : 2 ^ 20 = 1048576 := by decide
+theorem by_native : 2 ^ 20 = 1048576 := by native_decide
+theorem by_classical (p : Prop) : p ∨ ¬p := Classical.em p
+theorem by_sorry : 1 = 2 := by sorry
+
+#print axioms by_decide
+#print axioms by_native
+#print axioms by_classical
+#print axioms by_sorry
+</script>
+<script type="text/plain" data-leanfile="11f_make_unfinished_proofs_fail_the_build.lean">/-
+  Concept: Make unfinished proofs fail the build
+
+  Turns warnings into errors, so a `sorry` stops the file from
+  compiling.
+
+  Why:      By default `sorry` is only a warning and the file
+            still builds. In a real project (and in CI) you want
+            an unfinished proof to fail.
+  Look for: `done_right` is fine; `not_done` now gives an error
+            "declaration uses `sorry`" instead of a warning.
+            `./build.sh` would report this file as failed.
+
+  ⚠ This file fails on purpose: read the error Lean reports.
+-/
+
+set_option warningAsError true
+
+theorem done_right (n : Nat) : n + 0 = n := by simp
+
+theorem not_done (n : Nat) : n * 1 = n := by
+  sorry
+</script>
+
+<!-- =====================================================================
+     What Lean reported for each file (lean --json / lean --run),
+     captured when the lab was built.
+     ===================================================================== -->
+
+<script type="application/json" data-outfile="01a_run_your_first_expression">{"text": "line 31  ⟹ 14\nline 32  ⟹ \"Hello, Lean!\"\nline 33  ⟹ 3\nline 34  ⟹ 1", "msgs": [{"sev": "information", "line": 31, "col": 0, "endLine": 31, "kind": "[anonymous]", "text": "14"}, {"sev": "information", "line": 32, "col": 0, "endLine": 32, "kind": "[anonymous]", "text": "\"Hello, Lean!\""}, {"sev": "information", "line": 33, "col": 0, "endLine": 33, "kind": "[anonymous]", "text": "3"}, {"sev": "information", "line": 34, "col": 0, "endLine": 34, "kind": "[anonymous]", "text": "1"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="01b_ask_for_a_type_with_check">{"text": "line 15  ⟹ 42 : Nat\nline 16  ⟹ \"hi\" : String\nline 17  ⟹ Bool.true : Bool\nline 18  ⟹ 2 + 2 = 4 : Prop\nline 19  ⟹ Nat.add : Nat → Nat → Nat", "msgs": [{"sev": "information", "line": 15, "col": 0, "endLine": 15, "kind": "[anonymous]", "text": "42 : Nat"}, {"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "\"hi\" : String"}, {"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "Bool.true : Bool"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "2 + 2 = 4 : Prop"}, {"sev": "information", "line": 19, "col": 0, "endLine": 19, "kind": "[anonymous]", "text": "Nat.add : Nat → Nat → Nat"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="01c_name_a_value_and_a_function_with_def">{"text": "line 18  ⟹ \"Hello\"\nline 19  ⟹ 42\nline 20  ⟹ double (n : Nat) : Nat", "msgs": [{"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "\"Hello\""}, {"sev": "information", "line": 19, "col": 0, "endLine": 19, "kind": "[anonymous]", "text": "42"}, {"sev": "information", "line": 20, "col": 0, "endLine": 20, "kind": "[anonymous]", "text": "double (n : Nat) : Nat"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="01d_let_lean_work_out_the_type">{"text": "line 15  ⟹ answer : Nat\nline 18  ⟹ \"LEAN!\"\nline 19  ⟹ shout (s : String) : String", "msgs": [{"sev": "information", "line": 15, "col": 0, "endLine": 15, "kind": "[anonymous]", "text": "answer : Nat"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "\"LEAN!\""}, {"sev": "information", "line": 19, "col": 0, "endLine": 19, "kind": "[anonymous]", "text": "shout (s : String) : String"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="01e_local_names_and_string_interpolation">{"text": "line 17  ⟹ \"Ada is 36, next year 37\"", "msgs": [{"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "\"Ada is 36, next year 37\""}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="01f_read_an_error_message">{"text": "line 17  ✖ error: Application type mismatch: The argument\n                    \"four\"\n                  has type\n                    String\n                  but is expected to have type\n                    Nat\n                  in the application\n                    double \"four\"", "msgs": [{"sev": "error", "line": 17, "col": 13, "endLine": 17, "kind": "[anonymous]", "text": "Application type mismatch: The argument\n  \"four\"\nhas type\n  String\nbut is expected to have type\n  Nat\nin the application\n  double \"four\""}], "goals": [], "run": null, "kind": "error"}</script>
+<script type="application/json" data-outfile="02a_the_basic_types">{"text": "line 27  ⟹ 0\nline 28  ⟹ -2\nline 29  ⟹ 3.500000\nline 30  ⟹ 'L'\nline 31  ⟹ 4\nline 32  ⟹ true", "msgs": [{"sev": "information", "line": 27, "col": 0, "endLine": 27, "kind": "[anonymous]", "text": "0"}, {"sev": "information", "line": 28, "col": 0, "endLine": 28, "kind": "[anonymous]", "text": "-2"}, {"sev": "information", "line": 29, "col": 0, "endLine": 29, "kind": "[anonymous]", "text": "3.500000"}, {"sev": "information", "line": 30, "col": 0, "endLine": 30, "kind": "[anonymous]", "text": "'L'"}, {"sev": "information", "line": 31, "col": 0, "endLine": 31, "kind": "[anonymous]", "text": "4"}, {"sev": "information", "line": 32, "col": 0, "endLine": 32, "kind": "[anonymous]", "text": "true"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="02b_functions_with_several_arguments">{"text": "line 16  ⟹ add (a b : Nat) : Nat\nline 17  ⟹ add 1 : Nat → Nat\nline 18  ⟹ 3\nline 21  ⟹ 42", "msgs": [{"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "add (a b : Nat) : Nat"}, {"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "add 1 : Nat → Nat"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "3"}, {"sev": "information", "line": 21, "col": 0, "endLine": 21, "kind": "[anonymous]", "text": "42"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="02c_functions_without_a_name">{"text": "line 13  ⟹ 49\nline 14  ⟹ [10, 20, 30]\nline 15  ⟹ [2, 3, 4]\nline 18  ⟹ 81", "msgs": [{"sev": "information", "line": 13, "col": 0, "endLine": 13, "kind": "[anonymous]", "text": "49"}, {"sev": "information", "line": 14, "col": 0, "endLine": 14, "kind": "[anonymous]", "text": "[10, 20, 30]"}, {"sev": "information", "line": 15, "col": 0, "endLine": 15, "kind": "[anonymous]", "text": "[2, 3, 4]"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "81"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="02d_functions_that_take_functions">{"text": "line 14  ⟹ 18\nline 15  ⟹ 20\nline 16  ⟹ twice (f : Nat → Nat) (x : Nat) : Nat", "msgs": [{"sev": "information", "line": 14, "col": 0, "endLine": 14, "kind": "[anonymous]", "text": "18"}, {"sev": "information", "line": 15, "col": 0, "endLine": 15, "kind": "[anonymous]", "text": "20"}, {"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "twice (f : Nat → Nat) (x : Nat) : Nat"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="02e_one_function_for_every_type">{"text": "line 16  ⟹ 5\nline 17  ⟹ \"same\"\nline 20  ⟹ (1, \"one\")\nline 21  ⟹ @identity : {α : Type} → α → α", "msgs": [{"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "5"}, {"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "\"same\""}, {"sev": "information", "line": 20, "col": 0, "endLine": 20, "kind": "[anonymous]", "text": "(1, \"one\")"}, {"sev": "information", "line": 21, "col": 0, "endLine": 21, "kind": "[anonymous]", "text": "@identity : {α : Type} → α → α"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="02f_decide_with_if_then_else">{"text": "line 17  ⟹ \"negative\"\nline 18  ⟹ \"zero\"\nline 19  ⟹ \"positive\"", "msgs": [{"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "\"negative\""}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "\"zero\""}, {"sev": "information", "line": 19, "col": 0, "endLine": 19, "kind": "[anonymous]", "text": "\"positive\""}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="03a_group_fields_with_a_structure">{"text": "line 37  ⟹ { x := 3.000000, y := 4.000000 }\nline 38  ⟹ 3.000000\nline 39  ⟹ { x := 3.000000, y := 10.000000 }", "msgs": [{"sev": "information", "line": 37, "col": 0, "endLine": 37, "kind": "[anonymous]", "text": "{ x := 3.000000, y := 4.000000 }"}, {"sev": "information", "line": 38, "col": 0, "endLine": 38, "kind": "[anonymous]", "text": "3.000000"}, {"sev": "information", "line": 39, "col": 0, "endLine": 39, "kind": "[anonymous]", "text": "{ x := 3.000000, y := 10.000000 }"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="03b_functions_on_a_structure_dot_notation">{"text": "line 22  ⟹ { x := 6.000000, y := 8.000000 }\nline 23  ⟹ 5.000000", "msgs": [{"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "{ x := 6.000000, y := 8.000000 }"}, {"sev": "information", "line": 23, "col": 0, "endLine": 23, "kind": "[anonymous]", "text": "5.000000"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="03c_list_every_case_an_enumeration">{"text": "line 22  ⟹ false\nline 23  ⟹ true", "msgs": [{"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "false"}, {"sev": "information", "line": 23, "col": 0, "endLine": 23, "kind": "[anonymous]", "text": "true"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="03d_cases_that_carry_data">{"text": "line 22  ⟹ 3.141590\nline 23  ⟹ 12.000000", "msgs": [{"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "3.141590"}, {"sev": "information", "line": 23, "col": 0, "endLine": 23, "kind": "[anonymous]", "text": "12.000000"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="03e_maybe_a_value_option">{"text": "line 16  ⟹ some 5\nline 17  ⟹ none\nline 24  ⟹ \"cannot divide by zero\"", "msgs": [{"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "some 5"}, {"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "none"}, {"sev": "information", "line": 24, "col": 0, "endLine": 24, "kind": "[anonymous]", "text": "\"cannot divide by zero\""}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="03f_forget_a_case_and_lean_tells_you">{"text": "line 21  ✖ error: Missing cases:\n                  (triangle _ _)", "msgs": [{"sev": "error", "line": 21, "col": 2, "endLine": 22, "kind": "[anonymous]", "text": "Missing cases:\n(triangle _ _)"}], "goals": [], "run": null, "kind": "error"}</script>
+<script type="application/json" data-outfile="04a_a_recursive_function_on_numbers">{"text": "line 30  ⟹ 120\nline 31  ⟹ 2432902008176640000\nline 32  ⟹ [1, 1, 2, 6, 24, 120, 720, 5040]", "msgs": [{"sev": "information", "line": 30, "col": 0, "endLine": 30, "kind": "[anonymous]", "text": "120"}, {"sev": "information", "line": 31, "col": 0, "endLine": 31, "kind": "[anonymous]", "text": "2432902008176640000"}, {"sev": "information", "line": 32, "col": 0, "endLine": 32, "kind": "[anonymous]", "text": "[1, 1, 2, 6, 24, 120, 720, 5040]"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="04b_lists_build_and_take_apart">{"text": "line 15  ⟹ 5\nline 16  ⟹ [9, 3, 1, 4, 1, 5]\nline 17  ⟹ [3, 1, 4, 1, 5, 9, 2]\nline 18  ⟹ [5, 1, 4, 1, 3]\nline 19  ⟹ some 3\nline 20  ⟹ none", "msgs": [{"sev": "information", "line": 15, "col": 0, "endLine": 15, "kind": "[anonymous]", "text": "5"}, {"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "[9, 3, 1, 4, 1, 5]"}, {"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "[3, 1, 4, 1, 5, 9, 2]"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "[5, 1, 4, 1, 3]"}, {"sev": "information", "line": 19, "col": 0, "endLine": 19, "kind": "[anonymous]", "text": "some 3"}, {"sev": "information", "line": 20, "col": 0, "endLine": 20, "kind": "[anonymous]", "text": "none"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="04c_recursion_on_lists">{"text": "line 20  ⟹ 10\nline 21  ⟹ 3", "msgs": [{"sev": "information", "line": 20, "col": 0, "endLine": 20, "kind": "[anonymous]", "text": "10"}, {"sev": "information", "line": 21, "col": 0, "endLine": 21, "kind": "[anonymous]", "text": "3"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="04d_map_filter_and_fold">{"text": "line 15  ⟹ [0, 2, 4, 6, 8, 10]\nline 16  ⟹ [0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100]\nline 17  ⟹ 55\nline 18  ⟹ 220", "msgs": [{"sev": "information", "line": 15, "col": 0, "endLine": 15, "kind": "[anonymous]", "text": "[0, 2, 4, 6, 8, 10]"}, {"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "[0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100]"}, {"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "55"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "220"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="04e_lean_checks_that_functions_end">{"text": "line 16  ✖ error: fail to show termination for\n                    loop\n                  with errors\n                  failed to infer structural recursion:\n                  Cannot use parameter n:\n                    failed to eliminate recursive application\n                      loop (n + 1)\n                  \n                  \n                  failed to prove termination, possible solutions:\n                    - Use `have`-expressions to prove the remaining goals\n                    - Use `termination_by` to specify a different well-founded relation\n                    - Use `decreasing_by` to specify your own tactic for discharging this kind of goal\n                  n : Nat\n                  ⊢ n + 1 < n\nline 21  ⟹ [5, 4, 3, 2, 1, 0]", "msgs": [{"sev": "error", "line": 16, "col": 4, "endLine": 16, "kind": "[anonymous]", "text": "fail to show termination for\n  loop\nwith errors\nfailed to infer structural recursion:\nCannot use parameter n:\n  failed to eliminate recursive application\n    loop (n + 1)\n\n\nfailed to prove termination, possible solutions:\n  - Use `have`-expressions to prove the remaining goals\n  - Use `termination_by` to specify a different well-founded relation\n  - Use `decreasing_by` to specify your own tactic for discharging this kind of goal\nn : Nat\n⊢ n + 1 < n"}, {"sev": "information", "line": 21, "col": 0, "endLine": 21, "kind": "[anonymous]", "text": "[5, 4, 3, 2, 1, 0]"}], "goals": [], "run": null, "kind": "error"}</script>
+<script type="application/json" data-outfile="04f_fast_recursion_with_a_helper">{"text": "line 25  ⟹ 75025\nline 26  ⟹ 75025\nline 27  ⟹ 2880067194370816120", "msgs": [{"sev": "information", "line": 25, "col": 0, "endLine": 25, "kind": "[anonymous]", "text": "75025"}, {"sev": "information", "line": 26, "col": 0, "endLine": 26, "kind": "[anonymous]", "text": "75025"}, {"sev": "information", "line": 27, "col": 0, "endLine": 27, "kind": "[anonymous]", "text": "2880067194370816120"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="05a_type_classes_you_already_used">{"text": "line 27  ⟹ \"42\"\nline 28  ⟹ \"[1, 2, 3]\"\nline 29  ⟹ 5\nline 30  ⟹ 5.500000\nline 31  ⟹ @toString : {α : Type u_1} → [self : ToString α] → α → String\nline 32  ⟹ @HAdd.hAdd : {α : Type u_1} → {β : Type u_2} → {γ : outParam (Type u_3)} → [self : HAdd α β γ] → α → β → γ", "msgs": [{"sev": "information", "line": 27, "col": 0, "endLine": 27, "kind": "[anonymous]", "text": "\"42\""}, {"sev": "information", "line": 28, "col": 0, "endLine": 28, "kind": "[anonymous]", "text": "\"[1, 2, 3]\""}, {"sev": "information", "line": 29, "col": 0, "endLine": 29, "kind": "[anonymous]", "text": "5"}, {"sev": "information", "line": 30, "col": 0, "endLine": 30, "kind": "[anonymous]", "text": "5.500000"}, {"sev": "information", "line": 31, "col": 0, "endLine": 31, "kind": "[anonymous]", "text": "@toString : {α : Type u_1} → [self : ToString α] → α → String"}, {"sev": "information", "line": 32, "col": 0, "endLine": 32, "kind": "[anonymous]", "text": "@HAdd.hAdd : {α : Type u_1} → {β : Type u_2} → {γ : outParam (Type u_3)} → [self : HAdd α β γ] → α → β → γ"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="05b_teach_lean_to_print_your_type">{"text": "line 21  ⟹ \"(3, -1)\"\nline 22  ⟹ \"the point is (3, -1)\"", "msgs": [{"sev": "information", "line": 21, "col": 0, "endLine": 21, "kind": "[anonymous]", "text": "\"(3, -1)\""}, {"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "\"the point is (3, -1)\""}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="05c_give_your_type_a">{"text": "line 22  ⟹ { x := 11, y := 22 }\nline 23  ⟹ { x := 21, y := 42 }", "msgs": [{"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "{ x := 11, y := 22 }"}, {"sev": "information", "line": 23, "col": 0, "endLine": 23, "kind": "[anonymous]", "text": "{ x := 21, y := 42 }"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="05d_free_instances_with_deriving">{"text": "line 17  ⟹ Color.red\nline 18  ⟹ false\nline 19  ⟹ true", "msgs": [{"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "Color.red"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "false"}, {"sev": "information", "line": 19, "col": 0, "endLine": 19, "kind": "[anonymous]", "text": "true"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="05e_one_function_every_type_with">{"text": "line 14  ⟹ 6\nline 15  ⟹ 3.750000\nline 16  ⟹ -3", "msgs": [{"sev": "information", "line": 14, "col": 0, "endLine": 14, "kind": "[anonymous]", "text": "6"}, {"sev": "information", "line": 15, "col": 0, "endLine": 15, "kind": "[anonymous]", "text": "3.750000"}, {"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "-3"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="05f_write_your_own_class">{"text": "line 25  ⟹ \"area = 9.000000\"\nline 26  ⟹ \"area = 3.141590\"", "msgs": [{"sev": "information", "line": 25, "col": 0, "endLine": 25, "kind": "[anonymous]", "text": "\"area = 9.000000\""}, {"sev": "information", "line": 26, "col": 0, "endLine": 26, "kind": "[anonymous]", "text": "\"area = 3.141590\""}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="06a_hello_world_as_a_real_program">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="06b_several_steps_with_do">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="06c_loops_and_mutable_variables">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="06d_read_input_from_the_user">{"text": "$ echo \"Ada\" | lean --run step6_real_programs_with_io/06d_read_input_from_the_user.lean\nWhat is your name? Nice to meet you, Ada! Your name has 3 letters.", "msgs": [], "goals": [], "run": {"stdout": "What is your name? Nice to meet you, Ada! Your name has 3 letters.\n", "stderr": "", "code": 0, "args": [], "stdin": "Ada\n"}, "kind": "run"}</script>
+<script type="application/json" data-outfile="06e_command_line_arguments">{"text": "$ lean --run step6_real_programs_with_io/06e_command_line_arguments.lean 3 4 5\ngot 3 arguments: [3, 4, 5]\ntheir sum is 12", "msgs": [], "goals": [], "run": {"stdout": "got 3 arguments: [3, 4, 5]\ntheir sum is 12\n", "stderr": "", "code": 0, "args": ["3", "4", "5"], "stdin": ""}, "kind": "run"}</script>
+<script type="application/json" data-outfile="06f_handle_errors_with_try_and_catch">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="07a_statements_are_types">{"text": "line 27  ⟹ 2 + 2 = 4 : Prop\nline 28  ⟹ 2 + 2 = 5 : Prop\nline 29  ⟹ ∀ (n : Nat), n + 0 = n : Prop\nline 30  ⟹ ∃ n, n * n = 49 : Prop\nline 31  ⟹ Prop : Type", "msgs": [{"sev": "information", "line": 27, "col": 0, "endLine": 27, "kind": "[anonymous]", "text": "2 + 2 = 4 : Prop"}, {"sev": "information", "line": 28, "col": 0, "endLine": 28, "kind": "[anonymous]", "text": "2 + 2 = 5 : Prop"}, {"sev": "information", "line": 29, "col": 0, "endLine": 29, "kind": "[anonymous]", "text": "∀ (n : Nat), n + 0 = n : Prop"}, {"sev": "information", "line": 30, "col": 0, "endLine": 30, "kind": "[anonymous]", "text": "∃ n, n * n = 49 : Prop"}, {"sev": "information", "line": 31, "col": 0, "endLine": 31, "kind": "[anonymous]", "text": "Prop : Type"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="07b_your_first_theorem_rfl">{"text": "line 21  ⟹ two_plus_two : 2 + 2 = 4", "msgs": [{"sev": "information", "line": 21, "col": 0, "endLine": 21, "kind": "[anonymous]", "text": "two_plus_two : 2 + 2 = 4"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="07c_let_lean_decide">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="07d_a_false_claim_cannot_be_proved">{"text": "line 14  ✖ error: Tactic `decide` proved that the proposition\n                    2 + 2 = 5\n                  is false\nline 16  ✖ error: Type mismatch\n                    rfl\n                  has type\n                    ?m.16 = ?m.16\n                  but is expected to have type\n                    2 + 2 = 5", "msgs": [{"sev": "error", "line": 14, "col": 26, "endLine": 14, "kind": "[anonymous]", "text": "Tactic `decide` proved that the proposition\n  2 + 2 = 5\nis false"}, {"sev": "error", "line": 16, "col": 23, "endLine": 16, "kind": "[anonymous]", "text": "Type mismatch\n  rfl\nhas type\n  ?m.16 = ?m.16\nbut is expected to have type\n  2 + 2 = 5"}], "goals": [], "run": null, "kind": "error"}</script>
+<script type="application/json" data-outfile="07e_and_or_implies_proofs_as_values">{"text": "line 23  ⟹ and_swap (p q : Prop) (h : p ∧ q) : q ∧ p", "msgs": [{"sev": "information", "line": 23, "col": 0, "endLine": 23, "kind": "[anonymous]", "text": "and_swap (p q : Prop) (h : p ∧ q) : q ∧ p"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="07f_prove_facts_about_your_own_code">{"text": "line 20  ⟹ 14\nline 21  ⟹ 14", "msgs": [{"sev": "information", "line": 20, "col": 0, "endLine": 20, "kind": "[anonymous]", "text": "14"}, {"sev": "information", "line": 21, "col": 0, "endLine": 21, "kind": "[anonymous]", "text": "14"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="08a_constructor_and_exact">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 28, "text": "p q : Prop\nhp : p\nhq : q\n⊢ p ∧ q"}, {"when": "after", "line": 29, "text": "case left\np q : Prop\nhp : p\nhq : q\n⊢ p\n\ncase right\np q : Prop\nhp : p\nhq : q\n⊢ q"}, {"when": "after", "line": 30, "text": ""}, {"when": "after", "line": 31, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="08b_intro_and_apply">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 14, "text": "p q r : Prop\nhpq : p → q\nhqr : q → r\n⊢ p → r"}, {"when": "after", "line": 15, "text": "p q r : Prop\nhpq : p → q\nhqr : q → r\nhp : p\n⊢ r"}, {"when": "after", "line": 16, "text": "p q r : Prop\nhpq : p → q\nhqr : q → r\nhp : p\n⊢ q"}, {"when": "after", "line": 17, "text": "p q r : Prop\nhpq : p → q\nhqr : q → r\nhp : p\n⊢ p"}, {"when": "after", "line": 18, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="08c_split_cases_with_rcases">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 12, "text": "p q : Prop\n⊢ p ∨ q → q ∨ p"}, {"when": "after", "line": 13, "text": "p q : Prop\nh : p ∨ q\n⊢ q ∨ p"}, {"when": "after", "line": 14, "text": "case inl\np q : Prop\nhp : p\n⊢ q ∨ p\n\ncase inr\np q : Prop\nhq : q\n⊢ q ∨ p"}, {"when": "after", "line": 15, "text": ""}, {"when": "after", "line": 16, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="08d_rewrite_with_rw">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 14, "text": "a b c : Nat\nh1 : a = b\nh2 : b = c\n⊢ a + 1 = c + 1"}, {"when": "after", "line": 15, "text": "a b c : Nat\nh1 : a = b\nh2 : b = c\n⊢ b + 1 = c + 1"}, {"when": "after", "line": 16, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="08e_let_simp_simplify">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 13, "text": "xs : List Nat\n⊢ (xs ++ []).length = xs.length"}, {"when": "after", "line": 14, "text": ""}, {"when": "before", "line": 16, "text": "a b : Nat\nh : a = b\n⊢ (a + 0) * 1 = b"}, {"when": "after", "line": 17, "text": "a b : Nat\nh : a = b\n⊢ a = b"}, {"when": "after", "line": 18, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="08f_arithmetic_with_omega">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 13, "text": "x y : Nat\nh : x < y\n⊢ x + 1 ≤ y"}, {"when": "after", "line": 14, "text": ""}, {"when": "before", "line": 16, "text": "n : Nat\nh : n % 2 = 1\n⊢ (n + 1) % 2 = 0"}, {"when": "after", "line": 17, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="08g_when_a_tactic_fails">{"text": "line 19  ✖ error: Type mismatch\n                    hp\n                  has type\n                    p\n                  but is expected to have type\n                    q", "msgs": [{"sev": "error", "line": 19, "col": 4, "endLine": 19, "kind": "[anonymous]", "text": "Type mismatch\n  hp\nhas type\n  p\nbut is expected to have type\n  q"}], "goals": [{"when": "before", "line": 16, "text": "p q : Prop\nhp : p\n⊢ p ∧ q"}, {"when": "after", "line": 17, "text": "case left\np q : Prop\nhp : p\n⊢ p\n\ncase right\np q : Prop\nhp : p\n⊢ q"}, {"when": "after", "line": 18, "text": ""}], "run": null, "kind": "error"}</script>
+<script type="application/json" data-outfile="09a_your_first_induction">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 28, "text": "n : Nat\n⊢ 0 + n = n"}, {"when": "after", "line": 31, "text": "case succ\nk : Nat\nih : 0 + k = k\n⊢ 0 + (k + 1) = k + 1"}, {"when": "after", "line": 32, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="09b_prove_a_recursive_function_correct">{"text": "line 25  ⟹ (5050, 5050)", "msgs": [{"sev": "information", "line": 25, "col": 0, "endLine": 25, "kind": "[anonymous]", "text": "(5050, 5050)"}], "goals": [{"when": "before", "line": 18, "text": "n : Nat\n⊢ 2 * sumTo n = n * (n + 1)"}, {"when": "after", "line": 21, "text": "case succ\nk : Nat\nih : 2 * sumTo k = k * (k + 1)\n⊢ 2 * sumTo (k + 1) = (k + 1) * (k + 1 + 1)"}, {"when": "after", "line": 22, "text": "case succ\nk : Nat\nih : 2 * sumTo k = k * (k + 1)\n⊢ 2 * (k + 1 + sumTo k) = (k + 1) * (k + 1 + 1)"}, {"when": "after", "line": 23, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="09c_induction_on_lists">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 18, "text": "α : Type\nxs : List α\n⊢ myLength xs = xs.length"}, {"when": "after", "line": 21, "text": "case cons\nα : Type\nx : α\nrest : List α\nih : myLength rest = rest.length\n⊢ myLength (x :: rest) = (x :: rest).length"}, {"when": "after", "line": 22, "text": "case cons\nα : Type\nx : α\nrest : List α\nih : myLength rest = rest.length\n⊢ 1 + rest.length = rest.length + 1"}, {"when": "after", "line": 23, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="09d_length_of_two_joined_lists">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 13, "text": "α : Type\nxs ys : List α\n⊢ (xs ++ ys).length = xs.length + ys.length"}, {"when": "after", "line": 16, "text": "case cons\nα : Type\nys : List α\nx : α\nrest : List α\nih : (rest ++ ys).length = rest.length + ys.length\n⊢ (x :: rest ++ ys).length = (x :: rest).length + ys.length"}, {"when": "after", "line": 17, "text": "case cons\nα : Type\nys : List α\nx : α\nrest : List α\nih : (rest ++ ys).length = rest.length + ys.length\n⊢ rest.length + ys.length + 1 = rest.length + 1 + ys.length"}, {"when": "after", "line": 18, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="09e_use_a_lemma_in_the_step">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 17, "text": "n : Nat\n⊢ 0 < fact n"}, {"when": "after", "line": 20, "text": "case succ\nk : Nat\nih : 0 < fact k\n⊢ 0 < fact (k + 1)"}, {"when": "after", "line": 21, "text": "case succ\nk : Nat\nih : 0 < fact k\n⊢ 0 < (k + 1) * fact k"}, {"when": "after", "line": 22, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="10a_a_number_with_a_guarantee">{"text": "line 33  ⟹ 5\nline 36  ⟹ 4\nline 38  ✖ error: Tactic `decide` proved that the proposition\n                    0 > 0\n                  is false", "msgs": [{"sev": "information", "line": 33, "col": 0, "endLine": 33, "kind": "[anonymous]", "text": "5"}, {"sev": "information", "line": 36, "col": 0, "endLine": 36, "kind": "[anonymous]", "text": "4"}, {"sev": "error", "line": 38, "col": 25, "endLine": 38, "kind": "[anonymous]", "text": "Tactic `decide` proved that the proposition\n  0 > 0\nis false"}], "goals": [], "run": null, "kind": "error"}</script>
+<script type="application/json" data-outfile="10b_array_access_with_a_proof">{"text": "line 16  ⟹ 20\nline 17  ⟹ none\nline 18  ⟹ Error: index out of bounds\nline 18  ⟹ 0\nline 22  ⟹ 30", "msgs": [{"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "20"}, {"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "none"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "Error: index out of bounds"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "0"}, {"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "30"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="10c_the_length_inside_the_type">{"text": "line 24  ⟹ \"a\"\nline 25  ⟹ [\"a\", \"b\"]\nline 26  ⟹ v : Vec String 2", "msgs": [{"sev": "information", "line": 24, "col": 0, "endLine": 24, "kind": "[anonymous]", "text": "\"a\""}, {"sev": "information", "line": 25, "col": 0, "endLine": 25, "kind": "[anonymous]", "text": "[\"a\", \"b\"]"}, {"sev": "information", "line": 26, "col": 0, "endLine": 26, "kind": "[anonymous]", "text": "v : Vec String 2"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="10d_write_a_specification_and_prove_it">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [{"when": "before", "line": 16, "text": "a b : Nat\n⊢ a ≤ maxOf a b"}, {"when": "after", "line": 17, "text": "a b : Nat\n⊢ a ≤ if a ≥ b then a else b"}, {"when": "after", "line": 18, "text": "case isTrue\na b : Nat\nh✝ : a ≥ b\n⊢ a ≤ a\n\ncase isFalse\na b : Nat\nh✝ : ¬a ≥ b\n⊢ a ≤ b"}, {"when": "after", "line": 19, "text": ""}, {"when": "after", "line": 20, "text": ""}, {"when": "before", "line": 22, "text": "a b : Nat\n⊢ maxOf a b = a ∨ maxOf a b = b"}, {"when": "after", "line": 23, "text": "a b : Nat\n⊢ (if a ≥ b then a else b) = a ∨ (if a ≥ b then a else b) = b"}, {"when": "after", "line": 24, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="10e_a_sorting_function_that_keeps_its_elemen">{"text": "line 36  ⟹ [1, 2, 5, 5, 6, 9]", "msgs": [{"sev": "information", "line": 36, "col": 0, "endLine": 36, "kind": "[anonymous]", "text": "[1, 2, 5, 5, 6, 9]"}], "goals": [{"when": "before", "line": 23, "text": "x : Nat\nxs : List Nat\n⊢ (ins x xs).length = xs.length + 1"}, {"when": "after", "line": 26, "text": "case cons\nx y : Nat\nys : List Nat\nih : (ins x ys).length = ys.length + 1\n⊢ (ins x (y :: ys)).length = (y :: ys).length + 1"}, {"when": "after", "line": 27, "text": "case cons\nx y : Nat\nys : List Nat\nih : (ins x ys).length = ys.length + 1\n⊢ (if x ≤ y then x :: y :: ys else y :: ins x ys).length = (y :: ys).length + 1"}, {"when": "after", "line": 28, "text": ""}, {"when": "before", "line": 30, "text": "xs : List Nat\n⊢ (isort xs).length = xs.length"}, {"when": "after", "line": 33, "text": "case cons\nx : Nat\nrest : List Nat\nih : (isort rest).length = rest.length\n⊢ (isort (x :: rest)).length = (x :: rest).length"}, {"when": "after", "line": 34, "text": ""}], "run": null, "kind": "proof"}</script>
+<script type="application/json" data-outfile="10f_nothing_was_skipped_check_the_axioms">{"text": "line 17  ⚠ warning: declaration uses `sorry`\nline 19  ⟹ 'honest' depends on axioms: [propext]\nline 20  ⟹ 'cheat' depends on axioms: [sorryAx]", "msgs": [{"sev": "warning", "line": 17, "col": 8, "endLine": 17, "kind": "hasSorry", "text": "declaration uses `sorry`"}, {"sev": "information", "line": 19, "col": 0, "endLine": 19, "kind": "[anonymous]", "text": "'honest' depends on axioms: [propext]"}, {"sev": "information", "line": 20, "col": 0, "endLine": 20, "kind": "[anonymous]", "text": "'cheat' depends on axioms: [sorryAx]"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="11a_a_paper_style_proof_checked_line_by_line">{"text": "line 42  ⟹ true", "msgs": [{"sev": "information", "line": 42, "col": 0, "endLine": 42, "kind": "[anonymous]", "text": "true"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="11b_what_a_tactic_proof_really_is">{"text": "line 18  ⟹ theorem and_swap : ∀ (p q : Prop), p ∧ q → q ∧ p :=\n           fun p q h => ⟨h.right, h.left⟩\nline 22  ⟹ theorem two_plus_two : 2 + 2 = 4 :=\n           of_decide_eq_true (id (Eq.refl true))", "msgs": [{"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "theorem and_swap : ∀ (p q : Prop), p ∧ q → q ∧ p :=\nfun p q h => ⟨h.right, h.left⟩"}, {"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "theorem two_plus_two : 2 + 2 = 4 :=\nof_decide_eq_true (id (Eq.refl true))"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="11c_check_a_proof_someone_else_wrote">{"text": "line 17  ⟹ Nat.add_comm (n m : Nat) : n + m = m + n\nline 18  ⟹ @Nat.le_trans : ∀ {n m k : Nat}, n ≤ m → m ≤ k → n ≤ k\nline 23  ✖ error: Type mismatch\n                    Nat.add_comm a b\n                  has type\n                    a + b = b + a\n                  but is expected to have type\n                    a * b = b * a", "msgs": [{"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "Nat.add_comm (n m : Nat) : n + m = m + n"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "@Nat.le_trans : ∀ {n m k : Nat}, n ≤ m → m ≤ k → n ≤ k"}, {"sev": "error", "line": 23, "col": 39, "endLine": 23, "kind": "[anonymous]", "text": "Type mismatch\n  Nat.add_comm a b\nhas type\n  a + b = b + a\nbut is expected to have type\n  a * b = b * a"}], "goals": [], "run": null, "kind": "error"}</script>
+<script type="application/json" data-outfile="11d_lean_finds_the_bug_in_an_obvious_claim">{"text": "line 18  ✖ error: Tactic `decide` proved that the proposition\n                    ∀ (n : Nat), n < 10 → n - 1 + 1 = n\n                  is false\nline 23  ⟹ (1, 5)", "msgs": [{"sev": "error", "line": 18, "col": 2, "endLine": 18, "kind": "[anonymous]", "text": "Tactic `decide` proved that the proposition\n  ∀ (n : Nat), n < 10 → n - 1 + 1 = n\nis false"}, {"sev": "information", "line": 23, "col": 0, "endLine": 23, "kind": "[anonymous]", "text": "(1, 5)"}], "goals": [], "run": null, "kind": "error"}</script>
+<script type="application/json" data-outfile="11e_what_do_you_have_to_trust">{"text": "line 19  ⚠ warning: declaration uses `sorry`\nline 21  ⟹ 'by_decide' does not depend on any axioms\nline 22  ⟹ 'by_native' depends on axioms: [by_native._native.native_decide.ax_1_1]\nline 23  ⟹ 'by_classical' depends on axioms: [propext, Classical.choice, Quot.sound]\nline 24  ⟹ 'by_sorry' depends on axioms: [sorryAx]", "msgs": [{"sev": "warning", "line": 19, "col": 8, "endLine": 19, "kind": "hasSorry", "text": "declaration uses `sorry`"}, {"sev": "information", "line": 21, "col": 0, "endLine": 21, "kind": "[anonymous]", "text": "'by_decide' does not depend on any axioms"}, {"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "'by_native' depends on axioms: [by_native._native.native_decide.ax_1_1]"}, {"sev": "information", "line": 23, "col": 0, "endLine": 23, "kind": "[anonymous]", "text": "'by_classical' depends on axioms: [propext, Classical.choice, Quot.sound]"}, {"sev": "information", "line": 24, "col": 0, "endLine": 24, "kind": "[anonymous]", "text": "'by_sorry' depends on axioms: [sorryAx]"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="11f_make_unfinished_proofs_fail_the_build">{"text": "line 21  ✖ error: declaration uses `sorry`", "msgs": [{"sev": "error", "line": 21, "col": 8, "endLine": 21, "kind": "hasSorry", "text": "declaration uses `sorry`"}], "goals": [], "run": null, "kind": "error"}</script>
+
+<script>
+const STEPS = [
+  {
+    "id": "01a_run_your_first_expression",
+    "label": "01a · Run your first expression",
+    "group": "1 — First Steps",
+    "file": "01a_run_your_first_expression.lean",
+    "path": "step1_first_steps/01a_run_your_first_expression.lean",
+    "kind": "eval",
+    "link": {
+      "title": "Lean — official site",
+      "url": "https://lean-lang.org/"
+    }
+  },
+  {
+    "id": "01b_ask_for_a_type_with_check",
+    "label": "01b · Ask for a type with #check",
+    "group": "1 — First Steps",
+    "file": "01b_ask_for_a_type_with_check.lean",
+    "path": "step1_first_steps/01b_ask_for_a_type_with_check.lean",
+    "kind": "eval",
+    "link": {
+      "title": "Lean — official site",
+      "url": "https://lean-lang.org/"
+    }
+  },
+  {
+    "id": "01c_name_a_value_and_a_function_with_def",
+    "label": "01c · Name a value and a function with def",
+    "group": "1 — First Steps",
+    "file": "01c_name_a_value_and_a_function_with_def.lean",
+    "path": "step1_first_steps/01c_name_a_value_and_a_function_with_def.lean",
+    "kind": "eval",
+    "link": {
+      "title": "Lean — official site",
+      "url": "https://lean-lang.org/"
+    }
+  },
+  {
+    "id": "01d_let_lean_work_out_the_type",
+    "label": "01d · Let Lean work out the type",
+    "group": "1 — First Steps",
+    "file": "01d_let_lean_work_out_the_type.lean",
+    "path": "step1_first_steps/01d_let_lean_work_out_the_type.lean",
+    "kind": "eval",
+    "link": {
+      "title": "Lean — official site",
+      "url": "https://lean-lang.org/"
+    }
+  },
+  {
+    "id": "01e_local_names_and_string_interpolation",
+    "label": "01e · Local names and string interpolation",
+    "group": "1 — First Steps",
+    "file": "01e_local_names_and_string_interpolation.lean",
+    "path": "step1_first_steps/01e_local_names_and_string_interpolation.lean",
+    "kind": "eval",
+    "link": {
+      "title": "Lean — official site",
+      "url": "https://lean-lang.org/"
+    }
+  },
+  {
+    "id": "01f_read_an_error_message",
+    "label": "01f · Read an error message",
+    "group": "1 — First Steps",
+    "file": "01f_read_an_error_message.lean",
+    "path": "step1_first_steps/01f_read_an_error_message.lean",
+    "kind": "error",
+    "link": {
+      "title": "Lean — official site",
+      "url": "https://lean-lang.org/"
+    }
+  },
+  {
+    "id": "02a_the_basic_types",
+    "label": "02a · The basic types",
+    "group": "2 — Functions and Types",
+    "file": "02a_the_basic_types.lean",
+    "path": "step2_functions_and_types/02a_the_basic_types.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "02b_functions_with_several_arguments",
+    "label": "02b · Functions with several arguments",
+    "group": "2 — Functions and Types",
+    "file": "02b_functions_with_several_arguments.lean",
+    "path": "step2_functions_and_types/02b_functions_with_several_arguments.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "02c_functions_without_a_name",
+    "label": "02c · Functions without a name",
+    "group": "2 — Functions and Types",
+    "file": "02c_functions_without_a_name.lean",
+    "path": "step2_functions_and_types/02c_functions_without_a_name.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "02d_functions_that_take_functions",
+    "label": "02d · Functions that take functions",
+    "group": "2 — Functions and Types",
+    "file": "02d_functions_that_take_functions.lean",
+    "path": "step2_functions_and_types/02d_functions_that_take_functions.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "02e_one_function_for_every_type",
+    "label": "02e · One function for every type",
+    "group": "2 — Functions and Types",
+    "file": "02e_one_function_for_every_type.lean",
+    "path": "step2_functions_and_types/02e_one_function_for_every_type.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "02f_decide_with_if_then_else",
+    "label": "02f · Decide with if-then-else",
+    "group": "2 — Functions and Types",
+    "file": "02f_decide_with_if_then_else.lean",
+    "path": "step2_functions_and_types/02f_decide_with_if_then_else.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "03a_group_fields_with_a_structure",
+    "label": "03a · Group fields with a structure",
+    "group": "3 — Structures and Inductive Types",
+    "file": "03a_group_fields_with_a_structure.lean",
+    "path": "step3_structures_and_inductive_types/03a_group_fields_with_a_structure.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "03b_functions_on_a_structure_dot_notation",
+    "label": "03b · Functions on a structure: dot notation",
+    "group": "3 — Structures and Inductive Types",
+    "file": "03b_functions_on_a_structure_dot_notation.lean",
+    "path": "step3_structures_and_inductive_types/03b_functions_on_a_structure_dot_notation.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "03c_list_every_case_an_enumeration",
+    "label": "03c · List every case: an enumeration",
+    "group": "3 — Structures and Inductive Types",
+    "file": "03c_list_every_case_an_enumeration.lean",
+    "path": "step3_structures_and_inductive_types/03c_list_every_case_an_enumeration.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "03d_cases_that_carry_data",
+    "label": "03d · Cases that carry data",
+    "group": "3 — Structures and Inductive Types",
+    "file": "03d_cases_that_carry_data.lean",
+    "path": "step3_structures_and_inductive_types/03d_cases_that_carry_data.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "03e_maybe_a_value_option",
+    "label": "03e · Maybe a value: Option",
+    "group": "3 — Structures and Inductive Types",
+    "file": "03e_maybe_a_value_option.lean",
+    "path": "step3_structures_and_inductive_types/03e_maybe_a_value_option.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "03f_forget_a_case_and_lean_tells_you",
+    "label": "03f · Forget a case and Lean tells you",
+    "group": "3 — Structures and Inductive Types",
+    "file": "03f_forget_a_case_and_lean_tells_you.lean",
+    "path": "step3_structures_and_inductive_types/03f_forget_a_case_and_lean_tells_you.lean",
+    "kind": "error"
+  },
+  {
+    "id": "04a_a_recursive_function_on_numbers",
+    "label": "04a · A recursive function on numbers",
+    "group": "4 — Recursion and Lists",
+    "file": "04a_a_recursive_function_on_numbers.lean",
+    "path": "step4_recursion_and_lists/04a_a_recursive_function_on_numbers.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "04b_lists_build_and_take_apart",
+    "label": "04b · Lists: build and take apart",
+    "group": "4 — Recursion and Lists",
+    "file": "04b_lists_build_and_take_apart.lean",
+    "path": "step4_recursion_and_lists/04b_lists_build_and_take_apart.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "04c_recursion_on_lists",
+    "label": "04c · Recursion on lists",
+    "group": "4 — Recursion and Lists",
+    "file": "04c_recursion_on_lists.lean",
+    "path": "step4_recursion_and_lists/04c_recursion_on_lists.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "04d_map_filter_and_fold",
+    "label": "04d · map, filter and fold",
+    "group": "4 — Recursion and Lists",
+    "file": "04d_map_filter_and_fold.lean",
+    "path": "step4_recursion_and_lists/04d_map_filter_and_fold.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "04e_lean_checks_that_functions_end",
+    "label": "04e · Lean checks that functions end",
+    "group": "4 — Recursion and Lists",
+    "file": "04e_lean_checks_that_functions_end.lean",
+    "path": "step4_recursion_and_lists/04e_lean_checks_that_functions_end.lean",
+    "kind": "error"
+  },
+  {
+    "id": "04f_fast_recursion_with_a_helper",
+    "label": "04f · Fast recursion with a helper",
+    "group": "4 — Recursion and Lists",
+    "file": "04f_fast_recursion_with_a_helper.lean",
+    "path": "step4_recursion_and_lists/04f_fast_recursion_with_a_helper.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "05a_type_classes_you_already_used",
+    "label": "05a · Type classes you already used",
+    "group": "5 — Type Classes",
+    "file": "05a_type_classes_you_already_used.lean",
+    "path": "step5_type_classes/05a_type_classes_you_already_used.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "05b_teach_lean_to_print_your_type",
+    "label": "05b · Teach Lean to print your type",
+    "group": "5 — Type Classes",
+    "file": "05b_teach_lean_to_print_your_type.lean",
+    "path": "step5_type_classes/05b_teach_lean_to_print_your_type.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "05c_give_your_type_a",
+    "label": "05c · Give your type a +",
+    "group": "5 — Type Classes",
+    "file": "05c_give_your_type_a.lean",
+    "path": "step5_type_classes/05c_give_your_type_a.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "05d_free_instances_with_deriving",
+    "label": "05d · Free instances with deriving",
+    "group": "5 — Type Classes",
+    "file": "05d_free_instances_with_deriving.lean",
+    "path": "step5_type_classes/05d_free_instances_with_deriving.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "05e_one_function_every_type_with",
+    "label": "05e · One function, every type with +",
+    "group": "5 — Type Classes",
+    "file": "05e_one_function_every_type_with.lean",
+    "path": "step5_type_classes/05e_one_function_every_type_with.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "05f_write_your_own_class",
+    "label": "05f · Write your own class",
+    "group": "5 — Type Classes",
+    "file": "05f_write_your_own_class.lean",
+    "path": "step5_type_classes/05f_write_your_own_class.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "06a_hello_world_as_a_real_program",
+    "label": "06a · Hello, world as a real program",
+    "group": "6 — Real Programs with IO",
+    "file": "06a_hello_world_as_a_real_program.lean",
+    "path": "step6_real_programs_with_io/06a_hello_world_as_a_real_program.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "06b_several_steps_with_do",
+    "label": "06b · Several steps with do",
+    "group": "6 — Real Programs with IO",
+    "file": "06b_several_steps_with_do.lean",
+    "path": "step6_real_programs_with_io/06b_several_steps_with_do.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "06c_loops_and_mutable_variables",
+    "label": "06c · Loops and mutable variables",
+    "group": "6 — Real Programs with IO",
+    "file": "06c_loops_and_mutable_variables.lean",
+    "path": "step6_real_programs_with_io/06c_loops_and_mutable_variables.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "06d_read_input_from_the_user",
+    "label": "06d · Read input from the user",
+    "group": "6 — Real Programs with IO",
+    "file": "06d_read_input_from_the_user.lean",
+    "path": "step6_real_programs_with_io/06d_read_input_from_the_user.lean",
+    "kind": "run"
+  },
+  {
+    "id": "06e_command_line_arguments",
+    "label": "06e · Command-line arguments",
+    "group": "6 — Real Programs with IO",
+    "file": "06e_command_line_arguments.lean",
+    "path": "step6_real_programs_with_io/06e_command_line_arguments.lean",
+    "kind": "run"
+  },
+  {
+    "id": "06f_handle_errors_with_try_and_catch",
+    "label": "06f · Handle errors with try and catch",
+    "group": "6 — Real Programs with IO",
+    "file": "06f_handle_errors_with_try_and_catch.lean",
+    "path": "step6_real_programs_with_io/06f_handle_errors_with_try_and_catch.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "07a_statements_are_types",
+    "label": "07a · Statements are types",
+    "group": "7 — Propositions and Proofs",
+    "file": "07a_statements_are_types.lean",
+    "path": "step7_propositions_and_proofs/07a_statements_are_types.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "07b_your_first_theorem_rfl",
+    "label": "07b · Your first theorem: rfl",
+    "group": "7 — Propositions and Proofs",
+    "file": "07b_your_first_theorem_rfl.lean",
+    "path": "step7_propositions_and_proofs/07b_your_first_theorem_rfl.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "07c_let_lean_decide",
+    "label": "07c · Let Lean decide",
+    "group": "7 — Propositions and Proofs",
+    "file": "07c_let_lean_decide.lean",
+    "path": "step7_propositions_and_proofs/07c_let_lean_decide.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "07d_a_false_claim_cannot_be_proved",
+    "label": "07d · A false claim cannot be proved",
+    "group": "7 — Propositions and Proofs",
+    "file": "07d_a_false_claim_cannot_be_proved.lean",
+    "path": "step7_propositions_and_proofs/07d_a_false_claim_cannot_be_proved.lean",
+    "kind": "error"
+  },
+  {
+    "id": "07e_and_or_implies_proofs_as_values",
+    "label": "07e · And, or, implies: proofs as values",
+    "group": "7 — Propositions and Proofs",
+    "file": "07e_and_or_implies_proofs_as_values.lean",
+    "path": "step7_propositions_and_proofs/07e_and_or_implies_proofs_as_values.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "07f_prove_facts_about_your_own_code",
+    "label": "07f · Prove facts about your own code",
+    "group": "7 — Propositions and Proofs",
+    "file": "07f_prove_facts_about_your_own_code.lean",
+    "path": "step7_propositions_and_proofs/07f_prove_facts_about_your_own_code.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "08a_constructor_and_exact",
+    "label": "08a · constructor and exact",
+    "group": "8 — Tactics",
+    "file": "08a_constructor_and_exact.lean",
+    "path": "step8_tactics/08a_constructor_and_exact.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "08b_intro_and_apply",
+    "label": "08b · intro and apply",
+    "group": "8 — Tactics",
+    "file": "08b_intro_and_apply.lean",
+    "path": "step8_tactics/08b_intro_and_apply.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "08c_split_cases_with_rcases",
+    "label": "08c · Split cases with rcases",
+    "group": "8 — Tactics",
+    "file": "08c_split_cases_with_rcases.lean",
+    "path": "step8_tactics/08c_split_cases_with_rcases.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "08d_rewrite_with_rw",
+    "label": "08d · Rewrite with rw",
+    "group": "8 — Tactics",
+    "file": "08d_rewrite_with_rw.lean",
+    "path": "step8_tactics/08d_rewrite_with_rw.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "08e_let_simp_simplify",
+    "label": "08e · Let simp simplify",
+    "group": "8 — Tactics",
+    "file": "08e_let_simp_simplify.lean",
+    "path": "step8_tactics/08e_let_simp_simplify.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "08f_arithmetic_with_omega",
+    "label": "08f · Arithmetic with omega",
+    "group": "8 — Tactics",
+    "file": "08f_arithmetic_with_omega.lean",
+    "path": "step8_tactics/08f_arithmetic_with_omega.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "08g_when_a_tactic_fails",
+    "label": "08g · When a tactic fails",
+    "group": "8 — Tactics",
+    "file": "08g_when_a_tactic_fails.lean",
+    "path": "step8_tactics/08g_when_a_tactic_fails.lean",
+    "kind": "error"
+  },
+  {
+    "id": "09a_your_first_induction",
+    "label": "09a · Your first induction",
+    "group": "9 — Induction",
+    "file": "09a_your_first_induction.lean",
+    "path": "step9_induction/09a_your_first_induction.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "09b_prove_a_recursive_function_correct",
+    "label": "09b · Prove a recursive function correct",
+    "group": "9 — Induction",
+    "file": "09b_prove_a_recursive_function_correct.lean",
+    "path": "step9_induction/09b_prove_a_recursive_function_correct.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "09c_induction_on_lists",
+    "label": "09c · Induction on lists",
+    "group": "9 — Induction",
+    "file": "09c_induction_on_lists.lean",
+    "path": "step9_induction/09c_induction_on_lists.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "09d_length_of_two_joined_lists",
+    "label": "09d · Length of two joined lists",
+    "group": "9 — Induction",
+    "file": "09d_length_of_two_joined_lists.lean",
+    "path": "step9_induction/09d_length_of_two_joined_lists.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "09e_use_a_lemma_in_the_step",
+    "label": "09e · Use a lemma in the step",
+    "group": "9 — Induction",
+    "file": "09e_use_a_lemma_in_the_step.lean",
+    "path": "step9_induction/09e_use_a_lemma_in_the_step.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "10a_a_number_with_a_guarantee",
+    "label": "10a · A number with a guarantee",
+    "group": "10 — Verified Programs",
+    "file": "10a_a_number_with_a_guarantee.lean",
+    "path": "step10_verified_programs/10a_a_number_with_a_guarantee.lean",
+    "kind": "error"
+  },
+  {
+    "id": "10b_array_access_with_a_proof",
+    "label": "10b · Array access with a proof",
+    "group": "10 — Verified Programs",
+    "file": "10b_array_access_with_a_proof.lean",
+    "path": "step10_verified_programs/10b_array_access_with_a_proof.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "10c_the_length_inside_the_type",
+    "label": "10c · The length inside the type",
+    "group": "10 — Verified Programs",
+    "file": "10c_the_length_inside_the_type.lean",
+    "path": "step10_verified_programs/10c_the_length_inside_the_type.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "10d_write_a_specification_and_prove_it",
+    "label": "10d · Write a specification and prove it",
+    "group": "10 — Verified Programs",
+    "file": "10d_write_a_specification_and_prove_it.lean",
+    "path": "step10_verified_programs/10d_write_a_specification_and_prove_it.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "10e_a_sorting_function_that_keeps_its_elemen",
+    "label": "10e · A sorting function that keeps its elements",
+    "group": "10 — Verified Programs",
+    "file": "10e_a_sorting_function_that_keeps_its_elemen.lean",
+    "path": "step10_verified_programs/10e_a_sorting_function_that_keeps_its_elemen.lean",
+    "kind": "proof"
+  },
+  {
+    "id": "10f_nothing_was_skipped_check_the_axioms",
+    "label": "10f · Nothing was skipped: check the axioms",
+    "group": "10 — Verified Programs",
+    "file": "10f_nothing_was_skipped_check_the_axioms.lean",
+    "path": "step10_verified_programs/10f_nothing_was_skipped_check_the_axioms.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "11a_a_paper_style_proof_checked_line_by_line",
+    "label": "11a · A paper-style proof, checked line by line",
+    "group": "11 — Proof Assistant: How Lean Checks Proofs",
+    "file": "11a_a_paper_style_proof_checked_line_by_line.lean",
+    "path": "step11_proof_assistant_how_lean_checks_proofs/11a_a_paper_style_proof_checked_line_by_line.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "11b_what_a_tactic_proof_really_is",
+    "label": "11b · What a tactic proof really is",
+    "group": "11 — Proof Assistant: How Lean Checks Proofs",
+    "file": "11b_what_a_tactic_proof_really_is.lean",
+    "path": "step11_proof_assistant_how_lean_checks_proofs/11b_what_a_tactic_proof_really_is.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "11c_check_a_proof_someone_else_wrote",
+    "label": "11c · Check a proof someone else wrote",
+    "group": "11 — Proof Assistant: How Lean Checks Proofs",
+    "file": "11c_check_a_proof_someone_else_wrote.lean",
+    "path": "step11_proof_assistant_how_lean_checks_proofs/11c_check_a_proof_someone_else_wrote.lean",
+    "kind": "error"
+  },
+  {
+    "id": "11d_lean_finds_the_bug_in_an_obvious_claim",
+    "label": "11d · Lean finds the bug in an \"obvious\" claim",
+    "group": "11 — Proof Assistant: How Lean Checks Proofs",
+    "file": "11d_lean_finds_the_bug_in_an_obvious_claim.lean",
+    "path": "step11_proof_assistant_how_lean_checks_proofs/11d_lean_finds_the_bug_in_an_obvious_claim.lean",
+    "kind": "error"
+  },
+  {
+    "id": "11e_what_do_you_have_to_trust",
+    "label": "11e · What do you have to trust?",
+    "group": "11 — Proof Assistant: How Lean Checks Proofs",
+    "file": "11e_what_do_you_have_to_trust.lean",
+    "path": "step11_proof_assistant_how_lean_checks_proofs/11e_what_do_you_have_to_trust.lean",
+    "kind": "eval"
+  },
+  {
+    "id": "11f_make_unfinished_proofs_fail_the_build",
+    "label": "11f · Make unfinished proofs fail the build",
+    "group": "11 — Proof Assistant: How Lean Checks Proofs",
+    "file": "11f_make_unfinished_proofs_fail_the_build.lean",
+    "path": "step11_proof_assistant_how_lean_checks_proofs/11f_make_unfinished_proofs_fail_the_build.lean",
+    "kind": "error"
+  }
+];
+
+/* ==========================================================
+   3D background — Three.js wireframes (violet/teal palette)
+   ========================================================== */
+(function init3D(){
+  const canvas = document.getElementById('bg-3d');
+  if(!window.THREE){ return; }
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
+  camera.position.z = 7;
+  const group = new THREE.Group();
+  scene.add(group);
+  const palette = [0x8b7cff, 0xa78bfa, 0x2dd4bf, 0x5eead4];
+  function addShape(geom, color, scale, position){
+    const mat = new THREE.LineBasicMaterial({ color, transparent:true, opacity:0.55 });
+    const wire = new THREE.WireframeGeometry(geom);
+    const line = new THREE.LineSegments(wire, mat);
+    line.scale.setScalar(scale);
+    line.position.set(position.x, position.y, position.z);
+    line.userData.spinSpeed = { x:(Math.random()-0.5)*0.004, y:(Math.random()-0.5)*0.004, z:(Math.random()-0.5)*0.0025 };
+    line.userData.float = { phase: Math.random()*Math.PI*2, amp: 0.3+Math.random()*0.4 };
+    group.add(line); return line;
+  }
+  addShape(new THREE.IcosahedronGeometry(1,0),         palette[0], 1.6, { x:-4.5, y: 1.6, z:-2 });
+  addShape(new THREE.TorusKnotGeometry(0.7,0.22,80,12),palette[1], 1.4, { x: 4.5, y:-1.8, z:-1 });
+  addShape(new THREE.OctahedronGeometry(1,0),          palette[2], 1.0, { x: 3.0, y: 2.2, z:-3 });
+  addShape(new THREE.TetrahedronGeometry(1,0),         palette[3], 0.9, { x:-3.2, y:-2.0, z:-2.5 });
+  addShape(new THREE.IcosahedronGeometry(1,0),         palette[1], 0.6, { x: 0.2, y: 0.0, z:-4 });
+  addShape(new THREE.DodecahedronGeometry(1,0),        palette[0], 0.7, { x:-1.6, y: 2.6, z:-3.5 });
+  addShape(new THREE.OctahedronGeometry(1,0),          palette[3], 0.55,{ x: 1.8, y:-2.6, z:-3.5 });
+  const pCount = 220, pGeom = new THREE.BufferGeometry();
+  const pPos = new Float32Array(pCount * 3);
+  for(let i=0;i<pCount;i++){ pPos[i*3]=(Math.random()-0.5)*18; pPos[i*3+1]=(Math.random()-0.5)*12; pPos[i*3+2]=(Math.random()-0.5)*10-2; }
+  pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  scene.add(new THREE.Points(pGeom, new THREE.PointsMaterial({ color:0xffffff, size:0.025, transparent:true, opacity:0.65 })));
+  const target={x:0,y:0}, current={x:0,y:0};
+  window.addEventListener('mousemove', e => { target.x=(e.clientX/window.innerWidth-0.5)*0.6; target.y=(e.clientY/window.innerHeight-0.5)*0.4; });
+  function resize(){ const w=window.innerWidth,h=window.innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+  resize(); window.addEventListener('resize', resize);
+  let t=0; (function tick(){ t+=0.01; current.x+=(target.x-current.x)*0.05; current.y+=(target.y-current.y)*0.05;
+    group.children.forEach(m => { m.rotation.x+=m.userData.spinSpeed.x; m.rotation.y+=m.userData.spinSpeed.y; m.rotation.z+=m.userData.spinSpeed.z; m.position.y += Math.sin(t+m.userData.float.phase)*0.0025*m.userData.float.amp; });
+    group.rotation.y = current.x*0.4; group.rotation.x = -current.y*0.3;
+    renderer.render(scene, camera); requestAnimationFrame(tick); })();
+})();
+
+/* ==========================================================
+   CodeMirror — a small Lean 4 mode
+   ========================================================== */
+CodeMirror.defineSimpleMode('lean4', {
+  start: [
+    { regex: /\/-/, token: 'comment', next: 'comment' },
+    { regex: /--.*/, token: 'comment' },
+    { regex: /s!"(?:[^\\"]|\\.)*"|"(?:[^\\"]|\\.)*"/, token: 'string' },
+    { regex: /'(?:[^\\']|\\.)'/, token: 'string' },
+    { regex: /#[a-z]+/, token: 'meta' },
+    { regex: /\b(?:def|theorem|lemma|example|structure|inductive|where|match|with|fun|if|then|else|let|mut|do|for|in|deriving|instance|class|namespace|open|section|end|partial|return|try|catch|throw|abbrev|variable|have|show|calc|from|at)\b/, token: 'keyword' },
+    { regex: /\b(?:by|intro|intros|exact|apply|constructor|rcases|obtain|rw|simp|omega|decide|induction|cases|unfold|split|grind|rfl|sorry|refine|exists|assumption|only)\b/, token: 'builtin' },
+    { regex: /\b\d+(?:\.\d+)?\b/, token: 'number' },
+    { regex: /[A-Z][\w'.!?]*/, token: 'variable-3' },
+    { regex: /[a-z_α-ω][\w'.!?₀-₉]*/, token: null },
+    { regex: /[→←↔∀∃⟨⟩⊢∧∨¬≤≥≠·λ×∣]|:=|=>|<;>|\|>\.?|\+\+|::/, token: 'operator' },
+  ],
+  comment: [
+    { regex: /.*?-\//, token: 'comment', next: 'start' },
+    { regex: /.*/, token: 'comment' },
+  ],
+  meta: { lineComment: '--', blockCommentStart: '/-', blockCommentEnd: '-/' },
+});
+const editor = CodeMirror.fromTextArea(document.getElementById('editor'), {
+  mode: 'lean4',
+  theme: 'dracula',
+  lineNumbers: true, matchBrackets: true, autoCloseBrackets: true,
+  styleActiveLine: true, indentUnit: 2, tabSize: 2,
+  smartIndent: true, lineWrapping: false,
+  extraKeys: {
+    'Cmd-Enter':  () => runStep(),
+    'Ctrl-Enter': () => runStep(),
+    'Cmd-/':  'toggleComment',
+    'Ctrl-/': 'toggleComment',
+  },
+});
+editor.setValue('-- Loading…\n');
+
+/* ==========================================================
+   Embedded source loader + state
+   ========================================================== */
+const fileListEl  = document.getElementById('fileList');
+const fileNameEl  = document.getElementById('fileName');
+const fileSubEl   = document.getElementById('fileSub');
+const fileTabsEl  = document.getElementById('fileTabs');
+const searchEl    = document.getElementById('search');
+const statusLabel = document.getElementById('statusLabel');
+const statusInfo  = document.getElementById('statusInfo');
+const outBody     = document.getElementById('outBody');
+const toastEl     = document.getElementById('toast');
+
+const state = {
+  active: null,
+  originals: {},
+  buffers: {},
+  outputs: {},
+  loaded: {},
+};
+
+const STORAGE_PREFIX = 'lean-lab:edit:';
+function hashShort(s){
+  let h = 5381;
+  for(let i=0; i<s.length; i++) h = ((h<<5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+function storageKeyFor(file){
+  const orig = state.originals[file] || '';
+  return STORAGE_PREFIX + file + ':v' + hashShort(orig);
+}
+function saveBuffer(file, value){ try{ localStorage.setItem(storageKeyFor(file), value); }catch{} }
+function loadBuffer(file){ try{ return localStorage.getItem(storageKeyFor(file)); }catch{ return null; } }
+function clearBuffer(file){ try{ localStorage.removeItem(storageKeyFor(file)); }catch{} }
+
+function readSource(file){
+  const node = document.querySelector('script[type="text/plain"][data-leanfile="' + CSS.escape(file) + '"]');
+  return node ? node.textContent : null;
+}
+function readOutput(stepId){
+  const step = STEPS.find(s => s.id === stepId);
+  if(!step) return null;
+  const node = document.querySelector('script[data-outfile="' + CSS.escape(step.id) + '"]');
+  return node ? JSON.parse(node.textContent) : null;
+}
+function ensureLoaded(file){
+  if(state.loaded[file]) return state.originals[file];
+  const text = readSource(file);
+  if(text == null){
+    const msg = '-- missing embedded source for ' + file + '\n';
+    state.originals[file] = msg; state.buffers[file] = msg;
+  } else {
+    state.originals[file] = text;
+    const saved = loadBuffer(file);
+    state.buffers[file]   = saved != null ? saved : text;
+  }
+  state.loaded[file] = true;
+  return state.originals[file];
+}
+
+/* Sidebar */
+function stepButtonNode(entry){
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.className = 'file-btn';
+  btn.dataset.step = entry.id;
+  const lineCount = (state.originals[entry.file] || '').split('\n').length;
+  btn.innerHTML =
+    '<span class="ico">' + ({ proof: '⊢', error: '✖', run: '▶' }[entry.kind] || 'λ') + '</span>' +
+    '<span class="label">' + entry.label + '</span>' +
+    '<span class="lines">' + lineCount + 'L</span>';
+  btn.addEventListener('click', () => activate(entry.id));
+  li.appendChild(btn);
+  return li;
+}
+(function renderSteps(){
+  STEPS.forEach(s => ensureLoaded(s.file));
+  const groups = []; const seen = new Map();
+  STEPS.forEach(s => {
+    const g = s.group || 'Other';
+    if(!seen.has(g)){ seen.set(g, { name:g, items:[] }); groups.push(seen.get(g)); }
+    seen.get(g).items.push(s);
+  });
+  groups.forEach(g => {
+    const head = document.createElement('li');
+    head.className = 'file-group-head'; head.textContent = g.name;
+    fileListEl.appendChild(head);
+    g.items.forEach(p => fileListEl.appendChild(stepButtonNode(p)));
+  });
+})();
+searchEl.addEventListener('input', ()=>{
+  const q = searchEl.value.toLowerCase().trim();
+  document.querySelectorAll('.file-btn').forEach(b=>{
+    const id = b.dataset.step;
+    const step = STEPS.find(s=>s.id===id);
+    const hit = !q || step.label.toLowerCase().includes(q) || step.file.toLowerCase().includes(q);
+    b.style.display = hit ? '' : 'none';
+  });
+});
+
+function activeStep(){ return STEPS.find(s => s.id === state.active); }
+
+function activate(id){
+  const step = STEPS.find(s => s.id === id); if(!step) return;
+  state.active = id;
+  document.querySelectorAll('.file-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.step === id);
+  });
+  ensureLoaded(step.file);
+  editor.setOption('readOnly', false);
+  editor.setValue(state.buffers[step.file] || state.originals[step.file]);
+  editor.clearHistory();
+
+  const labelClean = step.label.replace(/^[\d]+[a-z]?\s*·\s*/, '');
+  fileNameEl.firstChild.nodeValue = labelClean;
+  fileSubEl.textContent = step.path;
+  const refLink = document.getElementById('refLink');
+  if(step.link){ refLink.hidden = false; refLink.href = step.link.url; refLink.innerHTML = '🌐 ' + step.link.title + ' <span>' + step.link.url.replace(/^https?:\/\//, '').replace(/\/$/, '') + ' ↗</span>'; }
+  else refLink.hidden = true;
+
+  // file tabs (single file per step)
+  fileTabsEl.innerHTML = '';
+  const tab = document.createElement('button');
+  tab.className = 'file-tab active';
+  tab.textContent = step.file;
+  fileTabsEl.appendChild(tab);
+
+  outBody.innerHTML = '<div class="empty">Press ▶ Run to see what Lean reports for this file.</div>';
+  setStatus('ready', 'Ready', step.path);
+  updateDirty();
+}
+
+function setStatus(kind, label, info){
+  statusLabel.className = 'status ' + (kind==='ready' ? '' : kind);
+  statusLabel.textContent = label;
+  statusInfo.textContent = info || '';
+}
+
+function updateDirty(){
+  const step = activeStep(); if(!step) return;
+  const cur = editor.getValue();
+  const dirty = cur !== state.originals[step.file];
+  fileNameEl.classList.toggle('dirty', dirty);
+  document.querySelector('.file-btn[data-step="' + step.id + '"]')?.classList.toggle('dirty', dirty);
+  document.querySelector('.file-tab')?.classList.toggle('dirty', dirty);
+}
+
+editor.on('change', () => {
+  const step = activeStep(); if(!step) return;
+  const cur = editor.getValue();
+  state.buffers[step.file] = cur;
+  if(cur === state.originals[step.file]) clearBuffer(step.file);
+  else saveBuffer(step.file, cur);
+  updateDirty();
+});
+
+/* Run — display the precomputed expected output */
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function goalHtml(text){
+  if(!text.trim()) return '<div class="goal done">✓ No goals — the proof is complete.</div>';
+  const parts = text.split(/\n\n+/);
+  return parts.map((g, i) => {
+    const ls = g.split('\n'); let cs = '';
+    if(/^case /.test(ls[0])) cs = ls.shift().slice(5);
+    const body = ls.map(l => l.startsWith('⊢') ? '<span class="tgt">⊢' + escapeHtml(l.slice(1)) + '</span>'
+      : '<span class="hyp">' + escapeHtml(l).replace(/^([^:]+?)(\s:\s)/, '<b>$1</b>$2') + '</span>').join('\n');
+    return '<div class="goal">' + (parts.length > 1 || cs ? '<div class="gh">' + (parts.length > 1 ? 'goal ' + (i + 1) + ' of ' + parts.length : 'goal') + (cs ? ' · case ' + escapeHtml(cs) : '') + '</div>' : '') + '<pre>' + body + '</pre></div>';
+  }).join('');
+}
+function renderOutput(step, out, srcLines){
+  const lines = srcLines || state.originals[step.file].split('\n');
+  let h = '';
+  if(out.run){
+    const r = out.run;
+    const cmd = (r.stdin ? 'echo "' + r.stdin.trim() + '" | ' : '') + 'lean --run ' + step.path + (r.args.length ? ' ' + r.args.join(' ') : '');
+    h += '<h4>terminal</h4><pre class="term"><span class="prompt">$ </span>' + escapeHtml(cmd) + '\n' + escapeHtml(r.stdout) + '</pre>';
+  }
+  const msgs = out.msgs;
+  if(msgs.length){
+    h += '<h4>messages</h4><div class="msgs">' + msgs.map(m => {
+      const src = (lines[m.line - 1] || '').trim();
+      const single = m.sev === 'information' && !m.text.includes('\n');
+      return '<div class="msg ' + m.sev + '" data-line="' + m.line + '"><div class="mh"><span class="ln">line ' + m.line + '</span><code>' + escapeHtml(src.length > 60 ? src.slice(0, 58) + '…' : src) + '</code></div>' +
+        '<pre>' + (m.sev === 'information' ? '<span class="arrow">⟹ </span>' : '<span class="sev">' + m.sev + ': </span>') + escapeHtml(m.text) + '</pre></div>';
+    }).join('') + '</div>';
+  } else if(!out.run){
+    h += '<div class="ok-banner"><strong>No messages</strong> — Lean accepted every line of this file' + (out.goals.length ? ': every proof is complete.' : '.') + '</div>';
+  }
+  if(out.goals.length){
+    h += '<h4>goals after each tactic</h4><div class="goals">' + out.goals.map(g =>
+      '<div class="gstep" data-line="' + g.line + '"><div class="gl">' + (g.when === 'before' ? 'start · line ' + g.line : 'after line ' + g.line) + ' <code>' + escapeHtml((lines[g.line - 1] || '').trim()) + '</code></div>' + goalHtml(g.text) + '</div>').join('') + '</div>';
+  }
+  return h;
+}
+let RUNNER = null;          // null: not checked yet · false: no local runner · {version}
+let runToken = 0;
+async function detectRunner(){
+  RUNNER = false;
+  if(location.protocol === 'http:' && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)){
+    try{
+      const r = await fetch('/api/lean/ping', { headers: { 'X-Lean-Lab': '1' } });
+      if(r.ok) RUNNER = await r.json();
+    }catch(_){}
+  }
+  const b = document.getElementById('runnerBadge');
+  b.className = 'runner ' + (RUNNER ? 'live' : 'saved');
+  b.innerHTML = RUNNER ? '● live · Lean ' + escapeHtml(RUNNER.version) : '○ saved output';
+  b.title = RUNNER ? 'Run checks the code in the editor with Lean on your machine (./serve.sh is running).'
+                   : 'Run shows the output captured when the lab was built. To run your own edits, start ./serve.sh and open http://127.0.0.1:8765/lean/';
+}
+function wireOutput(){
+  outBody.querySelectorAll('[data-line]').forEach(el => el.addEventListener('click', () => {
+    const n = +el.dataset.line - 1;
+    editor.setCursor({ line: n, ch: 0 }); editor.focus();
+    editor.scrollIntoView({ line: n, ch: 0 }, 80);
+  }));
+}
+async function runStep(){
+  const step = activeStep(); if(!step) return;
+  const saved = readOutput(step.id);
+  const cur = editor.getValue();
+  const isOriginal = cur === state.originals[step.file];
+  const token = ++runToken;
+  if(RUNNER === null) await detectRunner();
+
+  if(RUNNER){
+    setStatus('work', 'Checking…', 'Lean ' + RUNNER.version + ' is checking the editor’s code');
+    outBody.innerHTML = '<div class="empty"><span class="spin"></span> Lean is checking the file…</div>';
+    const run = saved && saved.run ? { args: saved.run.args, stdin: saved.run.stdin } : (/^def main\b/m.test(cur) ? { args: [], stdin: '' } : null);
+    const t0 = performance.now();
+    try{
+      const r = await fetch('/api/lean/run', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Lean-Lab': '1' }, body: JSON.stringify({ code: cur, run }) });
+      const out = await r.json();
+      if(token !== runToken) return;
+      if(!r.ok || out.error) throw new Error(out.error || ('HTTP ' + r.status));
+      const secs = ((performance.now() - t0) / 1000).toFixed(1);
+      const banner = '<div class="ok-banner live"><strong>Live</strong> — the code in the editor' + (isOriginal ? '' : ' <em>(with your edits)</em>') +
+        ' was just checked by Lean ' + escapeHtml(out.version) + ' on your machine · ' + secs + ' s</div>';
+      outBody.innerHTML = banner + renderOutput(step, out, cur.split('\n'));
+      wireOutput();
+      const errs = out.msgs.filter(m => m.sev === 'error').length;
+      setStatus(errs ? 'err' : 'ok', errs ? 'Error' : 'Done', 'live · ' + step.path);
+    }catch(e){
+      if(token !== runToken) return;
+      setStatus('err', 'Runner error', '');
+      outBody.innerHTML = '<div class="info-banner"><strong>The local runner did not answer</strong> (' + escapeHtml(String(e.message || e)) + '). Is <code>./serve.sh</code> still running? Restart it and press Run again.</div>';
+      RUNNER = null;
+    }
+    return;
+  }
+
+  if(saved == null){
+    setStatus('err', 'No output', step.path);
+    outBody.innerHTML = '<div class="empty">No captured output found for this file.</div>';
+    return;
+  }
+  setStatus('work', 'Checking…', '');
+  setTimeout(() => {
+    if(token !== runToken) return;
+    const how = saved.run ? 'lean --run ' + escapeHtml(step.path) : 'lean ' + escapeHtml(step.path);
+    const hint = '<p class="how">To run your own edits, start the local runner in the <code>lean/</code> folder and open the lab from it:</p><pre>./serve.sh\n# then open http://127.0.0.1:8765/lean/</pre>';
+    const banner = isOriginal
+      ? '<div class="ok-banner"><strong>Lean ' + LEAN_VERSION + '</strong> — saved output, captured from <code>' + how + '</code>' + (saved.kind === 'error' ? ' · <span class="bad">this file fails on purpose</span>' : '') + '</div>'
+      : '<div class="info-banner"><strong>You changed the file</strong> — this page was opened without the local runner, so the output below is for the original file.' + hint +
+        '<p class="how">Or try your version in the <a href="https://live.lean-lang.org/#code=' + encodeURIComponent(cur) + '" target="_blank" rel="noopener">Lean playground ↗</a>.</p></div>';
+    outBody.innerHTML = banner + renderOutput(step, saved);
+    wireOutput();
+    const errs = saved.msgs.filter(m => m.sev === 'error').length;
+    setStatus(errs ? 'err' : 'ok', errs ? 'Error' : 'Done', step.path);
+  }, 110);
+}
+detectRunner();
+const LEAN_VERSION = "4.36.0";
+document.getElementById('runBtn').addEventListener('click', runStep);
+
+/* Reset — revert active file's buffer to original */
+document.getElementById('resetBtn').addEventListener('click', () => {
+  const step = activeStep(); if(!step) return;
+  state.buffers[step.file] = state.originals[step.file];
+  clearBuffer(step.file);
+  editor.setValue(state.originals[step.file]);
+  showToast('Reverted to original');
+});
+
+/* Copy — copy the precomputed output */
+document.getElementById('copyOutBtn').addEventListener('click', async () => {
+  const step = activeStep(); if(!step) return;
+  const out = readOutput(step.id);
+  if(out == null){ showToast('No output to copy', true); return; }
+  try{ await navigator.clipboard.writeText(out.text); showToast('Copied output'); }
+  catch{ showToast('Copy failed', true); }
+});
+
+/* Toast */
+let toastTimer = null;
+function showToast(msg, isError){
+  toastEl.textContent = msg;
+  toastEl.classList.toggle('error', !!isError);
+  toastEl.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toastEl.classList.remove('show'), 1700);
+}
+
+/* Splitter — drag to resize editor vs preview */
+(function splitter(){
+  const root = document.querySelector('.editor-pane');
+  const handle = document.getElementById('splitter');
+  let dragging = false;
+  function setCols(p){
+    p = Math.max(0.18, Math.min(0.82, p));
+    root.style.setProperty('--col-1', p + 'fr');
+    root.style.setProperty('--col-2', (1 - p) + 'fr');
+  }
+  setCols(0.55);
+  handle.addEventListener('pointerdown', e => {
+    dragging = true; handle.classList.add('active');
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove', e => {
+    if(!dragging) return;
+    const r = root.getBoundingClientRect();
+    setCols((e.clientX - r.left - 22) / (r.width - 50));
+  });
+  function endDrag(){ dragging = false; handle.classList.remove('active'); }
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', endDrag);
+})();
+
+/* Boot */
+activate(STEPS[0].id);
+</script>
+<script src="../sidebar-toggle.js"></script>
+</body>
+</html>
