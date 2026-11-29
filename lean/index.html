@@ -479,6 +479,10 @@ body::after{
 .out-body .info-banner pre{ margin:4px 0 6px }
 .out-body .spin{ display:inline-block; width:12px; height:12px; border:2px solid rgba(139,124,255,0.35); border-top-color:#8b7cff; border-radius:50%; animation:leanspin .8s linear infinite; vertical-align:-1px; margin-right:6px }
 @keyframes leanspin{ to{ transform:rotate(360deg) } }
+.out-body .pg-frame{ display:block; width:100%; height:calc(100vh - 290px); min-height:460px; border:1px solid rgba(139,124,255,0.35); border-radius:10px; background:#fff; margin-top:10px }
+.out-body .pg-banner .pg-open{ white-space:nowrap; font-weight:600 }
+.out-body .pg-banner a{ color:#7ee2c4 }
+.out-body .pg-note{ font-size:12px; color:var(--text-faint); margin:8px 2px 0 }
 @media (max-width: 700px){ .runner{ display:none } }
 </style>
 <script src="../theme-toggle.js"></script>
@@ -3108,6 +3112,24 @@ async function runStep(){
     return;
   }
 
+  if(!isOriginal){
+    // No local runner (e.g. on GitHub Pages): run the edited code in the official Lean playground.
+    let code = cur.replace(/^\s*\/-[\s\S]*?-\/\s*/, '');   // drop the lesson's header comment: line 1 is code
+    if(/^def main\b/m.test(cur) && !/^#eval main\b/m.test(cur)){
+      const args = saved && saved.run ? saved.run.args : [];
+      code += /^def main\s*\(args/m.test(cur) ? '\n\n-- added by the lab so the playground runs the program:\n#eval main ' + JSON.stringify(args.map(String)).replace(/,/g, ', ') + '\n'
+                                             : '\n\n-- added by the lab so the playground runs the program:\n#eval main\n';
+    }
+    const url = 'https://live.lean-lang.org/#code=' + encodeURIComponent(code);
+    setStatus('work', 'Playground', 'your edits run in live.lean-lang.org');
+    outBody.innerHTML =
+      '<div class="ok-banner live pg-banner"><strong>Live</strong> — your edited code is running in the official <a href="https://live.lean-lang.org/" target="_blank" rel="noopener">Lean playground</a>. ' +
+      'Lean\'s answers appear under the code: click a line to see its <b>Messages</b>, or open <b>▸ All Messages</b> for the whole file. The header comment is left out, so line numbers start at the code. The first load takes a few seconds.' +
+      ' <a class="pg-open" href="' + url + '" target="_blank" rel="noopener">Open full screen ↗</a></div>' +
+      '<iframe class="pg-frame" title="Lean playground" src="' + url + '" referrerpolicy="no-referrer"></iframe>' +
+      '<p class="pg-note">Press Run again after more edits. To check edits with your own <code>lean</code> instead, run <code>./serve.sh</code> in the <code>lean/</code> folder and open http://127.0.0.1:8765/lean/.</p>';
+    return;
+  }
   if(saved == null){
     setStatus('err', 'No output', step.path);
     outBody.innerHTML = '<div class="empty">No captured output found for this file.</div>';
