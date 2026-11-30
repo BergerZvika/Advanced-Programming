@@ -479,6 +479,21 @@ body::after{
 .out-body .info-banner pre{ margin:4px 0 6px }
 .out-body .spin{ display:inline-block; width:12px; height:12px; border:2px solid rgba(139,124,255,0.35); border-top-color:#8b7cff; border-radius:50%; animation:leanspin .8s linear infinite; vertical-align:-1px; margin-right:6px }
 @keyframes leanspin{ to{ transform:rotate(360deg) } }
+.editor-pane.live > .editor-card, .editor-pane.live > .preview-card, .editor-pane.live > .splitter{ display:none }
+.editor-pane > .live-card{ grid-row:2; grid-column:1 / -1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px;
+  border:1px solid rgba(139,124,255,0.40); border-radius:var(--radius); padding:10px; background:rgba(8,12,24,0.65); box-shadow:var(--shadow-lg) }
+.editor-pane > .live-card[hidden]{ display:none }
+.live-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:2px 4px }
+.live-bar .live-dot{ width:9px; height:9px; border-radius:50%; background:#38d39f; box-shadow:0 0 10px #38d39f }
+.live-bar .live-file{ font:500 12px 'JetBrains Mono',monospace; color:var(--text-dim) }
+.live-bar .live-help{ flex:1 1 300px; font-size:12.5px; color:var(--text-dim) }
+.live-bar .action-btn{ text-decoration:none }
+.live-host{ flex:1; min-height:420px; border-radius:10px; overflow:hidden; background:#fff }
+.live-frame{ display:block; width:100%; height:100%; border:0 }
+.live-foot{ font-size:11.5px; color:var(--text-faint); padding:0 4px }
+.live-foot a{ color:#7ee2c4 }
+.out-body .hint-run{ font-size:12.5px; color:var(--text-dim) }
+@media (max-width: 980px){ .editor-pane > .live-card{ grid-row:2 / span 2; grid-column:1 } .live-host{ min-height:70vh } }
 .out-body .pg-frame{ display:block; width:100%; height:calc(100vh - 290px); min-height:460px; border:1px solid rgba(139,124,255,0.35); border-radius:10px; background:#fff; margin-top:10px }
 .out-body .pg-banner .pg-open{ white-space:nowrap; font-weight:600 }
 .out-body .pg-banner a{ color:#7ee2c4 }
@@ -538,6 +553,17 @@ body::after{
       <div class="cm-host">
         <textarea id="editor"></textarea>
       </div>
+    </section>
+
+    <section class="live-card" id="liveCard" hidden>
+      <div class="live-bar">
+        <span class="live-dot"></span><b>Live</b><span class="live-file" id="liveTitle"></span>
+        <span class="live-help">Type in the code on the left — Lean's output on the right follows every edit. Click a line to see its messages, or open <b>▸ All Messages</b>.</span>
+        <a class="action-btn" id="liveOpen" target="_blank" rel="noopener">Open full screen ↗</a>
+        <button class="action-btn" id="liveBack">← Back to lesson</button>
+      </div>
+      <div class="live-host" id="liveHost"></div>
+      <div class="live-foot">Runs in the official <a href="https://live.lean-lang.org/" target="_blank" rel="noopener">Lean playground</a> (Lean 4.36.0) · edits made here are not saved back to the lesson.</div>
     </section>
 
     <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
@@ -2989,6 +3015,8 @@ function activate(id){
   outBody.innerHTML = '<div class="empty">Press ▶ Run to see what Lean reports for this file.</div>';
   setStatus('ready', 'Ready', step.path);
   updateDirty();
+  if(typeof showSaved === 'function') showSaved(step);
+  if(typeof liveOn !== 'undefined' && liveOn) enterLive(state.buffers[step.file] || state.originals[step.file]);
 }
 
 function setStatus(kind, label, info){
@@ -3067,9 +3095,9 @@ async function detectRunner(){
   }
   const b = document.getElementById('runnerBadge');
   b.className = 'runner ' + (RUNNER ? 'live' : 'saved');
-  b.innerHTML = RUNNER ? '● live · Lean ' + escapeHtml(RUNNER.version) : '○ saved output';
+  b.innerHTML = RUNNER ? '● live · Lean ' + escapeHtml(RUNNER.version) : '▶ Run opens the Lean playground';
   b.title = RUNNER ? 'Run checks the code in the editor with Lean on your machine (./serve.sh is running).'
-                   : 'Run shows the output captured when the lab was built. To run your own edits, start ./serve.sh and open http://127.0.0.1:8765/lean/';
+                   : 'Run switches to live mode: your code in the official Lean playground, with its output updating as you type. With ./serve.sh running locally, Run uses your own lean instead.';
 }
 function wireOutput(){
   outBody.querySelectorAll('[data-line]').forEach(el => el.addEventListener('click', () => {
@@ -3112,44 +3140,59 @@ async function runStep(){
     return;
   }
 
-  if(!isOriginal){
-    // No local runner (e.g. on GitHub Pages): run the edited code in the official Lean playground.
-    let code = cur.replace(/^\s*\/-[\s\S]*?-\/\s*/, '');   // drop the lesson's header comment: line 1 is code
-    if(/^def main\b/m.test(cur) && !/^#eval main\b/m.test(cur)){
-      const args = saved && saved.run ? saved.run.args : [];
-      code += /^def main\s*\(args/m.test(cur) ? '\n\n-- added by the lab so the playground runs the program:\n#eval main ' + JSON.stringify(args.map(String)).replace(/,/g, ', ') + '\n'
-                                             : '\n\n-- added by the lab so the playground runs the program:\n#eval main\n';
-    }
-    const url = 'https://live.lean-lang.org/#code=' + encodeURIComponent(code);
-    setStatus('work', 'Playground', 'your edits run in live.lean-lang.org');
-    outBody.innerHTML =
-      '<div class="ok-banner live pg-banner"><strong>Live</strong> — your edited code is running in the official <a href="https://live.lean-lang.org/" target="_blank" rel="noopener">Lean playground</a>. ' +
-      'Lean\'s answers appear under the code: click a line to see its <b>Messages</b>, or open <b>▸ All Messages</b> for the whole file. The header comment is left out, so line numbers start at the code. The first load takes a few seconds.' +
-      ' <a class="pg-open" href="' + url + '" target="_blank" rel="noopener">Open full screen ↗</a></div>' +
-      '<iframe class="pg-frame" title="Lean playground" src="' + url + '" referrerpolicy="no-referrer"></iframe>' +
-      '<p class="pg-note">Press Run again after more edits. To check edits with your own <code>lean</code> instead, run <code>./serve.sh</code> in the <code>lean/</code> folder and open http://127.0.0.1:8765/lean/.</p>';
-    return;
-  }
-  if(saved == null){
-    setStatus('err', 'No output', step.path);
-    outBody.innerHTML = '<div class="empty">No captured output found for this file.</div>';
-    return;
-  }
-  setStatus('work', 'Checking…', '');
-  setTimeout(() => {
-    if(token !== runToken) return;
-    const how = saved.run ? 'lean --run ' + escapeHtml(step.path) : 'lean ' + escapeHtml(step.path);
-    const hint = '<p class="how">To run your own edits, start the local runner in the <code>lean/</code> folder and open the lab from it:</p><pre>./serve.sh\n# then open http://127.0.0.1:8765/lean/</pre>';
-    const banner = isOriginal
-      ? '<div class="ok-banner"><strong>Lean ' + LEAN_VERSION + '</strong> — saved output, captured from <code>' + how + '</code>' + (saved.kind === 'error' ? ' · <span class="bad">this file fails on purpose</span>' : '') + '</div>'
-      : '<div class="info-banner"><strong>You changed the file</strong> — this page was opened without the local runner, so the output below is for the original file.' + hint +
-        '<p class="how">Or try your version in the <a href="https://live.lean-lang.org/#code=' + encodeURIComponent(cur) + '" target="_blank" rel="noopener">Lean playground ↗</a>.</p></div>';
-    outBody.innerHTML = banner + renderOutput(step, saved);
-    wireOutput();
-    const errs = saved.msgs.filter(m => m.sev === 'error').length;
-    setStatus(errs ? 'err' : 'ok', errs ? 'Error' : 'Done', step.path);
-  }, 110);
+  // No local runner (e.g. on GitHub Pages): live mode — the playground is the input, its output follows the edits.
+  enterLive(cur);
+  return;
 }
+function showSaved(step){
+  const saved = readOutput(step.id);
+  if(saved == null){ outBody.innerHTML = '<div class="empty">No captured output found for this file.</div>'; return; }
+  const how = saved.run ? 'lean --run ' + escapeHtml(step.path) : 'lean ' + escapeHtml(step.path);
+  outBody.innerHTML = '<div class="ok-banner"><strong>Output</strong> of this file, captured from <code>' + how + '</code> (Lean ' + LEAN_VERSION + ')' +
+    (saved.kind === 'error' ? ' · <span class="bad">this file fails on purpose</span>' : '') +
+    '<br><span class="hint-run">Press <b>▶ Run</b> to edit the code and see Lean\'s output change as you type.</span></div>' + renderOutput(step, saved);
+  wireOutput();
+  const errs = saved.msgs.filter(m => m.sev === 'error').length;
+  setStatus(errs ? 'err' : 'ok', errs ? 'Error' : 'Output', step.path);
+}
+
+/* ---------- live mode: the official Lean playground is the input, its output follows the edits ---------- */
+const playgroundUrl = code => 'https://live.lean-lang.org/#project=lean-v' + LEAN_VERSION + '&code=' + encodeURIComponent(code);
+let liveOn = false;
+function playgroundCode(step, code){
+  code = code.replace(/^\s*\/-[\s\S]*?-\/\s*/, '');           // the lesson's header comment stays in the lesson view
+  if(/^def main\b/m.test(code) && !/^#eval main\b/m.test(code)){
+    const saved = readOutput(step.id);
+    const args = saved && saved.run ? saved.run.args : [];
+    code += '\n\n-- added so the program runs here:\n#eval main' + (/^def main\s*\(args/m.test(code) ? ' ' + JSON.stringify(args.map(String)).replace(/,/g, ', ') : '') + '\n';
+  }
+  return code;
+}
+function enterLive(code){
+  const step = activeStep(); if(!step) return;
+  liveOn = true;
+  document.querySelector('.editor-pane').classList.add('live');
+  const card = document.getElementById('liveCard');
+  card.hidden = false;
+  const url = playgroundUrl(playgroundCode(step, code));
+  document.getElementById('liveTitle').textContent = step.file;
+  document.getElementById('liveOpen').href = url;
+  const host = document.getElementById('liveHost');
+  host.innerHTML = '';
+  const f = document.createElement('iframe');
+  f.className = 'live-frame'; f.title = 'Lean playground — ' + step.file; f.src = url; f.referrerPolicy = 'no-referrer';
+  host.appendChild(f);
+  setStatus('ok', 'Live', 'live.lean-lang.org · Lean ' + LEAN_VERSION);
+}
+function exitLive(){
+  liveOn = false;
+  document.querySelector('.editor-pane').classList.remove('live');
+  document.getElementById('liveCard').hidden = true;
+  document.getElementById('liveHost').innerHTML = '';
+  const step = activeStep(); if(step) showSaved(step);
+  editor.refresh();
+}
+document.getElementById('liveBack').addEventListener('click', exitLive);
 detectRunner();
 const LEAN_VERSION = "4.36.0";
 document.getElementById('runBtn').addEventListener('click', runStep);

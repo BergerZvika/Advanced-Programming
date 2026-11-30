@@ -132,7 +132,7 @@ Opened as a file, `index.html` shows the output captured when the lab was built.
 # open http://127.0.0.1:8765/lean/
 ```
 
-Without the runner (for example on the GitHub Pages site), **▶ Run** on an edited file loads your code into the official Lean playground (live.lean-lang.org) inside the output pane, so you still see what a real Lean says about your edits. Unedited files show the saved output instantly.
+Each file opens with its saved output next to the code. Without the runner (for example on the GitHub Pages site), **▶ Run** switches to **live mode**: the official Lean playground (live.lean-lang.org, Lean 4.36.0) takes over the editor and output area, with your code on the left and Lean's output on the right, updating as you type. **← Back to lesson** returns.
 
 The badge next to Run then says **● live**: every Run sends the editor's code to your own `lean` (`lean --json`, plus `lean --run` for files with a `main`) and shows its messages, the goals after each tactic and the program output. The runner listens only on 127.0.0.1 and accepts requests only from its own page, because a Lean program can do anything your account can.
 
