@@ -488,7 +488,8 @@ body::after{
 .live-bar .live-file{ font:500 12px 'JetBrains Mono',monospace; color:var(--text-dim) }
 .live-bar .live-help{ flex:1 1 300px; font-size:12.5px; color:var(--text-dim) }
 .live-bar .action-btn{ text-decoration:none }
-.live-host{ flex:1; min-height:420px; border-radius:10px; overflow:hidden; background:#fff }
+.live-host{ flex:1; min-height:420px; border-radius:10px; overflow:hidden; background:#1e1e1e }
+:root[data-theme="light"] .live-host{ background:#fff }
 .live-frame{ display:block; width:100%; height:100%; border:0 }
 .live-foot{ font-size:11.5px; color:var(--text-faint); padding:0 4px }
 .live-foot a{ color:#7ee2c4 }
@@ -497,7 +498,14 @@ body::after{
 .editor-pane > .notes-card{ display:none }
 .editor-pane.live > .notes-card{ display:flex; flex-direction:column; grid-row:2; grid-column:1; min-width:0; min-height:0;
   border:1px solid var(--border); border-radius:var(--radius); background:rgba(8,12,24,0.65); box-shadow:var(--shadow-lg); overflow:hidden }
-.notes-title{ font:600 11px 'JetBrains Mono',monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); padding:12px 16px 8px; border-bottom:1px solid var(--border) }
+.notes-title{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; cursor:pointer; background:none; border:0; border-bottom:1px solid var(--border);
+  font:600 11px 'JetBrains Mono',monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); padding:12px 16px 8px; text-align:left }
+.notes-title:hover{ color:var(--text) }
+.notes-chev{ font-size:15px; line-height:1 }
+.editor-pane.live.notes-min{ grid-template-columns: 44px 1fr }
+.editor-pane.live.notes-min > .notes-card .notes-body{ display:none }
+.editor-pane.live.notes-min > .notes-card .notes-title{ flex-direction:column-reverse; justify-content:flex-end; height:100%; border-bottom:0; padding:12px 0 }
+.editor-pane.live.notes-min > .notes-card .notes-label{ writing-mode:vertical-rl; transform:rotate(180deg) }
 .notes-body{ overflow:auto; padding:12px 16px 16px; font-size:13.5px; line-height:1.55; color:var(--text) }
 .notes-body h3{ font-size:14px; margin:0 0 10px; color:#b9adff }
 .notes-body p{ margin:0 0 10px }
@@ -511,6 +519,9 @@ body::after{
 @media (max-width: 980px){
   .editor-pane.live{ grid-template-columns:1fr; grid-template-rows:auto auto 1fr; grid-template-areas:"topbar" "notes" "live" }
   .editor-pane.live > .notes-card{ grid-row:2; grid-column:1; max-height:40vh }
+  .editor-pane.live.notes-min{ grid-template-columns:1fr }
+  .editor-pane.live.notes-min > .notes-card .notes-title{ flex-direction:row; padding:12px 16px }
+  .editor-pane.live.notes-min > .notes-card .notes-label{ writing-mode:horizontal-tb; transform:none }
   .editor-pane > .live-card{ grid-row:3; grid-column:1 } .live-host{ min-height:70vh } }
 .out-body .pg-frame{ display:block; width:100%; height:calc(100vh - 290px); min-height:460px; border:1px solid rgba(139,124,255,0.35); border-radius:10px; background:#fff; margin-top:10px }
 .out-body .pg-banner .pg-open{ white-space:nowrap; font-weight:600 }
@@ -575,7 +586,9 @@ body::after{
     </section>
 
     <section class="notes-card" id="notesCard">
-      <div class="notes-title">Lesson notes</div>
+      <button class="notes-title" id="notesToggle" type="button" aria-expanded="true" title="Minimize the lesson notes">
+        <span class="notes-label">Lesson notes</span><span class="notes-chev">«</span>
+      </button>
       <div class="notes-body" id="notesBody"></div>
     </section>
 
@@ -3180,7 +3193,10 @@ function showSaved(step){
 }
 
 /* ---------- live mode: the official Lean playground is the input, its output follows the edits ---------- */
-const playgroundUrl = code => 'https://live.lean-lang.org/#project=lean-v' + LEAN_VERSION + '&code=' + encodeURIComponent(code);
+const pageTheme = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+const playgroundUrl = code => 'https://live.lean-lang.org/?theme=' + pageTheme() + '#project=lean-v' + LEAN_VERSION + '&code=' + encodeURIComponent(code);
+// The playground follows the page's light / dark switch (it reloads, so edits made in it are reset).
+window.addEventListener('ap-themechange', () => { const st = activeStep(); if(liveOn && st) enterLive(state.originals[st.file]); });
 let liveOn = false;
 function playgroundCode(step, code){
   code = code.replace(/^\s*\/-[\s\S]*?-\/\s*/, '');           // the lesson's header comment stays in the lesson view
@@ -3230,6 +3246,19 @@ function notesHtml(code){
   flush();
   return html;
 }
+(function notesToggle(){
+  const pane = document.querySelector('.editor-pane'), btn = document.getElementById('notesToggle');
+  const set = min => {
+    pane.classList.toggle('notes-min', min);
+    btn.setAttribute('aria-expanded', String(!min));
+    btn.title = min ? 'Show the lesson notes' : 'Minimize the lesson notes';
+    btn.querySelector('.notes-chev').textContent = min ? '»' : '«';
+    try{ localStorage.setItem('lean-notes-min', min ? '1' : '0'); }catch(_){}
+  };
+  let start = false; try{ start = localStorage.getItem('lean-notes-min') === '1'; }catch(_){}
+  set(start);
+  btn.addEventListener('click', () => set(!pane.classList.contains('notes-min')));
+})();
 function exitLive(){
   liveOn = false;
   document.querySelector('.editor-pane').classList.remove('live');
