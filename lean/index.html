@@ -480,7 +480,7 @@ body::after{
 .out-body .spin{ display:inline-block; width:12px; height:12px; border:2px solid rgba(139,124,255,0.35); border-top-color:#8b7cff; border-radius:50%; animation:leanspin .8s linear infinite; vertical-align:-1px; margin-right:6px }
 @keyframes leanspin{ to{ transform:rotate(360deg) } }
 .editor-pane.live > .editor-card, .editor-pane.live > .preview-card, .editor-pane.live > .splitter{ display:none }
-.editor-pane > .live-card{ grid-row:2; grid-column:1 / -1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px;
+.editor-pane > .live-card{ grid-row:2; grid-column:2 / -1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px;
   border:1px solid rgba(139,124,255,0.40); border-radius:var(--radius); padding:10px; background:rgba(8,12,24,0.65); box-shadow:var(--shadow-lg) }
 .editor-pane > .live-card[hidden]{ display:none }
 .live-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:2px 4px }
@@ -493,7 +493,25 @@ body::after{
 .live-foot{ font-size:11.5px; color:var(--text-faint); padding:0 4px }
 .live-foot a{ color:#7ee2c4 }
 .out-body .hint-run{ font-size:12.5px; color:var(--text-dim) }
-@media (max-width: 980px){ .editor-pane > .live-card{ grid-row:2 / span 2; grid-column:1 } .live-host{ min-height:70vh } }
+.editor-pane.live{ grid-template-columns: minmax(260px, 340px) 1fr; grid-template-areas: "topbar topbar" "notes live" }
+.editor-pane > .notes-card{ display:none }
+.editor-pane.live > .notes-card{ display:flex; flex-direction:column; grid-row:2; grid-column:1; min-width:0; min-height:0;
+  border:1px solid var(--border); border-radius:var(--radius); background:rgba(8,12,24,0.65); box-shadow:var(--shadow-lg); overflow:hidden }
+.notes-title{ font:600 11px 'JetBrains Mono',monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); padding:12px 16px 8px; border-bottom:1px solid var(--border) }
+.notes-body{ overflow:auto; padding:12px 16px 16px; font-size:13.5px; line-height:1.55; color:var(--text) }
+.notes-body h3{ font-size:14px; margin:0 0 10px; color:#b9adff }
+.notes-body p{ margin:0 0 10px }
+.notes-body .lbl{ display:block; font:600 11px 'JetBrains Mono',monospace; letter-spacing:.05em; text-transform:uppercase; color:#7ee2c4; margin-bottom:2px }
+.notes-body code{ font:500 12.5px 'JetBrains Mono',monospace; background:var(--surface-2); padding:1px 5px; border-radius:5px }
+.notes-body a{ color:#7ee2c4 }
+:root[data-theme="light"] .editor-pane > .live-card,
+:root[data-theme="light"] .editor-pane.live > .notes-card{ background:rgba(255,255,255,0.85) }
+:root[data-theme="light"] .notes-body h3{ color:#5b45d6 }
+:root[data-theme="light"] .notes-body .lbl, :root[data-theme="light"] .notes-body a, :root[data-theme="light"] .live-foot a{ color:#0d8a66 }
+@media (max-width: 980px){
+  .editor-pane.live{ grid-template-columns:1fr; grid-template-rows:auto auto 1fr; grid-template-areas:"topbar" "notes" "live" }
+  .editor-pane.live > .notes-card{ grid-row:2; grid-column:1; max-height:40vh }
+  .editor-pane > .live-card{ grid-row:3; grid-column:1 } .live-host{ min-height:70vh } }
 .out-body .pg-frame{ display:block; width:100%; height:calc(100vh - 290px); min-height:460px; border:1px solid rgba(139,124,255,0.35); border-radius:10px; background:#fff; margin-top:10px }
 .out-body .pg-banner .pg-open{ white-space:nowrap; font-weight:600 }
 .out-body .pg-banner a{ color:#7ee2c4 }
@@ -539,9 +557,10 @@ body::after{
         </div>
       </div>
       <div class="spacer"></div>
-      <span class="runner" id="runnerBadge"></span>
-      <button class="action-btn" id="resetBtn" title="Revert this file to the original">⟲ Reset</button>
-      <button class="action-btn run-btn" id="runBtn" title="Check the code in the editor with Lean">▶ Run <span class="k">⌘↵</span></button>
+      <span class="runner" id="runnerBadge" style="display:none"></span>
+      <button class="action-btn" id="resetBtn" title="Reload the playground with the lesson's original code">⟲ Reset</button>
+      <button class="action-btn run-btn" id="runBtn" style="display:none">▶ Run</button>
+      <button class="action-btn" data-ap-theme-toggle></button>
     </header>
 
     <section class="editor-card">
@@ -555,12 +574,16 @@ body::after{
       </div>
     </section>
 
+    <section class="notes-card" id="notesCard">
+      <div class="notes-title">Lesson notes</div>
+      <div class="notes-body" id="notesBody"></div>
+    </section>
+
     <section class="live-card" id="liveCard" hidden>
       <div class="live-bar">
         <span class="live-dot"></span><b>Live</b><span class="live-file" id="liveTitle"></span>
-        <span class="live-help">Type in the code on the left — Lean's output on the right follows every edit. Click a line to see its messages, or open <b>▸ All Messages</b>.</span>
+        <span class="live-help">Type in the code — Lean's output follows every edit. Click a line to see its messages.</span>
         <a class="action-btn" id="liveOpen" target="_blank" rel="noopener">Open full screen ↗</a>
-        <button class="action-btn" id="liveBack">← Back to lesson</button>
       </div>
       <div class="live-host" id="liveHost"></div>
       <div class="live-foot">Runs in the official <a href="https://live.lean-lang.org/" target="_blank" rel="noopener">Lean playground</a> (Lean 4.36.0) · edits made here are not saved back to the lesson.</div>
@@ -3016,7 +3039,7 @@ function activate(id){
   setStatus('ready', 'Ready', step.path);
   updateDirty();
   if(typeof showSaved === 'function') showSaved(step);
-  if(typeof liveOn !== 'undefined' && liveOn) enterLive(state.buffers[step.file] || state.originals[step.file]);
+  enterLive(state.originals[step.file]);   // live mode is the only mode
 }
 
 function setStatus(kind, label, info){
@@ -3182,7 +3205,30 @@ function enterLive(code){
   const f = document.createElement('iframe');
   f.className = 'live-frame'; f.title = 'Lean playground — ' + step.file; f.src = url; f.referrerPolicy = 'no-referrer';
   host.appendChild(f);
+  document.getElementById('notesBody').innerHTML = notesHtml(state.originals[step.file] || code);
+  document.getElementById('notesBody').scrollTop = 0;
   setStatus('ok', 'Live', 'live.lean-lang.org · Lean ' + LEAN_VERSION);
+}
+function notesHtml(code){
+  const m = code.match(/^\s*\/-([\s\S]*?)-\//);
+  if(!m) return '<p class="empty">No notes for this file.</p>';
+  const lines = m[1].split('\n');
+  const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+  const inline = t => escapeHtml(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  let html = '', para = null;
+  const flush = () => { if(para){ html += '<p>' + (para.lbl ? '<span class="lbl">' + escapeHtml(para.lbl) + '</span>' : '') + inline(para.text.join(' ')) + '</p>'; para = null; } };
+  for(const raw of lines){
+    const l = raw.slice(ind), t = l.trim();
+    if(!t){ flush(); continue; }
+    const h = t.match(/^──\s*(.*?)\s*──$/);
+    if(h){ flush(); html += '<h3>' + inline(h[1]) + '</h3>'; continue; }
+    const f = l.match(/^([A-Z][A-Za-z' ]{1,24}):\s+(.*)$/);
+    if(f && !/^\s/.test(l)){ flush(); para = { lbl: f[1], text: [f[2]] }; continue; }
+    if(!para) para = { lbl: '', text: [] };
+    para.text.push(t);
+  }
+  flush();
+  return html;
 }
 function exitLive(){
   liveOn = false;
@@ -3192,8 +3238,6 @@ function exitLive(){
   const step = activeStep(); if(step) showSaved(step);
   editor.refresh();
 }
-document.getElementById('liveBack').addEventListener('click', exitLive);
-detectRunner();
 const LEAN_VERSION = "4.36.0";
 document.getElementById('runBtn').addEventListener('click', runStep);
 
@@ -3203,6 +3247,7 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   state.buffers[step.file] = state.originals[step.file];
   clearBuffer(step.file);
   editor.setValue(state.originals[step.file]);
+  enterLive(state.originals[step.file]);
   showToast('Reverted to original');
 });
 
