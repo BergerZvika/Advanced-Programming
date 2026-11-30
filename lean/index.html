@@ -1279,22 +1279,48 @@ def b : Point := ⟨10, 20⟩
 <script type="text/plain" data-leanfile="05d_free_instances_with_deriving.lean">/-
   Concept: Free instances with deriving
 
-  Asks Lean to write `Repr` (printing) and `BEq` (`==`) for
-  `Color`.
+  Asks Lean to write `Repr` (printing), `BEq` (`==`) and `Ord`
+  (`compare`) for `Color`, then derives instances for `Size`
+  after it is already defined.
 
   Why:      For standard behaviour you do not need to write
             instances by hand.
   Look for: `==` and `contains` work because of `BEq`; `#eval`
             prints because of `Repr`.
+
+  What deriving is: Lean can automatically generate instances
+            for many classes. You name the class, and a deriving
+            handler (a small program inside Lean) writes the
+            same instance you would have written by hand.
+  Two ways: a `deriving` clause at the end of an `inductive` or
+            `structure`, or the stand-alone command
+            `deriving instance C₁, C₂ for T₁, T₂` for a type that
+            is already defined.
+  Built in: `Repr`, `BEq`, `DecidableEq`, `Hashable`, `Ord`,
+            `Inhabited`, `Nonempty`, `SizeOf`, `TypeName`,
+            `LawfulBEq`, `ReflBEq`.
+  Reference: https://lean-lang.org/doc/reference/latest/Type-Classes/Deriving-Instances/
 -/
 
 inductive Color where
   | red | green | blue
-  deriving Repr, BEq, DecidableEq
+  deriving Repr, BEq, DecidableEq, Ord
 
 #eval Color.red
 #eval Color.red == Color.blue
 #eval [Color.red, Color.green].contains Color.green
+#eval compare Color.red Color.blue   -- Ord: constructors in the order they are written
+
+-- The second way: derive for a type that already exists.
+structure Size where
+  w : Nat
+  h : Nat
+
+deriving instance Repr, BEq, Hashable for Size
+
+#eval ({ w := 2, h := 3 } : Size)
+#eval ({ w := 2, h := 3 } : Size) == ⟨2, 3⟩
+#eval hash ({ w := 2, h := 3 } : Size) == hash (⟨2, 3⟩ : Size)
 </script>
 <script type="text/plain" data-leanfile="05e_one_function_every_type_with.lean">/-
   Concept: One function, every type with +
@@ -2241,7 +2267,7 @@ theorem not_done (n : Nat) : n * 1 = n := by
 <script type="application/json" data-outfile="05a_type_classes_you_already_used">{"text": "line 27  ⟹ \"42\"\nline 28  ⟹ \"[1, 2, 3]\"\nline 29  ⟹ 5\nline 30  ⟹ 5.500000\nline 31  ⟹ @toString : {α : Type u_1} → [self : ToString α] → α → String\nline 32  ⟹ @HAdd.hAdd : {α : Type u_1} → {β : Type u_2} → {γ : outParam (Type u_3)} → [self : HAdd α β γ] → α → β → γ", "msgs": [{"sev": "information", "line": 27, "col": 0, "endLine": 27, "kind": "[anonymous]", "text": "\"42\""}, {"sev": "information", "line": 28, "col": 0, "endLine": 28, "kind": "[anonymous]", "text": "\"[1, 2, 3]\""}, {"sev": "information", "line": 29, "col": 0, "endLine": 29, "kind": "[anonymous]", "text": "5"}, {"sev": "information", "line": 30, "col": 0, "endLine": 30, "kind": "[anonymous]", "text": "5.500000"}, {"sev": "information", "line": 31, "col": 0, "endLine": 31, "kind": "[anonymous]", "text": "@toString : {α : Type u_1} → [self : ToString α] → α → String"}, {"sev": "information", "line": 32, "col": 0, "endLine": 32, "kind": "[anonymous]", "text": "@HAdd.hAdd : {α : Type u_1} → {β : Type u_2} → {γ : outParam (Type u_3)} → [self : HAdd α β γ] → α → β → γ"}], "goals": [], "run": null, "kind": "eval"}</script>
 <script type="application/json" data-outfile="05b_teach_lean_to_print_your_type">{"text": "line 21  ⟹ \"(3, -1)\"\nline 22  ⟹ \"the point is (3, -1)\"", "msgs": [{"sev": "information", "line": 21, "col": 0, "endLine": 21, "kind": "[anonymous]", "text": "\"(3, -1)\""}, {"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "\"the point is (3, -1)\""}], "goals": [], "run": null, "kind": "eval"}</script>
 <script type="application/json" data-outfile="05c_give_your_type_a">{"text": "line 22  ⟹ { x := 11, y := 22 }\nline 23  ⟹ { x := 21, y := 42 }", "msgs": [{"sev": "information", "line": 22, "col": 0, "endLine": 22, "kind": "[anonymous]", "text": "{ x := 11, y := 22 }"}, {"sev": "information", "line": 23, "col": 0, "endLine": 23, "kind": "[anonymous]", "text": "{ x := 21, y := 42 }"}], "goals": [], "run": null, "kind": "eval"}</script>
-<script type="application/json" data-outfile="05d_free_instances_with_deriving">{"text": "line 17  ⟹ Color.red\nline 18  ⟹ false\nline 19  ⟹ true", "msgs": [{"sev": "information", "line": 17, "col": 0, "endLine": 17, "kind": "[anonymous]", "text": "Color.red"}, {"sev": "information", "line": 18, "col": 0, "endLine": 18, "kind": "[anonymous]", "text": "false"}, {"sev": "information", "line": 19, "col": 0, "endLine": 19, "kind": "[anonymous]", "text": "true"}], "goals": [], "run": null, "kind": "eval"}</script>
+<script type="application/json" data-outfile="05d_free_instances_with_deriving">{"text": "line 31  ⟹ Color.red\nline 32  ⟹ false\nline 33  ⟹ true\nline 34  ⟹ Ordering.lt\nline 43  ⟹ { w := 2, h := 3 }\nline 44  ⟹ true\nline 45  ⟹ true", "msgs": [{"sev": "information", "line": 31, "col": 0, "endLine": 31, "kind": "[anonymous]", "text": "Color.red"}, {"sev": "information", "line": 32, "col": 0, "endLine": 32, "kind": "[anonymous]", "text": "false"}, {"sev": "information", "line": 33, "col": 0, "endLine": 33, "kind": "[anonymous]", "text": "true"}, {"sev": "information", "line": 34, "col": 0, "endLine": 34, "kind": "[anonymous]", "text": "Ordering.lt"}, {"sev": "information", "line": 43, "col": 0, "endLine": 43, "kind": "[anonymous]", "text": "{ w := 2, h := 3 }"}, {"sev": "information", "line": 44, "col": 0, "endLine": 44, "kind": "[anonymous]", "text": "true"}, {"sev": "information", "line": 45, "col": 0, "endLine": 45, "kind": "[anonymous]", "text": "true"}], "goals": [], "run": null, "kind": "eval"}</script>
 <script type="application/json" data-outfile="05e_one_function_every_type_with">{"text": "line 14  ⟹ 6\nline 15  ⟹ 3.750000\nline 16  ⟹ -3", "msgs": [{"sev": "information", "line": 14, "col": 0, "endLine": 14, "kind": "[anonymous]", "text": "6"}, {"sev": "information", "line": 15, "col": 0, "endLine": 15, "kind": "[anonymous]", "text": "3.750000"}, {"sev": "information", "line": 16, "col": 0, "endLine": 16, "kind": "[anonymous]", "text": "-3"}], "goals": [], "run": null, "kind": "eval"}</script>
 <script type="application/json" data-outfile="05f_write_your_own_class">{"text": "line 25  ⟹ \"area = 9.000000\"\nline 26  ⟹ \"area = 3.141590\"", "msgs": [{"sev": "information", "line": 25, "col": 0, "endLine": 25, "kind": "[anonymous]", "text": "\"area = 9.000000\""}, {"sev": "information", "line": 26, "col": 0, "endLine": 26, "kind": "[anonymous]", "text": "\"area = 3.141590\""}], "goals": [], "run": null, "kind": "eval"}</script>
 <script type="application/json" data-outfile="06a_hello_world_as_a_real_program">{"text": "(no messages — Lean accepted every line of this file)", "msgs": [], "goals": [], "run": null, "kind": "eval"}</script>
@@ -2529,7 +2555,11 @@ const STEPS = [
     "group": "5 — Type Classes",
     "file": "05d_free_instances_with_deriving.lean",
     "path": "step5_type_classes/05d_free_instances_with_deriving.lean",
-    "kind": "eval"
+    "kind": "eval",
+    "link": {
+      "title": "Lean reference — Deriving Instances",
+      "url": "https://lean-lang.org/doc/reference/latest/Type-Classes/Deriving-Instances/"
+    }
   },
   {
     "id": "05e_one_function_every_type_with",

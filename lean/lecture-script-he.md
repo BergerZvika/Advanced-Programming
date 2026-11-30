@@ -823,24 +823,42 @@ line 23:  { x := 21, y := 42 }
 `step5_type_classes/05d_free_instances_with_deriving.lean`
 
 ```lean
-13 | inductive Color where
-14 |   | red | green | blue
-15 |   deriving Repr, BEq, DecidableEq
-16 | 
-17 | #eval Color.red
-18 | #eval Color.red == Color.blue
-19 | #eval [Color.red, Color.green].contains Color.green
+27 | inductive Color where
+28 |   | red | green | blue
+29 |   deriving Repr, BEq, DecidableEq, Ord
+30 | 
+31 | #eval Color.red
+32 | #eval Color.red == Color.blue
+33 | #eval [Color.red, Color.green].contains Color.green
+34 | #eval compare Color.red Color.blue   -- Ord: constructors in the order they are written
+35 | 
+36 | -- The second way: derive for a type that already exists.
+37 | structure Size where
+38 |   w : Nat
+39 |   h : Nat
+40 | 
+41 | deriving instance Repr, BEq, Hashable for Size
+42 | 
+43 | #eval ({ w := 2, h := 3 } : Size)
+44 | #eval ({ w := 2, h := 3 } : Size) == ⟨2, 3⟩
+45 | #eval hash ({ w := 2, h := 3 } : Size) == hash (⟨2, 3⟩ : Size)
 ```
 
 **מה Lean עונה:**
 
 ```
-line 17:  Color.red
-line 18:  false
-line 19:  true
+line 31:  Color.red
+line 32:  false
+line 33:  true
+line 34:  Ordering.lt
+line 43:  { w := 2, h := 3 }
+line 44:  true
+line 45:  true
 ```
 
-**מה להגיד:** "`deriving` — Lean כותב את ה-instance בשבילנו. `Repr` להדפסה, `BEq` ל-`==`. בלי זה `contains` לא היה מתקמפל."
+**מה זה deriving (לפי ה-Lean reference):** Lean יודע לייצר instances אוטומטית להרבה מחלקות. כותבים רק את שם המחלקה, ו-*deriving handler* (תוכנית קטנה בתוך Lean) כותב את אותו instance שהיינו כותבים ביד. **שתי דרכים:** פסוקית `deriving` בסוף `inductive` או `structure` (שורה 29), או הפקודה העצמאית `deriving instance C₁, C₂ for T₁, T₂` לטיפוס שכבר הוגדר (שורה 41). **מחלקות עם handler מובנה:** `Repr`, `BEq`, `DecidableEq`, `Hashable`, `Ord`, `Inhabited`, `Nonempty`, `SizeOf`, `TypeName`, `LawfulBEq`, `ReflBEq`. **הקישור (מופיע גם בראש הקובץ בדף):** https://lean-lang.org/doc/reference/latest/Type-Classes/Deriving-Instances/
+
+**מה להגיד:** "`deriving` — Lean כותב את ה-instance בשבילנו. `Repr` להדפסה, `BEq` ל-`==`, `Ord` ל-`compare` — לפי סדר הבנאים, לכן `red` קטן מ-`blue`. בלי `BEq` ה-`contains` לא היה מתקמפל. ואם הטיפוס כבר קיים — `deriving instance … for Size`."
 
 ### קובץ 05e · One function, every type with +
 
