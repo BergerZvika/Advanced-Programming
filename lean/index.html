@@ -569,7 +569,7 @@ body::after{
       </div>
       <div class="spacer"></div>
       <span class="runner" id="runnerBadge" style="display:none"></span>
-      <button class="action-btn" id="resetBtn" title="Reload the playground with the lesson's original code">⟲ Reset</button>
+      <button class="action-btn" id="resetBtn" title="Run the lesson's code in the playground (starts again from the original file)">▶ Run</button>
       <button class="action-btn run-btn" id="runBtn" style="display:none">▶ Run</button>
       <button class="action-btn" data-ap-theme-toggle></button>
     </header>
@@ -3307,7 +3307,7 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   clearBuffer(step.file);
   editor.setValue(state.originals[step.file]);
   enterLive(state.originals[step.file]);
-  showToast('Reverted to original');
+  showToast('Running the lesson\'s code');
 });
 
 /* Copy — copy the precomputed output */
