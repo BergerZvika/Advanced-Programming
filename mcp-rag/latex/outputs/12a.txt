@@ -1,0 +1,17 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434]
+the model answers from the top 3 passages
+
+question                                         checks                             result
+How many points do I lose per late day?          cited=NO source=NO correct=ok      FAIL
+    answer: You lose 5 points per late day, up to a maximum of 3 days.
+What is the minimum exam grade to pass?          cited=ok source=ok correct=ok      PASS
+Where is the Moed A exam?                        cited=ok source=ok correct=ok      PASS
+When is Moed B?                                  cited=ok source=ok correct=ok      PASS
+Can I bring a calculator to the exam?            cited=ok source=ok correct=ok      PASS
+How many students are in a final project team?   cited=ok source=ok correct=ok      PASS
+When is the test?                                cited=NO source=NO correct=NO      FAIL
+    answer: I don't know.
+What is on the cafeteria menu?                   abstain=ok                         PASS
+Who won the football world cup?                  abstain=ok                         PASS
+
+score: 7/9 = 78%

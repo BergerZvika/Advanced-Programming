@@ -1,0 +1,25 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+1) One question: paste everything vs RAG (k=3)
+   paste the handbook   input  1270 tokens read in  43.7s   answer  42 tokens in   5.2s
+   RAG, 3 passages      input   289 tokens read in   9.3s   answer  39 tokens in   4.3s
+   A 500x bigger wiki would not even fit in the context window; RAG stays the same size.
+
+2) The prefix cache: the same long start, two different questions
+   How many points do I lose per late day?    prompt  1275 tokens, read in  41.6s
+   Where is the Moed A exam?                  prompt  1273 tokens, read in   0.8s
+   Same size, but the second one took a fraction of the time: the shared start was already in
+   memory. Keep the start of the prompt identical (system prompt, tools, documents) and put
+   what changes at the END.
+
+3) The context window: a fact said at the start of a long conversation
+   num_ctx= 2048: model read  1288 tokens -> answer: "I don't have that information."
+   num_ctx=16384: model read  3801 tokens -> answer: '4711'
+   With the small window Ollama silently dropped the start of the conversation.
+   Fixes: a bigger num_ctx (more memory), summarise old turns, or store facts outside
+   the chat and retrieve them like RAG ("memory").
+
+4) Streaming: time to the first words vs the full answer
+   first words after 8.1s, full answer after 9.9s (58 characters)
+   On a CPU most of the wait is READING the prompt; a GPU, a smaller prompt or the prefix
+   cache shorten it. Streaming makes the rest of the wait visible instead of a blank screen.

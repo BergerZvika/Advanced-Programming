@@ -1,0 +1,210 @@
+% ============================================================== Chapter 3: the project
+\section{חלק ג׳: הפרויקט \textemdash\ \en{RAG} מאחורי שרת \en{MCP}}
+
+\subsection{שלב 8: שרת \en{MCP} שחושף את מנוע ה־\en{RAG}}
+כאן שני החלקים נפגשים. כל מה שבנינו בשלבים 2--5 (חיתוך, \en{embeddings}, אינדקס) נכנס לתוך שרת \en{MCP}.
+מעכשיו \textbf{כל} \en{Host} שתומך ב־\en{MCP} יכול לענות על שאלות על חוברת הקורס, בלי לדעת שום דבר על \en{TF-IDF}.
+
+\begin{diagram}
+\begin{tikzpicture}[node distance=4mm and 10mm, every node/.append style={font=\footnotesize}]
+\node[box, fill=white, align=left] (t) {\textbf{tools}\\
+\texttt{search\_handbook(query, k)} \quad\textit{read-only}\\
+\texttt{list\_documents()} \quad\textit{read-only}\\
+\texttt{read\_document(name)} \quad\textit{read-only}\\
+\texttt{add\_note(title, text)} \quad\textit{writes}\\
+\texttt{delete\_note(name)} \quad\textit{destructive}};
+\node[box, fill=white, align=left, below=of t.south west, anchor=north west] (r) {\textbf{resources} \texttt{handbook://\{name\}}\\ \textbf{prompts} \texttt{ask\_handbook(question)}};
+\node[rag, below=of r.south west, anchor=north west] (ix) {VectorIndex (lib/rag\_core.py)};
+\begin{scope}[on background layer]
+\node[mcp, fit=(t)(r)(ix), inner sep=3mm, label={[font=\small\bfseries]above:rag\_server.py (MCP server)}] (srv) {};
+\end{scope}
+\node[llm, left=of srv] (h) {Any MCP host\\our agent + Ollama\\Claude Code\\IDEs};
+\node[rag, right=of srv] (d) {data/handbook\\data/notes};
+\draw[arr,<->] (h) -- node[lbl,above]{MCP} (srv);
+\draw[arr,<->] (d) -- (srv);
+\end{tikzpicture}
+\end{diagram}
+
+\pyfile[firstline=24]{../step8_rag_mcp_server/rag_server.py}
+
+\subsubsection{עקרונות עיצוב שכדאי להכיר}
+\begin{enumerate}
+  \item \textbf{כותבים את התיאורים בשביל המודל.} המודל מחליט אם לקרוא לכלי רק לפי השם, ה־\en{docstring} ותיאורי הפרמטרים.
+        ״\LR{Search again with other words if the passages do not contain the answer}״ הוא הוראה שימושית למודל, לא הערה למתכנתים.
+        גם ה־\code{instructions} של השרת נשלחות ל־\en{Host}, ומסבירות מתי להשתמש בשרת.
+  \item \textbf{ולידציה אוטומטית.} \code{Annotated[int, Field(ge=1, le=10)]} הופך לסכמה עם מינימום ומקסימום.
+        קריאה עם \code{k=50} נדחית עוד לפני שהקוד שלנו רץ (ראו בפלט למטה).
+  \item \textbf{הערות (\en{annotations}) לכלים.} \code{read\_only\_hint=True} אומר ל־\en{Host} שהכלי לא משנה כלום.
+        \code{destructive\_hint=True} מסמן כלי שמוחק, ו־\en{Host} טוב יבקש עליו אישור מהמשתמש. אלה \emph{רמזים}, ולא מנגנון אבטחה.
+  \item \textbf{שגיאות שהמודל יכול לתקן.} \code{ToolError("No document ... Call list\_documents to see the valid names.")}
+        אומר למודל גם מה השתבש וגם מה לעשות עכשיו.
+  \item \textbf{בטיחות קבצים.} \code{add\_note} הופך את הכותרת ל־\en{slug} שמכיל רק \code{[a-z0-9-]}, כך שאי אפשר לכתוב
+        \code{../../etc/passwd}. \code{delete\_note} משתמש ב־\code{Path(name).name}, שמוריד כל חלק של תיקייה, ומוחק רק בתוך \code{data/notes}.
+  \item \textbf{לוגים ל־\code{stderr}}. הפונקציה \code{log} כותבת ל־\code{stderr} (ראו את הכלל משלב 6).
+  \item \textbf{אותו קוד, שני \en{transports}.} בלי פרמטרים השרת רץ ב־\en{stdio}. עם \code{--http 8000} הוא רץ כשירות \en{web}.
+\end{enumerate}
+
+\subsubsection{בדיקה בלי \en{LLM}}
+לפני שמחברים את השרת למודל, בודקים אותו עם לקוח קטן. זה מהיר, דטרמיניסטי ולא עולה כסף:
+\pyfile[firstline=9]{../step8_rag_mcp_server/test_client.py}
+\outfile{08}
+רואים כאן את כל מה שתכננו: חיפוש שמחזיר מזהי מקור, ולידציה שדוחה \code{k=50}, הערה חדשה שנהיית חיפושית \emph{מיד},
+מחיקה, סירוב למחוק מסמך של החוברת, משאב ותבנית.
+
+% ------------------------------------------------------------------ step 9
+\subsection{שלב 9: סוכן (\en{agent}) משלנו \textemdash\ מודל מקומי + \en{MCP}}
+\textbf{סוכן} הוא תוכנה שבה מודל שפה מחליט בעצמו, בלולאה, באילו כלים להשתמש, עד שהמשימה הושלמה.
+בשלב הזה נכתוב \en{Host} קטן משלנו. זה בדיוק מה ש־\en{Claude Code} או כל \en{Host} אחר עושה כשמוסיפים לו שרת \en{MCP}.
+
+\subsubsection{איך \en{Ollama} מדבר על כלים}
+בקריאה ל־\code{POST /api/chat} שולחים רשימת \code{messages} (הודעות \code{system}, \code{user}, \code{assistant} ו־\code{tool}),
+ורשימת \code{tools}: לכל כלי שם, תיאור ו־\code{parameters}, שהוא בדיוק ה־\code{inputSchema} של \en{MCP}.
+\code{llama3.2} אומן לקרוא לכלים (\en{tool calling}), ולכן הוא יודע לענות בבקשה להפעיל כלי במקום בטקסט.
+\begin{enumerate}
+  \item אם המודל רוצה כלי, התשובה מגיעה עם שדה \code{tool\_calls}. כך בדיוק נראתה התשובה של \code{llama3.2:3b} בהרצה שלנו:
+\begin{LTR}
+\begin{jsoncode}
+{"role": "assistant", "content": "",
+ "tool_calls": [{"function": {"name": "search_handbook",
+                              "arguments": {"query": "exam allowed items", "k": 1}}}]}
+\end{jsoncode}
+\end{LTR}
+        שימו לב: המודל \textbf{לא} הריץ שום דבר. הוא רק ביקש, וגם ניסח את החיפוש במילים שלו.
+  \item \textbf{אנחנו} מריצים את הכלי (כאן דרך \en{MCP} \code{tools/call}), ומוסיפים לשיחה את הודעת המודל כמו שהיא,
+        ואחריה הודעה אחת מסוג \code{tool} לכל קריאה:
+\begin{LTR}
+\begin{jsoncode}
+{"role": "tool", "tool_name": "search_handbook",
+ "content": "[exams.md#1] Final Exam > What may I bring to the exam? ..."}
+\end{jsoncode}
+\end{LTR}
+  \item שולחים שוב את כל השיחה. המודל יכול לבקש עוד כלי, או לענות בטקסט רגיל בלי \code{tool\_calls}, וזה הסוף.
+\end{enumerate}
+
+\begin{diagram}
+\begin{tikzpicture}[node distance=10mm and 14mm]
+\node[box] (q) {User question};
+\node[llm, right=of q] (m) {Ollama /api/chat\\(messages + tools)};
+\node[box, right=of m, align=center] (dec) {tool\_calls?};
+\node[mcp, below=of dec] (call) {MCP tools/call\\(our server)};
+\node[box, right=of dec] (ans) {Final answer};
+\draw[arr] (q) -- (m);
+\draw[arr] (m) -- (dec);
+\draw[arr] (dec) -- node[lbl,above]{none} (ans);
+\draw[arr] (dec) -- node[lbl,right]{yes} (call);
+\draw[arr] (call) -| node[lbl,below,pos=0.3]{\{"role": "tool"\} appended to messages} (m);
+\end{tikzpicture}
+\end{diagram}
+
+\pyfile[firstline=42]{../step9_agent/agent.py}
+
+\begin{keyidea}[מה חשוב בלולאה הזאת]
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{המרת כלים}: \code{mcp\_tool\_to\_ollama} רק עוטף ומשנה שם שדה (\code{inputSchema} $\leftarrow$ \code{parameters}).
+        \en{MCP} ופורמט הכלים של מודלי שפה תוכננו להתאים, ולכן כל מודל שתומך בכלים יכול להשתמש בכל שרת \en{MCP}.
+  \item \textbf{מחזירים את תשובת המודל כמו שהיא}, כולל \code{tool\_calls}, ורק אחריה את תוצאות הכלים.
+  \item \textbf{הודעת \code{tool} אחת לכל קריאה}. המודל יכול לבקש כמה כלים באותו תור.
+  \item \textbf{כלי שנכשל} מוחזר כטקסט שמסביר את השגיאה, והמודל יכול לנסות אחרת.
+  \item \textbf{תמיד יש עצירה}: \code{MAX\_TURNS} מונע לולאה אינסופית. מודל קטן נתקע בלולאות יותר מגדול.
+  \item \textbf{\code{FakeLLM}}: בלי \en{Ollama}, ״מודל״ מתוסרט מחזיר תשובות \emph{באותו מבנה} בדיוק.
+        הלולאה לא יודעת מי בצד השני, וזה מראה שהיא לא תלויה בספק המודל.
+\end{itemize}
+\end{keyidea}
+\outfile{09}
+המודל חיפש בעצמו, קיבל את הקטע ונתן תשובה נכונה. אבל בלי הפניה \code{[exams.md\#1]}, למרות שה־\code{SYSTEM} ביקש אותה.
+בהרצה אחרת, במעבדה (לשונית ״\en{Agent loop}״), שאלנו ״\LR{When is Moed B and what may I bring?}״: המודל מצא את התאריך הנכון,
+אבל \textbf{המציא} שמותר להביא מחשבון, למרות שהחוברת אוסרת. זה בדיוק הסיכון של מודל קטן, והסיבה לבנות \en{evals} (שלב 12).
+
+\subsubsection{\code{llm.py}: כל הקשר עם \en{Ollama} במקום אחד}
+כל הקריאות למודל עוברות דרך פונקציה אחת עם ברירות מחדל מתאימות לכיתה:
+\pyfile[firstline=106, lastline=124]{../lib/llm.py}
+\begin{itemize}
+  \item \code{temperature: 0} ו־\code{seed: 42}: אותה שאלה נותנת אותה תשובה. נוח בכיתה, וחיוני כשמשווים גרסאות במדידה.
+  \item \code{num\_ctx: 8192}: גודל חלון ההקשר. ברירת המחדל של \en{Ollama} קטנה יותר, וטקסט שלא נכנס \textbf{נחתך בשקט} (נראה את זה בשלב 12).
+  \item \code{keep\_alive: "10m"}: המודל נשאר בזיכרון עשר דקות, כך שרק השאלה הראשונה משלמת על טעינת המודל.
+  \item \code{last\_stats}: כמה טוקנים המודל קרא וכתב, וכמה זמן זה לקח. \en{Ollama} מחזירה את זה בכל תשובה.
+\end{itemize}
+
+% ------------------------------------------------------------------ step 10
+\subsection{שלב 10: לחבר את השרת ל־\en{Claude Code} שרץ על \en{Ollama}}
+זה הרגע שבו רואים את הערך של \en{MCP}: \textbf{לא כותבים שום קוד חדש}. רק אומרים ל־\en{Host} איך להפעיל את השרת.
+\en{Claude Code} הוא \en{Host} מוכן: סוכן לתכנות בטרמינל, עם תמיכה מלאה ב־\en{MCP} וב־\en{hooks}.
+הוא מדבר בפורמט של \en{Anthropic Messages API}, ו־\en{Ollama} יודעת לדבר באותו פורמט (בכתובת \code{/v1/messages}).
+לכן אפשר להפעיל אותו על המודל המקומי שלנו, בלי חשבון ענן.
+
+\paragraph{רישום השרת.} פקודה אחת:
+\begin{LTR}
+\begin{shcode}
+claude mcp add aps404-handbook -- /path/to/mcp-rag/.venv/bin/python /path/to/mcp-rag/step8_rag_mcp_server/rag_server.py
+claude mcp list          # check that it is connected
+\end{shcode}
+\end{LTR}
+הסקריפט \code{step10\_connect\_to\_claude/register\_claude\_code.sh} מריץ את הפקודה עם הנתיבים הנכונים.
+
+\paragraph{הפעלה על המודל המקומי.} במחשב שבו הפקודה \code{ollama} מותקנת, שורה אחת:
+\begin{LTR}
+\begin{shcode}
+ollama launch claude --model llama3.2:3b
+\end{shcode}
+\end{LTR}
+מה שהיא עושה בפועל הוא להפנות את \en{Claude Code} ל־\en{Ollama} במקום לענן. זה מה שהסקריפט שלנו עושה
+(והוא עובד גם ב־\en{WSL}, כש־\en{Ollama} רצה ב־\en{Windows}):
+\begin{LTR}
+\begin{shcode}
+export ANTHROPIC_BASE_URL=http://localhost:11434 ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY=""
+claude --model llama3.2:3b          # = bash step10_connect_to_claude/start_claude_code_local.sh
+\end{shcode}
+\end{LTR}
+בתוך \en{Claude Code} מקלידים \code{/mcp} כדי לראות את השרת והכלים, ושואלים: ״\LR{In APS-404, when is Moed B and what may I bring?}״.
+
+\begin{warn}[{\en{Claude Code} עם מודל של \en{3B}: הדגמה, לא כלי עבודה}]
+\en{Claude Code} שולח למודל הוראות מערכת ארוכות והגדרות של עשרות כלים: עשרות אלפי טוקנים בכל בקשה.
+מודל קטן על מעבד רגיל קורא אותם לאט (הבקשה הראשונה יכולה לקחת דקות), ומקיים אותם באופן חלקי.
+זה מספיק כדי לראות את \en{MCP} ואת ה־\en{hooks} עובדים. לעבודה אמיתית בוחרים מודל גדול יותר עם \en{GPU}, ונותנים ל־\en{Ollama}
+חלון גדול (\code{OLLAMA\_CONTEXT\_LENGTH=32768}). הסוכן שלנו משלב 9 שולח רק את חמשת הכלים שלנו, ולכן הוא מהיר בהרבה.
+\end{warn}
+
+\paragraph{קובץ הגדרות.} כל \en{Host} שומר את אותו מידע: שם, ואיך להפעיל את השרת (או \en{URL}).
+הסקריפט \code{make\_configs.py} מדפיס הגדרות מוכנות להדבקה:
+\outfile{10}
+אותו בלוק \code{mcpServers} נכנס ל־\code{.mcp.json} של פרויקט ב־\en{Claude Code} (כך כל הצוות מקבל את השרת דרך \en{git}),
+ולקבצי ההגדרות של \en{Hosts} אחרים שרצים על \en{Ollama} (למשל \code{ollama launch opencode}).
+
+\paragraph{שרת מרוחק (\en{HTTP}).} מפעילים את השרת פעם אחת כשירות, ומתחברים אליו לפי \en{URL}:
+\begin{LTR}
+\begin{shcode}
+python step8_rag_mcp_server/rag_server.py --http 8000          # terminal 1
+python step10_connect_to_claude/http_client.py                  # terminal 2
+claude mcp add --transport http aps404-handbook http://127.0.0.1:8000/mcp
+\end{shcode}
+\end{LTR}
+בצד הלקוח משתנה שורה אחת, ובמקום \code{StdioServerParameters} מעבירים כתובת:
+\begin{LTR}
+\begin{pycode}
+async with Client("http://127.0.0.1:8000/mcp") as client:     # was: Client(StdioServerParameters(...))
+\end{pycode}
+\end{LTR}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{\en{stdio}} & \textbf{\en{Streamable HTTP}} \\
+\midrule
+מי מפעיל את השרת & ה־\en{Host}, כתהליך בן & השרת כבר רץ (שרת, ענן) \\
+מי משתמש & משתמש אחד, אותו מחשב & הרבה משתמשים, דרך רשת \\
+הזדהות & לא צריך & חובה בפועל (\en{OAuth} או טוקן) \\
+דוגמה & כלי פיתוח מקומי, קבצים במחשב & מאגר ידע ארגוני, \en{SaaS} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{exercise}[תרגילים לשלב 8--10]
+\begin{enumerate}[leftmargin=1.2em]
+  \item הוסיפו לשרת כלי \code{days\_until\_deadline(assignment)} שמשתמש בתאריכים מ־\code{deadlines.md}. איך המודל ידע להשתמש בו?
+  \item הריצו את \code{agent.py} עם שאלה ששני מסמכים נדרשים כדי לענות עליה
+        (״\LR{If I fail Moed A, when is the next exam and what is the passing grade?}״). כמה פעמים המודל קרא לכלי? האם התשובה נכונה?
+  \item שנו את התיאור של \code{search\_handbook} לתיאור גרוע (\code{"does stuff"}). האם המודל עדיין משתמש בו? מה זה מלמד?
+  \item הריצו את הסוכן עם מודל אחר (\code{OLLAMA\_MODEL=qwen3:4b} אחרי \code{ollama pull}). מה השתנה בבחירת הכלים ובתשובות?
+  \item הריצו את \code{agent.py} עם שאלה שאין לה תשובה בחוברת (״\LR{What is the cafeteria menu?}״). מה עונה \code{FakeLLM}? מה צריך לענות מודל טוב?
+\end{enumerate}
+\end{exercise}

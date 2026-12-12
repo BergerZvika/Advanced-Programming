@@ -1,0 +1,170 @@
+% ============================================================== Chapter 0
+\section{לפני שמתחילים}
+
+\subsection{מה נבנה בהרצאה הזאת}
+בסוף ההרצאה יהיה לנו פרויקט עובד: \textbf{עוזר הוראה} לקורס דמיוני בשם \en{APS-404}.
+הוא עונה על שאלות כמו ״מתי מועד א׳ ומה מותר להביא?״ או ״כמה נקודות מורידים על איחור?״,
+והוא עונה מתוך \textbf{המסמכים של הקורס}, עם הפניה מדויקת למקור.
+
+הפרויקט משלב שני רעיונות, וכל אחד מהם פותר בעיה אחרת:
+\begin{itemize}
+  \item \textbf{\en{RAG} (\LR{Retrieval-Augmented Generation})}, כלומר יצירה מועשרת באחזור.
+        הבעיה: המודל לא מכיר את המסמכים שלנו.
+        הפתרון: לפני שהמודל עונה, \emph{מחפשים} את הקטעים הרלוונטיים ומצרפים אותם לשאלה.
+  \item \textbf{\en{MCP} (\en{Model Context Protocol})}, פרוטוקול להקשר של מודלים.
+        הבעיה: כל אפליקציית \en{AI} ממציאה מחדש איך לחבר את המודל לכלים ולמידע.
+        הפתרון: פרוטוקול סטנדרטי אחד. כותבים \emph{שרת} פעם אחת, וכל אפליקציה שתומכת ב־\en{MCP}
+        יכולה להשתמש בו: סוכן שכתבנו בעצמנו, \en{Claude Code}, סביבות פיתוח ועוד.
+  \item \textbf{מודל מקומי עם \en{Ollama}}. המודל שעונה רץ \emph{על המחשב שלכם}:
+        \code{llama3.2:3b} כותב את התשובות ו־\code{nomic-embed-text} הופך טקסט לווקטורים.
+        אין מפתח \en{API}, אין תשלום לפי שימוש, והמסמכים לא יוצאים מהמחשב.
+  \item \textbf{\en{Hooks}}, חוקים שה־\en{Host} (למשל \en{Claude Code}) אוכף סביב הכלים.
+        ברגע שהמודל יכול לשנות דברים בעצמו (להוסיף ולמחוק הערות), צריך כללים שהוא לא יכול לעקוף:
+        לחסום פעולות מסוכנות, לבקש אישור מאדם, ולתעד כל קריאה (שלב 11).
+\end{itemize}
+
+\begin{keyidea}
+\en{RAG} עונה על השאלה \textbf{״איזה מידע לתת למודל?״}.
+\en{MCP} עונה על השאלה \textbf{״איך מחברים את המודל למידע ולכלים בצורה סטנדרטית?״}.
+\en{Hooks} עונים על השאלה \textbf{״מה מותר למודל לעשות?״}.
+בפרויקט שלנו מנוע ה־\en{RAG} יושב \emph{בתוך} שרת \en{MCP}, והמודל קורא לו כשהוא צריך מידע.
+\end{keyidea}
+
+\subsection{הנחות על הקורא}
+המסמך לא מניח ידע קודם ב־\en{AI}. צריך לדעת לקרוא קוד \en{Python} בסיסי (פונקציות, מילונים, רשימות),
+ולהכיר שורת פקודה. כל מושג חדש מוסבר כשהוא מופיע בפעם הראשונה, ובסוף יש מילון מונחים (סעיף~\ref{sec:glossary}).
+
+\subsection{מבנה התיקייה}
+\begin{LTR}
+\begin{shcode}
+mcp-rag/
+  data/handbook/*.md        # 7 private documents of the fictional course APS-404
+  lib/rag_core.py           # chunking + TF-IDF embeddings + vector index (finished version)
+  lib/llm.py                # tiny client for the LOCAL model (Ollama), with an OFFLINE mode
+  step1_why_rag/            # the problem: the model does not know our data
+  step2_chunking/           # cutting documents into pieces
+  step3_embeddings/         # text -> vectors, cosine similarity
+  step4_vector_store/       # index once, search many times
+  step5_rag_pipeline/       # retrieve -> augment -> generate, and evaluation
+  step6_mcp_protocol_raw/   # an MCP server and client written BY HAND (JSON-RPC)
+  step7_mcp_sdk/            # the same with the official SDK: tools, resources, prompts
+  step8_rag_mcp_server/     # THE PROJECT: RAG behind an MCP server
+  step9_agent/              # our own agent loop: local model + MCP tools
+  step10_connect_to_claude/ # plug the server into Claude Code (running on Ollama) / HTTP
+  step11_hooks/             # hooks: rules that the host enforces around the tools
+  step12_production/        # demo -> real system: evals, search, permissions, speed
+  mcp-rag-lab.html          # interactive lab, one file (python serve_lab.py)
+  latex/                    # this document and the slides
+\end{shcode}
+\end{LTR}
+
+\subsection{התקנה (פעם אחת)}
+\begin{LTR}
+\begin{shcode}
+cd mcp-rag
+bash setup.sh                 # creates .venv and installs: mcp, numpy
+source .venv/bin/activate
+bash run_all.sh               # runs every step, in order
+\end{shcode}
+\end{LTR}
+
+\subsection{המודל: \en{Ollama} על המחשב שלכם}\label{sec:ollama}
+\textbf{\en{Ollama}} היא תוכנה חינמית שמריצה מודלי שפה פתוחים על המחשב המקומי, ופותחת להם \en{API} קטן של \en{HTTP}
+בכתובת \code{http://localhost:11434}. מתקינים פעם אחת מ־\code{ollama.com/download}, ומורידים את שני המודלים של הקורס:
+\begin{LTR}
+\begin{shcode}
+ollama pull llama3.2:3b         # the chat model: 3B parameters, 2 GB, tool calling
+ollama pull nomic-embed-text    # the embedding model: text -> 768 numbers, 0.3 GB
+ollama list                     # check: both models are installed
+\end{shcode}
+\end{LTR}
+
+כל התוכניות בקורס מדברות עם \en{Ollama} דרך שתי קריאות בלבד, ב־\code{lib/llm.py}:
+\begin{LTR}
+\begin{jsoncode}
+POST /api/chat   {"model": "llama3.2:3b", "messages": [...], "tools": [...], "stream": false}
+POST /api/embed  {"model": "nomic-embed-text", "input": ["text 1", "text 2"]}
+\end{jsoncode}
+\end{LTR}
+
+\begin{keyidea}[{למה מודל מקומי?}]
+\textbf{פרטיות}: המסמכים והשאלות לא יוצאים מהמחשב. \textbf{עלות}: אין תשלום לפי טוקן ואין מפתח לנהל.
+\textbf{שקיפות}: כל תשובה מגיעה עם מספרים מדויקים: כמה טוקנים המודל קרא, כמה כתב, וכמה זמן זה לקח.
+המחיר: מודל של \en{3B} פרמטרים חלש ממודל ענן גדול. הוא איטי יותר על מעבד רגיל (בלי \en{GPU}),
+ממציא לפעמים, ומקיים הוראות פחות בעקביות. בגלל זה כל מה שנלמד על אחזור, \en{hooks} והערכה חשוב כאן עוד יותר.
+\end{keyidea}
+
+\begin{warn}[{\en{Windows} ו־\en{WSL}}]
+אם \en{Ollama} מותקנת ב־\en{Windows} והקוד רץ ב־\en{WSL}, צריך לאפשר לה לקבל חיבורים מבחוץ:
+מגדירים משתנה סביבה \code{OLLAMA\_HOST=0.0.0.0} ב־\en{Windows} ומפעילים את \en{Ollama} מחדש.
+\code{lib/llm.py} מוצא את השרת לבד (קודם \code{localhost}, ואחר כך המחשב המארח של \en{WSL}).
+אפשר גם לקבוע כתובת: \code{export OLLAMA\_HOST=http://<address>:11434}.
+\end{warn}
+
+\begin{keyidea}[{אין \en{Ollama}? אין בעיה}]
+כל הקבצים רצים גם \textbf{בלי} מודל. במצב \en{OFFLINE} הקוד מדפיס את הבקשה \emph{שהייתה נשלחת} למודל,
+ומחזיר תשובה פשוטה שמחושבת מקומית. כך רואים את כל המנגנון גם על מחשב חלש.
+ברגע ש־\en{Ollama} רצה והמודל מותקן, אותו קוד עובר לבד למצב \en{ONLINE}. לכפות מצב לא מקוון: \code{export RAG\_OFFLINE=1}.
+הפלטים שמופיעים במסמך הזה הם פלטים אמיתיים של \code{llama3.2:3b} (עם \code{temperature=0} ו־\code{seed} קבוע, כדי שאותה שאלה תיתן אותה תשובה).
+\end{keyidea}
+
+% -------------------------------------------------------------------------
+\section{רקע: מה זה מודל שפה, ולמה הוא לא מספיק לבד}
+
+\subsection{מודל שפה גדול (\en{LLM}) במשפט אחד}
+מודל שפה גדול הוא תוכנה שאומנה על כמות עצומה של טקסט כדי לנבא את ההמשך של טקסט.
+מקבלים \textbf{קלט} (״פרומפט״), והמודל מייצר \textbf{פלט}, \emph{טוקן} אחרי טוקן.
+
+\begin{description}[leftmargin=1.5em]
+  \item[טוקן (\en{token})] יחידת הטקסט שהמודל עובד איתה: מילה, חלק ממילה או סימן פיסוק.
+     באנגלית, מילה ממוצעת היא בערך \en{1.3} טוקנים. העבודה של המודל נמדדת בטוקנים:
+     במודל ענן משלמים על כל טוקן קלט ופלט; במודל מקומי כל טוקן עולה \emph{זמן} של המחשב שלכם.
+  \item[חלון הקשר (\en{context window})] כמות הטוקנים המקסימלית שהמודל יכול ״לראות״ בבקשה אחת:
+     ההוראות, השאלה, המסמכים המצורפים והתשובה ביחד. \code{llama3.2} תומך עד \en{128K} טוקנים,
+     אבל ב־\en{Ollama} קובעים את החלון בפרמטר \code{num\_ctx} (אצלנו \en{8192}), כי כל טוקן בחלון תופס זיכרון.
+  \item[ידע מהאימון] מה שהמודל ״יודע״ מקודד בפרמטרים (משקולות) שלו. הידע הזה \textbf{קפוא}:
+     הוא כולל רק מידע ציבורי שהיה קיים עד תאריך האימון.
+\end{description}
+
+\subsection{שלוש בעיות שהמודל לא פותר לבד}
+\begin{enumerate}
+  \item \textbf{מידע פרטי}: המודל לא ראה מעולם את המסמכים של החברה שלכם, את הקוד שלכם או את הסילבוס של הקורס.
+  \item \textbf{מידע עדכני}: מה שקרה אחרי האימון (מסמך שנכתב אתמול, למשל) לא ידוע לו.
+  \item \textbf{פעולות בעולם}: מודל רק כותב טקסט. הוא לא יכול לבד לחפש בקבצים, להריץ שאילתה או לשלוח מייל.
+\end{enumerate}
+כשמודל לא יודע משהו, הוא עלול \textbf{להמציא} תשובה שנשמעת סבירה. לזה קוראים
+\textbf{הזיה (\en{hallucination})}. זה מסוכן במיוחד כי התשובה נשמעת בטוחה.
+
+\begin{analogy}
+מודל שפה דומה לסטודנט מבריק שקרא את כל האינטרנט, אבל לא ראה את הסילבוס של הקורס שלכם.
+\textbf{\en{RAG}}: נותנים לו ״מבחן עם חומר פתוח״, כלומר מצרפים לשאלה את העמודים הרלוונטיים מהסילבוס.
+\textbf{\en{MCP}}: נותנים לו טלפון עם אנשי קשר מוגדרים (״ספרייה״, ״מזכירות״) ותקן קבוע לאיך מתקשרים אליהם.
+\end{analogy}
+
+\subsection{התמונה הגדולה: המערכת שנבנה}
+\begin{diagram}
+\begin{tikzpicture}[node distance=12mm and 22mm]
+\node[box] (user) {Student\\question};
+\node[llm, right=of user] (host) {Host app + LLM\\(our agent + Ollama)};
+\node[mcp, right=of host, minimum width=3.2cm] (server) {MCP server\\\texttt{rag\_server.py}};
+\node[rag, below=of server] (index) {Vector index\\chunks + vectors};
+\node[rag, left=of index] (docs) {Documents\\\texttt{data/handbook/*.md}};
+\draw[arr] ([yshift=1.5mm]user.east) -- node[lbl,above]{question} ([yshift=1.5mm]host.west);
+\draw[arr] ([yshift=-1.5mm]host.west) -- node[lbl,below]{4. answer +\\citations} ([yshift=-1.5mm]user.east);
+\draw[arr] ([yshift=1.5mm]host.east) -- node[lbl,above]{1. tools/call\\search\_handbook} ([yshift=1.5mm]server.west);
+\draw[arr] ([yshift=-1.5mm]server.west) -- node[lbl,below]{3. passages\\with ids} ([yshift=-1.5mm]host.east);
+\draw[arr] (server) -- node[lbl,right]{2. search} (index);
+\draw[arr, dashed] (docs) -- node[lbl,above]{indexing\\(once)} (index);
+\end{tikzpicture}
+\end{diagram}
+
+נבנה את המערכת מלמטה למעלה:
+\begin{enumerate}
+  \item \textbf{שלבים 1--5: \en{RAG}}. נבין את הבעיה, נחתוך מסמכים לחתיכות (\en{chunking}), נהפוך כל חתיכה למספרים (\en{embeddings}),
+        נבנה אינדקס וקטורי ונחבר הכול לצינור \en{RAG} מלא, כולל מדידה.
+  \item \textbf{שלבים 6--7: \en{MCP}}. נכתוב שרת ולקוח \en{MCP} \emph{בידיים}, בלי ספרייה, כדי לראות שזה רק \en{JSON}.
+        אחר כך נעבור ל־\en{SDK} הרשמי.
+  \item \textbf{שלבים 8--10: הפרויקט}. נעטוף את ה־\en{RAG} בשרת \en{MCP}, נכתוב סוכן (\en{agent}) משלנו מעל המודל המקומי, ונחבר את השרת גם ל־\en{Claude Code} שרץ על \en{Ollama}.
+  \item \textbf{שלב 11: \en{Hooks}}. נוסיף חוקים שה־\en{Host} אוכף סביב הכלים: חסימת פעולות מסוכנות, אישור אנושי ותיעוד של כל קריאה.
+  \item \textbf{שלב 12: מהדגמה למערכת אמיתית}. הערכת תשובות, חיפוש היברידי עם \en{embeddings} אמיתיים, הרשאות, מהירות ו־\en{caching}, חלון ההקשר וחוויית משתמש.
+\end{enumerate}

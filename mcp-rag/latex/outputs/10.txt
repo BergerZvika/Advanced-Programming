@@ -1,0 +1,14 @@
+1) Claude Code, project scope -- save as .mcp.json in the folder where you run `claude`:
+
+{
+  "mcpServers": {
+    "aps404-handbook": {
+      "command": "~/mcp-rag/.venv/bin/python",
+      "args": [
+        "~/mcp-rag/step8_rag_mcp_server/rag_server.py"
+      ]
+    }
+  }
+}
+   start it on the local model:  bash step10_connect_to_claude/start_claude_code_local.sh
+

@@ -1,0 +1,51 @@
+server: aps404-handbook
+instructions: Knowledge base for course APS-404 (grading, deadlines, exams, staff, projects, AI poli
+cy, lab setup). For any question about the course call search_handbook first and cite the passage id
+s you used. 
+
+tool search_handbook  read_only=True  Semantic search over the APS-404 course handbook.
+tool list_documents   read_only=True  List the names of all documents in the knowledge base.
+tool read_document    read_only=True  Return the full text of one document.
+tool add_note         read_only=False  Add a new note to the knowledge base and re-index, so it is s
+earchable at once.
+tool delete_note      read_only=False  Delete a note that was added with add_note. Handbook document
+s cannot be deleted.
+
+--- search_handbook('what can I bring to the exam', k=2)
+[exams.md#1] Final Exam > What may I bring to the exam? (score 0.62)
+The exam is closed-book. You may bring one double-sided A4 page of handwritten notes. Calculators, l
+aptops and phones are not allowed.
+
+[exams.md#2] Final Exam > Exam content (score 0.35)
+The exam covers every lecture, including MCP, RAG, Docker, Kubernetes and testing. About half of the
+ exam is reading code and explaining what it prints.
+
+--- validation: k=50 is out of range (le=10)
+isError = True | Error executing tool search_handbook: 1 validation error for search_handbookArgumen
+ts
+k
+  Input should be less than or e
+
+--- add_note, then search for it
+Saved notes/lab-5-room-change.md. The index now has 25 chunks.
+[notes/lab-5-room-change.md#0] Lab 5 room change (score 0.57)
+Lab 5 on 12 January 2027 moves to room C7 because of maintenance.
+Deleted notes/lab-5-room-change.md.
+delete grading.md -> isError = True |  No note 'grading.md'. Only names starting with notes/ can be 
+deleted.
+
+--- resource handbook://exams.md (first 120 chars)
+# Final Exam
+
+## Dates and rooms
+
+- Moed A: 10 March 2027, 09:00, in the Kaplan building, hall 201.
+- Moed B: 7 April 20 ...
+
+--- prompt ask_handbook
+You are the APS-404 teaching assistant.
+1. Call search_handbook (more than once if needed).
+2. Answer ONLY from the returned passages, citing ids like [exams.md#1].
+3. If the passages do not answer it, say you don't know.
+
+Question: When is Moed B?

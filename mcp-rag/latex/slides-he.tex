@@ -1,0 +1,1080 @@
+% Slides (Hebrew): MCP + RAG — build with:  bash latex/build.sh
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\usepackage{booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{block title}{bg=accent,fg=white}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{black!50}\LR{\insertframenumber}\hspace{4mm}\vspace{2mm}}
+\lstset{basicstyle=\ttfamily\scriptsize}
+\lstdefinestyle{out}{basicstyle=\ttfamily\tiny\color{white}, columns=fullflexible, keepspaces=true,
+  backgroundcolor=\color{outbg}, frame=single, rulecolor=\color{outbg}, breaklines=true, numbers=none}
+\newcommand\sect[1]{\begin{frame}\centering\vfill{\Huge\bfseries\color{accent}#1\par}\vfill\end{frame}}
+
+\title{\en{RAG} ו־\en{MCP} מאפס}
+\subtitle{בונים עוזר \en{AI} שעונה על שאלות ממסמכים פרטיים}
+\date{}
+\begin{document}
+
+\begin{frame}
+\titlepage
+\begin{diagram}
+\begin{tikzpicture}[node distance=5mm and 14mm, every node/.append style={font=\footnotesize}]
+\node[box] (u) {Question};
+\node[llm, right=of u] (h) {Host + LLM};
+\node[mcp, right=of h] (s) {MCP server};
+\node[rag, right=of s] (i) {Vector index};
+\draw[arr] (u) -- (h); \draw[arr] (h) -- node[lbl,above]{tools/call} (s); \draw[arr] (s) -- node[lbl,above]{search} (i);
+\end{tikzpicture}
+\end{diagram}
+\end{frame}
+
+\begin{frame}{מה נבנה היום}
+\begin{itemize}
+  \item עוזר הוראה לקורס דמיוני (\en{APS-404}) שעונה על ״מתי מועד א׳?״, ״כמה מורידים על איחור?״
+  \item התשובות מגיעות מ\textbf{המסמכים שלנו}, עם הפניה למקור: \code{[exams.md\#0]}
+  \item \textbf{\en{RAG}}: איך נותנים למודל את המידע הנכון
+  \item \textbf{\en{MCP}}: איך מחברים את המודל לכלים ולמידע בצורה סטנדרטית
+  \item \textbf{\en{Hooks}}: חוקים שה־\en{Host} אוכף סביב הכלים (חסימה, אישור אנושי, תיעוד)
+  \item \textbf{מודל מקומי}: \en{Ollama} עם \code{llama3.2:3b} ו־\code{nomic-embed-text}. בלי מפתח, בלי תשלום, המסמכים לא יוצאים מהמחשב
+  \item בסוף: סוכן משלנו ו־\en{Claude Code} מחוברים לשרת, עם \en{hooks} ששומרים עליו
+\end{itemize}
+\vspace{2mm}
+\begin{keyidea}
+\en{RAG} = \textbf{איזה} מידע לתת למודל.\\ \en{MCP} = \textbf{איך} לחבר אותו למידע ולכלים.\\ \en{Hooks} = \textbf{מה מותר} לו לעשות.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}[fragile]{מפת הדרכים: 12 שלבים}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{\color{accent}חלק א׳: \en{RAG}}
+\begin{enumerate}
+\item למה צריך \en{RAG}
+\item \en{Chunking}: חיתוך מסמכים
+\item \en{Embeddings}: טקסט $\rightarrow$ וקטור
+\item מאגר וקטורים
+\item צינור \en{RAG} מלא ומדידה
+\end{enumerate}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{\color{accent2}חלק ב׳+ג׳: \en{MCP}}
+\begin{enumerate}\setcounter{enumi}{5}
+\item \en{MCP} ביד: \en{JSON-RPC}
+\item ה־\en{SDK}: \en{tools}, \en{resources}, \en{prompts}
+\item הפרויקט: \en{RAG} מאחורי שרת \en{MCP}
+\item לולאת סוכן עם מודל מקומי
+\item חיבור ל־\en{Claude Code} (על \en{Ollama})
+\item \en{Hooks}: חוקים סביב הכלים
+\item מהדגמה למערכת אמיתית
+\end{enumerate}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{LTR}
+\begin{shcode}
+bash setup.sh && source .venv/bin/activate && bash run_all.sh    # uses Ollama if it runs, offline otherwise
+\end{shcode}
+\end{LTR}
+\end{frame}
+
+% =====================================================================
+\sect{רקע: מודל שפה}
+
+\begin{frame}{מודל שפה גדול (\en{LLM}) בשקף אחד}
+\begin{itemize}
+  \item קלט (פרומפט) $\rightarrow$ המודל מנבא את ההמשך, \textbf{טוקן} אחרי טוקן
+  \item \textbf{טוקן}: חלק ממילה (בערך \en{1.3} טוקנים למילה באנגלית). זמן, זיכרון ומחיר נמדדים בטוקנים
+  \item \textbf{חלון הקשר}: כמה טוקנים המודל ״רואה״ בבקשה אחת
+  \item \textbf{ידע קפוא}: רק מה שהיה ציבורי עד האימון
+\end{itemize}
+\vspace{2mm}
+\textbf{מה המודל לא יכול לבד:}
+\begin{enumerate}
+  \item לדעת מידע \textbf{פרטי} (המסמכים שלכם)
+  \item לדעת מידע \textbf{עדכני}
+  \item \textbf{לעשות} דברים (לחפש, להריץ, לשלוח)
+\end{enumerate}
+\begin{warn}[הזיה (\en{hallucination})]
+כשהמודל לא יודע, הוא עלול להמציא תשובה שנשמעת בטוחה.
+\end{warn}
+\end{frame}
+
+\begin{frame}[fragile]{המודל שלנו: \en{Ollama} על המחשב}
+\begin{LTR}
+\begin{shcode}
+ollama pull llama3.2:3b         # chat model, 2 GB, tool calling
+ollama pull nomic-embed-text    # embedding model: text -> 768 numbers
+\end{shcode}
+\begin{jsoncode}
+POST http://localhost:11434/api/chat   {"model": "llama3.2:3b", "messages": [...], "tools": [...]}
+POST http://localhost:11434/api/embed  {"model": "nomic-embed-text", "input": ["..."]}
+\end{jsoncode}
+\end{LTR}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{keyidea}[יתרונות]
+פרטיות: שום דבר לא יוצא מהמחשב. אין מפתח ואין תשלום לפי טוקן. כל תשובה מגיעה עם מדידה: כמה טוקנים, כמה שניות.
+\end{keyidea}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{warn}[המחיר]
+מודל של \en{3B} איטי יותר על מעבד, ממציא לפעמים ומקיים הוראות פחות בעקביות. לכן \en{RAG}, \en{hooks} ו־\en{evals} חשובים כאן עוד יותר.
+\end{warn}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{אנלוגיה}
+\begin{analogy}
+המודל הוא סטודנט מבריק שקרא את כל האינטרנט, אבל לא ראה את הסילבוס שלכם.
+\end{analogy}
+\vspace{3mm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{\en{RAG}}
+מבחן עם חומר פתוח: מצרפים לשאלה את העמודים הרלוונטיים.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{\en{MCP}}
+טלפון עם אנשי קשר מוגדרים (״ספרייה״, ״מזכירות״), ותקן אחד לאיך מתקשרים.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\sect{חלק א׳: \en{RAG}}
+
+\begin{frame}{המאגר: חוברת הקורס הדמיוני \en{APS-404}}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+  \item \code{grading.md} \textemdash\ ציונים
+  \item \code{deadlines.md} \textemdash\ הגשות ואיחורים
+  \item \code{exams.md} \textemdash\ מועדים, מה מותר להביא
+  \item \code{office\_hours.md} \textemdash\ סגל
+  \item \code{projects.md} \textemdash\ פרויקטים
+  \item \code{integrity.md} \textemdash\ שימוש ב־\en{AI}
+  \item \code{lab\_setup.md} \textemdash\ התקנות
+\end{itemize}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{keyidea}[למה דמיוני?]
+המידע הומצא, אז אף מודל לא ראה אותו באימון.
+תשובה נכונה = הגיעה מהמסמכים.
+\end{keyidea}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{שלב 1: הבעיה}
+\code{01a}: שואלים ״כמה מורידים על איחור ב־\en{APS-404}?״ בלי הקשר. \code{llama3.2:3b} עונה:
+\outfile[firstline=5, lastline=7]{01a}
+כאן הוא הודה שלא יודע. מודל אחר, או ניסוח אחר, עלול להמציא ״10\% ליום״ (האמת: 5 נקודות ליום).\\[1mm]
+\code{01b}: הפתרון הנאיבי, להדביק \textbf{הכול}. התשובה נכונה, אבל:
+\outfile[firstline=12, lastline=12]{01b}
+\begin{itemize}
+  \item כל שאלה קוראת הכול מחדש \quad\textbullet\quad לא נכנס לחלון ההקשר \quad\textbullet\quad רעש מסתיר את התשובה
+\end{itemize}
+\end{frame}
+
+\begin{frame}{הרעיון: \en{Retrieve} $\leftarrow$ \en{Augment} $\leftarrow$ \en{Generate}}
+\begin{diagram}
+\begin{tikzpicture}[node distance=5mm and 7mm, every node/.append style={font=\footnotesize}]
+\node[rag] (d) {Documents};
+\node[rag, right=of d] (c) {Chunks};
+\node[rag, right=of c] (e) {Vectors};
+\node[rag, right=of e] (ix) {Index};
+\draw[arr] (d) -- node[lbl,above]{split} (c);
+\draw[arr] (c) -- node[lbl,above]{embed} (e);
+\draw[arr] (e) -- node[lbl,above]{store} (ix);
+\node[lbl, above=1mm of c, xshift=12mm, font=\footnotesize\bfseries] {Indexing (once)};
+\node[box, below=12mm of d] (q) {Question};
+\node[rag, right=of q] (qv) {Query vector};
+\node[rag, right=of qv] (top) {Top-k chunks};
+\node[llm, right=of top] (p) {Prompt$\rightarrow$LLM};
+\node[box, right=of p] (a) {Answer [id]};
+\draw[arr] (q) -- (qv); \draw[arr] (qv) -- node[lbl,above]{search} (top);
+\draw[arr] (ix) -- (top); \draw[arr] (top) -- node[lbl,above]{augment} (p); \draw[arr] (p) -- (a);
+\node[lbl, below=1mm of top, font=\footnotesize\bfseries] {Answering (every question)};
+\end{tikzpicture}
+\end{diagram}
+\begin{keyidea}
+לא שולחים הכול: שולחים רק את 3--5 הקטעים הרלוונטיים לשאלה הזאת.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}[fragile]{שלב 2: \en{Chunking} \textemdash\ לפני הווקטורים}
+\begin{columns}[T]
+\begin{column}{0.4\textwidth}
+\begin{itemize}
+  \item מסמך שלם מתאים ״קצת״ לכל שאלה: ממוצע מטושטש
+  \item בשלב 3 כל חתיכה תהפוך לווקטור
+  \item \textbf{1.} חותכים לפי כותרות \code{\#\#}
+  \item \textbf{2.} קטע ארוך: חלונות של \code{max\_words} עם \code{overlap}
+  \item כל חתיכה שומרת כותרת:\\ \code{Final Exam > Dates and rooms}
+\end{itemize}
+\end{column}
+\begin{column}{0.58\textwidth}
+\outfile[lastline=9]{02small}
+\end{column}
+\end{columns}
+\begin{warn}[פשרה]
+קטן מדי = מאבד הקשר. \quad גדול מדי = וקטור מטושטש וטוקנים מבוזבזים. \quad \textbf{מודדים!}
+\end{warn}
+\end{frame}
+
+\begin{frame}[fragile]{שלב 3: \en{Embeddings} \textemdash\ \en{Bag of words}}
+\begin{itemize}
+  \item אוצר מילים: כל מילה = ממד. טקסט = ספירת מילים
+\end{itemize}
+\outfile[lastline=11]{03a}
+\begin{itemize}
+  \item משפטים 1 ו־3 חולקים \code{late}, \code{loses}, \code{points}, ולכן הווקטורים דומים
+  \item בעיה: \code{the} שווה כמו \code{late}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\en{TF-IDF} ודמיון קוסינוס}
+\[
+\mathrm{idf}(w) = \ln\frac{1+N}{1+\mathrm{df}(w)} + 1 \qquad \mathrm{weight} = \mathrm{tf}\cdot\mathrm{idf}
+\]
+\begin{itemize}
+  \item מילה נדירה (\code{grace}) מקבלת משקל גבוה; מילה נפוצה (\code{course}) מקבלת משקל נמוך
+  \item ניקוי: אותיות קטנות, בלי \en{stopwords}, בלי \code{s} של רבים
+\end{itemize}
+\[
+\cos(\vec a,\vec b) = \frac{\vec a\cdot \vec b}{\lVert \vec a\rVert\,\lVert\vec b\rVert}
+\qquad 1 = \text{same direction},\ 0 = \text{nothing in common}
+\]
+\begin{keyidea}[טריק]
+מנרמלים כל וקטור לאורך 1, ואז קוסינוס = מכפלה סקלרית.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}[fragile]{בקוד: \code{TfidfEmbedder.embed}}
+\begin{LTR}
+\begin{pycode}
+def embed(self, text: str) -> np.ndarray:
+    vec = np.zeros(len(self.vocab))
+    for word, count in Counter(tokenize(text)).items():
+        if word in self.vocab:                       # unknown words are ignored
+            vec[self.vocab[word]] = count * self.idf[self.vocab[word]]
+    norm = np.linalg.norm(vec)
+    return vec / norm if norm else vec
+\end{pycode}
+\end{LTR}
+\outfile[firstline=9, lastline=19]{03b}
+\end{frame}
+
+\begin{frame}[fragile]{המגבלה: מילים נרדפות}
+\outfile[lastline=9]{03c}
+\begin{keyidea}[\en{TF-IDF} מתאים רק מילים זהות]
+מבחינתו \code{test} ו־\code{exam} הם שני ממדים שונים לגמרי. צריך מודל שמבין \textbf{משמעות}.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}[fragile]{\code{03d}: \en{embeddings} נוירוניים אמיתיים (\code{nomic-embed-text})}
+\begin{LTR}
+\begin{pycode}
+vecs = llm.embed(["search_query: When is the test?"] + [f"search_document: {t}" for t in passages])
+\end{pycode}
+\end{LTR}
+\outfile{03d}
+\begin{itemize}
+  \item וקטור ״צפוף״ של \en{768} מספרים שנלמד ממיליוני משפטים: \code{test} $\approx$ \code{exam}
+  \item \textbf{שאר הצינור לא משתנה}: מחליפים רק את \code{embed}. (בשלבים 4--5 נשארים עם \en{TF-IDF}, שאפשר להסביר ביד)
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{שלב 4: מאגר וקטורים}
+\[ \text{scores} = M\,\vec q \qquad M: \#\text{chunks}\times\#\text{words} \]
+\begin{LTR}
+\begin{pycode}
+def search(self, query: str, k: int = 3) -> list[Hit]:
+    q = self.embedder.embed(query)
+    scores = self.matrix @ q                       # one dot product per chunk
+    best = np.argsort(-scores)[:k]
+    return [Hit(float(scores[i]), self.chunks[i]) for i in best if scores[i] > 0]
+\end{pycode}
+\end{LTR}
+\outfile[firstline=13, lastline=19]{04}
+\small \en{Chroma}, \en{pgvector}, \en{Qdrant}: אותו רעיון, ועוד \en{ANN} (חיפוש משוער מהיר), מטא־דאטה והרשאות.
+\end{frame}
+
+\begin{frame}[fragile]{שלב 5: הפרומפט של \en{RAG}}
+\begin{LTR}
+\begin{outcode}
+Answer the question using ONLY the sources below.
+Cite the source id in square brackets after each fact, like [grading.md#1].
+If the sources do not contain the answer, say "I don't know".
+
+<sources>
+<source id="deadlines.md#3" heading="Deadlines and Submission > Late submission">
+Late work loses 5 points for every day it is late, up to a maximum of 3 days. ...
+</source>
+...
+</sources>
+
+Question: How many points do I lose for a late submission?
+\end{outcode}
+\end{LTR}
+\begin{enumerate}
+  \item \textbf{רק מהמקורות} \quad 2. \textbf{ציטוט מזהה} (אפשר לבדוק) \quad 3. \textbf{מותר ״לא יודע״} (פחות הזיות)
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{מדידה: \en{hit@k}}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+  \item 12 שאלות בדיקה + המסמך הנכון
+  \item \en{hit@k} = באיזה אחוז מהשאלות המסמך הנכון ב־$k$ הראשונים
+  \item כל שינוי נמדד במספר, ולא ב״נראה לי״
+\end{itemize}
+\vspace{2mm}
+\textbf{מה רואים:} חתיכות זעירות פוגעות באחזור, ו־\code{test}/\code{exam} נתפס.
+\end{column}
+\begin{column}{0.48\textwidth}
+\outfile{05b}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{איפה \en{RAG} נכשל}
+\begin{itemize}
+  \item \textbf{האחזור פספס}: המידע לא בפרומפט. בודקים \en{hit@k}, חתיכות, \en{embeddings}
+  \item \textbf{האחזור הצליח, המודל טעה}: בודקים את הפרומפט וההוראות
+  \item \textbf{מידע סותר או ישן}: מטא־דאטה (תאריך, גרסה) וסינון
+\end{itemize}
+\vspace{3mm}
+\begin{keyidea}
+תמיד מדפיסים קודם \textbf{מה אוחזר}. ברוב המקרים הבעיה שם.
+\end{keyidea}
+\end{frame}
+
+% =====================================================================
+\sect{חלק ב׳: \en{MCP}}
+
+\begin{frame}{הבעיה: $N\times M$}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+  \item $N$ אפליקציות \en{AI} $\times$ $M$ כלים = $N\cdot M$ אינטגרציות
+  \item עם פרוטוקול משותף: $N + M$
+  \item כל אפליקציה: \textbf{לקוח} \en{MCP} אחד
+  \item כל כלי: \textbf{שרת} \en{MCP} אחד
+\end{itemize}
+\begin{analogy}[\en{USB-C} של ה־\en{AI}]
+תקע אחד לכל המכשירים.
+\end{analogy}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{diagram}
+\begin{tikzpicture}[scale=0.85, every node/.append style={font=\scriptsize}]
+\foreach \i/\n in {0/Our agent,1/Claude Code,2/IDE}{\node[llm, minimum width=2cm] (a\i) at (0,-\i*0.9) {\n};}
+\node[mcp, minimum height=2.4cm] (p) at (2.3,-0.9) {MCP};
+\foreach \i/\n in {0/Our RAG,1/GitHub,2/Database}{\node[rag, minimum width=1.6cm] (b\i) at (4.4,-\i*0.9) {\n};}
+\foreach \i in {0,1,2}{\draw[arr] (a\i.east) -- (p); \draw[arr] (p) -- (b\i.west);}
+\end{tikzpicture}
+\end{diagram}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{ארכיטקטורה: \en{Host} / \en{Client} / \en{Server}}
+\begin{diagram}
+\begin{tikzpicture}[node distance=4mm and 16mm, every node/.append style={font=\footnotesize}]
+\node[llm, minimum width=3.8cm, minimum height=3.2cm, label={[font=\footnotesize\bfseries]above:Host (our agent / Claude Code)}] (host) {};
+\node[box, fill=white] at ([yshift=9mm]host.center) {LLM};
+\node[mcp] at ([yshift=-2mm]host.center) (c1) {MCP client 1};
+\node[mcp, below=2mm of c1] (c2) {MCP client 2};
+\node[mcp, right=of c1, yshift=5mm] (s1) {Server: handbook RAG};
+\node[mcp, right=of c2, yshift=-5mm] (s2) {Server: GitHub};
+\draw[arr,<->] (c1) -- node[lbl,above,sloped]{stdio} (s1);
+\draw[arr,<->] (c2) -- node[lbl,below,sloped]{HTTP} (s2);
+\end{tikzpicture}
+\end{diagram}
+\begin{itemize}
+  \item \textbf{\en{Host}}: האפליקציה עם ה־\en{LLM}; מחליטה מה להראות למודל ומבקשת אישורים
+  \item \textbf{\en{Client}}: חיבור אחד לשרת אחד
+  \item \textbf{\en{Server}}: חושף יכולות. לא יודע ולא צריך לדעת איזה מודל משתמש בו
+\end{itemize}
+\end{frame}
+
+\begin{frame}{שלושה סוגי יכולות}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{סוג} & \textbf{מי מחליט} & \textbf{דוגמה} & \textbf{כמו} \\
+\midrule
+\en{Tools} & \textbf{המודל} & \code{search\_handbook(query, k)} & פונקציה \\
+\en{Resources} & \textbf{האפליקציה} & \code{handbook://exams.md} & קובץ לקריאה (\en{URI}) \\
+\en{Prompts} & \textbf{המשתמש} & \code{ask\_handbook(question)} & פקודת \code{/slash} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{3mm}
+\begin{itemize}
+  \item לכלים יש \textbf{הערות}: \code{read\_only\_hint}, \code{destructive\_hint}. כך ה־\en{Host} יודע מתי לבקש אישור
+  \item ויש גם יכולות של הלקוח: \en{sampling}, \en{elicitation}, \en{roots}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{\en{JSON-RPC 2.0} מעל \en{transport}}
+\begin{LTR}
+\begin{jsoncode}
+request:      {"jsonrpc":"2.0", "id":1, "method":"tools/list", "params":{}}
+response:     {"jsonrpc":"2.0", "id":1, "result":{"tools":[...]}}            <- same id
+error:        {"jsonrpc":"2.0", "id":1, "error":{"code":-32601, "message":"Method not found"}}
+notification: {"jsonrpc":"2.0", "method":"notifications/initialized"}        <- no id, no reply
+\end{jsoncode}
+\end{LTR}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{\en{stdio}}
+ה־\en{Host} מפעיל את השרת כתהליך בן. \code{stdin}/\code{stdout}, שורה = הודעה. מקומי.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{\en{Streamable HTTP}}
+השרת כבר רץ; מתחברים ב־\en{URL}. מרוחק, משותף, עם הזדהות.
+\end{block}
+\end{column}
+\end{columns}
+\begin{warn}[הכלל החשוב בשרת \en{stdio}]
+\code{stdout} = הפרוטוקול. \code{print} לדיבאג הולך ל־\code{stderr}, אחרת החיבור נשבר.
+\end{warn}
+\end{frame}
+
+\begin{frame}{מחזור חיים של חיבור}
+\begin{diagram}
+\begin{tikzpicture}[yscale=0.5, every node/.append style={font=\scriptsize}]
+\node[mcp] at (0,0.4) {Client}; \node[mcp] at (9,0.4) {Server};
+\draw[thick, black!40] (0,-0.2) -- (0,-9.5); \draw[thick, black!40] (9,-0.2) -- (9,-9.5);
+\draw[arr] (0,-1.3) -- node[lbl,above]{\texttt{initialize (protocolVersion, capabilities, clientInfo)}} (9,-1.3);
+\draw[arr] (9,-2.6) -- node[lbl,above]{\texttt{result (protocolVersion, capabilities, serverInfo)}} (0,-2.6);
+\draw[arr] (0,-3.9) -- node[lbl,above]{\texttt{notifications/initialized}} (9,-3.9);
+\draw[arr] (0,-5.2) -- node[lbl,above]{\texttt{tools/list}} (9,-5.2);
+\draw[arr] (9,-6.5) -- node[lbl,above]{\texttt{tools: [name, description, inputSchema]}} (0,-6.5);
+\draw[arr] (0,-7.8) -- node[lbl,above]{\texttt{tools/call search\_handbook \{query\}}} (9,-7.8);
+\draw[arr] (9,-9.1) -- node[lbl,above]{\texttt{content: [...], isError: false}} (0,-9.1);
+\end{tikzpicture}
+\end{diagram}
+\small גרסאות \code{2024-11-05}...\code{2025-11-25}: לחיצת יד כמו בתרשים.
+\code{2026-07-28}: \textbf{חסר מצב}. אין \code{initialize}, כל בקשה נושאת גרסה ויכולות ב־\code{params.\_meta}.
+\end{frame}
+
+\begin{frame}[fragile]{שלב 6: שרת \en{MCP} ביד (בלי ספרייה)}
+\begin{LTR}
+\begin{pycode}[basicstyle=\ttfamily\tiny]
+for line in sys.stdin:                       # one JSON message per line
+    msg = json.loads(line)
+    if "id" not in msg:                      # notification: never answer
+        continue
+    if msg["method"] == "initialize":
+        result = {"protocolVersion": "2025-11-25", "capabilities": {"tools": {}},
+                  "serverInfo": {"name": "raw-handbook-server", "version": "0.1"}}
+    elif msg["method"] == "tools/list":
+        result = {"tools": TOOLS}            # name + description + inputSchema
+    elif msg["method"] == "tools/call":
+        result = call_tool(msg["params"]["name"], msg["params"]["arguments"])
+    else:
+        send({"jsonrpc": "2.0", "id": msg["id"],
+              "error": {"code": -32601, "message": "Method not found"}})
+        continue
+    send({"jsonrpc": "2.0", "id": msg["id"], "result": result})   # stdout + "\n" + flush
+\end{pycode}
+\end{LTR}
+\small(מקוצר; הקובץ המלא: \code{step6\_mcp\_protocol\_raw/raw\_server.py})
+\end{frame}
+
+\begin{frame}[fragile]{מה עובר בצינור (פלט אמיתי)}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\outfile[firstline=3, lastline=26]{06}
+\end{column}
+\begin{column}{0.49\textwidth}
+\outfile[firstline=98, lastline=121]{06}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{שתי סוגי שגיאות}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\textbf{כלי נכשל} $\rightarrow$ תשובה רגילה עם \code{isError}
+\outfile[firstline=138, lastline=151]{06}
+המודל קורא את ההסבר ומנסה אחרת.
+\end{column}
+\begin{column}{0.49\textwidth}
+\textbf{שיטה לא קיימת} $\rightarrow$ שגיאת פרוטוקול
+\outfile[firstline=159, lastline=167]{06}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{הפרוטוקול הוא החוזה}
+הלקוח ה\textbf{רשמי} מדבר עם השרת \textbf{שכתבנו ביד}:
+\begin{LTR}
+\begin{pycode}
+async with Client(StdioServerParameters(command=sys.executable, args=["raw_server.py"]),
+                  mode="legacy") as client:
+    tools = await client.list_tools()
+    result = await client.call_tool("word_count", {"text": "MCP is just JSON over a pipe"})
+\end{pycode}
+\end{LTR}
+\outfile{06c}
+\begin{keyidea}
+אף צד לא יודע איך השני מומש. מספיק שהם מסכימים על ההודעות.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}[fragile]{שלב 7: ה־\en{SDK} הרשמי}
+\begin{LTR}
+\begin{pycode}
+from mcp.server import MCPServer
+mcp = MCPServer("hello-server")
+
+@mcp.tool()
+def add(a: int, b: int) -> int:          # type hints -> inputSchema
+    """Add two integers."""              # docstring  -> description the LLM reads
+    return a + b
+
+@mcp.resource("greeting://{name}")       # resource template
+def greeting(name: str) -> str:
+    return f"Shalom, {name}!"
+
+@mcp.prompt()
+def explain_like_im_new(topic: str) -> str:
+    return f"Explain {topic} to a first-year computer science student."
+
+mcp.run()                                # stdio
+\end{pycode}
+\end{LTR}
+\end{frame}
+
+\begin{frame}[fragile]{הלקוח: כל סוגי היכולות}
+\outfile[lastline=22]{07}
+\small שימו לב: \code{protocol 2026-07-28} (חסר מצב), פלט מובנה \code{\{'result': 42\}}, ו־\code{ToolError} עם הודעה למודל.
+\end{frame}
+
+% =====================================================================
+\sect{חלק ג׳: הפרויקט}
+
+\begin{frame}{שלב 8: \en{RAG} מאחורי שרת \en{MCP}}
+\begin{diagram}
+\resizebox{0.92\textwidth}{!}{\begin{tikzpicture}[node distance=4mm and 10mm, every node/.append style={font=\scriptsize}]
+\node[box, fill=white, align=left] (t) {\textbf{tools}\\
+\texttt{search\_handbook(query, k)} \quad\textit{read-only}\\
+\texttt{list\_documents()}, \texttt{read\_document(name)} \quad\textit{read-only}\\
+\texttt{add\_note(title, text)} \quad\textit{writes}\\
+\texttt{delete\_note(name)} \quad\textit{destructive}};
+\node[box, fill=white, align=left, below=of t.south west, anchor=north west] (r) {\textbf{resources} \texttt{handbook://\{name\}} \quad \textbf{prompts} \texttt{ask\_handbook}};
+\node[rag, below=of r.south west, anchor=north west] (ix) {VectorIndex (lib/rag\_core.py)};
+\begin{scope}[on background layer]
+\node[mcp, fit=(t)(r)(ix), inner sep=2mm, label={[font=\scriptsize\bfseries]above:rag\_server.py}] (srv) {};
+\end{scope}
+\node[llm, left=of srv] (h) {Any MCP host};
+\node[rag, right=of srv] (d) {data/handbook\\data/notes};
+\draw[arr,<->] (h) -- node[lbl,above]{MCP} (srv); \draw[arr,<->] (d) -- (srv);
+\end{tikzpicture}}
+\end{diagram}
+\small כל מה שבנינו בשלבים 2--5 נכנס לשרת. כל \en{Host} שתומך ב־\en{MCP} יכול להשתמש בו.
+\end{frame}
+
+\begin{frame}[fragile]{הכלי המרכזי}
+\begin{LTR}
+\begin{pycode}
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+def search_handbook(
+    query: Annotated[str, Field(description="The question or keywords, in English")],
+    k: Annotated[int, Field(ge=1, le=10, description="How many passages to return")] = 3,
+) -> str:
+    """Semantic search over the APS-404 course handbook.
+
+    Returns the k most relevant passages, each with an id like [grading.md#2]
+    that should be cited in the answer. Search again with other words if the
+    passages do not contain the answer.
+    """
+    hits = index.search(query, k)
+    log(f"search {query!r} -> {[h.chunk.id for h in hits]}")     # stderr!
+    return "\n\n".join(f"[{h.chunk.id}] {h.chunk.heading} (score {h.score:.2f})\n{h.chunk.text}"
+                       for h in hits)
+\end{pycode}
+\end{LTR}
+\end{frame}
+
+\begin{frame}{עקרונות עיצוב לשרת}
+\begin{enumerate}
+  \item \textbf{תיאורים בשביל המודל}: הוא מחליט לפי שם, \en{docstring} ותיאורי פרמטרים
+  \item \textbf{ולידציה}: \code{Field(ge=1, le=10)}, ולכן \code{k=50} נדחה לפני שהקוד רץ
+  \item \textbf{הערות}: \code{read\_only\_hint}, \code{destructive\_hint}. רמזים, לא אבטחה
+  \item \textbf{שגיאות שאפשר לתקן}: \code{ToolError("... Call list\_documents ...")}
+  \item \textbf{בטיחות קבצים}: \en{slug} \code{[a-z0-9-]} ו־\code{Path(name).name}, בלי \code{../}
+  \item \textbf{לוגים ל־\code{stderr}}
+  \item \textbf{אותו קוד, שני \en{transports}}: \en{stdio} או \code{--http 8000}
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{בדיקה בלי \en{LLM}: \code{test\_client.py}}
+\outfile[firstline=14, lastline=42]{08}
+\end{frame}
+
+\begin{frame}[fragile]{שלב 9: איך \en{Ollama} מדברת על כלים}
+\begin{LTR}
+\begin{jsoncode}
+// us -> model:  POST /api/chat  {"messages": [...], "tools": [{"type": "function",
+//     "function": {"name": "search_handbook", "parameters": <MCP inputSchema>}}]}
+
+// model -> us   (the real reply of llama3.2:3b)
+{"role": "assistant", "content": "",
+ "tool_calls": [{"function": {"name": "search_handbook",
+                              "arguments": {"query": "exam allowed items", "k": 1}}}]}
+
+// us -> model   (we ran the tool via MCP tools/call)
+{"role": "tool", "tool_name": "search_handbook", "content": "[exams.md#1] ..."}
+
+// model -> us   (no tool_calls)  -> final answer
+\end{jsoncode}
+\end{LTR}
+\begin{itemize}
+  \item כלי של \en{MCP} $\approx$ כלי של המודל: \code{inputSchema} $\leftarrow$ \code{parameters}
+  \item המודל \textbf{לא} מריץ את הכלי. הוא רק מבקש, ואפילו מנסח את החיפוש במילים שלו
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{לולאת הסוכן}
+\begin{LTR}
+\begin{pycode}[basicstyle=\ttfamily\tiny]
+messages = [{"role": "user", "content": question}]
+for turn in range(MAX_TURNS):                                 # always able to stop
+    reply = call_model(messages, tools)                        # Ollama /api/chat (or FakeLLM offline)
+    calls = reply.get("tool_calls") or []
+    if not calls:
+        return reply["content"]                                # plain text -> done
+    messages.append(reply)                                     # keep the assistant turn as-is
+    for call in calls:
+        name, args = call["function"]["name"], call["function"]["arguments"]
+        r = await mcp.call_tool(name, args)                    # MCP tools/call
+        messages.append({"role": "tool", "tool_name": name,   # one tool message per call
+                         "content": r.content[0].text})
+\end{pycode}
+\end{LTR}
+\vspace{-2mm}\outfile[firstline=5, lastline=7]{09}
+\end{frame}
+
+\begin{frame}[fragile]{ההרצה האמיתית: מה \code{llama3.2:3b} עשה}
+\outfile[firstline=5]{09}
+\begin{warn}[מודל קטן]
+התשובה נכונה, אבל בלי הפניה. ובמעבדה, לשאלה ״\LR{When is Moed B and what may I bring?}״ המודל מצא את התאריך הנכון
+ו\textbf{המציא} שמותר מחשבון (החוברת אוסרת). לכן: \en{evals} (שלב 12).
+\end{warn}
+\end{frame}
+
+\begin{frame}[fragile]{שלב 10: \en{Claude Code} על \en{Ollama}, בלי שורת קוד חדשה}
+\begin{LTR}
+\begin{shcode}[basicstyle=\ttfamily\scriptsize]
+claude mcp add aps404-handbook -- .venv/bin/python step8_rag_mcp_server/rag_server.py
+ollama launch claude --model llama3.2:3b    # Claude Code, but the model is local
+# inside: /mcp   then ask: "In APS-404, when is Moed B and what may I bring?"
+\end{shcode}
+\end{LTR}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{\code{.mcp.json}} (פרויקט, לכל ה־\en{Hosts}):
+\begin{LTR}
+\begin{jsoncode}[basicstyle=\ttfamily\tiny]
+{"mcpServers": {"aps404-handbook": {
+   "command": ".venv/bin/python",
+   "args": ["step8_rag_mcp_server/rag_server.py"]}}}
+\end{jsoncode}
+\end{LTR}
+\end{column}
+\begin{column}{0.47\textwidth}
+\textbf{מרוחק (\en{HTTP}):}
+\begin{LTR}
+\begin{shcode}[basicstyle=\ttfamily\tiny]
+python rag_server.py --http 8000
+claude mcp add --transport http \
+   aps404-handbook http://127.0.0.1:8000/mcp
+\end{shcode}
+\end{LTR}
+\end{column}
+\end{columns}
+\vspace{1mm}
+{\footnotesize בפועל \code{ollama launch} מגדיר \code{ANTHROPIC\_BASE\_URL} לכתובת של \en{Ollama}, שמדברת גם בפורמט של \en{Claude Code}.
+עם מודל \en{3B} זו הדגמה: \en{Claude Code} שולח עשרות אלפי טוקנים של הוראות וכלים, ועל מעבד זה איטי.}
+\end{frame}
+
+\begin{frame}{\en{stdio} מול \en{HTTP}}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{\en{stdio}} & \textbf{\en{Streamable HTTP}} \\
+\midrule
+מי מפעיל & ה־\en{Host}, כתהליך בן & השרת כבר רץ \\
+משתמשים & אחד, אותו מחשב & רבים, דרך רשת \\
+הזדהות & לא צריך & חובה בפועל (\en{OAuth}) \\
+דוגמה & קבצים מקומיים, כלי פיתוח & מאגר ידע ארגוני \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{3mm}
+\textbf{\en{MCP Inspector}} \textemdash\ ממשק \en{web} ללחוץ על כלים ולראות הודעות גולמיות:\\
+\code{npx @modelcontextprotocol/inspector .venv/bin/python step8\_rag\_mcp\_server/rag\_server.py}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{שלב 11: \en{Hooks} \textemdash\ חוק, לא בקשה}
+המודל יכול עכשיו להוסיף ולמחוק הערות בעצמו. איך מבטיחים שלא ימחק את החוברת?
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\toprule
+ & \textbf{הוראה ב־\en{prompt}} & \textbf{\en{Hook}} \\
+\midrule
+מי מבצע & המודל, אם זוכר ומסכים & ה־\en{Host} (\en{Claude Code}, הסוכן שלנו), \textbf{תמיד} \\
+אפשר לעקוף? & כן: טעות, \en{prompt injection} & לא, המודל לא שולט בו \\
+אפשר לבדוק? & קשה & כן: תוכנית רגילה \\
+מתאים ל־ & סגנון, ״איך לענות״ & אבטחה, תיעוד, חובות \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{analogy}
+כמו \code{pre-commit hook} ב־\en{git}: סקריפט שרץ לפני כל \code{commit}, ואם הוא נכשל, ה־\code{commit} לא קורה.
+\en{Hooks} שייכים ל־\en{Host}, \emph{לא} ל־\en{MCP}: השרת לא יודע שהם קיימים.
+\end{analogy}
+\end{frame}
+
+\begin{frame}{איפה ה־\en{hooks} רצים, ואיך הם עונים}
+\begin{diagram}
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[node distance=5mm and 4mm, every node/.append style={font=\scriptsize}, hk/.style={box, fill=yellow!25, draw=orange!70!black, thick}]
+\node[hk] (p) {UserPromptSubmit\\add\_context.py};
+\node[llm, right=of p] (m) {Model\\chooses a tool};
+\node[hk, right=of m] (pre) {PreToolUse\\guard.py};
+\node[mcp, right=10mm of pre] (t) {MCP tools/call\\rag\_server.py};
+\node[hk, right=of t] (post) {PostToolUse\\audit\_log.py};
+\draw[arr] (p) -- (m); \draw[arr] (m) -- (pre);
+\draw[arr] (pre) -- node[lbl,above]{allow} (t); \draw[arr] (t) -- (post);
+\draw[arr] (pre.south) -- ++(0,-6mm) -| node[lbl,below,pos=0.25]{exit 2 = blocked, stderr goes to the model} (m.south);
+\draw[arr] (post.north) -- ++(0,5mm) -| node[lbl,above,pos=0.25]{tool\_result} (m.north);
+\end{tikzpicture}}
+\end{diagram}
+\vspace{-1mm}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}p{0.2\textwidth}p{0.68\textwidth}@{}}
+\toprule
+\textbf{קלט} & אובייקט \en{JSON} אחד ב־\code{stdin}: \code{tool\_name}, \code{tool\_input} (ואחרי הכלי גם \code{tool\_response}) \\
+\code{exit 0} & אין התנגדות. אפשר גם להדפיס \en{JSON}: \code{"permissionDecision": allow / deny / ask} \\
+\code{exit 2} & \textbf{חסימה}. הכלי לא רץ, ו־\code{stderr} נשלח למודל כהסבר \\
+כל קוד אחר & שגיאה של ה־\en{hook}; הפעולה \textbf{ממשיכה}! (\code{exit 1} לא חוסם) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]{הקוד: \code{guard.py} וקובץ ההגדרות}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{LTR}
+\begin{pycode}[basicstyle=\ttfamily\tiny]
+event = json.load(sys.stdin)        # sent by Claude Code
+tool = event["tool_name"].split("__")[-1]
+args = event.get("tool_input", {})
+
+if tool == "delete_note":
+    name = str(args.get("name", ""))
+    if not NOTE_NAME.match(name):          # notes/<x>.md
+        print(f"Blocked: {name!r} is not a note.",
+              file=sys.stderr)
+        sys.exit(2)                        # 2 = BLOCK
+    decide("ask", f"Deleting {name} cannot be undone.")
+
+if tool == "add_note" and SECRET.search(args["text"]):
+    print("Blocked: the note contains a secret.",
+          file=sys.stderr)
+    sys.exit(2)
+sys.exit(0)                                # no opinion
+\end{pycode}
+\end{LTR}
+\end{column}
+\begin{column}{0.46\textwidth}
+\footnotesize \code{.claude/settings.json}:
+\begin{LTR}
+\begin{jsoncode}[basicstyle=\ttfamily\tiny]
+{"hooks": {
+ "PreToolUse": [{
+  "matcher":
+   "mcp__aps404-handbook__(add_note|delete_note)",
+  "hooks": [{
+   "type": "command",
+   "command": "python3 .../guard.py"
+  }]
+ }],
+ "PostToolUse": [{
+  "matcher": "mcp__aps404-handbook__.*",
+  "hooks": [{
+   "type": "command",
+   "command": "python3 .../audit_log.py"
+  }]
+ }]
+}}
+\end{jsoncode}
+\end{LTR}
+\footnotesize שם כלי \en{MCP}: \code{mcp\_\_<server>\_\_<tool>}.\\
+בודקים \en{hook} גם בלי מודל: שולחים לו \en{JSON} בצינור (\en{pipe}).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{הדגמה: אותם \en{hooks} ב־\en{Host} משלנו}
+\code{mini\_harness.py} קורא את אותו קובץ הגדרות ומריץ את אותם סקריפטים. אין קסם: תהליך, \en{JSON} ב־\code{stdin}, קוד יציאה.
+\outfile[linerange={12-17,25-38}]{11}
+\begin{LTR}
+\begin{shcode}
+bash step11_hooks/install_hooks.sh && bash step10_connect_to_claude/start_claude_code_local.sh   # /hooks
+\end{shcode}
+\end{LTR}
+\end{frame}
+
+% =====================================================================
+\sect{שלב 12: מהדגמה למערכת אמיתית}
+
+\begin{frame}{מה עוד צריך עוזר \en{AI} אמיתי}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{enumerate}
+  \item \textbf{הערכה (\en{Evals})}: לבדוק \emph{תשובות}, לא רק חיפוש
+  \item \textbf{הרשאות ופרטיות}: מסננים לפני האחזור
+\end{enumerate}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{enumerate}\setcounter{enumi}{2}
+  \item \textbf{מהירות ומשאבים}: \en{prefix cache}, בחירת מודל, \en{streaming}
+  \item \textbf{שיחות ארוכות}: \code{num\_ctx}, סיכום, זיכרון
+  \item \textbf{חוויית משתמש}: הפניות, ״לא יודע״, משוב
+\end{enumerate}
+\end{column}
+\end{columns}
+\vspace{4mm}
+\begin{keyidea}[אם בוחרים רק שלושה]
+\textbf{הערכה}, \textbf{הרשאות}, \textbf{\en{embeddings} אמיתיים}. בלעדיהם המערכת לא בטוחה ולא אמינה.
+\end{keyidea}
+\begin{center}\footnotesize קוד: \code{step12\_production/} \quad מעבדה: לשונית ״\en{Production}״\end{center}
+\end{frame}
+
+\begin{frame}[fragile]{1 \textbullet\ \en{Evals}: כמו \en{unit tests}, רק לעוזר}
+\begin{itemize}
+  \item סט קבוע של שאלות, ולכל אחת: מה תשובה נכונה \textbf{חייבת} להכיל. כולל שאלות \textbf{בלי} תשובה
+  \item מריצים אחרי \textbf{כל} שינוי: פרומפט, גודל חתיכה, מודל, $k$
+  \item בודקים בקוד: מצטט? מהמסמך הנכון? מכיל את העובדה? אומר ״לא יודע״ כשצריך?
+\end{itemize}
+\outfile[linerange={4-17}]{12a}
+\footnotesize \code{llama3.2:3b} ענה נכון על האיחור, אבל \textbf{בלי הפניה}: בדיקה בעין הייתה אומרת ״עובד״. ועל ״\en{test}״ החיפוש פספס, והמודל אמר ״לא יודע״ במקום להמציא.
+\end{frame}
+
+\begin{frame}[fragile]{2 \textbullet\ חיפוש: \en{embeddings} אמיתיים ומאגר אמיתי}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{מחליפים פונקציה אחת}: \code{embed}
+\begin{LTR}
+\begin{pycode}[basicstyle=\ttfamily\tiny]
+vecs = np.array(llm.embed(
+    [f"search_document: {t}" for t in texts]))
+vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+\end{pycode}
+\end{LTR}
+\footnotesize \code{nomic-embed-text} מקומי: ״\en{test}״ קרוב ל־״\en{exam}״. החיתוך, האינדקס, הפרומפט וה־\en{MCP} לא משתנים.
+\\[2mm] \textbf{עדכון}: \en{hash} לכל מסמך. השתנה? מוחקים חתיכות ישנות ומכניסים חדשות.
+\end{column}
+\begin{column}{0.47\textwidth}
+\textbf{\en{PostgreSQL} + \en{pgvector}}
+\begin{LTR}
+\begin{shcode}[basicstyle=\ttfamily\tiny,language=SQL]
+CREATE TABLE chunks (id text, doc text,
+  audience text, body text,
+  embedding vector(768));
+CREATE INDEX ON chunks
+  USING hnsw (embedding vector_cosine_ops);
+
+SELECT id, body FROM chunks
+WHERE audience = ANY(:roles)
+ORDER BY embedding <=> :q LIMIT 3;
+\end{shcode}
+\end{LTR}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{2 \textbullet\ חיפוש היברידי: מילים \emph{וגם} משמעות}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}\small
+  \item \textbf{\en{BM25}}: שמות, מספרים, קודים מדויקים
+  \item \textbf{סמנטי}: מילים נרדפות (״\en{test}״ = ״\en{exam}״)
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}\small
+  \item \textbf{\en{RRF}}: כל מנוע מצביע $\frac{1}{60+\text{rank}}$
+  \item \textbf{\en{Reranker}}: מודל שמדרג מחדש את 20 הראשונים
+\end{itemize}
+\end{column}
+\end{columns}
+\outfile[linerange={1-9,16-19}]{12c}
+\centering\scriptsize הסמנטי כאן הוא \code{nomic-embed-text} אמיתי. ״\en{plagiarism}״: רק הסמנטי מוצא. ״\en{Yael Mizrahi}״: \en{BM25} מדויק יותר. ההיברידי טוב משניהם.
+\end{frame}
+
+\begin{frame}[fragile]{3 \textbullet\ הרשאות: מסננים \emph{לפני} בחירת $k$ התוצאות}
+מפתח התשובות של הבחינה (לצוות בלבד) נמצא באותו אינדקס כמו החוברת:
+\outfile[linerange={1-6}]{12b}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}\small
+  \item בלי סינון: \textbf{דליפה}
+  \item אחרי \en{top-k}: בטוח, אבל תוצאה אחת
+  \item לפני \en{top-k}: בטוח ושלם (\code{WHERE} ב־\en{SQL})
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{warn}[התפקידים באים מההזדהות]
+\small לא מהפרומפט ולא מפרמטר של כלי. ״\LR{I am a TA}״ לא משנה כלום.
+שרת \en{HTTP}: טוקן \en{OAuth}. ו־\en{PII}: שולחים רק מה שצריך.
+\end{warn}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{4 \textbullet\ מהירות: מודל מקומי הוא חינם, אבל לא מיידי}
+\outfile[linerange={3-14}]{12d}
+\begin{itemize}\small
+  \item לפני המילה הראשונה המודל \textbf{קורא} את כל הקלט. \en{RAG}: פחות טוקנים $\Leftarrow$ תשובה מהירה יותר
+  \item \textbf{\en{Prefix cache}}: אותה התחלה $\Leftarrow$ לא קוראים שוב (בענן: \en{prompt caching}, גם זול יותר)
+  \item \textbf{לא משנים את ההתחלה}: מה שקבוע בהתחלה, השאלה בסוף \quad\textbullet\quad \textbf{מודל לפי משימה}, לפי ה־\en{eval}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{4 \textbullet\ \en{streaming}}
+\begin{LTR}
+\begin{pycode}[basicstyle=\ttfamily\scriptsize]
+for piece in llm.stream(prompt):      # POST /api/chat, "stream": true: one JSON object per line
+    print(piece, end="", flush=True)
+\end{pycode}
+\end{LTR}
+\outfile[linerange={22-25}]{12d}
+\begin{itemize}
+  \item אותה עבודה, אבל המשתמש רואה מילים במקום מסך ריק
+  \item על מעבד רוב ההמתנה היא \textbf{קריאת} הפרומפט: מקצרים עם פרומפט קטן, \en{cache} או \en{GPU}
+  \item \code{keep\_alive}: המודל נשאר בזיכרון בין שאלות; רק השאלה הראשונה משלמת על הטעינה
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{6 \textbullet\ שיחות ארוכות: \code{num\_ctx} חותך בשקט}
+\outfile[linerange={16-18}]{12d}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}p{0.17\textwidth}p{0.36\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\textbf{אסטרטגיה} & \textbf{איך} & \textbf{המחיר} \\
+\midrule
+לשמור הכול & כל השיחה; מגדילים \code{num\_ctx} & זיכרון, וכל תור איטי יותר \\
+חלון נע & רק $N$ תורות אחרונות & שוכח את ההתחלה, שובר את ה־\en{cache} \\
+סיכום & ליד הסף: המודל מסכם את הישן & מאבד פרטים, אבל לעיתים רחוקות \\
+זיכרון & עובדות במסד, מאחזרים כמו \en{RAG} & מה לשמור? המשתמש רואה ומוחק \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{warn}[אין שגיאה]
+שיחה ארוכה מ־\code{num\_ctx} לא נכשלת: \en{Ollama} זורקת את ההתחלה, והמודל שוכח (גם את ההוראות!).
+\end{warn}
+\end{frame}
+
+\begin{frame}{8 \textbullet\ חוויית משתמש שבונה אמון}
+\begin{enumerate}
+  \item \textbf{\en{Streaming}} והצגת מה קורה: ״מחפש בחוברת...״ בזמן \code{tool\_calls}
+  \item \textbf{הפניות לחיצות}: \code{[exams.md\#1]} פותח את הקטע המקורי
+  \item \textbf{״לא יודע״ עם דרך לאדם}: העברה לפורום, יחד עם השאלה והקטעים
+  \item \textbf{משוב}: ״מועיל / לא מועיל״ ליד כל תשובה
+\end{enumerate}
+\vspace{3mm}
+\begin{diagram}
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.append style={font=\scriptsize}]
+\node[box] (a) {users ask};
+\node[box, right=of a] (b) {thumbs down};
+\node[rag, right=of b] (c) {new eval cases};
+\node[box, right=of c] (d) {fix prompt / search};
+\node[llm, right=of d] (e) {eval score up};
+\node[mcp, right=of e] (f) {release};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e); \draw[arr] (e) -- (f);
+\draw[arr] (f.south) -- ++(0,-5mm) -| (a.south);
+\end{tikzpicture}}
+\end{diagram}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{אבטחה: מה יכול להשתבש}
+\begin{itemize}
+  \item \textbf{הזרקת פרומפט}: מסמך או תוצאת כלי שמכילים ״\en{ignore previous instructions...}״
+    \begin{itemize}
+      \item תוכן מאוחזר = \textbf{נתונים}, לא הוראות (עוטפים בתגיות)
+      \item \textbf{מינימום הרשאות}: שרת שעונה על שאלות לא צריך כלי מחיקה
+      \item \textbf{אישור אנושי} לפעולות שמשנות (\code{destructive\_hint})
+    \end{itemize}
+  \item \textbf{שרת מקומי = קוד שרץ עם ההרשאות שלכם}. רק ממקור מהימן
+  \item \textbf{דליפת מידע}: מסננים לפי הרשאות המשתמש \emph{לפני} הפרומפט
+  \item \textbf{מפתחות}: במשתני סביבה, לא בקוד ולא ב־\en{git}
+  \item \textbf{\en{Ollama} ברשת}: \code{OLLAMA\_HOST=0.0.0.0} פותח את המודל לכל הרשת, בלי סיסמה. חומת אש!
+  \item \textbf{נתיבים}: מנקים כל פרמטר שהופך לשם קובץ
+  \item \textbf{חוקים ״חובה״} אוכפים ב־\en{hook}, לא בבקשה מהמודל (שלב 11)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{סיכום}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}p{0.24\textwidth}p{0.66\textwidth}@{}}
+\toprule
+\en{RAG} & מאחזרים קטעים, מצרפים לפרומפט, המודל עונה מהם עם הפניות \\
+\en{Embedding} & טקסט $\rightarrow$ וקטור; קרבה = קוסינוס \\
+\en{Chunking} & חתיכות עם כותרת וחפיפה; הגודל נקבע במדידה \\
+\en{hit@k} & האם המקור הנכון ב־$k$ הראשונים \\
+\en{MCP} & \en{Host}/\en{Client}/\en{Server}, \en{JSON-RPC} מעל \en{stdio} או \en{HTTP} \\
+\en{Tools/Resources/Prompts} & המודל / האפליקציה / המשתמש מחליט \\
+\en{Hook} & פקודה שה־\en{Host} מריץ תמיד; \code{exit 2} חוסם. חוק, לא בקשה \\
+\en{Eval} / הרשאות & בודקים תשובות אחרי כל שינוי; מסננים לפני האחזור \\
+לולאת סוכן & \code{tool\_calls} $\leftarrow$ \code{tools/call} $\leftarrow$ הודעת \code{tool}, עד תשובה בלי כלים \\
+\en{Ollama} & מודל מקומי: \code{/api/chat}, \code{/api/embed}; זמן במקום כסף; \code{num\_ctx} חותך בשקט \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{keyidea}[תרגיל מסכם]
+מחליפים את החוברת במסמכים אמיתיים, את \en{TF-IDF} ב־\code{nomic-embed-text}, מוסיפים כלי משלכם ומודדים \en{hit@k} וציון \en{eval}.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}{עכשיו אתם}
+\begin{itemize}
+  \item מעבדה אינטראקטיבית, מחוברת ל־\en{Ollama}: \code{python serve\_lab.py}
+  \item כל הקוד: \code{mcp-rag/step1...step12} (רץ גם בלי \en{Ollama}, במצב לא מקוון)
+  \item מחברת ההרצאה המלאה: \code{lecture-notes-he.pdf}
+\end{itemize}
+\vspace{4mm}
+\begin{exercise}[לשיעור הבא]
+\begin{enumerate}
+  \item הוסיפו לשרת כלי משלכם, והריצו את \code{agent.py} עם שאלה שצריכה אותו
+  \item כתבו 10 שאלות בדיקה ומדדו \en{hit@1} ו־\en{hit@3}
+  \item נסו לשבור את השרת: \code{print} ל־\code{stdout}, קלט שגוי, \code{../}
+\end{enumerate}
+\end{exercise}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,22 @@
+query: 'Who is Yael Mizrahi?'
+   keyword (BM25)    office_hours.md#1
+   semantic (nomic)  deadlines.md#2, office_hours.md#1, exams.md#0
+   hybrid (RRF)      office_hours.md#1, deadlines.md#2, exams.md#0
+
+query: 'Is plagiarism punished?'
+   keyword (BM25)    (nothing)
+   semantic (nomic)  integrity.md#2, grading.md#3, deadlines.md#3
+   hybrid (RRF)      integrity.md#2, grading.md#3, deadlines.md#3
+
+query: 'When is the test?'
+   keyword (BM25)    projects.md#2, projects.md#0, projects.md#1
+   semantic (nomic)  deadlines.md#2, exams.md#0, projects.md#3
+   hybrid (RRF)      projects.md#0, projects.md#2, projects.md#1
+
+hit@1 on 8 questions (4 with synonyms, 4 with names or numbers):
+   keyword (BM25)    6/8
+   semantic (nomic)  5/8
+   hybrid (RRF)      7/8
+
+Hybrid is not perfect either: the next step is a RERANKER, a model that reads the
+top ~20 candidates together with the question and sorts them again.

@@ -1,0 +1,218 @@
+% ============================================================== Chapter 1: RAG
+\section{חלק א׳: \en{RAG} \textemdash\ לתת למודל את המידע הנכון}
+
+\subsection{המאגר שלנו: ״חוברת הקורס״}
+בתיקייה \code{data/handbook} יש שבעה קבצי \en{Markdown} קצרים של קורס דמיוני בשם \en{APS-404}:
+ציונים (\code{grading.md}), הגשות ואיחורים (\code{deadlines.md}), מבחן (\code{exams.md}), סגל ושעות קבלה (\code{office\_hours.md}),
+פרויקטים (\code{projects.md}), שימוש בכלי \en{AI} (\code{integrity.md}) והתקנת סביבה (\code{lab\_setup.md}).
+\textbf{המידע הומצא בכוונה}, כך שאף מודל לא ראה אותו באימון. אם התשובה נכונה, היא הגיעה מהמסמכים.
+
+% ------------------------------------------------------------------ step 1
+\subsection{שלב 1: הבעיה \textemdash\ למה צריך \en{RAG}}
+\paragraph{\code{01a\_llm\_without\_context.py}} שואלים את המודל ״כמה נקודות מורידים על איחור ב־\en{APS-404}?״ בלי שום הקשר.
+\pyfile[firstline=11]{../step1_why_rag/01a_llm_without_context.py}
+פלט אמיתי של \code{llama3.2:3b}:
+\outfile{01a}
+כאן המודל ענה בכנות שהוא לא יודע. זה לא מובטח: מודל אחר, או ניסוח אחר של השאלה, עלול ״להמציא״ כלל שנשמע הגיוני
+(למשל ״10\% ליום״), וזו הזיה. מודלים קטנים ממציאים יותר.
+
+\paragraph{\code{01b\_stuff\_everything\_in\_prompt.py}: פתרון נאיבי.} אפשר להדביק את \emph{כל} המסמכים לפרומפט:
+\outfile{01b}
+עם שבעה קבצים זה עובד (בערך \en{1{,}300} טוקנים), והתשובה נכונה. אבל שימו לב לשורה האחרונה: המודל \emph{קרא} את כל
+הטוקנים האלה לפני שכתב מילה אחת, וזה לקח עשרות שניות על מעבד של מחשב נייד. בארגון אמיתי יש אלפי מסמכים או יותר:
+\begin{itemize}
+  \item \textbf{זמן ועלות}: בכל שאלה המודל קורא שוב את כל המסמכים. במודל מקומי משלמים בזמן; במודל ענן משלמים על כל טוקן.
+  \item \textbf{גבול}: מיליון עמודים לא נכנסים לשום חלון הקשר.
+  \item \textbf{איכות}: ככל שיש בפרומפט יותר טקסט לא רלוונטי, קל יותר לפספס את השורה החשובה.
+\end{itemize}
+
+\begin{keyidea}[{הרעיון של \en{RAG}}]
+לא שולחים הכול. לכל שאלה \textbf{מאחזרים} (\en{Retrieve}) רק את שלוש עד חמש הפסקאות הרלוונטיות,
+\textbf{מעשירים} (\en{Augment}) איתן את הפרומפט, ונותנים למודל \textbf{לייצר} (\en{Generate}) תשובה מתוכן.
+\end{keyidea}
+
+\begin{diagram}
+\begin{tikzpicture}[node distance=6mm and 12mm, every node/.append style={font=\footnotesize}]
+\node[rag] (d) {Documents};
+\node[rag, right=of d] (c) {Chunks};
+\node[rag, right=of c] (e) {Vectors};
+\node[rag, right=of e] (ix) {Index};
+\draw[arr] (d) -- node[lbl,above]{split} (c);
+\draw[arr] (c) -- node[lbl,above]{embed} (e);
+\draw[arr] (e) -- node[lbl,above]{store} (ix);
+\node[lbl, above=2mm of c, xshift=12mm, font=\small\bfseries] {Indexing: once, offline};
+\node[box, below=14mm of d] (q) {Question};
+\node[rag, right=of q] (qv) {Query vector};
+\node[rag, right=of qv] (top) {Top-k chunks};
+\node[llm, right=of top] (p) {Prompt $\rightarrow$ LLM};
+\node[box, right=of p] (a) {Answer\\+ citations};
+\draw[arr] (q) -- node[lbl,above]{embed} (qv);
+\draw[arr] (qv) -- node[lbl,above]{search} (top);
+\draw[arr] (ix) -- (top);
+\draw[arr] (top) -- node[lbl,above]{augment} (p);
+\draw[arr] (p) -- node[lbl,above]{generate} (a);
+\node[lbl, below=2mm of qv, xshift=14mm, font=\small\bfseries] {Answering: for every question};
+\end{tikzpicture}
+\end{diagram}
+
+יש שני שלבים נפרדים. \textbf{אינדוקס (\en{indexing})} רץ פעם אחת, וכל פעם שהמסמכים משתנים.
+\textbf{מענה (\en{query time})} רץ בכל שאלה. בשלבים 2--5 נבנה כל קופסה בתרשים.
+
+% ------------------------------------------------------------------ step 2
+\subsection{שלב 2: \en{Chunking} \textemdash\ לחתוך מסמכים לחתיכות}
+זה הצעד הראשון של האינדוקס, עוד לפני שיש וקטורים: חותכים כל מסמך לחתיכות, ובשלב 3 כל חתיכה תהפוך לווקטור משלה.
+למה לא להשתמש במסמך שלם?
+\begin{itemize}
+  \item מסמך שעוסק בעשרים נושאים מתאים ״קצת״ לכל שאלה ו״טוב״ לאף אחת: כשנהפוך אותו לווקטור (שלב 3) נקבל ממוצע מטושטש של כל הנושאים.
+  \item אנחנו רוצים לשלוח למודל \emph{את הפסקה} שעונה על השאלה, ולא מסמך שלם.
+\end{itemize}
+האסטרטגיה שלנו (\code{chunk\_document}):
+\begin{enumerate}
+  \item \textbf{חיתוך לפי כותרות \code{\#\#}}: חתיכה אף פעם לא מערבבת שני נושאים.
+        כל חתיכה שומרת את הכותרת שלה, כולל שם המסמך (למשל \code{Final Exam > Dates and rooms}).
+  \item \textbf{חלון עם חפיפה}: אם קטע ארוך מ־\code{max\_words} מילים, חותכים אותו לחלונות.
+        כל חלון מתחיל \code{max\_words - overlap} מילים אחרי הקודם, כך שמשפט שנחתך בגבול מופיע שלם באחת החתיכות.
+\end{enumerate}
+\pyfile[firstline=65, lastline=102]{../lib/rag_core.py}
+\outfile{02}
+עם חתיכות זעירות (15 מילים, חפיפה של 5) רואים את החפיפה בבירור: סוף חתיכה \#1 חוזר בתחילת חתיכה \#2.
+\outfile{02small}
+
+\begin{warn}[{גודל החתיכה הוא פשרה}]
+\textbf{חתיכה קטנה מדי} מאבדת הקשר (״5 נקודות״, אבל על מה?). \textbf{חתיכה גדולה מדי} מטשטשת את הווקטור שלה (שלב 3) ומבזבזת טוקנים.
+בפועל משתמשים בכמה מאות טוקנים לחתיכה, עם חפיפה של 10--20\%. הדרך היחידה לדעת מה עובד היא \textbf{למדוד} (שלב 5).
+\end{warn}
+
+% ------------------------------------------------------------------ step 3
+\subsection{שלב 3: \en{Embeddings} \textemdash\ להפוך כל חתיכה למספרים}
+יש לנו חתיכות. עכשיו צריך למצוא את החתיכה שמתאימה לשאלה.
+מחשב לא יכול להשוות ״משמעות״, אבל הוא יכול להשוות רשימות של מספרים, כלומר \textbf{וקטורים}.
+\textbf{\en{Embedding}} הוא פונקציה שהופכת טקסט לווקטור, כך שטקסטים דומים מקבלים וקטורים קרובים.
+
+\subsubsection{\en{Bag of words}: הגרסה הפשוטה ביותר}
+בונים \textbf{אוצר מילים} (\en{vocabulary}): כל מילה שמופיעה בטקסטים מקבלת מקום (״ממד״) בווקטור.
+כל טקסט מיוצג על ידי ספירה: כמה פעמים כל מילה מופיעה בו.
+\pyfile[firstline=10]{../step3_embeddings/03a_bag_of_words.py}
+\outfile{03a}
+המשפטים הראשון והשלישי חולקים את \code{late}, \code{loses} ו־\code{points}, ולכן הווקטורים שלהם דומים.
+הבעיה: המילה \code{the} שווה כאן בדיוק כמו \code{late}, אף שהיא כמעט חסרת משמעות.
+
+\subsubsection{\en{TF-IDF}: לתת משקל למילים נדירות}
+\begin{itemize}
+  \item \textbf{\en{TF} (\en{term frequency})}: כמה פעמים המילה מופיעה בטקסט הזה.
+  \item \textbf{\en{IDF} (\LR{inverse document frequency})}: כמה המילה \emph{נדירה} באוסף.
+        אם $N$ הוא מספר הטקסטים ו־$\mathrm{df}(w)$ הוא מספר הטקסטים שמכילים את המילה $w$, אז:
+\[
+\mathrm{idf}(w) = \ln\frac{1+N}{1+\mathrm{df}(w)} + 1 \qquad\qquad
+\mathrm{weight}(w, t) = \mathrm{tf}(w,t)\cdot \mathrm{idf}(w)
+\]
+\end{itemize}
+מילה שמופיעה בכל מסמך (כמו \code{course}) מקבלת $\mathrm{idf}$ נמוך, ומילה נדירה (כמו \code{grace}) מקבלת $\mathrm{idf}$ גבוה.
+לפני הספירה מנקים את הטקסט: מורידים אותיות גדולות, מוחקים \textbf{מילות עצירה} (\en{stopwords}) כמו \code{the} ו־\code{is},
+ומורידים \code{s} של רבים (\code{grades} הופכת ל־\code{grade}). הקוד המלא נמצא בפונקציה \code{tokenize} בקובץ \code{lib/rag\_core.py}.
+
+\subsubsection{דמיון קוסינוס (\en{cosine similarity})}
+כדי למדוד עד כמה שני וקטורים ״מצביעים לאותו כיוון״ משתמשים בקוסינוס של הזווית ביניהם:
+\[
+\cos(\vec a, \vec b) = \frac{\vec a\cdot\vec b}{\lVert\vec a\rVert\,\lVert\vec b\rVert}
+= \frac{\sum_i a_i b_i}{\sqrt{\sum_i a_i^2}\,\sqrt{\sum_i b_i^2}}
+\]
+הערך $1$ אומר ״אותו כיוון״ (דומים מאוד), והערך $0$ אומר ״ניצבים״ (אין שום מילה משותפת).
+\textbf{טריק חשוב}: אם מנרמלים מראש כל וקטור לאורך $1$, הקוסינוס הוא פשוט \textbf{מכפלה סקלרית} $\vec a\cdot\vec b$.
+זה בדיוק מה שהמחלקה \code{TfidfEmbedder} עושה:
+\pyfile[firstline=105, lastline=140]{../lib/rag_core.py}
+
+\begin{exercise}[{חישוב ביד}]
+השאלה \code{What is the penalty for submitting late?} הופכת אחרי ניקוי לטוקנים \code{[penalty, submitting, late]}.
+מתוכם רק \code{late} מופיעה באוצר המילים של ארבעת המשפטים. לכן אחרי הנרמול לווקטור השאלה יש ערך $1$ בממד \code{late} ו־$0$ בכל השאר.
+הסבירו מדוע הדמיון למשפט הראשון הוא $0.681$ ולשאר הוא $0$. (רמז: המשפט הראשון מכיל \code{late} פעמיים, אבל גם מילים אחרות.)
+\end{exercise}
+\pyfile[firstline=13]{../step3_embeddings/03b_tfidf_and_cosine.py}
+\outfile{03b}
+
+\subsubsection{המגבלה: מילים נרדפות}
+\en{TF-IDF} מתאים רק \textbf{מילים זהות}. מבחינתו \code{test} ו־\code{exam} הן שני ממדים שונים לגמרי:
+\outfile{03c}
+\subsubsection{\code{03d\_neural\_embeddings.py}: \en{embeddings} נוירוניים אמיתיים}
+במערכות אמיתיות משתמשים במודל \en{embedding} נוירוני. אצלנו זה \code{nomic-embed-text}, שרץ ב־\en{Ollama}.
+מודל כזה מחזיר וקטור ״צפוף״ (\en{dense}) של \en{768} מספרים, שנלמד ממיליוני זוגות של משפטים כך שטקסטים
+עם \textbf{משמעות} דומה יקבלו וקטורים קרובים. ב־\en{TF-IDF} כמעט כל הממדים הם $0$; כאן כל הממדים מלאים,
+ואף ממד לבדו לא ״אומר״ משהו שאפשר לקרוא.
+\begin{LTR}
+\begin{jsoncode}
+POST /api/embed  {"model": "nomic-embed-text", "input": ["search_query: When is the test?", ...]}
+->               {"embeddings": [[0.013, -0.041, 0.087, ... 768 numbers], ...]}
+\end{jsoncode}
+\end{LTR}
+\pyfile[firstline=27]{../step3_embeddings/03d_neural_embeddings.py}
+\outfile{03d}
+\en{TF-IDF} בוחר בקטע הלא נכון (\code{unit tests}, בגלל המילה \code{test}), והמודל הנוירוני בוחר בקטע של המבחן.
+שימו לב גם שהציונים הנוירוניים לעולם לא $0$: כל טקסט ״קצת דומה״ לכל טקסט אחר, ולכן משווים ציונים \emph{זה לזה} ולא לסף קבוע.
+
+\begin{keyidea}[{מחליפים רק את \code{embed}}]
+\textbf{שאר הצינור לא משתנה}: החתיכות משלב 2, האינדקס, חיפוש ופרומפט נשארים זהים, ומחליפים רק את הפונקציה שהופכת טקסט לווקטור.
+ב־\code{nomic-embed-text} מוסיפים קידומת קצרה: \code{search\_query:} לשאלות ו־\code{search\_document:} לקטעים. מודלים אחרים
+משתמשים במוסכמות אחרות, ולכן קוראים את כרטיס המודל.
+\end{keyidea}
+בשלבים 4--5 נמשיך עם \en{TF-IDF}, כי כל מספר בו אפשר להסביר ביד והוא רץ בלי שום מודל. בשלב 12 נחזור ל־\code{nomic-embed-text}
+ונשלב את שני הסוגים בחיפוש היברידי. פתרונות נפוצים נוספים לבעיית המילים הנרדפות: \textbf{חיפוש היברידי} (שילוב ציון מילות מפתח עם ציון סמנטי),
+ו־\textbf{שכתוב השאלה} (מבקשים מה־\en{LLM} לנסח את השאלה מחדש לפני החיפוש).
+
+% ------------------------------------------------------------------ step 4
+\subsection{שלב 4: מאגר וקטורים (\en{vector store})}
+אחרי החיתוך מקודדים כל חתיכה פעם אחת ושומרים את כל הווקטורים כ\textbf{מטריצה}: שורה לכל חתיכה ועמודה לכל מילה.
+בזמן שאלה מקודדים רק את השאלה, ומחשבים ציון לכל החתיכות במכפלת מטריצה בווקטור אחת:
+\[ \text{scores} = M\,\vec q \qquad (M \in \mathbb{R}^{\#\text{chunks}\times\#\text{words}}) \]
+ולוקחים את $k$ הציונים הגבוהים ביותר (\en{top-k}).
+\pyfile[firstline=143, lastline=186]{../lib/rag_core.py}
+\outfile{04}
+
+\begin{keyidea}[{מה עושה מסד נתונים וקטורי אמיתי?}]
+\en{Chroma}, \en{pgvector}, \en{Qdrant} ו־\en{Pinecone} עושים בדיוק את זה, ומוסיפים:
+\textbf{חיפוש שכנים קרובים משוער} (\en{ANN}, למשל \en{HNSW}), כדי לא לחשב מכפלה מול מיליוני וקטורים;
+\textbf{סינון לפי מטא־דאטה} (רק מסמכים של קורס מסוים, רק מהשנה הזאת);
+\textbf{עדכונים} ו\textbf{הרשאות}. הרעיון המתמטי נשאר זהה.
+\end{keyidea}
+
+% ------------------------------------------------------------------ step 5
+\subsection{שלב 5: צינור \en{RAG} מלא}
+עכשיו מחברים: \textbf{אחזור} $\leftarrow$ \textbf{העשרה} $\leftarrow$ \textbf{יצירה}.
+החלק החדש הוא בניית הפרומפט. כדאי לשים לב לשלושה כללים שמופיעים בו:
+\pyfile[firstline=189]{../lib/rag_core.py}
+\begin{enumerate}
+  \item \textbf{״\en{ONLY the sources}״}: אומרים למודל לענות רק מהמקורות שצורפו, ולא מהידע הכללי שלו.
+  \item \textbf{ציטוט מזהה המקור} (למשל \code{[grading.md\#1]}): כך אפשר \emph{לבדוק} את התשובה, ולהציג קישור למשתמש.
+  \item \textbf{רשות להגיד ״לא יודע״}: בלי הכלל הזה המודל ינסה ״לעזור״ גם כשאין לו מידע, וזה מוביל להזיות.
+\end{enumerate}
+עוד פרט: כל מקור עטוף בתגיות \code{<source id=...>}. תגיות \en{XML} עוזרות למודל להבחין בין \emph{הוראות} ל\emph{נתונים}.
+\pyfile[firstline=17]{../step5_rag_pipeline/05a_rag.py}
+פלט אמיתי: הפרומפט המלא שנשלח ל־\code{llama3.2:3b}, ואחריו התשובה.
+\outfile{05a}
+התשובה נכונה, אבל \textbf{בלי הפניה} למקור, למרות שהפרומפט ביקש אותה. מודל קטן לא תמיד מקיים כל הוראה.
+לכן לא סומכים על ״נראה טוב״: בשלב 12 נבנה בודקים שמזהים בדיוק את זה.
+
+\subsubsection{מדידה: \en{hit@k}}
+״נראה לי שזה עובד״ זו לא מדידה. כותבים \textbf{שאלות בדיקה} ולכל אחת את המסמך הנכון,
+ומודדים \textbf{\en{hit@k}}: באיזה אחוז מהשאלות המסמך הנכון מופיע בין $k$ התוצאות הראשונות.
+\pyfile[firstline=17, lastline=38]{../step5_rag_pipeline/05b_evaluate_retrieval.py}
+\outfile{05b}
+מה רואים: חתיכות זעירות (8 מילים) \textbf{פוגעות} באחזור, כי הן מאבדות הקשר. גם המלכודת \code{test}/\code{exam} נתפסת במדידה.
+עכשיו כל שינוי (גודל חתיכה, \en{embedder} אחר, חיפוש היברידי) נמדד במספר, ולא בתחושה.
+
+\begin{warn}[{איפה \en{RAG} נכשל, ואיך מאבחנים}]
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{האחזור פספס} (המידע לא נכנס לפרומפט): בודקים \en{hit@k}, גודל חתיכות ו־\en{embeddings}.
+  \item \textbf{האחזור הצליח, אבל המודל טעה}: בודקים את הפרומפט ואת ההוראות (למשל ״ענה רק מהמקורות״).
+  \item \textbf{מידע סותר או ישן במאגר}: מוסיפים מטא־דאטה (תאריך, גרסה) ומסננים.
+\end{itemize}
+תמיד מדפיסים קודם \emph{מה אוחזר}. ברוב המקרים הבעיה נמצאת שם.
+\end{warn}
+
+\begin{exercise}[{תרגילים לשלב 1--5}]
+\begin{enumerate}[leftmargin=1.2em]
+  \item הוסיפו ל־\code{STOPWORDS} את המילה \code{exam} והריצו את \code{05b}. מה קרה ל־\en{hit@1}? למה?
+  \item הוסיפו לפונקציה \code{tokenize} מילון מילים נרדפות קטן (\code{test} $\rightarrow$ \code{exam}) וודאו ש־\en{hit@1} עולה ל־100\%.
+  \item הוסיפו לחוברת מסמך חדש משלכם, וכתבו לו שתי שאלות בדיקה ב־\code{TESTS}.
+  \item (מתקדם) כתבו \code{HybridIndex} שמשלב \en{TF-IDF} עם ציון של התאמה מדויקת לכותרת, ומדדו את התוצאה.
+\end{enumerate}
+\end{exercise}

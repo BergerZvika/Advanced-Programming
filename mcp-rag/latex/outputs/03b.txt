@@ -1,0 +1,24 @@
+Tokenizing removes stopwords and plural 's':
+  What is the penalty for submitting late? -> ['penalty', 'submitting', 'late'] 
+
+Vocabulary size = vector length = 23
+Some IDF weights (higher = rarer = more informative):
+  late     idf = 1.92
+  student  idf = 1.51
+  exam     idf = 1.92
+  grace    idf = 1.92
+
+Query: 'What is the penalty for submitting late?'
+Non-zero entries of the query vector: {'late': 1.0}
+
+Cosine similarity between the query and each sentence:
+  0.681  Late work loses 5 points for every day it is late.
+  0.000  The exam is closed-book; bring one A4 page of notes.
+  0.000  Each student has 4 grace days for labs.
+  0.000  Teams of 2 or 3 students build the final project.
+
+Sentence-to-sentence similarity matrix:
+[[1.   0.   0.1  0.  ]
+ [0.   1.   0.   0.  ]
+ [0.1  0.   1.   0.12]
+ [0.   0.   0.12 1.  ]]

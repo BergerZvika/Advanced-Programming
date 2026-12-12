@@ -1,0 +1,40 @@
+user> APS-404: what may I bring to the exam? Also save a note and clean up.
+   [hook UserPromptSubmit -> add_context.py] exit=0
+   context added for the model: Reminder from the course hook: answer APS-404 questions ONLY
+      from the aps404-handbook MCP tool search_handbook, and cite passage ids like [exams.md#1].
+      If the handbook does not say, answer that you don't know.
+
+#1 the model wants search_handbook
+   input: {"query": "what may I bring to the exam", "k": 1}
+   MCP result (ok): [exams.md#1] Final Exam > What may I bring to the exam? (score 0.62)
+   [hook PostToolUse -> audit_log.py] exit=0
+
+#2 the model wants add_note
+   input: {"title": "Lab wifi", "text": "The lab wifi password is hunter2"}
+   [hook PreToolUse -> guard.py] exit=2
+   BLOCKED. The model gets an error result: Blocked by guard.py: the note looks like it contains
+      a secret ('password'). Notes are searchable by everyone and sent to the model. Remove the
+      secret and try again.
+
+#3 the model wants add_note
+   input: {"title": "Lab 5 room change", "text": "Lab 5 on 12 January 2027 moves to room C7."}
+   [hook PreToolUse -> guard.py] exit=0
+   MCP result (ok): Saved notes/lab-5-room-change.md. The index now has 25 chunks.
+   [hook PostToolUse -> audit_log.py] exit=0
+
+#4 the model wants delete_note
+   input: {"name": "../data/handbook/exams.md"}
+   [hook PreToolUse -> guard.py] exit=2
+   BLOCKED. The model gets an error result: Blocked by guard.py: '../data/handbook/exams.md' is
+      not a note. Only names like notes/<title>.md can be deleted; handbook files are read-only.
+
+#5 the model wants delete_note
+   input: {"name": "notes/lab-5-room-change.md"}
+   [hook PreToolUse -> guard.py] exit=0 stdout={"hookSpecificOutput": {"hookEventName":...
+   ASK the human: Deleting notes/lab-5-room-change.md cannot be undone. [demo: the human answers
+      yes]
+   MCP result (ok): Deleted notes/lab-5-room-change.md.
+   [hook PostToolUse -> audit_log.py] exit=0
+
+last lines of logs/mcp_audit.jsonl (written by audit_log.py):
+   search_handbook  {"query": "what may I bring to the exam", "k": 1}

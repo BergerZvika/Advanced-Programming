@@ -1,0 +1,26 @@
+Connected to 'hello-server', protocol 2026-07-28
+Server instructions: A tiny demo server for the MCP lecture.
+
+--- tools/list ---
+* add: Add two integers.
+  inputSchema: {"type": "object", "properties": {"a": {"title": "A", "type": "integer"}, "b": {"titl
+e": "B", "type": "integer"}}, "required": ["a", "b"], "title": "addArguments"}
+* days_until: How many days from today until the given date (format YYYY-MM-DD).
+  inputSchema: {"type": "object", "properties": {"iso_date": {"title": "Iso Date", "type": "string"}
+}, "required": ["iso_date"], "title": "days_untilArguments"}
+
+--- tools/call ---
+add(20, 22) -> 42 | structured: {'result': 42}
+days_until -> 90 days until 2027-03-10
+bad input  -> isError = True | Error executing tool days_until: 'not a date' is not a date. Use the 
+format YYYY
+
+--- resources ---
+static  : info://server
+template: greeting://{name}
+read greeting://Dana -> Shalom, Dana!
+
+--- prompts ---
+* explain_like_im_new(topic)
+rendered: Explain RAG to a first-year computer science student. Use one everyday analogy and one sho
+rt Python example.

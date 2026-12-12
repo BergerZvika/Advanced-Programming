@@ -1,0 +1,171 @@
+==================== 1. handshake ====================
+
+>>> client -> server
+{
+  "jsonrpc": "2.0",
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {},
+    "clientInfo": {
+      "name": "raw-client",
+      "version": "0.1"
+    }
+  },
+  "id": 1
+}
+<<< server -> client
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+      "tools": {}
+    },
+    "serverInfo": {
+      "name": "raw-handbook-server",
+      "version": "0.1"
+    },
+    "instructions": "Use search_handbook for any question about course APS-404."
+  }
+}
+
+>>> client -> server
+{
+  "jsonrpc": "2.0",
+  "method": "notifications/initialized"
+}
+
+==================== 2. discover tools ====================
+
+>>> client -> server
+{
+  "jsonrpc": "2.0",
+  "method": "tools/list",
+  "id": 2
+}
+<<< server -> client
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "tools": [
+      {
+        "name": "search_handbook",
+        "description": "Search the APS-404 course handbook. Returns the most relevant passages.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "What to look for"
+            },
+            "k": {
+              "type": "integer",
+              "description": "How many passages",
+              "default": 3
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "word_count",
+        "description": "Count the words in a text.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    ]
+  }
+}
+
+Tool names the LLM would see: ['search_handbook', 'word_count']
+
+==================== 3. call a tool ====================
+
+>>> client -> server
+{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "params": {
+    "name": "search_handbook",
+    "arguments": {
+      "query": "late submission penalty",
+      "k": 2
+    }
+  },
+  "id": 3
+}
+<<< server -> client
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "[deadlines.md#3] (score 0.50) Late work loses 5 points for every day it is late, up
+ to a maximum of 3 days. After 3 days the submission receives a grade of 0. Each student has 4 \"gra
+ce days\" for the whole semester that can be used on labs only (not on projects). Grace days are use
+d automatically.\n\n[deadlines.md#0] (score 0.13) All assignments are submitted through the course G
+itLab server at gitlab.aps404.example, never by email."
+      }
+    ],
+    "isError": false
+  }
+}
+
+==================== 4. errors ====================
+
+>>> client -> server
+{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "params": {
+    "name": "no_such_tool",
+    "arguments": {}
+  },
+  "id": 4
+}
+<<< server -> client
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Unknown tool: no_such_tool"
+      }
+    ],
+    "isError": true
+  }
+}
+
+>>> client -> server
+{
+  "jsonrpc": "2.0",
+  "method": "resources/list",
+  "id": 5
+}
+<<< server -> client
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "error": {
+    "code": -32601,
+    "message": "Method not found: resources/list"
+  }
+}

@@ -1,0 +1,15 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434]
+
+Documents: 7   prompt size: 928 words  (~1206 tokens)
+        100 pages x ~500 tokens =        50,000 tokens per question
+     10,000 pages x ~500 tokens =     5,000,000 tokens per question
+  1,000,000 pages x ~500 tokens =   500,000,000 tokens per question
+
+llama3.2:3b answers (with ALL documents in the prompt):
+
+According to the "Deadlines" section in the course handbook, late work loses 5 points for every day 
+it is late, up to a maximum of 3 days. After 3 days, the submission receives a grade of 0.
+
+[the model read 1308 prompt tokens in 37.8 s and wrote 50 tokens in 6.3 s]
+
+Lesson: it works, but it does not scale. We need to RETRIEVE only what matters.

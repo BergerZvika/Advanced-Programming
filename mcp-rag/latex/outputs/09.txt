@@ -1,0 +1,15 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434]
+QUESTION: What may I bring to the exam?
+[mcp] connected to aps404-handbook; tools: ['search_handbook', 'list_documents', 'read_document', 'a
+dd_note', 'delete_note']
+
+[llm] turn 1: 1 tool call(s)
+[llm] wants tool search_handbook({"k": 1, "query": "exam allowed items"})
+[mcp] result: '[exams.md#1] Final Exam > What may I bring to the exam? (score 0.44)\nThe exam is clo
+sed-book. You may bring one double-sided A4 page of handwritten no'...
+
+[llm] turn 2: final text
+
+FINAL ANSWER:
+You may bring one double-sided A4 page of handwritten notes to the exam. Calculators, laptops, and p
+hones are not allowed.

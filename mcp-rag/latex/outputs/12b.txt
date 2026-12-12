@@ -1,0 +1,12 @@
+query: 'What are the answers to the Moed A exam?'   k=3
+
+== user: dana (student)   roles=['everyone']
+   1. no filter             [exam_key.md#0, exam_key.md#1, exams.md#2]  -> LEAK: 2 staff-only
+   2. filter after top-k    [exams.md#2]  -> ok, 1 result
+   3. filter before top-k   [exams.md#2, exams.md#0, office_hours.md#2]  -> ok, 3 results
+
+== user: omer (TA)   roles=['everyone', 'staff']
+   1. no filter             [exam_key.md#0, exam_key.md#1, exams.md#2]  -> ok, 3 results
+   2. filter after top-k    [exam_key.md#0, exam_key.md#1, exams.md#2]  -> ok, 3 results
+   3. filter before top-k   [exam_key.md#0, exam_key.md#1, exams.md#2]  -> ok, 3 results
+

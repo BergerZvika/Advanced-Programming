@@ -1,0 +1,21 @@
+deadlines.md: 148 words -> 4 chunks (max_words=80, overlap=20)
+
+[deadlines.md#0]  heading: Deadlines and Submission  (14 words)
+    All assignments are submitted through the course GitLab server at gitlab.aps404.example, never b
+y email. 
+
+[deadlines.md#1]  heading: Deadlines and Submission > How to submit  (36 words)
+    1. Push your work to the `main` branch of your personal repository. 2. Create a git tag named `s
+ubmit-labN` (for example `submit-lab3`). 3. The CI pipeline must... 
+
+[deadlines.md#2]  heading: Deadlines and Submission > Deadlines  (32 words)
+    Weekly labs are due every Thursday at 23:59 (Israel time). The midterm project is due on 14 Janu
+ary 2027 at 23:59. The final project is due on 25 February 2027 ... 
+
+[deadlines.md#3]  heading: Deadlines and Submission > Late submission  (53 words)
+    Late work loses 5 points for every day it is late, up to a maximum of 3 days. After 3 days the s
+ubmission receives a grade of 0. Each student has 4 "grace days"... 
+
+Whole handbook: 7 documents -> 24 chunks
+
+Try: python step2_chunking/02_chunking.py 15 5   (tiny chunks, see the overlap)

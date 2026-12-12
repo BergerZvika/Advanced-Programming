@@ -1,0 +1,34 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434]
+QUESTION: How many points do I lose for a late submission?
+----------------------------------------------------------------------
+RETRIEVED: deadlines.md#3 (0.48), grading.md#3 (0.21), deadlines.md#0 (0.09)
+
+PROMPT SENT TO THE MODEL:
+
+Answer the question using ONLY the sources below.
+Cite the source id in square brackets after each fact, like [grading.md#1].
+If the sources do not contain the answer, say "I don't know".
+
+<sources>
+<source id="deadlines.md#3" heading="Deadlines and Submission > Late submission">
+Late work loses 5 points for every day it is late, up to a maximum of 3 days. After 3 days the submi
+ssion receives a grade of 0. Each student has 4 "grace days" for the whole semester that can be used
+ on labs only (not on projects). Grace days are used automatically.
+</source>
+
+<source id="grading.md#3" heading="Grading Policy > Bonus points">
+Students who find a real bug in the course tooling and report it with a minimal reproduction receive
+ a bonus of up to 3 points on the final grade.
+</source>
+
+<source id="deadlines.md#0" heading="Deadlines and Submission">
+All assignments are submitted through the course GitLab server at gitlab.aps404.example, never by em
+ail.
+</source>
+</sources>
+
+Question: How many points do I lose for a late submission?
+
+ANSWER:
+For every day a submission is late, up to a maximum of 3 days, you lose 5 points. After 3 days, the 
+submission receives a grade of 0.

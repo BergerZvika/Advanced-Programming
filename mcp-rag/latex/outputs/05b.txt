@@ -1,0 +1,15 @@
+
+chunks: max_words=8, overlap=0 -> 108 chunks
+  hit@1 = 10/12 = 83%
+  hit@3 = 10/12 = 83%
+
+chunks: max_words=15, overlap=5 -> 79 chunks
+  hit@1 = 10/12 = 83%
+  hit@3 = 11/12 = 92%
+
+chunks: max_words=80, overlap=20 -> 24 chunks
+  hit@1 = 11/12 = 92%
+  hit@3 = 11/12 = 92%
+
+Misses at k=1 with the default settings:
+  'When is the test?': expected exams.md, got projects.md

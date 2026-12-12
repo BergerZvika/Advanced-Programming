@@ -1,0 +1,15 @@
+Vocabulary (one dimension per word):
+  ['book', 'closed', 'day', 'exam', 'five', 'is', 'late', 'loses', 'per', 'points', 'submission', 't
+he', 'work'] 
+
+'late work loses points'                        
+  -> [0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1]
+
+'the exam is closed book'                       
+  -> [1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0]
+
+'late submission loses five points per day'     
+  -> [0, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0]
+
+Texts that share words get similar vectors (look at sentence 1 vs 3).
+Problem: 'the' counts as much as 'late'. Step 3b fixes that with TF-IDF.

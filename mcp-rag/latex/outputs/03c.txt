@@ -1,0 +1,12 @@
+
+Query: When is the final exam?
+  0.57  exams.md#2         Final Exam > Exam content
+  0.43  exams.md#1         Final Exam > What may I bring to the exam?
+  -> found exams.md: the word 'exam' appears in the query AND the chunk.
+
+Query: When is the final test?
+  0.29  grading.md#1       Grading Policy > Final grade breakdown
+  0.22  projects.md#2      Projects > Final project
+  -> missed exams.md! 'test' never appears in the handbook, so it scores 0.
+
+Fixes used in practice:

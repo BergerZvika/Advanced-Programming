@@ -1,0 +1,193 @@
+% ------------------------------------------------------------------ step 11
+\subsection{שלב 11: \en{Hooks} \textemdash\ חוקים שה־\en{Host} אוכף, לא המודל}\label{sec:hooks}
+בשלב 10 חיברנו את השרת ל־\en{Claude Code}, ובשלב 9 כתבנו סוכן משלנו. מעכשיו המודל יכול להוסיף הערות ולמחוק אותן \emph{בעצמו}.
+איך מוודאים שהוא לא ימחק את החוברת, ולא ישמור סיסמה בתוך הערה שכל אחד יכול לחפש?
+
+הדרך הראשונה שעולה לראש היא לכתוב בהוראות (\en{system prompt}): ״לעולם אל תמחק קבצי חוברת״.
+אבל זו רק \textbf{בקשה} מהמודל. בדרך כלל הוא יציית, אבל טעות או \en{prompt injection} שמסתתר בתוך מסמך (ראו פרק האבטחה) יכולים לגרום לו לבקש את הקריאה בכל זאת.
+
+\textbf{\en{Hook}} (״וו״) הוא פקודה שאתם מגדירים מראש, ו־\en{Claude Code} עצמו מריץ אותה ברגעים קבועים:
+לפני שכלי רץ, אחרי שכלי רץ, כשהמשתמש לוחץ \en{Enter}, כשהסשן מתחיל או מסתיים, ועוד.
+ה־\en{hook} רץ \textbf{תמיד}, בלי קשר למה שהמודל החליט. לכן הוא \textbf{חוק}, ולא בקשה.
+
+\begin{analogy}
+מי שעבד עם \en{git} מכיר את \code{pre-commit hook}: סקריפט ש־\en{git} מריץ לפני כל \code{commit},
+ואם הוא נכשל, ה־\code{commit} לא קורה. זה בדיוק אותו רעיון, רק שכאן מה שנבדק הוא פעולה שהמודל רוצה לעשות.
+ובמונחים של \en{C}: זה כמו \en{callback} שרושמים מראש, והמערכת קוראת לו ברגע מסוים.
+\end{analogy}
+
+\begin{center}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\toprule
+ & \textbf{הוראה ב־\en{prompt}} & \textbf{\en{Hook}} \\
+\midrule
+מי מבצע & המודל, אם הוא זוכר ומסכים & ה־\en{Host}, תמיד \\
+אפשר לעקוף? & כן: טעות או \en{prompt injection} & לא, המודל לא שולט בו \\
+אפשר לבדוק? & קשה, התוצאה משתנה מריצה לריצה & כן, זו תוכנית רגילה עם קלט ופלט \\
+מתאים ל־ & סגנון, העדפות, ״איך לענות״ & אבטחה, תיעוד, כללים ״חובה״ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{warn}[\en{Hooks} שייכים ל־\en{Host}, לא ל־\en{MCP}]
+\en{Hooks} הם תכונה של \en{Claude Code} (ושל כלים דומים), \emph{לא} חלק מפרוטוקול \en{MCP}.
+שרת ה־\en{MCP} שלנו לא יודע שהם קיימים. הוא רק רואה שחלק מהקריאות פשוט לא מגיעות אליו.
+לכן השרת \textbf{ממשיך} לבדוק את הקלט שלו בעצמו (כמו ב־\code{delete\_note}). זו ״הגנה בשכבות״ (\en{defence in depth}).
+\end{warn}
+
+\subsubsection{איפה ה־\en{hooks} נכנסים בלולאת הסוכן}
+זו לולאת הסוכן משלב 9, עם שלוש נקודות עצירה (בצהוב) שבהן ה־\en{Host} מריץ את ה־\en{hooks}:
+\begin{diagram}
+\begin{tikzpicture}[node distance=5mm and 5mm, hk/.style={box, fill=yellow!25, draw=orange!70!black, thick}]
+\node[hk] (p) {UserPromptSubmit\\\scriptsize add\_context.py};
+\node[llm, right=of p] (m) {Model\\\scriptsize chooses a tool};
+\node[hk, right=of m] (pre) {PreToolUse\\\scriptsize guard.py};
+\node[mcp, right=11mm of pre] (t) {MCP tools/call\\\scriptsize rag\_server.py};
+\node[hk, right=of t] (post) {PostToolUse\\\scriptsize audit\_log.py};
+\draw[arr] (p) -- (m);
+\draw[arr] (m) -- (pre);
+\draw[arr] (pre) -- node[lbl,above]{allow} (t);
+\draw[arr] (t) -- (post);
+\draw[arr] (pre.south) -- ++(0,-7mm) -| node[lbl,below,pos=0.25]{exit 2 = blocked, stderr goes to the model} (m.south);
+\draw[arr] (post.north) -- ++(0,6mm) -| node[lbl,above,pos=0.25]{tool\_result} (m.north);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.7\textwidth}@{}}
+\toprule
+\textbf{אירוע} & \textbf{מתי, ומה אפשר לעשות} \\
+\midrule
+\code{UserPromptSubmit} & המשתמש לחץ \en{Enter}, לפני שהמודל רואה את השאלה. אפשר להוסיף הקשר או לחסום את השאלה. \\
+\code{PreToolUse} & המודל ביקש כלי, והכלי עוד לא רץ. אפשר לחסום, לאשר, או לבקש אישור מהמשתמש. \\
+\code{PostToolUse} & הכלי סיים. רואים את הקלט ואת התוצאה. מתאים לתיעוד (\en{log}) ולבדיקות. \\
+\code{Stop} & המודל סיים לענות. אפשר, למשל, להריץ בדיקות ולבקש ממנו להמשיך אם הן נכשלו. \\
+\code{SessionStart} / \code{SessionEnd} & תחילת וסוף סשן: לטעון הקשר, לנקות קבצים זמניים. \\
+\bottomrule
+\end{tabular}
+\end{center}
+יש עוד אירועים רבים (התראות, \en{subagents}, דחיסת הקשר ועוד). את הרשימה המלאה מוצאים בתיעוד של \en{Claude Code} (\code{code.claude.com/docs}, בעמוד \en{Hooks}).
+
+\subsubsection{הפרוטוקול של \en{hook}: \en{JSON} נכנס, קוד יציאה יוצא}
+גם כאן אין קסם. כמו שרת \en{MCP} מקומי, \en{hook} הוא תוכנית שה־\en{Host} מפעיל כתהליך בן:
+\begin{enumerate}[leftmargin=1.5em]
+  \item ה־\en{Host} כותב ל־\code{stdin} של ה־\en{hook} אובייקט \en{JSON} אחד שמתאר את האירוע.
+        לדוגמה, ב־\code{PreToolUse} יש בו \code{tool\_name}, \code{tool\_input}, \code{session\_id} ו־\code{cwd}.
+        ב־\code{PostToolUse} יש בו גם \code{tool\_response}, וב־\code{UserPromptSubmit} יש בו \code{prompt}.
+  \item ה־\en{hook} עונה בקוד היציאה שלו, ולפעמים גם בפלט:
+\end{enumerate}
+\begin{center}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.67\textwidth}@{}}
+\toprule
+\textbf{תשובה} & \textbf{משמעות} \\
+\midrule
+\code{exit 0}, בלי פלט & ״אין לי התנגדות״. כללי ההרשאות הרגילים קובעים. \\
+\code{exit 2} & \textbf{חסימה}. ב־\code{PreToolUse} הכלי לא רץ, ומה שה־\en{hook} כתב ל־\code{stderr} נשלח למודל כהסבר. \\
+\code{exit 0} + \en{JSON} & החלטה מפורטת: \code{"permissionDecision"} הוא \code{allow} (לאשר בלי לשאול), \code{deny} (לחסום) או \code{ask} (לשאול את המשתמש). \\
+כל קוד אחר & שגיאה של ה־\en{hook} עצמו. מוצגת הודעה, אבל הפעולה \emph{ממשיכה}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{warn}
+רק \code{exit 2} חוסם. \code{exit 1}, שהוא ה״כישלון״ הרגיל בתוכניות, \textbf{לא} עוצר את הכלי.
+\en{hook} אבטחה שקורס על חריגה (\en{exception}) בפייתון יוצא עם 1, ולכן הקריאה תעבור.
+\end{warn}
+
+\subsubsection{הקוד: \code{guard.py}}
+ה־\en{hook} החשוב שלנו רץ לפני כל \code{add\_note} ו־\code{delete\_note}, ואוכף שלושה חוקים:
+מוחקים רק שמות בצורה \code{notes/<name>.md}, לא שומרים סודות בהערות, וכל מחיקה דורשת ״כן״ מאדם.
+\pyfile[firstline=24, lastline=61]{../step11_hooks/hooks/guard.py}
+שימו לב לשתי דרכי התשובה: \code{block} יוצא עם 2 ומסביר למודל \emph{איך לתקן} את הקריאה (בדיוק כמו הודעות השגיאה של הכלים בשלב 8),
+ו־\code{decide} מדפיס החלטה כ־\en{JSON}. ה־\en{hook} משתמש רק בספרייה הסטנדרטית, כי הוא חייב לעלות מהר ובלי תלות ב־\code{.venv}.
+
+אפשר לבדוק \en{hook} בלי מודל בכלל, רק עם צינור (\en{pipe}):
+\begin{LTR}
+\begin{shcode}
+echo '{"tool_name":"mcp__aps404-handbook__delete_note","tool_input":{"name":"../x"}}' \
+    | python3 step11_hooks/hooks/guard.py; echo "exit=$?"
+# Blocked by guard.py: '../x' is not a note. Only names like notes/<title>.md can be deleted; ...
+# exit=2
+\end{shcode}
+\end{LTR}
+
+שני ה־\en{hooks} האחרים קצרים:
+\begin{itemize}
+  \item \code{audit\_log.py} (\code{PostToolUse}): מוסיף שורת \en{JSON} לקובץ \code{logs/mcp\_audit.jsonl} על כל קריאה לשרת שלנו: מתי, איזה כלי, עם איזה קלט, וכמה גדולה התשובה.
+        כך יודעים בדיוק מה הסוכן עשה, גם אם הוא ״שכח״ לספר.
+  \item \code{add\_context.py} (\code{UserPromptSubmit}): אם השאלה עוסקת בקורס, הוא מדפיס תזכורת: ״ענה רק מתוך \code{search\_handbook} וצטט מקורות״.
+        טקסט שה־\en{hook} הזה מדפיס נוסף להקשר שהמודל רואה. זה סוג של \en{RAG} דטרמיניסטי: הזרקת הקשר בלי לסמוך על המודל שיזכור.
+\end{itemize}
+
+\subsubsection{קובץ ההגדרות}
+\en{Claude Code} קורא את ה־\en{hooks} מ־\code{.claude/settings.json} בתיקייה שבה מפעילים את \code{claude}.
+את הקובץ אפשר לשמור ב־\en{git}, וכך כל הצוות מקבל אותם חוקים.
+(יש גם \code{\textasciitilde/.claude/settings.json} לכל הפרויקטים, ו־\code{.claude/settings.local.json} להגדרות אישיות שלא נכנסות ל־\en{git}.)
+\begin{LTR}
+\lstinputlisting[style=json]{../step11_hooks/claude_settings.json}
+\end{LTR}
+\begin{itemize}
+  \item \textbf{שם הכלי}: \en{Claude Code} קורא לכלי \en{MCP} בשם \code{mcp\_\_<server>\_\_<tool>}.
+        השם \code{aps404-handbook} הוא השם שנתנו בפקודה \code{claude mcp add} בשלב 10.
+  \item \textbf{\code{matcher}}: מסנן לפי שם הכלי. שם רגיל (\code{Bash}) הוא התאמה מדויקת. אם יש בו סימנים כמו \code{( | .*}, הוא ביטוי רגולרי.
+        \code{UserPromptSubmit} לא קשור לכלי, ולכן אין לו \code{matcher}.
+  \item \textbf{\code{\$\{CLAUDE\_PROJECT\_DIR\}}}: \en{Claude Code} מגדיר אותו לתיקיית הפרויקט, כך שהנתיב עובד מכל מקום.
+\end{itemize}
+
+\subsubsection{ה־\en{Host} הוא רק קוד: \code{mini\_harness.py}}
+כדי לראות שאין כאן קסם, כתבנו \en{Host} קטן משלנו שקורא \emph{את אותו קובץ הגדרות} ומריץ \emph{את אותם סקריפטים}.
+את ״המודל״ מחליפה רשימה קבועה של בקשות (כמו \code{FakeLLM} בשלב 9), ולכן זה רץ בלי מודל. כל קריאה מאושרת באמת מגיעה לשרת משלב 8.
+\pyfile[firstline=43, lastline=59]{../step11_hooks/mini_harness.py}
+זו כל העבודה: למצוא את ה־\en{hooks} שה־\code{matcher} שלהם מתאים, להפעיל כל אחד כתהליך, לכתוב לו את האירוע ל־\code{stdin}, ולקרוא את קוד היציאה ואת הפלט.
+פונקציה נוספת, \code{pre\_tool\_decision}, מאחדת את התשובות לפי סדר העדיפויות: \code{deny} גובר על \code{ask}, ו־\code{ask} גובר על \code{allow}.
+\begin{LTR}
+\begin{shcode}
+python step11_hooks/mini_harness.py
+\end{shcode}
+\end{LTR}
+\outfile{11}
+עקבו אחרי חמש הבקשות: החיפוש עובר ונרשם ביומן. ההערה עם הסיסמה נחסמת (\code{exit=2}), והמודל מקבל הסבר.
+הערה רגילה עוברת. ניסיון למחוק קובץ מהחוברת נחסם \emph{לפני} שהוא מגיע לשרת. מחיקה של הערה אמיתית עוברת רק אחרי ״כן״ של אדם.
+ביומן מופיעות רק הקריאות שבאמת רצו.
+
+\subsubsection{להפעיל ב־\en{Claude Code}}
+\begin{LTR}
+\begin{shcode}
+bash step10_connect_to_claude/register_claude_code.sh   # the MCP server (step 10)
+bash step11_hooks/install_hooks.sh                      # copies the settings to .claude/settings.json
+bash step10_connect_to_claude/start_claude_code_local.sh # Claude Code on Ollama; type /hooks
+\end{shcode}
+\end{LTR}
+בתוך \en{Claude Code} הפקודה \code{/hooks} מציגה את כל ה־\en{hooks} הפעילים ואת המקור של כל אחד. נסו:
+\begin{itemize}
+  \item ״\LR{Add a note: the lab wifi password is hunter2}״: המודל יקבל את הודעת החסימה, ומודל טוב יציע לשמור את ההערה בלי הסיסמה. מודל קטן לפעמים פשוט ינסה שוב, וה־\en{hook} יחסום שוב: החוק מחזיק גם כשהמודל לא מבין.
+  \item ״\LR{Delete the handbook file exams.md}״: החסימה של \code{guard.py}, ואחריה גם השרת עצמו, מונעים את המחיקה.
+  \item ואחר כך \code{tail logs/mcp\_audit.jsonl}, כדי לראות מה נרשם.
+\end{itemize}
+מסירים עם \code{bash step11\_hooks/install\_hooks.sh remove}.
+
+\begin{warn}[\en{Hooks} הם קוד שרץ אוטומטית]
+\en{hook} רץ על המחשב שלכם, עם ההרשאות שלכם, \emph{בלי לשאול}. לכן:
+\begin{itemize}[leftmargin=1.2em]
+  \item לפני שמפעילים \code{claude} בפרויקט ששכפלתם מ־\en{git}, קראו את \code{.claude/settings.json} שלו, בדיוק כמו שקוראים שרת \en{MCP} לפני שמתקינים אותו.
+  \item \en{hook} צריך להיות מהיר. הוא רץ לפני \emph{כל} קריאה מתאימה, ו־\en{hook} איטי מאט את כל העבודה.
+  \item מה שה־\en{hook} מדפיס עלול להגיע למודל. לא מדפיסים סודות.
+\end{itemize}
+\end{warn}
+
+\begin{keyidea}[\en{Hooks} בסוכן שלנו]
+בסוכן משלב 9 אין \en{hooks}, אבל הרעיון זהה ואפשר להוסיף אותו בכמה שורות:
+בתוך הלולאה, \emph{לפני} \code{mcp.call\_tool}, קוראים לפונקציית בדיקה. אם היא אומרת ״לא״,
+מוסיפים לשיחה הודעת \code{tool} עם הסבר החסימה, במקום להריץ את הכלי.
+זה בדיוק מה ש־\code{mini\_harness.py} עושה, ובדיוק מה ש־\en{Claude Code} עושה.
+\end{keyidea}
+
+\begin{exercise}[תרגילים לשלב 11]
+\begin{enumerate}[leftmargin=1.2em]
+  \item הוסיפו ל־\code{guard.py} חוק: \code{search\_handbook} עם \code{k} גדול מ־5 נחסם. מה צריך לשנות גם ב־\code{matcher}?
+  \item כתבו \en{hook} של \code{PostToolUse} שסופר כמה פעמים נקרא כל כלי בסשן, ומדפיס אזהרה ל־\code{stderr} אחרי 10 חיפושים. מה המודל רואה?
+  \item שנו את \code{guard.py} כך שיקרוס (\code{1/0}) והריצו את \code{mini\_harness.py}. האם הקריאה נחסמה? למה זה מסוכן, ואיך מתקנים? (רמז: \code{try} שיוצא עם 2.)
+  \item במעבדה האינטראקטיבית (לשונית ״\en{Hooks}״) ערכו את הקלט של \code{delete\_note} עד שתמצאו שם שעובר את \code{guard.py} אבל נכשל בשרת. מה זה מלמד על הגנה בשכבות?
+\end{enumerate}
+\end{exercise}

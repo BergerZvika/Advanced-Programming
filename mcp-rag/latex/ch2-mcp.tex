@@ -1,0 +1,185 @@
+% ============================================================== Chapter 2: MCP
+\section{חלק ב׳: \en{MCP} \textemdash\ פרוטוקול אחד לחבר מודלים לכלים}
+
+\subsection{הבעיה: $N \times M$}
+נניח שיש $N$ אפליקציות \en{AI} (הסוכן שלנו, \en{Claude Code}, \en{IDE}, צ׳אטבוט פנימי) ו־$M$ מקורות מידע וכלים
+(\en{GitHub}, מסד נתונים, \en{Google Drive}, מנוע ה־\en{RAG} שלנו). אם כל אפליקציה כותבת אינטגרציה נפרדת לכל כלי,
+צריך $N\times M$ אינטגרציות. עם פרוטוקול משותף צריך רק $N + M$: כל אפליקציה מממשת \emph{לקוח} \en{MCP} פעם אחת,
+וכל כלי מממש \emph{שרת} \en{MCP} פעם אחת.
+
+\begin{analogy}[{\en{USB-C} של עולם ה־\en{AI}}]
+לפני \en{USB} היה לכל מדפסת, מקלדת ומצלמה חיבור משלה. \en{USB} הגדיר תקע אחד וכללים אחדים.
+\en{MCP} עושה את אותו הדבר לחיבור בין אפליקציית \en{AI} לבין כלים ומידע.
+אפשר לחשוב גם על \en{HTTP}: כל דפדפן מדבר עם כל אתר, כי שניהם מדברים לפי אותו פרוטוקול.
+\end{analogy}
+
+\en{MCP} פורסם כתקן פתוח על ידי \en{Anthropic} בנובמבר 2024, ומאז אומץ על ידי חברות ופרויקטים רבים.
+המפרט וה־\en{SDK}\,ים (\en{Python}, \en{TypeScript}, \en{Java}, \en{Go}, \en{C\#} ועוד) פתוחים ב־\code{modelcontextprotocol.io}.
+
+\subsection{הארכיטקטורה: \en{Host}, \en{Client}, \en{Server}}
+\begin{diagram}
+\begin{tikzpicture}[node distance=5mm and 18mm]
+\node[llm, minimum width=4.4cm, minimum height=4.2cm, label={[font=\small\bfseries]above:Host (e.g. our agent, Claude Code)}] (host) {};
+\node[box, fill=white] at ([yshift=12mm]host.center) (l) {LLM};
+\node[mcp] at ([yshift=-2mm,xshift=0mm]host.center) (c1) {MCP client 1};
+\node[mcp, below=3mm of c1] (c2) {MCP client 2};
+\node[mcp, right=of c1, yshift=6mm] (s1) {MCP server:\\handbook RAG};
+\node[mcp, right=of c2, yshift=-6mm] (s2) {MCP server:\\GitHub};
+\node[rag, right=10mm of s1] (d1) {vector index};
+\node[rag, right=10mm of s2] (d2) {GitHub API};
+\draw[arr,<->] (c1) -- node[lbl,above,sloped]{stdio} (s1);
+\draw[arr,<->] (c2) -- node[lbl,below,sloped]{HTTP} (s2);
+\draw[arr] (s1) -- (d1);
+\draw[arr] (s2) -- (d2);
+\end{tikzpicture}
+\end{diagram}
+\begin{description}[leftmargin=1.5em]
+  \item[\en{Host} (מארח)] האפליקציה שהמשתמש מפעיל, והיא שמחזיקה את ה־\en{LLM}. למשל הסוכן שנכתוב בשלב 9 מעל \en{Ollama}, \en{Claude Code}, או סביבת פיתוח.
+        ה־\en{Host} מחליט מה להראות למודל, ומבקש אישור מהמשתמש לפעולות רגישות.
+  \item[\en{Client} (לקוח)] רכיב בתוך ה־\en{Host} שמחזיק \textbf{חיבור אחד} לשרת אחד. שלושה שרתים פירושם שלושה לקוחות.
+  \item[\en{Server} (שרת)] תוכנה קטנה שחושפת יכולות: \en{tools}, \en{resources} ו־\en{prompts}.
+        השרת לא יודע איזה מודל משתמש בו, ולא צריך לדעת.
+\end{description}
+
+\subsection{שלושת סוגי היכולות של שרת}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.16\textwidth}p{0.3\textwidth}p{0.26\textwidth}@{}}
+\toprule
+\textbf{סוג} & \textbf{מי מחליט להשתמש} & \textbf{דוגמה אצלנו} & \textbf{אנלוגיה} \\
+\midrule
+\en{Tools} (כלים) & \textbf{המודל} & \code{search\_handbook(query, k)} & פונקציה שאפשר לקרוא לה \\
+\en{Resources} (משאבים) & \textbf{האפליקציה} & \code{handbook://exams.md} & קובץ לקריאה בלבד, עם \en{URI} \\
+\en{Prompts} (תבניות) & \textbf{המשתמש} & \code{ask\_handbook(question)} & פקודת \code{/slash} מוכנה \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{\en{Tool}}: המודל רואה את השם, התיאור והסכמה של הפרמטרים, ו\emph{מחליט בעצמו} אם ומתי לקרוא לכלי.
+        כלי יכול גם \emph{לשנות} דברים (לכתוב קובץ, לשלוח הודעה), ולכן מסמנים אותו ב\emph{הערות} (\en{annotations}) כמו
+        \code{read\_only\_hint} ו־\code{destructive\_hint}, כדי שה־\en{Host} ידע מתי לבקש אישור.
+  \item \textbf{\en{Resource}}: מידע שהאפליקציה (או המשתמש) בוחרת לצרף להקשר, למשל ״צרף את הקובץ הזה״.
+        למשאב יש \en{URI}. \textbf{תבנית משאב} (\en{resource template}) כמו \code{greeting://\{name\}} היא משאב עם פרמטר.
+  \item \textbf{\en{Prompt}}: תבנית פרומפט שהמשתמש בוחר מתפריט, וממלא בה פרמטרים.
+\end{itemize}
+יש גם יכולות שה\emph{לקוח} מציע לשרת: \en{sampling} (השרת מבקש מה־\en{Host} להריץ את המודל),
+\en{elicitation} (השרת מבקש מהמשתמש פרט חסר) ו־\en{roots} (אילו תיקיות מותר לשרת לראות). לא נשתמש בהן בהרצאה הזאת.
+
+\subsection{איך ההודעות עוברות: \en{JSON-RPC 2.0} מעל \en{transport}}
+\textbf{הפורמט} הוא \en{JSON-RPC 2.0}. יש בו שלושה סוגי הודעות:
+\begin{LTR}
+\begin{jsoncode}
+request:      {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+response:     {"jsonrpc": "2.0", "id": 1, "result": {"tools": [...]}}           <- same id
+error:        {"jsonrpc": "2.0", "id": 1, "error": {"code": -32601, "message": "Method not found"}}
+notification: {"jsonrpc": "2.0", "method": "notifications/initialized"}       <- no id, no reply
+\end{jsoncode}
+\end{LTR}
+התשובה מותאמת לבקשה לפי ה־\code{id}. \textbf{הודעת עדכון} (\en{notification}) היא הודעה בלי \code{id}, ולא עונים עליה.
+קודי שגיאה סטנדרטיים: \code{-32700} (\en{JSON} שבור), \code{-32600} (בקשה לא תקינה), \code{-32601} (אין שיטה כזאת),
+\code{-32602} (פרמטרים לא תקינים), \code{-32603} (שגיאה פנימית).
+
+\textbf{ה־\en{transport}} הוא הדרך הפיזית שבה ההודעות עוברות:
+\begin{description}[leftmargin=1.5em]
+  \item[\en{stdio}] ה־\en{Host} \emph{מפעיל} את השרת כתהליך בן, כותב בקשות ל־\code{stdin} שלו וקורא תשובות מ־\code{stdout} שלו,
+     הודעת \en{JSON} אחת בכל שורה. מתאים לשרתים מקומיים: בלי רשת, בלי פורטים ובלי הזדהות.
+  \item[\en{Streamable HTTP}] השרת \emph{כבר רץ} איפשהו, ולקוחות מתחברים אליו בכתובת \en{URL} (למשל \code{http://host/mcp}).
+     מתאים לשרתים מרוחקים ומשותפים, ובדרך כלל מוסיפים לפניו הזדהות (\en{OAuth}).
+\end{description}
+
+\begin{warn}[{הכלל הכי חשוב בשרת \en{stdio}}]
+\code{stdout} שייך לפרוטוקול. כל \code{print()} לדיבאג \textbf{חייב} ללכת ל־\code{stderr}.
+\code{print} רגיל באמצע שולח ל־\en{Host} שורה שאינה \en{JSON}, והחיבור נשבר. זו התקלה הנפוצה ביותר בשרת ראשון.
+\end{warn}
+
+\subsection{מחזור החיים של חיבור}
+\begin{diagram}
+\begin{tikzpicture}[yscale=0.62]
+\node[mcp] (c) at (0,0) {Client};
+\node[mcp] (s) at (8,0) {Server};
+\draw[thick, black!40] (0,-0.6) -- (0,-9.6);
+\draw[thick, black!40] (8,-0.6) -- (8,-9.6);
+\draw[arr] (0,-1.3) -- node[lbl,above]{\texttt{initialize (protocolVersion, capabilities, clientInfo)}} (8,-1.3);
+\draw[arr] (8,-2.6) -- node[lbl,above]{\texttt{result (protocolVersion, capabilities, serverInfo)}} (0,-2.6);
+\draw[arr] (0,-3.9) -- node[lbl,above]{\texttt{notifications/initialized  (no reply)}} (8,-3.9);
+\draw[arr] (0,-5.2) -- node[lbl,above]{\texttt{tools/list}} (8,-5.2);
+\draw[arr] (8,-6.5) -- node[lbl,above]{\texttt{result: tools [name, description, inputSchema]}} (0,-6.5);
+\draw[arr] (0,-7.8) -- node[lbl,above]{\texttt{tools/call search\_handbook \{query: ...\}}} (8,-7.8);
+\draw[arr] (8,-9.1) -- node[lbl,above]{\texttt{result: content [...], isError: false}} (0,-9.1);
+\end{tikzpicture}
+\end{diagram}
+\begin{enumerate}
+  \item \textbf{לחיצת יד} (\en{handshake}): הלקוח שולח \code{initialize} עם גרסת הפרוטוקול שהוא רוצה ועם היכולות שלו.
+        השרת עונה עם הגרסה שנבחרה ועם היכולות \emph{שלו}, למשל ״יש לי \en{tools}״.
+  \item הלקוח שולח \code{notifications/initialized}, ומעכשיו אפשר לעבוד.
+  \item \textbf{גילוי} (\en{discovery}): \code{tools/list}, \code{resources/list}, \code{prompts/list}.
+  \item \textbf{שימוש}: \code{tools/call}, \code{resources/read}, \code{prompts/get}, כמה פעמים שצריך.
+\end{enumerate}
+
+\begin{keyidea}[{גרסאות הפרוטוקול}]
+לגרסאות של \en{MCP} קוראים לפי תאריך. הגרסאות \code{2024-11-05} עד \code{2025-11-25} עובדות עם לחיצת היד שתוארה למעלה.
+בגרסה \code{2026-07-28} הפרוטוקול הפך ל\textbf{חסר מצב} (\en{stateless}): אין יותר \code{initialize}.
+כל בקשה נושאת בעצמה, בשדה \code{params.\_meta}, את גרסת הפרוטוקול ואת יכולות הלקוח
+(\code{io.modelcontextprotocol/protocolVersion}, \code{io.modelcontextprotocol/clientCapabilities}),
+ושרת אפשר ״לגלות״ בבקשה \code{server/discover}. כך קל יותר להריץ שרתי \en{HTTP} על הרבה מכונות.
+ה־\en{SDK} של \en{Python} (גרסה 2) תומך בשני הסגנונות: הוא מנסה את החדש, ואם השרת לא מכיר אותו הוא חוזר ללחיצת יד.
+בשלב 6 נממש ביד את סגנון לחיצת היד, כי הוא הכי קל להבנה. בשלב 7 נראה שה־\en{SDK} מתחבר אוטומטית ב־\code{2026-07-28}.
+\end{keyidea}
+
+% ------------------------------------------------------------------ step 6
+\subsection{שלב 6: שרת ולקוח \en{MCP} ביד, בלי ספרייה}
+המטרה: לראות ש־\en{MCP} הוא \textbf{רק הודעות \en{JSON}}. השרת קורא שורות מ־\code{stdin}, מפענח \en{JSON},
+בודק את ה־\code{method}, ומחזיר תשובה עם אותו \code{id}.
+\pyfile[firstline=22]{../step6_mcp_protocol_raw/raw_server.py}
+כדאי לשים לב לשלושה דברים בקוד:
+\begin{itemize}
+  \item \code{inputSchema} הוא \en{JSON Schema}. זה מה שהמודל יקרא כדי לדעת אילו פרמטרים לשלוח, ולכן התיאורים חשובים.
+  \item \textbf{כלי שנכשל} אינו שגיאת פרוטוקול. עונים \code{result} רגיל עם \code{"isError": true} והסבר בטקסט, כדי שהמודל יוכל לקרוא את ההסבר ולנסות אחרת.
+        שיטה שלא קיימת (\code{resources/list} בשרת בלי משאבים) היא כן שגיאת פרוטוקול: \code{-32601}.
+  \item על הודעת עדכון (בלי \code{id}) לא עונים.
+\end{itemize}
+הלקוח מפעיל את השרת כתהליך בן ומדפיס כל הודעה, לשני הכיוונים:
+\pyfile[firstline=13]{../step6_mcp_protocol_raw/raw_client.py}
+הפלט האמיתי: לחיצת היד וגילוי הכלים (מקוצר).
+\outfile[lastline=60]{06}
+קריאה לכלי, ושני סוגי השגיאות:
+\outfile[firstline=96]{06}
+
+\subsubsection{הוכחה שהפרוטוקול הוא החוזה}
+עכשיו הלקוח ה\textbf{רשמי} של \en{MCP} מתחבר לשרת \textbf{שכתבנו ביד}. אף צד לא יודע איך הצד השני מומש:
+\pyfile[firstline=10]{../step6_mcp_protocol_raw/sdk_client_talks_to_raw_server.py}
+\outfile{06c}
+
+% ------------------------------------------------------------------ step 7
+\subsection{שלב 7: ה־\en{SDK} הרשמי \textemdash\ \en{tools}, \en{resources}, \en{prompts}}
+עם ה־\en{SDK} (\code{pip install mcp}) לא כותבים \en{JSON-RPC} בכלל. כותבים פונקציות \en{Python} רגילות, ומוסיפים להן \emph{דקורטור}:
+\begin{itemize}
+  \item \textbf{רמזי הטיפוס} (\en{type hints}) הופכים ל־\code{inputSchema}. למשל \code{a: int} הופך ל־\code{\{"type": "integer"\}}.
+  \item \textbf{ה־\en{docstring}} הופך לתיאור שהמודל קורא. כותבים אותו בשביל המודל: מה הכלי עושה ומתי להשתמש בו.
+  \item \textbf{\code{ToolError}} מחזיר למודל הודעת שגיאה ברורה (\code{isError=true}). כדאי לכתוב בה מה היה לא בסדר ואיך לתקן.
+\end{itemize}
+\pyfile[firstline=17]{../step7_mcp_sdk/hello_server.py}
+והלקוח, שמשתמש בכל סוגי היכולות:
+\pyfile[firstline=9]{../step7_mcp_sdk/hello_client.py}
+\outfile{07}
+בשורה הראשונה רואים שה־\en{SDK} התחבר בגרסה \code{2026-07-28}, הגרסה החסרת מצב, כי שני הצדדים תומכים בה.
+עוד שני דברים לשים לב אליהם: \code{add} מחזיר גם \textbf{פלט מובנה} (\code{structured: \{'result': 42\}}), כי הפונקציה מוגדרת עם \code{-> int};
+והקלט השגוי ל־\code{days\_until} חזר כ־\code{isError = True} עם ההודעה שכתבנו.
+
+\begin{keyidea}[{בדיקה ידנית עם \en{MCP Inspector}}]
+\en{MCP Inspector} הוא ממשק \en{web} שמתחבר לכל שרת, ומאפשר ללחוץ על כלים, לקרוא משאבים ולראות את ההודעות הגולמיות:
+\begin{LTR}
+\begin{shcode}
+npx @modelcontextprotocol/inspector .venv/bin/python step7_mcp_sdk/hello_server.py
+\end{shcode}
+\end{LTR}
+\end{keyidea}
+
+\begin{exercise}[{תרגילים לשלב 6--7}]
+\begin{enumerate}[leftmargin=1.2em]
+  \item הוסיפו לשרת הידני כלי \code{reverse(text)}. אילו שלושה מקומות בקוד צריך לשנות?
+  \item שלחו ל־\code{raw\_server.py} שורה שאינה \en{JSON} (למשל \code{echo hello | python raw\_server.py}). איזה קוד שגיאה חזר?
+  \item הוסיפו \code{print("debug")} (בלי \code{file=sys.stderr}) לשרת הידני, והריצו את הלקוח. מה קרה, ולמה?
+  \item הוסיפו ל־\code{hello\_server.py} משאב \code{time://now} שמחזיר את השעה, וקראו אותו מהלקוח.
+\end{enumerate}
+\end{exercise}

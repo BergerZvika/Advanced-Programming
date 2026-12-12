@@ -1,0 +1,58 @@
+% Lecture notes (Hebrew): MCP + RAG — build with:  bash latex/build.sh
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\input{common.tex}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\small\foreignlanguage{hebrew}{\LR{MCP + RAG} \textemdash\ מחברת הרצאה}}
+\fancyhead[L]{\small\LR{\thepage}}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{4em}
+\setlength{\headheight}{14pt}
+\lstset{aboveskip=6pt,belowskip=6pt}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries\color{accent} \en{RAG} ו־\en{MCP} מאפס\par}
+\vspace{0.6cm}
+{\Large בונים עוזר \en{AI} שעונה על שאלות ממסמכים פרטיים, עם מודל מקומי (\en{Ollama})\par}
+\vspace{0.4cm}
+{\large \LR{Retrieval-Augmented Generation \,+\, Model Context Protocol}\par}
+\vspace{1.5cm}
+\begin{diagram}
+\begin{tikzpicture}[node distance=7mm and 16mm]
+\node[box] (u) {User\\question};
+\node[llm, right=of u] (h) {Host + LLM\\(local, Ollama)};
+\node[mcp, right=of h] (s) {MCP server\\rag\_server.py};
+\node[rag, right=of s] (i) {Vector index\\(handbook)};
+\draw[arr] (u) -- (h);
+\draw[arr] (h) -- node[lbl,above]{tools/call} (s);
+\draw[arr] (s) -- node[lbl,above]{search} (i);
+\end{tikzpicture}
+\end{diagram}
+\vspace{1.5cm}
+{\large מחברת הרצאה מלאה: הסברים, קוד, פלט אמיתי ותרגילים\par}
+\vspace{0.3cm}
+{\normalsize קורס תכנות מתקדם \textbullet\ \en{Advanced Programming}\par}
+\vfill
+{\small כל הקוד נמצא בתיקייה \code{mcp-rag} ורץ גם בלי מפתח \en{API}.
+כל פלט שמופיע במסמך הוא הפלט האמיתי של הקוד.\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\input{ch0-intro}
+\input{ch1-rag}
+\input{ch2-mcp}
+\input{ch3-project}
+\input{ch3b-hooks}
+\input{ch3c-production}
+\input{ch4-wrap}
+
+\end{document}

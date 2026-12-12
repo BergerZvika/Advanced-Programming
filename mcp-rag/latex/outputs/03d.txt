@@ -1,0 +1,12 @@
+query: 'When is the test?'
+
+[nomic-embed-text: 768 numbers per text]
+
+passage        TF-IDF   neural
+exam dates      0.000    0.709
+late work       0.000    0.569
+unit tests      0.286    0.635
+
+TF-IDF only sees the shared word 'test' (in 'unit tests'), so it picks the wrong passage.
+The neural model ranks the exam passage first: it knows a test and an exam are the same idea.
+Neural scores are never exactly 0 - every text is a little similar to every other text.
