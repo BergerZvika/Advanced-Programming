@@ -940,9 +940,12 @@ section.lab-section{ margin-top: 56px }
   box-shadow: 0 0 0 4px rgba(124,92,255,0.20), 0 18px 48px -22px rgba(124,92,255,0.45);
 }
 .lab-search-wrap::before{
-  content: "⌕"; position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-  font-size: 18px; color: var(--text-faint); pointer-events: none;
+  content: ""; position: absolute; left: 16px; top: 25px; transform: translateY(-50%); width: 18px; height: 18px;
+  z-index: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9ab0' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") center/contain no-repeat; pointer-events: none;
 }
+.lab-search::-webkit-search-cancel-button{ cursor: pointer }
+.lab-search-count{ margin: 10px auto 0; max-width: 580px; min-height: 18px; font: 500 12.5px 'JetBrains Mono', monospace; color: var(--text-dim) }
+.lab-search-count b{ color: var(--text) } .lab-search-count kbd{ font: inherit; border: 1px solid var(--border-strong); border-radius: 5px; padding: 0 5px; margin: 0 2px }
 .lab-search-empty{
   display: none;
   margin: 14px auto 0; max-width: 580px;
@@ -1071,8 +1074,9 @@ footer a:hover{ color: var(--text) }
     <h1>Advanced<br><span class="accent">Programming</span> Labs</h1>
     <div class="lab-search-wrap">
       <input type="search" id="labSearch" class="lab-search"
-             placeholder="Search labs — try ‘grid’, ‘navbar’, ‘async’…"
+             placeholder="Search 19 labs — try ‘kafka’, ‘react’, ‘docker’…" aria-label="Search labs"
              autocomplete="off" spellcheck="false">
+      <div class="lab-search-count" id="labSearchCount" aria-live="polite"></div>
       <div class="lab-search-empty" id="labSearchEmpty">No labs match that search.</div>
     </div>
   </div>
@@ -1208,7 +1212,7 @@ footer a:hover{ color: var(--text) }
     <a class="lx-card" id="mcp-rag" href="mcp-rag/index.html" style="--a:#14b8a6;--g:rgba(20,184,166,0.5);animation-delay:0.4s">
       <span class="badge">New</span>
       <div class="ico s3" aria-hidden="true">RAG</div>
-      <h3>RAG · MCP · Hooks<span class="sub">12 tabs · 12 steps</span></h3>
+      <h3>AI Agent<span class="sub">RAG · MCP · Hooks · 12 steps</span></h3>
       <p>A course-handbook assistant built step by step: indexing, search scores, the RAG prompt, real MCP messages, a blocking hook and a prompt injection.</p>
       <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
@@ -1216,7 +1220,7 @@ footer a:hover{ color: var(--text) }
     <a class="lx-card" id="observability" href="observability-factory/index.html" style="--a:#fb923c;--g:rgba(251,146,60,0.5);animation-delay:0s">
       <span class="badge">New</span>
       <div class="ico s3" aria-hidden="true">Obs</div>
-      <h3>Observability<span class="sub">Software Factory · 11 tabs</span></h3>
+      <h3>Software Factory<span class="sub">Observability · 11 tabs</span></h3>
       <p>Kafka, Prometheus, Grafana, Jaeger and Elastic on a shop that breaks three ways, five agents that fix it, the checks on their work, and a prompt injection.</p>
       <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
@@ -1224,7 +1228,7 @@ footer a:hover{ color: var(--text) }
 </main>
 
 <footer>
-  <p>Advanced Programming · <a href="tools.html">BergerOverflow Tools</a> · <a href="javascript/index.html">JavaScript</a> · <a href="typescript/index.html">TypeScript</a> · <a href="cpp-basics-tutorial/index.html">C++ Basics</a> · <a href="cpp-oop-tutorial/index.html">C++ OOP</a> · <a href="cpp-stl-tutorial/index.html">C++ STL</a> · <a href="CoolCalculatorCS/index.html">C#</a> · <a href="lean/index.html">Lean 4</a> · <a href="html/lab.html">HTML</a> · <a href="css/index.html">CSS</a> · <a href="bootstrap/index.html">Bootstrap</a> · <a href="react/index.html">React</a> · <a href="react-native/index.html">React Native</a> · <a href="mongodb/index.html">MongoDB</a> · <a href="neo4j/index.html">Neo4j</a> · <a href="git/index.html">Git</a> · <a href="jira/index.html">Jira</a> · <a href="docker/index.html">Docker</a> · <a href="mcp-rag/index.html">RAG · MCP · Hooks</a> · <a href="observability-factory/index.html">Observability</a></p>
+  <p>Advanced Programming · <a href="tools.html">BergerOverflow Tools</a> · <a href="javascript/index.html">JavaScript</a> · <a href="typescript/index.html">TypeScript</a> · <a href="cpp-basics-tutorial/index.html">C++ Basics</a> · <a href="cpp-oop-tutorial/index.html">C++ OOP</a> · <a href="cpp-stl-tutorial/index.html">C++ STL</a> · <a href="CoolCalculatorCS/index.html">C#</a> · <a href="lean/index.html">Lean 4</a> · <a href="html/lab.html">HTML</a> · <a href="css/index.html">CSS</a> · <a href="bootstrap/index.html">Bootstrap</a> · <a href="react/index.html">React</a> · <a href="react-native/index.html">React Native</a> · <a href="mongodb/index.html">MongoDB</a> · <a href="neo4j/index.html">Neo4j</a> · <a href="git/index.html">Git</a> · <a href="jira/index.html">Jira</a> · <a href="docker/index.html">Docker</a> · <a href="mcp-rag/index.html">AI Agent</a> · <a href="observability-factory/index.html">Software Factory</a></p>
 </footer>
 
 <script>
@@ -1248,9 +1252,14 @@ footer a:hover{ color: var(--text) }
       while(n && !n.classList.contains('lx-sec')){ if(!n.classList.contains('search-hidden')) any = true; n = n.nextElementSibling; }
       h.classList.toggle('search-hidden', !any); });
     empty.classList.toggle('show', !!q && visible === 0);
+    count.innerHTML = q && visible ? '<b>' + visible + '</b> of ' + cards.length + ' labs match · <kbd>Enter</kbd> to jump to them' : '';
   }
+  const count = document.getElementById('labSearchCount');
   input.addEventListener('input', apply);
-  input.addEventListener('keydown', (e) => { if(e.key === 'Escape'){ input.value = ''; apply(); input.blur(); } });
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape'){ input.value = ''; apply(); input.blur(); }
+    if(e.key === 'Enter'){ const first = cards.find(c => !c.classList.contains('search-hidden')); if(first){ e.preventDefault(); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus({ preventScroll: true }); } }
+  });
 })();
 
 /* ===========================================================================
