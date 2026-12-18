@@ -1013,6 +1013,35 @@ footer{
 }
 footer a{ color: var(--text-dim); transition: color .18s }
 footer a:hover{ color: var(--text) }
+
+/* ===== Lab grid: every lab as a card (layout after AI-Lab) ===== */
+.lx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;perspective:1400px}
+@media(min-width:1000px){.lx-grid{grid-template-columns:repeat(3,1fr)}}
+.lx-sec{grid-column:1/-1;display:flex;align-items:center;gap:16px;margin:34px 2px 2px;font-weight:800;font-size:.95rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);scroll-margin-top:90px}
+.lx-sec:first-child{margin-top:6px}
+.lx-sec .lbl{color:var(--text);display:inline-flex;align-items:center;gap:9px}
+.lx-sec .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.lx-sec .n{font:600 .72rem 'JetBrains Mono',monospace;letter-spacing:1px;color:var(--text-faint)}
+.lx-sec::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,rgba(255,255,255,.14),transparent)}
+.lx-card{position:relative;display:flex;flex-direction:column;gap:14px;min-height:290px;padding:24px 22px 22px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(20,22,42,.85),rgba(13,15,30,.85));border:1px solid var(--border);color:inherit;overflow:hidden;
+  backdrop-filter:blur(8px);transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;
+  animation:lxUp .7s cubic-bezier(.2,.7,.2,1) both;scroll-margin-top:90px}
+.lx-card::before{content:'';position:absolute;inset:0;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,var(--a) 0%,transparent 60%);opacity:.05;transition:opacity .35s;pointer-events:none}
+.lx-card:hover,.lx-card:focus-visible{transform:translateY(-8px) rotateX(4deg) rotateY(-4deg);border-color:var(--a);box-shadow:0 24px 60px -20px var(--g),0 0 60px -10px var(--g);outline:none}
+.lx-card:hover::before{opacity:.18}
+.lx-card .ico{width:64px;height:64px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--border);
+  color:var(--a);font:800 20px/1 'JetBrains Mono',monospace;letter-spacing:-.5px;transition:filter .35s;transform:translateZ(20px)}
+.lx-card .ico.s3{font-size:16px}.lx-card .ico.s4{font-size:13.5px}
+.lx-card:hover .ico{filter:drop-shadow(0 0 14px var(--g))}
+.lx-card .badge{position:absolute;top:18px;right:18px;font-size:.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:30px;border:1px solid var(--a);color:var(--a);background:rgba(255,255,255,.02)}
+.lx-card h3{margin:0;font-size:1.4rem;font-weight:700;line-height:1.2;letter-spacing:-.4px;color:var(--text);transform:translateZ(15px)}
+.lx-card h3 .sub{display:block;margin-top:5px;font-size:.74rem;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--text-dim)}
+.lx-card p{margin:0;font-size:.88rem;line-height:1.6;color:var(--text-dim)}
+.lx-card .go{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font:600 .8rem 'JetBrains Mono',monospace;color:var(--a);letter-spacing:.5px}
+.lx-card .go b{display:inline-block;transition:transform .25s}.lx-card:hover .go b{transform:translateX(6px)}
+@keyframes lxUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(hover:none){.lx-card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -1027,26 +1056,11 @@ footer a:hover{ color: var(--text) }
     </div>
   </div>
   <div class="right">
-    <a class="nav-link" href="#javascript">JavaScript</a>
-    <a class="nav-link" href="#git">Git</a>
-    <a class="nav-link" href="#cpp-basics">C++ Basics</a>
-    <a class="nav-link" href="#cpp-oop">C++ OOP</a>
-    <a class="nav-link" href="#cpp-stl">C++ STL</a>
-    <a class="nav-link" href="#typescript">TypeScript</a>
-    <a class="nav-link" href="#html">HTML</a>
-    <a class="nav-link" href="#css">CSS</a>
-    <a class="nav-link" href="#bootstrap">Bootstrap</a>
-    <a class="nav-link" href="#mongodb">MongoDB</a>
-    <a class="nav-link" href="#neo4j">Neo4j</a>
-    <a class="nav-link" href="#react">React</a>
-    <a class="nav-link" href="#react-native">React Native</a>
-    <a class="nav-link" href="#csharp">C#</a>
-    <a class="nav-link" href="#xml">XML</a>
-    <a class="nav-link" href="#docker">Docker</a>
-    <a class="nav-link" href="#memcached">Memcached</a>
-    <a class="nav-link" href="#lean">Lean</a>
-    <a class="nav-link" href="#mcp-rag">RAG &amp; MCP</a>
-    <a class="nav-link" href="#observability">Observability</a>
+    <a class="nav-link" href="#languages">Languages</a>
+    <a class="nav-link" href="#web">Web &amp; Mobile</a>
+    <a class="nav-link" href="#data">Databases</a>
+    <a class="nav-link" href="#devops">Tools &amp; DevOps</a>
+    <a class="nav-link" href="#ai">AI &amp; Systems</a>
   </div>
   <a class="nav-link primary home-link" href="home.html">Home ↗</a>
 </nav>
@@ -1065,681 +1079,152 @@ footer a:hover{ color: var(--text) }
 </section>
 
 <main class="content">
-
-  <!-- JavaScript — featured -->
-  <section class="lab-section" id="javascript">
-    <div class="section-head">
-      <h2>JavaScript</h2>
-      <span class="count">live IDE</span>
-      <p>Single-page lab with sandboxed runner, embedded sources, and per-step tabs for the bigger files.</p>
-    </div>
-
-    <a class="featured-card" href="javascript/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="js-cube">JS</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>JavaScript Lab</h3>
-        <p>Open the live editor. Pick any file from the sidebar, hit ▶ Run, and watch it execute in a sandbox. Files with multiple numbered steps get a tab strip so you can run a single step at a time.</p>
-        <div class="meta">
-          <span>12 lessons</span>
-          <span>CodeMirror editor</span>
-          <span>three.js scene</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+  <div class="lx-grid">
+    <div class="lx-sec" id="languages"><span class="lbl"><span class="dot"></span>Languages</span><span class="n">7 labs</span></div>
+    <a class="lx-card" id="javascript" href="javascript/index.html" style="--a:#f7df1e;--g:rgba(247,223,30,0.5);animation-delay:0s">
+      <div class="ico" aria-hidden="true">JS</div>
+      <h3>JavaScript<span class="sub">Live IDE · 12 lessons</span></h3>
+      <p>Pick a file, press Run and watch it execute in a sandbox. Bigger files are split into steps you can run one at a time.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- Git — featured -->
-  <section class="lab-section" id="git">
-    <div class="section-head">
-      <h2>Git</h2>
-      <span class="count">26 lessons · live simulator</span>
-      <p>Learn Git from zero: what a commit is, cloning a project, the three areas, branches, merges and conflicts, through remotes, rebase, reset/revert, reflog, bisect and Git's object internals. Every lesson runs step by step in an in-browser Git simulator, with a live commit graph, the working dir / staging / repo panels and the object database updating as each command runs.</p>
-    </div>
-
-    <a class="featured-card git-theme" href="git/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="git-dag">
-          <div class="dag-edge e1"></div>
-          <div class="dag-edge e2"></div>
-          <div class="dag-edge e3"></div>
-          <div class="dag-edge e4"></div>
-          <div class="dag-node n1"></div>
-          <div class="dag-node n2"></div>
-          <div class="dag-node merge n3"></div>
-          <div class="dag-node n4"></div>
-          <div class="dag-node feat n5"></div>
-          <span class="label main">main</span>
-          <span class="label feat">feature</span>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>Git Lab</h3>
-        <p>Each lesson pairs a plain-language explanation (analogies, tables, pitfalls) with a scripted demo you can run one step at a time or play through, plus a free terminal to try your own commands and a quick quiz. Beginner: commits, clone, the three areas, diff, history, restore, .gitignore. Intermediate: branches, HEAD, fast-forward / 3-way merges, conflicts, clone / fetch / pull / push, stash, tags. Advanced: rebase, cherry-pick, reset modes, revert, amend, reflog, bisect, internals, team workflows.</p>
-        <div class="meta">
-          <span>26 lessons · beginner → advanced</span>
-          <span>live commit graph</span>
-          <span>3 areas · object DB</span>
-          <span>step-by-step · quiz</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="typescript" href="typescript/index.html" style="--a:#4f8ef7;--g:rgba(79,142,247,0.5);animation-delay:0.05s">
+      <div class="ico" aria-hidden="true">TS</div>
+      <h3>TypeScript<span class="sub">Live IDE</span></h3>
+      <p>Primitive and special types, generics, mapped and conditional types, branded types. Each lesson compiles in the browser, then runs.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- C++ Basics — featured -->
-  <section class="lab-section" id="cpp-basics">
-    <div class="section-head">
-      <h2>C++ Basics</h2>
-      <span class="count">50 demos · 17 steps</span>
-      <p>A C-programmer's crash course in everything C++ adds on top of C — strings, references, smart pointers, move semantics, templates, exceptions, lambdas, and the four named casts. Every file frames the concept as "in C you'd do X, in C++ you can do Y because Z".</p>
-    </div>
-
-    <a class="featured-card" href="cpp-basics-tutorial/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="js-cube" style="background:linear-gradient(135deg,#15803d,#a3e635);color:#06140a">C++</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>C++ Basics Lab</h3>
-        <p>Single-page lab with CodeMirror, per-demo expected stdout, and a green/lime accent. Walk from <code>printf</code> vs <code>std::cout</code> through references, <code>const</code>/<code>constexpr</code>, smart pointers, templates, exceptions, lambdas, and the four C++ casts.</p>
-        <div class="meta">
-          <span>50 mini demos</span>
-          <span>17 steps</span>
-          <span>C → C++ throughout</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="cpp-basics" href="cpp-basics-tutorial/index.html" style="--a:#a3e635;--g:rgba(163,230,53,0.5);animation-delay:0.1s">
+      <div class="ico s3" aria-hidden="true">C++</div>
+      <h3>C++ Basics<span class="sub">50 demos · 17 steps</span></h3>
+      <p>Everything C++ adds on top of C: references, const and constexpr, smart pointers, move semantics, templates, exceptions, lambdas and the four casts.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- C++ OOP — featured -->
-  <section class="lab-section" id="cpp-oop">
-    <div class="section-head">
-      <h2>C++ OOP</h2>
-      <span class="count">65 demos · 11 steps</span>
-      <p>A hands-on tour of object-oriented C++: classes, inheritance, polymorphism, the diamond problem, virtual inheritance, advanced patterns (CRTP, mixins, singletons), pitfalls, <code>const</code> correctness, <code>friend</code>, the Rule of 5, and operator overloading.</p>
-    </div>
-
-    <a class="featured-card" href="cpp-oop-tutorial/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="js-cube" style="background:linear-gradient(135deg,#1d4ed8,#67e8f9);color:#031027">OOP</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>C++ OOP Lab</h3>
-        <p>Single-page lab with CodeMirror and a cyan/blue accent. 65 single-concept programs split across 11 steps — every concept comes with the captured stdout from a clean <code>g++ -std=c++17 -Wall -Wextra</code> build.</p>
-        <div class="meta">
-          <span>65 mini demos</span>
-          <span>11 steps</span>
-          <span>diamond problem to Rule of 5</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="cpp-oop" href="cpp-oop-tutorial/index.html" style="--a:#22d3ee;--g:rgba(34,211,238,0.5);animation-delay:0.15000000000000002s">
+      <div class="ico s3" aria-hidden="true">OOP</div>
+      <h3>C++ OOP<span class="sub">65 demos · 11 steps</span></h3>
+      <p>Classes, constructors, inheritance, virtual functions and more: 65 single-concept programs, each with the real output of a g++ build.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- C++ STL — featured -->
-  <section class="lab-section" id="cpp-stl">
-    <div class="section-head">
-      <h2>C++ STL</h2>
-      <span class="count">51 demos · 14 steps</span>
-      <p>A deep tour of the Standard Template Library — containers, iterators, algorithms, and functors — grouped under four super-headers in the sidebar. Every container and algorithm comes with explicit Big-O complexity.</p>
-    </div>
-
-    <a class="featured-card" href="cpp-stl-tutorial/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="js-cube" style="background:linear-gradient(135deg,#6d28d9,#f0abfc);color:#1a0431">STL</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>C++ STL Lab</h3>
-        <p>Sequence and associative containers, iterator categories (incl. dedicated bidi and random-access steps), the full <code>&lt;algorithm&gt;</code> family, set operations on sorted ranges, numeric reductions, and a step on functors / lambdas / <code>std::function</code>.</p>
-        <div class="meta">
-          <span>51 mini demos</span>
-          <span>14 steps · 4 super-groups</span>
-          <span>complexity-annotated</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="cpp-stl" href="cpp-stl-tutorial/index.html" style="--a:#fb923c;--g:rgba(251,146,60,0.5);animation-delay:0.2s">
+      <div class="ico s3" aria-hidden="true">STL</div>
+      <h3>C++ STL<span class="sub">51 demos · 14 steps</span></h3>
+      <p>Containers, iterator categories, the whole &lt;algorithm&gt; family, set operations on sorted ranges, numeric reductions, functors and lambdas.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- TypeScript — featured -->
-  <section class="lab-section" id="typescript">
-    <div class="section-head">
-      <h2>TypeScript</h2>
-      <span class="count">live IDE</span>
-      <p>Same lab, but the editor is transpiled in your browser by the official TypeScript compiler before running in the sandbox.</p>
-    </div>
-
-    <a class="featured-card ts-theme" href="typescript/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="ts-cube">TS</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>TypeScript Lab</h3>
-        <p>Walk through primitive types, special types, casting, generics, mapped &amp; conditional types, branded (nominal) types, and more — each lesson runs in a sandbox after an in-browser TypeScript compile.</p>
-        <div class="meta">
-          <span>12 lessons</span>
-          <span>tsc in your browser</span>
-          <span>compile errors inline</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="csharp" href="CoolCalculatorCS/index.html" style="--a:#a855f7;--g:rgba(168,85,247,0.5);animation-delay:0.25s">
+      <div class="ico" aria-hidden="true">C#</div>
+      <h3>C#<span class="sub">CoolCalculator · 14 steps</span></h3>
+      <p>From Hello, World! through classes, delegates, LINQ and file I/O, ending in a real four-file console calculator with history.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- HTML — featured -->
-  <section class="lab-section" id="html">
-    <div class="section-head">
-      <h2>HTML</h2>
-      <span class="count">live preview</span>
-      <p>Edit HTML on the left, watch a sandboxed iframe render it live on the right — across 15 topic folders.</p>
-    </div>
-
-    <a class="featured-card html-theme" href="html/lab.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="html-shield">5</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>HTML Lab</h3>
-        <p>Pick a topic — Hello HTML, text, links, media, tables, forms, semantics, accessibility, canvas, SVG, web components, and more. The editor is a real CodeMirror with htmlmixed highlighting, and the preview re-renders as you type.</p>
-        <div class="meta">
-          <span>15 topics</span>
-          <span>40+ files</span>
-          <span>side-by-side preview</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="lean" href="lean/index.html" style="--a:#8b7cff;--g:rgba(139,124,255,0.5);animation-delay:0.30000000000000004s">
+      <span class="badge">New</span>
+      <div class="ico s4" aria-hidden="true">Lean</div>
+      <h3>Lean 4<span class="sub">12 steps · 72 Lean files</span></h3>
+      <p>One file per concept, from functions and types to proofs. Run shows what Lean really reported: results, errors, and the goal after every tactic.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- CSS — featured -->
-  <section class="lab-section" id="css">
-    <div class="section-head">
-      <h2>CSS</h2>
-      <span class="count">live preview</span>
-      <p>Side-by-side editor + sandboxed iframe with a draggable splitter — across 26 lessons grouped by selectors, color, sizing, decoration, transitions, and a "cool stuff" gallery.</p>
-    </div>
-
-    <a class="featured-card css-theme" href="css/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="css-cube">CSS</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>CSS Lab</h3>
-        <p>Pick a topic — selectors, colors, gradients, sizing, flex, grid, fonts, transitions, dark mode, and a curated gallery of small pretty things — and watch it render in a live iframe as you edit. Drag the splitter to give the preview more room.</p>
-        <div class="meta">
-          <span>26 lessons</span>
-          <span>auto-render</span>
-          <span>tabs for companion files</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <div class="lx-sec" id="web"><span class="lbl"><span class="dot"></span>Web &amp; Mobile</span><span class="n">5 labs</span></div>
+    <a class="lx-card" id="html" href="html/lab.html" style="--a:#f97316;--g:rgba(249,115,22,0.5);animation-delay:0.35000000000000003s">
+      <div class="ico s3" aria-hidden="true">&lt;/&gt;</div>
+      <h3>HTML<span class="sub">Live preview</span></h3>
+      <p>Text, links, media, tables, forms, semantics, accessibility, canvas, SVG and web components, with a preview that updates as you type.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- Neo4j — featured -->
-  <section class="lab-section" id="neo4j">
-    <div class="section-head">
-      <h2>Neo4j</h2>
-      <span class="count">3D graph</span>
-      <p>Write Cypher, watch the graph build itself in 3D — drag, zoom, hover over a node for its properties. Browser-only, no server needed.</p>
-    </div>
-
-    <a class="featured-card neo-theme" href="neo4j/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="neo-graph">
-          <span class="node center"></span>
-          <span class="node n1"></span>
-          <span class="node n2"></span>
-          <span class="node n3"></span>
-          <span class="node n4"></span>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>Neo4j Lab</h3>
-        <p>Type <code>CREATE (alice:Person {name:"Alice"})-[:KNOWS]->(bob:Person {name:"Bob"})</code> and the nodes spring into a 3D force-directed graph on the right. Subset of Cypher: CREATE / MATCH / WHERE / RETURN with projections, AS aliases, DISTINCT, ORDER BY / LIMIT / SKIP, count/sum/avg/min/max, multi-hop patterns, IN, comparison operators, DELETE.</p>
-        <div class="meta">
-          <span>6 lessons</span>
-          <span>cypher emulator</span>
-          <span>3d-force-graph</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="css" href="css/index.html" style="--a:#38bdf8;--g:rgba(56,189,248,0.5);animation-delay:0.4s">
+      <div class="ico s3" aria-hidden="true">{ }</div>
+      <h3>CSS<span class="sub">Live preview</span></h3>
+      <p>Selectors, colors, gradients, flex, grid, fonts, transitions and dark mode, rendered live as you edit.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- MongoDB — featured -->
-  <section class="lab-section" id="mongodb">
-    <div class="section-head">
-      <h2>MongoDB</h2>
-      <span class="count">in-browser mongosh</span>
-      <p>Run real mongosh syntax against an in-memory database — no server, no install. CRUD, projections, comparison operators, sort/limit, aggregate, indexes.</p>
-    </div>
-
-    <a class="featured-card mongo-theme" href="mongodb/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="mongo-leaf">M</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>MongoDB Lab</h3>
-        <p>Type <code>show dbs</code>, <code>use myapp</code>, <code>db.users.insertMany([…])</code> — they all work, against a sandbox store that resets on every Run. The lab understands the full curriculum: <code>$gt</code>/<code>$gte</code>/<code>$in</code>/<code>$and</code>, <code>.sort()</code>/<code>.limit()</code>, <code>aggregate</code> with <code>$group</code>/<code>$avg</code>/<code>$sum</code>/<code>$min</code>/<code>$max</code>, <code>createIndex</code>/<code>dropIndex</code>/<code>explain</code>.</p>
-        <div class="meta">
-          <span>6 lessons</span>
-          <span>mongosh emulator</span>
-          <span>install + node-server guides</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="bootstrap" href="bootstrap/index.html" style="--a:#8b5cf6;--g:rgba(139,92,246,0.5);animation-delay:0s">
+      <div class="ico" aria-hidden="true">B</div>
+      <h3>Bootstrap<span class="sub">Live preview</span></h3>
+      <p>A numbered tutorial from text and colors to forms and modals, plus a cookbook of navbars, pagination, spinners and more.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- Bootstrap — featured -->
-  <section class="lab-section" id="bootstrap">
-    <div class="section-head">
-      <h2>Bootstrap</h2>
-      <span class="count">live preview</span>
-      <p>Same side-by-side editor + sandboxed iframe — but with Bootstrap 5 already loaded, across 19 component examples and a numbered tutorial.</p>
-    </div>
-
-    <a class="featured-card bs-theme" href="bootstrap/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="bs-cube">B</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>Bootstrap Lab</h3>
-        <p>Walk the numbered tutorial — text, colors, alerts, buttons, containers, padding, tables, collapse, tooltips, forms, modal — then dip into the cookbook for icons, navbar, pagination, shadows, spinners, visibility, z-index. Edit any component and watch it re-render.</p>
-        <div class="meta">
-          <span>19 lessons</span>
-          <span>Bootstrap 5</span>
-          <span>auto-render</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="react" href="react/index.html" style="--a:#61dafb;--g:rgba(97,218,251,0.5);animation-delay:0.05s">
+      <div class="ico" aria-hidden="true">Re</div>
+      <h3>React<span class="sub">Live JSX · 15 steps</span></h3>
+      <p>Multi-file steps with a live preview: from the Vite scaffold through routing, TicTacToe and the core hooks to a six-file todo app.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- React — featured -->
-  <section class="lab-section" id="react">
-    <div class="section-head">
-      <h2>React</h2>
-      <span class="count">live JSX</span>
-      <p>Write JSX on the left, watch React 18 mount it into a sandboxed iframe on the right — Babel-standalone transpiles in your browser, so it all runs without a build step.</p>
-    </div>
-
-    <a class="featured-card react-theme" href="react/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="react-atom">
-          <div class="orb o1"><div class="e"></div></div>
-          <div class="orb o2"><div class="e"></div></div>
-          <div class="orb o3"><div class="e"></div></div>
-          <div class="core"></div>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>React Lab</h3>
-        <p>15 multi-file React steps with a live preview. Walk from the Vite scaffold and the five hello variants (vanilla HTML → functional → class → conditional → memo) through two <code>react-router-dom</code> setups, TicTacToe, the four core hooks (<code>useState</code>, <code>useEffect</code>, custom hooks, lift-state-up), an error boundary, and a six-file todo app that ties it all together. Babel transpiles JSX in the browser, console output is captured into a panel, and a "Show bundled output" toggle reveals the JS that actually runs.</p>
-        <div class="meta">
-          <span>15 steps</span>
-          <span>hooks · routing · todo app</span>
-          <span>console panel</span>
-          <span>edits persist to localStorage</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="react-native" href="react-native/index.html" style="--a:#0ea5e9;--g:rgba(14,165,233,0.5);animation-delay:0.1s">
+      <div class="ico" aria-hidden="true">RN</div>
+      <h3>React Native<span class="sub">Phone preview · 18 steps</span></h3>
+      <p>State, props and core components, forms, fetch, animation and both navigators, ending in a five-file Notes app on a phone preview.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- React Native — featured -->
-  <section class="lab-section" id="react-native">
-    <div class="section-head">
-      <h2>React Native</h2>
-      <span class="count">phone preview</span>
-      <p>Edit <code>.tsx</code> on the left, watch the React Native components render inside a phone-shaped frame on the right — powered by react-native-web + Babel-standalone, with shims for <code>@react-native-picker/picker</code> and <code>@react-navigation/{native,stack}</code> so the navigation lesson works without a native build.</p>
-    </div>
-
-    <a class="featured-card rn-theme" href="react-native/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="rn-phone-wrap">
-          <div class="rn-phone"><div class="screen"></div></div>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>React Native Lab</h3>
-        <p>18 steps from the basics (state, props, StyleSheet) through core components (FlatList, Modal, Pressable, Image, Switch, Picker, ActivityIndicator), forms, fetch, Animated, theme-via-Context, both navigators (stack + bottom tabs), and a five-file Notes mini-app that ties FlatList + Modal + a custom hook + persistence together. The bundler concatenates the user's <code>.tsx</code> files, rewrites <code>react-native</code>/<code>@react-navigation</code> imports to globals, auto-mounts the default export, and Babel transpiles TSX in the browser.</p>
-        <div class="meta">
-          <span>18 steps</span>
-          <span>react-native-web</span>
-          <span>FlatList · Modal · tabs · notes app</span>
-          <span>phone-frame preview</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <div class="lx-sec" id="data"><span class="lbl"><span class="dot"></span>Databases</span><span class="n">2 labs</span></div>
+    <a class="lx-card" id="mongodb" href="mongodb/index.html" style="--a:#22c55e;--g:rgba(34,197,94,0.5);animation-delay:0.15000000000000002s">
+      <div class="ico" aria-hidden="true">Mo</div>
+      <h3>MongoDB<span class="sub">In-browser mongosh</span></h3>
+      <p>Type real mongosh commands against a sandbox store: queries, sorting, aggregation with $group, and indexes with explain().</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- C# — featured -->
-  <section class="lab-section" id="csharp">
-    <div class="section-head">
-      <h2>C#</h2>
-      <span class="count">read · edit · run</span>
-      <p>Edit C# in a CodeMirror editor with full syntax highlighting, hit ▶ Run to see the expected console output rendered in a retro-terminal panel, and finish with the four-file CoolCalculator console app — the actual source from <code>CoolCalculatorCS/</code>.</p>
-    </div>
-
-    <a class="featured-card cs-theme" href="CoolCalculatorCS/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="cs-cube">C#</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>C# Lab — CoolCalculator</h3>
-        <p>14 steps that walk from <code>Hello, World!</code> through variables, control flow, loops, methods, strings, collections, classes, inheritance, properties, delegates, LINQ, and File I/O — every concept the final project uses. Step 13 is the real four-file CoolCalculator: a console calculator with operation history, ASCII-art prompt, and a runtime-extensible "add custom operation" feature backed by delegates and <code>DataTable.Compute</code>. Output is pre-baked per lesson; copy your edits into dotnetfiddle.net to actually compile them.</p>
-        <div class="meta">
-          <span>14 steps</span>
-          <span>retro-terminal output</span>
-          <span>multi-file final project</span>
-          <span>edits persist to localStorage</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="neo4j" href="neo4j/index.html" style="--a:#2dd4bf;--g:rgba(45,212,191,0.5);animation-delay:0.2s">
+      <div class="ico s3" aria-hidden="true">N4j</div>
+      <h3>Neo4j<span class="sub">3D graph</span></h3>
+      <p>Write Cypher and watch nodes and relationships appear in a 3D force-directed graph: CREATE, MATCH, WHERE, aggregates and multi-hop patterns.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- XML — featured -->
-  <section class="lab-section" id="xml">
-    <div class="section-head">
-      <h2>XML</h2>
-      <span class="count">parse · xpath · xslt</span>
-      <p>Edit XML, XSLT and SVG with full syntax highlighting and watch the browser actually <em>execute</em> each lesson — the lab uses the built-in <code>DOMParser</code>, <code>XPathEvaluator</code> and <code>XSLTProcessor</code> to validate well-formedness, run XPath queries against your XML, transform XML through XSLT into rendered HTML, and inline-render SVG.</p>
-    </div>
-
-    <a class="featured-card xml-theme" href="xml/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="xml-cube">&lt;/&gt;</div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>XML Lab</h3>
-        <p>12 steps from <code>&lt;greeting&gt;Hello&lt;/greeting&gt;</code> through elements, attributes, escaping, CDATA, comments, processing instructions, namespaces, DTDs, XPath (basic + predicates), XSLT transformation, and SVG. Final project is a 2-file library catalog (<code>catalog.xml</code> + <code>catalog.xsl</code>) that the browser transforms into a styled HTML catalog page right inside the preview.</p>
-        <div class="meta">
-          <span>12 steps</span>
-          <span>real DOMParser / XPath / XSLT</span>
-          <span>live SVG render</span>
-          <span>multi-file final project</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <div class="lx-sec" id="devops"><span class="lbl"><span class="dot"></span>Tools &amp; DevOps</span><span class="n">3 labs</span></div>
+    <a class="lx-card" id="git" href="git/index.html" style="--a:#f05033;--g:rgba(240,80,51,0.5);animation-delay:0.25s">
+      <div class="ico s3" aria-hidden="true">Git</div>
+      <h3>Git<span class="sub">26 lessons · live simulator</span></h3>
+      <p>Each lesson explains one idea and plays a demo step by step, with a free terminal and a quiz: commits, branches, merges, rebase and remotes.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- Jira — featured -->
-  <section class="lab-section" id="jira">
-    <div class="section-head">
-      <h2>Jira</h2>
-      <span class="count">21 lessons · live simulator</span>
-      <p>Learn Jira from zero: projects, issue types, workflows and boards, through Scrum sprints, story points, burndown and velocity, Kanban WIP limits, JQL search, custom workflows, automation rules, releases and Git smart commits. Every lesson runs step by step against an in-browser Jira simulator: cards slide across the board, the burndown redraws, the workflow arrows light up.</p>
-    </div>
-
-    <a class="featured-card jira-theme" href="jira/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="jira-board">
-          <div class="jcol"><div class="jcard"></div><div class="jcard bug"></div></div>
-          <div class="jcol ip"><div class="jcard task"></div></div>
-          <div class="jcol dn"><div class="jcard"></div></div>
-          <div class="jcard move"></div>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>Jira Lab</h3>
-        <p>Each lesson pairs a plain-language explanation (analogies, tables, pitfalls) with a scripted demo you can step through, pause or rewind, plus a console for your own actions and a quick quiz. Six live views: Board (drag cards), Backlog (drag into sprints), Issue, Workflow diagram, Reports (burndown, velocity, cycle time) and JQL Search.</p>
-        <div class="meta">
-          <span>21 lessons · beginner → advanced</span>
-          <span>board · backlog · sprints</span>
-          <span>burndown · velocity</span>
-          <span>JQL · automation</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="jira" href="jira/index.html" style="--a:#2684ff;--g:rgba(38,132,255,0.5);animation-delay:0.30000000000000004s">
+      <div class="ico s4" aria-hidden="true">Jira</div>
+      <h3>Jira<span class="sub">21 lessons · live simulator</span></h3>
+      <p>Scripted demos you can step through on six live views: board, backlog, issue, workflow, reports and JQL.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- Docker — featured -->
-  <section class="lab-section" id="docker">
-    <div class="section-head">
-      <h2>Docker</h2>
-      <span class="count">21 lessons · live simulator</span>
-      <p>Learn Docker from zero: images vs containers, ports, <code>-it</code> and <code>exec</code>, your first Dockerfile, through layers & the build cache, volumes and bind mounts, networking with DNS, env config, Docker Compose with healthchecks and scaling, then multi-stage builds, restart policies, ENTRYPOINT vs CMD, image security, registries and a production checklist. Every lesson runs step by step against an in-browser Docker host you can also drive yourself.</p>
-    </div>
-
-    <a class="featured-card docker-theme" href="docker/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="docker-stack">
-          <span class="layer l5"></span><span class="label l5">CMD</span>
-          <span class="layer l4"></span><span class="label l4">EXPOSE</span>
-          <span class="layer l3"></span><span class="label l3">RUN</span>
-          <span class="layer l2"></span><span class="label l2">COPY</span>
-          <span class="layer l1"></span><span class="label l1">FROM</span>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>Docker Lab</h3>
-        <p>Each lesson pairs a plain-language explanation with a scripted demo you can step through, pause or rewind, plus a real terminal (including shells <em>inside</em> containers) and a quick quiz. Four live views: the Docker host map (registry → images → containers grouped by network, ports, volumes), Layers (every Dockerfile line marked CACHED or BUILT, image sizes compared), an editable project Files tab, and a Browser for your containers' web apps.</p>
-        <div class="meta">
-          <span>21 lessons · beginner → advanced</span>
-          <span>build cache · layers</span>
-          <span>volumes · networks</span>
-          <span>compose · scaling</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="docker" href="docker/index.html" style="--a:#2496ed;--g:rgba(36,150,237,0.5);animation-delay:0.35000000000000003s">
+      <div class="ico s3" aria-hidden="true">Dkr</div>
+      <h3>Docker<span class="sub">21 lessons · live simulator</span></h3>
+      <p>Demos with a real terminal: the host map of images, containers, networks and volumes, and which Dockerfile layers come from the cache.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- Lean 4 — featured -->
-  <section class="lab-section" id="lean">
-    <div class="section-head">
-      <h2>Lean 4</h2>
-      <span class="count">11 steps · 66 Lean files</span>
-      <p>Programming and proving in one language: expressions and types, functions, structures and inductive types, recursion and lists, type classes, real programs with IO, propositions as types, tactic proofs, induction, verified programs with subtypes, dependent types and specifications, and how a proof assistant checks proofs: proof terms, the kernel, axioms and builds that reject unfinished proofs.</p>
-    </div>
-
-    <a class="featured-card lean-theme" href="lean/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="lean-art" aria-hidden="true">
-          <div class="ed">
-            <span class="ln"><b>theorem</b> and_swap : p ∧ q → q ∧ p := <b>by</b></span>
-            <span class="ln">  <i>intro</i> h</span>
-            <span class="ln">  <i>exact</i> ⟨h.2, h.1⟩</span>
-          </div>
-          <div class="goal">
-            <span><em>⊢</em> p ∧ q → q ∧ p</span>
-            <span>h : p ∧ q  <em>⊢</em> q ∧ p</span>
-            <span>✓ No goals</span>
-          </div>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">New</span>
-        <h3>Lean 4 Lab</h3>
-        <p>One self-contained <code>.lean</code> file per concept, each opening with a comment on what it shows and what to look for. Press <strong>Run</strong> to see what Lean really reported for that file: the result of every line, the error messages, the program output for the IO steps, and for proofs the goal after every tactic. Comes with <code>build.sh</code>, <code>run_all.sh</code>, a README and a Hebrew lecture script.</p>
-        <div class="meta">
-          <span>11 steps · 66 Lean files</span>
-          <span>goal after every tactic</span>
-          <span>edits saved</span>
-          <span>beginner → verified programs</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <div class="lx-sec" id="ai"><span class="lbl"><span class="dot"></span>AI &amp; Systems</span><span class="n">2 labs</span></div>
+    <a class="lx-card" id="mcp-rag" href="mcp-rag/index.html" style="--a:#14b8a6;--g:rgba(20,184,166,0.5);animation-delay:0.4s">
+      <span class="badge">New</span>
+      <div class="ico s3" aria-hidden="true">RAG</div>
+      <h3>RAG · MCP · Hooks<span class="sub">12 tabs · 12 steps</span></h3>
+      <p>A course-handbook assistant built step by step: indexing, search scores, the RAG prompt, real MCP messages, a blocking hook and a prompt injection.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
 
-  <!-- RAG + MCP — featured -->
-  <section class="lab-section" id="mcp-rag">
-    <div class="section-head">
-      <h2>RAG &amp; MCP</h2>
-      <span class="count">12 tabs · 12 steps</span>
-      <p>Building an AI agent that answers from your own documents: why a model needs retrieval, chunking, embeddings and search, the RAG prompt with citations, the MCP protocol as plain JSON-RPC messages, how an agent combines an LLM, RAG and MCP tools, hooks that block what the agent must not do, security against prompt injection, the prefix cache, and the UX of a trustworthy answer.</p>
-    </div>
-
-    <a class="featured-card rag-theme" href="mcp-rag/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="rag-art" aria-hidden="true">
-          <span><b>Q</b> Where is the Moed A exam?</span>
-          <span class="hit">exams.md#2 <i>0.71</i></span>
-          <span class="hit">deadlines.md#1 <i>0.24</i></span>
-          <span class="tool"><b>tools/call</b> search_handbook</span>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">New</span>
-        <h3>AI Agent Lab: RAG · MCP · Hooks</h3>
-        <p>A course-handbook assistant built step by step, with every step live in the browser: split and index the handbook, search it and see the scores, build the RAG prompt, click through real MCP messages, test a hook that blocks the exam key, attack the agent with a prompt injection, and watch one removed word break the prefix cache. Connect your own <strong>Ollama</strong> to run the questions on a real model for free, on your own computer. Comes with the Python code for all 12 steps.</p>
-        <div class="meta">
-          <span>12 tabs · 12 Python steps</span>
-          <span>Ollama · MCP · hooks · RAG</span>
-          <span>free local model</span>
-          <span>simulation mode without Ollama</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
+    <a class="lx-card" id="observability" href="observability-factory/index.html" style="--a:#fb923c;--g:rgba(251,146,60,0.5);animation-delay:0s">
+      <span class="badge">New</span>
+      <div class="ico s3" aria-hidden="true">Obs</div>
+      <h3>Observability<span class="sub">Software Factory · 11 tabs</span></h3>
+      <p>Kafka, Prometheus, Grafana, Jaeger and Elastic on a shop that breaks three ways, five agents that fix it, the checks on their work, and a prompt injection.</p>
+      <span class="go">Open lab <b aria-hidden="true">→</b></span>
     </a>
-  </section>
-
-  <!-- Observability + Software Factory — featured -->
-  <section class="lab-section" id="observability">
-    <div class="section-head">
-      <h2>Observability</h2>
-      <span class="count">11 tabs · 12 steps</span>
-      <p>A small shop built on Kafka, watched by Prometheus, Grafana, Jaeger, Elasticsearch and Kibana. It breaks in three ways, and an AI agent that uses the same tools finds the cause, writes a test and a fix, and opens a pull request. Plain code checks the fix, and a person merges.</p>
-    </div>
-
-    <a class="featured-card obs-theme" href="observability-factory/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="obs-art" aria-hidden="true">
-          <svg viewBox="0 0 260 64"><path d="M0 44H260" stroke="#f87171" stroke-dasharray="5 4" opacity=".7"/><path d="M8 56H96L112 34L128 16L150 13L172 15L188 30L202 54L252 56" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/></svg>
-          <span><b>FIRING</b> HighErrorRate</span>
-          <span>search_logs ZeroDivisionError</span>
-          <span class="pr"><b>PR #1</b> Fix free carts</span>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">New</span>
-        <h3>Observability Lab: Kafka · Prometheus · Grafana · Jaeger · Elastic</h3>
-        <p>Fill Kafka partitions and block one with a broken message, move an alert limit over a recorded incident, read the trace of a slow order, search the logs and see the inverted index. Then meet <strong>five agents</strong> that use the same loop for different jobs, the three checks on their work (a person, another model, five gates), and a <strong>prompt injection</strong> hidden in a coupon. Comes with the Python code, Hebrew notes and slides, and a Docker stack to run it live.</p>
-        <div class="meta">
-          <span>11 tabs · 12 Python steps</span>
-          <span>3 incidents, real data</span>
-          <span>5 agents over MCP</span>
-          <span>works without Docker</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
-    </a>
-  </section>
-
-  <!-- Memcached — featured -->
-  <section class="lab-section" id="memcached">
-    <div class="section-head">
-      <h2>Memcached</h2>
-      <span class="count">3D cache · 7 steps</span>
-      <p>7 steps from <code>docker run memcached</code> through clusters and monitoring — each step picks the right 3D viz: <strong>concept overview</strong> for setup, <strong>concentric slab-class rings</strong> with cache entries color-coded by TTL for the protocol/advanced steps, <strong>client ↔ server flow</strong> with an animated request particle for the Python/Node clients, <strong>cache-aside pattern</strong> diagram for caching strategies, <strong>consistent-hash ring</strong> with 3 nodes and key→node spokes for clustering, and <strong>floating stat gauges</strong> for monitoring.</p>
-    </div>
-
-    <a class="featured-card mc-theme" href="memcached/index.html">
-      <div class="featured-art">
-        <span class="ring r1"></span>
-        <span class="ring r2"></span>
-        <div class="mc-rings">
-          <div class="ring r4"></div>
-          <div class="ring r3"></div>
-          <div class="ring r2"></div>
-          <div class="ring r1"></div>
-          <div class="entry e1"></div>
-          <div class="entry e2"></div>
-          <div class="entry e3"></div>
-          <div class="entry e4"></div>
-          <div class="entry e5"></div>
-          <div class="entry e6"></div>
-          <div class="entry e7"></div>
-          <div class="entry e8"></div>
-          <div class="core"></div>
-        </div>
-      </div>
-      <div class="featured-body">
-        <span class="tag">Featured</span>
-        <h3>Memcached Lab</h3>
-        <p>Each step opens its actual bash transcript from <code>memcached/step*</code> with shell syntax highlighting and tab navigation. The 7 steps cover: concepts &amp; setup (Docker / apt / WSL), the full ASCII protocol (set / get / add / replace / cas / incr / append / flush_all / multi-get), Python <code>pymemcache</code> + Node.js <code>memjs</code> clients, advanced features (CAS, TTL, item flags, atomics), the four caching patterns (cache-aside, write-through, write-back, refresh-ahead), clustering &amp; consistent hashing, and full <code>STATS</code> observability.</p>
-        <div class="meta">
-          <span>7 steps · 9 scripts</span>
-          <span>auto-extracted protocol ops</span>
-          <span>slab-class rings · TTL coloring</span>
-          <span>consistent-hash 3-node ring</span>
-        </div>
-        <span class="open">Open the lab <span aria-hidden="true">→</span></span>
-      </div>
-    </a>
-  </section>
-
+  </div>
 </main>
 
 <footer>
-  <p>Advanced Programming · <a href="tools.html">BergerOverflow Tools</a> · <a href="javascript/index.html">JS Lab</a> · <a href="typescript/index.html">TS Lab</a> · <a href="html/lab.html">HTML Lab</a> · <a href="css/index.html">CSS Lab</a> · <a href="bootstrap/index.html">Bootstrap Lab</a> · <a href="mongodb/index.html">MongoDB Lab</a> · <a href="neo4j/index.html">Neo4j Lab</a> · <a href="react/index.html">React Lab</a> · <a href="react-native/index.html">React Native Lab</a> · <a href="xml/index.html">XML Lab</a> · <a href="git/index.html">Git Lab</a> · <a href="jira/index.html">Jira Lab</a> · <a href="docker/index.html">Docker Lab</a> · <a href="memcached/index.html">Memcached Lab</a></p>
+  <p>Advanced Programming · <a href="tools.html">BergerOverflow Tools</a> · <a href="javascript/index.html">JavaScript</a> · <a href="typescript/index.html">TypeScript</a> · <a href="cpp-basics-tutorial/index.html">C++ Basics</a> · <a href="cpp-oop-tutorial/index.html">C++ OOP</a> · <a href="cpp-stl-tutorial/index.html">C++ STL</a> · <a href="CoolCalculatorCS/index.html">C#</a> · <a href="lean/index.html">Lean 4</a> · <a href="html/lab.html">HTML</a> · <a href="css/index.html">CSS</a> · <a href="bootstrap/index.html">Bootstrap</a> · <a href="react/index.html">React</a> · <a href="react-native/index.html">React Native</a> · <a href="mongodb/index.html">MongoDB</a> · <a href="neo4j/index.html">Neo4j</a> · <a href="git/index.html">Git</a> · <a href="jira/index.html">Jira</a> · <a href="docker/index.html">Docker</a> · <a href="mcp-rag/index.html">RAG · MCP · Hooks</a> · <a href="observability-factory/index.html">Observability</a></p>
 </footer>
 
 <script>
@@ -1752,24 +1237,20 @@ footer a:hover{ color: var(--text) }
   const input = document.getElementById('labSearch');
   const empty = document.getElementById('labSearchEmpty');
   if(!input) return;
-  const sections = Array.from(document.querySelectorAll('.lab-section'));
-  // Pre-compute searchable text per section once
-  sections.forEach(s => { s.dataset.searchText = (s.textContent || '').toLowerCase().replace(/\s+/g,' '); });
+  const cards = Array.from(document.querySelectorAll('.lx-card'));
+  const heads = Array.from(document.querySelectorAll('.lx-sec'));
+  cards.forEach(c => { c.dataset.searchText = (c.textContent + ' ' + c.getAttribute('href')).toLowerCase().replace(/\s+/g,' '); });
   function apply(){
     const q = input.value.trim().toLowerCase();
     let visible = 0;
-    sections.forEach(s => {
-      const matches = !q || s.dataset.searchText.includes(q);
-      s.classList.toggle('search-hidden', !matches);
-      if(matches) visible++;
-    });
+    cards.forEach(c => { const ok = !q || c.dataset.searchText.includes(q); c.classList.toggle('search-hidden', !ok); if(ok) visible++; });
+    heads.forEach(h => { let n = h.nextElementSibling, any = false;
+      while(n && !n.classList.contains('lx-sec')){ if(!n.classList.contains('search-hidden')) any = true; n = n.nextElementSibling; }
+      h.classList.toggle('search-hidden', !any); });
     empty.classList.toggle('show', !!q && visible === 0);
   }
   input.addEventListener('input', apply);
-  // Esc clears the search
-  input.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape'){ input.value = ''; apply(); input.blur(); }
-  });
+  input.addEventListener('keydown', (e) => { if(e.key === 'Escape'){ input.value = ''; apply(); input.blur(); } });
 })();
 
 /* ===========================================================================
