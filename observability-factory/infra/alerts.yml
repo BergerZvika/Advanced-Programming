@@ -1,0 +1,26 @@
+# An alert = a PromQL expression + how long it must stay true.
+# The software factory (step 11) starts from these alerts, never from a dashboard.
+groups:
+  - name: shop
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{service="orders",code="500"}[1m]))
+            / sum(rate(http_requests_total{service="orders"}[1m])) > 0.05
+        for: 10s
+        labels: {service: orders, severity: page}
+        annotations: {summary: "More than 5% of the order requests fail with HTTP 500"}
+
+      - alert: SlowCheckout
+        expr: |
+          histogram_quantile(0.95, sum by (le)
+            (rate(http_request_seconds_bucket{service="orders"}[1m]))) > 0.4
+        for: 10s
+        labels: {service: orders, severity: page}
+        annotations: {summary: "The slowest 5% of the order requests take more than 0.4 s"}
+
+      - alert: ConsumerLagGrowing
+        expr: sum(kafka_consumer_lag{group="payments"}) > 20
+        for: 10s
+        labels: {service: payments, severity: page}
+        annotations: {summary: "More than 20 orders wait in Kafka for the payments service"}

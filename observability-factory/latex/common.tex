@@ -1,0 +1,92 @@
+% common.tex — shared by lecture-notes-he.tex and slides-he.tex
+% Compile with LuaLaTeX (Hebrew + right-to-left via babel, bidi=basic).
+\usepackage[bidi=basic,layout=tabular.graphics]{babel}
+\babelprovide[main,import]{hebrew}
+\babelprovide[import]{english}
+\babelfont{rm}{Arimo}
+\babelfont{sf}{Arimo}
+\babelfont{tt}[Scale=0.95]{DejaVu Sans Mono}
+
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{img/}}
+
+% ---------------------------------------------------------------- colours
+\definecolor{accent}{HTML}{0369A1}     % sky blue
+\definecolor{accent2}{HTML}{C2410C}    % orange
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{outbg}{HTML}{1F2430}
+\definecolor{kw}{HTML}{7C3AED}
+\definecolor{str}{HTML}{15803D}
+\definecolor{cmt}{HTML}{6B7280}
+\definecolor{ragc}{HTML}{DBEAFE}
+\definecolor{mcpc}{HTML}{FEF3C7}
+\definecolor{llmc}{HTML}{EDE9FE}
+\definecolor{svcc}{HTML}{DCFCE7}
+
+% Latin text inside a Hebrew paragraph: \LR{...}
+\providecommand\LR[1]{\foreignlanguage{english}{#1}}
+\newcommand\code[1]{\LR{\texttt{#1}}}
+\newcommand\en[1]{\LR{\mbox{#1}}}   % \mbox: never hyphenate a short English term
+
+% ---------------------------------------------------------------- listings
+\lstdefinestyle{py}{
+  language=Python, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
+  backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{black!15},
+  keywordstyle=\color{kw}\bfseries, stringstyle=\color{str}, commentstyle=\color{cmt}\itshape,
+  morekeywords={async,await,self,None,True,False},
+  numbers=left, numberstyle=\tiny\color{black!40}, numbersep=6pt,
+  breaklines=true, breakindent=0pt, showstringspaces=false, upquote=true, tabsize=4,
+  literate={—}{{--}}1 {→}{{$\rightarrow$}}1 {✓}{{v}}1,
+}
+\lstdefinestyle{out}{
+  basicstyle=\ttfamily\scriptsize\color{white}, columns=fullflexible, keepspaces=true,
+  backgroundcolor=\color{outbg}, frame=single, rulecolor=\color{outbg},
+  breaklines=true, breakindent=0pt, showstringspaces=false, numbers=none,
+  literate={—}{{--}}1 {→}{{->}}1,
+}
+\lstdefinestyle{json}{
+  basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{black!15},
+  stringstyle=\color{str}, morestring=[b]", breaklines=true, breakindent=0pt, showstringspaces=false,
+}
+\lstdefinestyle{sh}{
+  language=bash, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
+  backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{black!15},
+  breaklines=true, breakindent=0pt, showstringspaces=false, commentstyle=\color{cmt}, morecomment=[l]\#,
+}
+% Code is always left-to-right, even inside a Hebrew document.
+\newcommand\pyfile[2][]{\begin{otherlanguage}{english}\lstinputlisting[style=py,#1]{#2}\end{otherlanguage}}
+\newcommand\outfile[2][]{\begin{otherlanguage}{english}\lstinputlisting[style=out,#1]{outputs/#2.txt}\end{otherlanguage}}
+\lstnewenvironment{pycode}[1][]{\lstset{style=py,numbers=none,#1}}{}
+\lstnewenvironment{jsoncode}[1][]{\lstset{style=json,#1}}{}
+\lstnewenvironment{shcode}[1][]{\lstset{style=sh,#1}}{}
+\lstnewenvironment{outcode}[1][]{\lstset{style=out,#1}}{}
+\newenvironment{LTR}{\begin{otherlanguage}{english}}{\end{otherlanguage}}
+
+\newcommand\ymlfile[2][]{\begin{otherlanguage}{english}\lstinputlisting[style=json,#1]{#2}\end{otherlanguage}}
+
+% ---------------------------------------------------------------- boxes
+\tcbset{boxsty/.style={enhanced,arc=2mm,boxrule=0.6pt,left=2mm,right=2mm,top=1mm,bottom=1mm,fonttitle=\bfseries}}
+\newtcolorbox{keyidea}[1][רעיון מרכזי]{boxsty,colback=accent!6,colframe=accent,title={#1}}
+\newtcolorbox{warn}[1][שימו לב]{boxsty,colback=red!4,colframe=red!60!black,title={#1}}
+\newtcolorbox{analogy}[1][אנלוגיה]{boxsty,colback=accent2!7,colframe=accent2,title={#1}}
+\newtcolorbox{exercise}[1][תרגיל]{boxsty,colback=blue!4,colframe=blue!50!black,title={#1}}
+\newtcolorbox{teacher}[1][למרצה]{boxsty,colback=black!3,colframe=black!50,title={#1}}
+
+% TikZ diagrams are drawn left-to-right; wrap them so RTL does not mirror them.
+\newenvironment{diagram}{\begin{center}\begin{otherlanguage}{english}}{\end{otherlanguage}\end{center}}
+% A screenshot: never mirrored, with a thin frame.   \screenshot{width}{file}
+\newcommand\screenshot[2]{\begin{center}\begin{otherlanguage}{english}\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=#1]{#2}}\end{otherlanguage}\end{center}}
+\tikzset{
+  svc/.style={box, fill=svcc},
+  box/.style={draw, rounded corners=3pt, align=center, font=\small, minimum height=8mm, inner sep=4pt},
+  rag/.style={box, fill=ragc}, mcp/.style={box, fill=mcpc}, llm/.style={box, fill=llmc},
+  arr/.style={-{Stealth[length=2.5mm]}, thick},
+  lbl/.style={font=\scriptsize, align=center},
+}

@@ -1,0 +1,15 @@
+o-8801  dana     mug x 2          score   0  -> orders.checked
+o-8812  new-482  umbrella x 100   score  90  -> orders.review   (new account +30, 100 items +40, far above the
+ usual basket +20)
+o-8901  new-101  poster x 1       score  30  -> orders.checked   (new account +30)
+o-8902  new-102  poster x 1       score  30  -> orders.checked   (new account +30)
+o-8903  new-103  poster x 1       score  30  -> orders.checked   (new account +30)
+o-8904  new-104  poster x 1       score  80  -> orders.review   (new account +30, STUDENT20 used by 4 new acco
+unts +50)
+o-8905  new-105  poster x 1       score  80  -> orders.review   (new account +30, STUDENT20 used by 5 new acco
+unts +50)
+o-8906  new-106  poster x 1       score  80  -> orders.review   (new account +30, STUDENT20 used by 6 new acco
+unts +50)
+o-8930  omer     cap x 1          score   0  -> orders.checked
+
+Every order in orders.review waits for a person: approve -> orders.checked, or cancel.

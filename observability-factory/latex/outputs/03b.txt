@@ -1,0 +1,31 @@
+[mode: RECORDED - real answers from data/recorded/free-sample.json]
+
+Is every service up? (1 = yes)
+  up
+    1          {'instance': 'localhost:8102'}
+    1          {'instance': 'localhost:8103'}
+    1          {'instance': 'localhost:8101'}
+    1          {'instance': 'localhost:8104'}
+
+Requests per second, by answer code
+  sum by (code) (rate(http_requests_total{service="orders"}[1m]))
+    6.3622     {'code': '202'}
+    1.8104     {'code': '500'}
+
+Share of failed requests
+  sum(rate(http_requests_total{service="orders",code="500"}[1m])) / sum(rate(http_requests_total{service="orde
+rs"}[1m]))
+    0.2215     
+
+95% of the orders are faster than (s)
+  histogram_quantile(0.95, sum by (le) (rate(http_request_seconds_bucket{service="orders"}[1m])))
+    0.1837     
+
+Orders waiting in Kafka
+  kafka_consumer_lag
+    0          {'instance': 'localhost:8104', 'partition': '0'}
+    0          {'instance': 'localhost:8104', 'partition': '1'}
+    0          {'instance': 'localhost:8104', 'partition': '2'}
+
+Alerts now:
+    firing   HighErrorRate: More than 5% of the order requests fail with HTTP 500 (value 0.222)

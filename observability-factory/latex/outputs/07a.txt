@@ -1,0 +1,13 @@
+[mode: RECORDED - real answers from data/recorded/free-sample.json]
+
+1. ALERT   HighErrorRate on orders: More than 5% of the order requests fail with HTTP 500 (now 0.222)
+
+2. LOGS    24 errors, the newest: POST /orders failed: ZeroDivisionError: division by zero
+
+3. TRACE   trace fbfac0ee4b0944975d03178adb771cef  48.8 ms, 4 spans
+             orders: POST /orders  @0 ms  took 48.8 ms  ERROR  http.response.status_code=500
+               orders: ask inventory  @0.4 ms  took 47 ms  url.path=/stock?product=sticker
+                 inventory: GET /stock  @3.7 ms  took 41.1 ms  http.response.status_code=200
+                   inventory: SELECT stock  @3.9 ms  took 40.7 ms  db.rows=1
+
+4. CODE    pricing.py, line 12, in price_cart()

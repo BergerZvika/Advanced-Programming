@@ -1,0 +1,11 @@
+[mode: RECORDED - real answers from data/recorded/partner.json]
+
+1. ALERT   ConsumerLagGrowing on payments: More than 20 orders wait in Kafka for the payments service (now 107
+)
+
+2. LOGS    25 errors, the newest: payment failed on attempt 315, will retry: KeyError: 'total'
+
+3. TRACE   trace e7491cfa1c6ae8d3ff944e18e0ffa319  0.6 ms, 1 spans
+             payments: process order  @0 ms  took 0.6 ms  kafka.offset=3307 kafka.partition=0
+
+4. CODE    payments.py, line 30, in handle()

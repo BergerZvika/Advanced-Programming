@@ -1,0 +1,78 @@
+% ============================================================== Chapter 3
+\section{\en{Jaeger}, \en{Elasticsearch} ו־\en{Kibana}: מה קרה לבקשה אחת}
+
+\subsection{\en{Traces}: בקשה אחת, צעד אחר צעד}
+\textbf{\en{Span}} הוא פעולה אחת עם התחלה ומשך: ״לשאול את המלאי״. \textbf{\en{Trace}} הוא כל ה־\en{spans} של אותה בקשה, מסודרים בעץ.
+השירותים רצים בתהליכים שונים, אז איך יודעים שה־\en{spans} שייכים יחד? המזהה נוסע עם הבקשה:
+\begin{LTR}
+\begin{jsoncode}
+traceparent: 00-36c4a0ce767718e2cbbcb832e3857385-<span id of the caller>-01
+\end{jsoncode}
+\end{LTR}
+הכותרת הזאת נשלחת בכל קריאת \en{HTTP}, \textbf{וגם בתוך הודעת ה־\en{Kafka}}. בלי זה ה־\en{trace} היה נקטע כשההזמנה נכנסת לתור.
+התקן נקרא \en{OpenTelemetry}. הקוד של החנות כתוב מולו, ואפשר להחליף את \en{Jaeger} בכלי אחר בלי לגעת בשירותים.
+
+\subsection{שלב 5: לאן הולך הזמן של הזמנה איטית}
+\outfile[lastline=13]{05}
+\outfile[firstline=38]{05}
+\screenshot{0.93\textwidth}{jaeger}
+צורת המדרגות אומרת הכול: 12 קריאות למלאי, \textbf{אחת אחרי השנייה}. כל קריאה מהירה (כ־45 מילישניות), ולכן במדדים של \code{inventory} הכול נראה תקין.
+הבעיה היא אצל מי שקורא לו 12 פעמים.
+
+\begin{keyidea}[{בעיית \LR{N+1}}]
+קוד שעובר על רשימה ושולח בקשה על כל איבר. עם 2 מוצרים לא מרגישים. עם 12 זה חצי שנייה.
+הפתרון הוא בקשה אחת לכל הרשימה, כאן \code{/stock?product=mug,shirt,cap}. אותה טעות נפוצה מאוד מול מסדי נתונים.
+\end{keyidea}
+בשורות האחרונות של הפלט יש הפתעה: \code{payments} טיפל באותו \en{offset} \textbf{פעמיים}. זה \en{at least once} מהפרק הקודם:
+הניסיון הראשון לא נגמר ב־\en{commit}, וההודעה הגיעה שוב אחרי 0.2 שניות.
+
+\subsection{שלב \LR{6a}: למה חיפוש ב־\en{Elasticsearch} מהיר}
+\code{grep} קורא את כל השורות בכל חיפוש. \en{Elasticsearch} בונה מראש \textbf{אינדקס הפוך} (\en{inverted index}): לכל מילה, רשימת השורות שהיא מופיעה בהן.
+זה כמו המפתח בסוף ספר.
+\pyfile[firstline=22,lastline=39]{../step6_logs/06a_inverted_index.py}
+\outfile{06a}
+חיפוש של שתי מילים הוא חיתוך של שתי רשימות, בלי לקרוא אף שורה. מילה נדירה (\code{bank}) שווה יותר ממילה נפוצה (\code{failed}).
+
+לכל שדה יש סוג. שדה \code{text} (אצלנו \code{message}) מתפרק למילים. שדה \code{keyword} (אצלנו \code{service}, \code{level}, \code{trace\_id}) נשמר שלם, ומתאים לסינון מדויק.
+
+\subsection{שלב \LR{6b}: מחפשים בלוגים של החנות}
+\outfile[lastline=39]{06b}
+\begin{itemize}
+  \item \code{must} משפיע על הציון (חיפוש במילים, וכאן הוא ריק), ו־\code{filter} רק מסנן: כן או לא.
+  \item ה־\en{stack trace} נשמר בשדה \code{error} \textbf{של אותו מסמך}. אם כל שורה שלו הייתה נשלחת כלוג נפרד, היה קשה לחבר אותן חזרה.
+\end{itemize}
+ב־\en{Kibana} אותו חיפוש נכתב בשדה \en{Filter using KQL}: \code{level : "ERROR"}.
+\screenshot{0.93\textwidth}{kibana}
+בצד ימין של המסך רואים את המסמכים ואת מספרם לאורך הזמן, ובצד שמאל את השדות. הפערים בגרף הם הזמן שהחנות הייתה כבויה.
+בגרסה הזאת \en{Kibana} נפתחת עם \en{ES|QL}, שפת שאילתות שנראית כמו צינור של פקודות. הכפתור \en{Switch to Classic} מחזיר למסך המוכר.
+
+% ------------------------------------------------------------------ step 7
+\subsection{שלב 7: מהתרעה לשורת קוד, ביד}
+\begin{diagram}
+\begin{tikzpicture}[node distance=6mm and 13mm]
+\node[mcp] (a) {Alert\\which service?};
+\node[rag, right=of a] (l) {Log\\what happened?};
+\node[rag, right=of l] (t) {Trace\\where?};
+\node[svc, right=of t] (c) {Code\\which line?};
+\draw[arr] (a) -- node[lbl,above]{service} (l);
+\draw[arr] (l) -- node[lbl,above]{trace\_id} (t);
+\draw[arr] (t) -- (c);
+\draw[arr] (l.south) -- ++(0,-5mm) -| node[lbl,below,pos=0.25]{stack trace} (c.south);
+\end{tikzpicture}
+\end{diagram}
+\pyfile[firstline=19,lastline=38]{../step7_correlate/07_alert_to_code.py}
+\textbf{תקלה 1.} יש שגיאה, ולכן יש \en{stack trace} שמוביל ישר לשורה:
+\outfile{07a}
+\textbf{תקלה 2.} אין אף שגיאה ב־\code{orders}. ״אין שגיאות״ הוא גם ממצא: שום דבר לא קרס, אז מחפשים זמן ולא קריסה.
+\outfile[lastline=5]{07b}
+\textbf{תקלה 3.} ניסיון מספר 315, על אותו \en{offset}:
+\outfile{07c}
+ה־\en{trace} נותן כתובת מדויקת: \en{partition} 0, \en{offset} 3307. אפשר לקרוא את ההודעה עצמה ולגלות שכתוב בה \code{amount} במקום \code{total}.
+
+\begin{exercise}[{תרגילים לחלק הזה}]
+\begin{enumerate}[leftmargin=1.2em]
+  \item בלשוניות \en{Jaeger} ו־\en{Elastic + Kibana} של המעבדה (5 ו־6) מצאו לכל אחת משלוש התקלות את ה־\en{trace} או את שורת הלוג שמובילה לסיבה. כמה חיפושים היו צריכים?
+  \item ב־\code{06a} חפשו \code{order 51}. למה התקבלו דווקא השורות האלה?
+  \item מחקו מ־\code{orders.py} את \code{telemetry.trace\_headers()} בשליחה ל־\en{Kafka}. מה ישתנה ב־\en{Jaeger}? (צריך מערכת חיה.)
+\end{enumerate}
+\end{exercise}

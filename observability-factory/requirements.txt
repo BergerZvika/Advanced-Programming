@@ -1,0 +1,7 @@
+confluent-kafka>=2.6            # Kafka client
+prometheus-client>=0.21         # /metrics
+opentelemetry-sdk>=1.30         # traces
+opentelemetry-exporter-otlp-proto-http>=1.30   # ...sent to Jaeger over HTTP
+mcp>=2.3,<3                     # MCP Python SDK (MCPServer, Client)
+anthropic>=2                    # only for FACTORY_LLM=claude
+pytest>=8                       # the shop's tests

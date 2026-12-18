@@ -1,0 +1,49 @@
+[mode: RECORDED - real answers from data/recorded/party-pack.json]
+
+1. ALERT   SlowCheckout on orders: The slowest 5% of the order requests take more than 0.4 s (now 0.576)
+
+2. LOGS    no errors at all: nothing crashed, so look at the time instead
+
+3. TRACE   trace 36c4a0ce767718e2cbbcb832e3857385  822.4 ms, 40 spans
+             orders: POST /orders  @0 ms  took 564.1 ms  http.response.status_code=202
+               orders: ask inventory  @0.2 ms  took 48.8 ms  url.path=/stock?product=mug
+                 inventory: GET /stock  @6.3 ms  took 40.9 ms  http.response.status_code=200
+                   inventory: SELECT stock  @6.6 ms  took 40.4 ms  db.rows=1
+               orders: ask inventory  @49.3 ms  took 48.8 ms  url.path=/stock?product=shirt
+                 inventory: GET /stock  @56.2 ms  took 40.6 ms  http.response.status_code=200
+                   inventory: SELECT stock  @56.4 ms  took 40.3 ms  db.rows=1
+               orders: ask inventory  @98.6 ms  took 45.1 ms  url.path=/stock?product=cap
+                 inventory: GET /stock  @100.6 ms  took 40.4 ms  http.response.status_code=200
+                   inventory: SELECT stock  @100.7 ms  took 40.2 ms  db.rows=1
+               orders: ask inventory  @143.9 ms  took 45.6 ms  url.path=/stock?product=bottle
+                 inventory: GET /stock  @147.6 ms  took 40.5 ms  http.response.status_code=200
+                   inventory: SELECT stock  @147.7 ms  took 40.3 ms  db.rows=1
+               orders: ask inventory  @190 ms  took 45 ms  url.path=/stock?product=notebook
+                 inventory: GET /stock  @193.1 ms  took 40.6 ms  http.response.status_code=200
+                   inventory: SELECT stock  @193.2 ms  took 40.3 ms  db.rows=1
+               orders: ask inventory  @235.4 ms  took 45.8 ms  url.path=/stock?product=pen
+                 inventory: GET /stock  @238.9 ms  took 40.9 ms  http.response.status_code=200
+                   inventory: SELECT stock  @239.1 ms  took 40.6 ms  db.rows=1
+               orders: ask inventory  @281.4 ms  took 46.2 ms  url.path=/stock?product=socks
+                 inventory: GET /stock  @285.3 ms  took 40.7 ms  http.response.status_code=200
+                   inventory: SELECT stock  @285.5 ms  took 40.4 ms  db.rows=1
+               orders: ask inventory  @328 ms  took 47.6 ms  url.path=/stock?product=bag
+                 inventory: GET /stock  @333 ms  took 41 ms  http.response.status_code=200
+                   inventory: SELECT stock  @333.2 ms  took 40.6 ms  db.rows=1
+               orders: ask inventory  @375.9 ms  took 50.4 ms  url.path=/stock?product=poster
+                 inventory: GET /stock  @382.5 ms  took 40.6 ms  http.response.status_code=200
+                   inventory: SELECT stock  @382.7 ms  took 40.2 ms  db.rows=1
+               orders: ask inventory  @426.6 ms  took 45.7 ms  url.path=/stock?product=keyring
+                 inventory: GET /stock  @429.7 ms  took 40.9 ms  http.response.status_code=200
+                   inventory: SELECT stock  @429.9 ms  took 40.6 ms  db.rows=1
+               orders: ask inventory  @472.6 ms  took 45.1 ms  url.path=/stock?product=umbrella
+                 inventory: GET /stock  @475.5 ms  took 40.7 ms  http.response.status_code=200
+                   inventory: SELECT stock  @475.6 ms  took 40.4 ms  db.rows=1
+               orders: ask inventory  @518 ms  took 45.3 ms  url.path=/stock?product=lamp
+                 inventory: GET /stock  @520.7 ms  took 41.1 ms  http.response.status_code=200
+                   inventory: SELECT stock  @521.3 ms  took 40.4 ms  db.rows=1
+               orders: send to kafka  @563.6 ms  took 0.3 ms  
+                 payments: process order  @571.4 ms  took 10.9 ms  kafka.offset=4365 kafka.partition=1
+                 payments: process order  @811.3 ms  took 11.1 ms  kafka.offset=4365 kafka.partition=1
+
+4. CODE    no stack trace. Search the code for the repeated call: grep -n 'ask inventory' shop/*.py

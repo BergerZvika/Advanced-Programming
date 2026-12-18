@@ -1,0 +1,31 @@
+1. produce
+   order 2 of omer  -> partition 2, offset 0
+   order 4 of noa   -> partition 2, offset 1
+   order 7 of omer  -> partition 2, offset 2
+   order 8 of tom   -> partition 2, offset 3
+   order 5 of maya  -> partition 1, offset 0
+   order 1 of dana  -> partition 0, offset 0
+   order 3 of dana  -> partition 0, offset 1
+   order 6 of dana  -> partition 0, offset 2
+
+2. payments reads 4 messages and commits each one
+   [payments-lesson] partition 2, offset 0: order 2 of omer
+   [payments-lesson] partition 2, offset 1: order 4 of noa
+   [payments-lesson] partition 2, offset 2: order 7 of omer
+   [payments-lesson] partition 2, offset 3: order 8 of tom
+
+3. payments starts again: it continues after its last commit
+   [payments-lesson] partition 1, offset 0: order 5 of maya
+   [payments-lesson] partition 0, offset 0: order 1 of dana
+   [payments-lesson] partition 0, offset 1: order 3 of dana
+   [payments-lesson] partition 0, offset 2: order 6 of dana
+
+4. another group gets everything from the start
+   [analytics-lesson] partition 2, offset 0: order 2 of omer
+   [analytics-lesson] partition 2, offset 1: order 4 of noa
+   [analytics-lesson] partition 2, offset 2: order 7 of omer
+   [analytics-lesson] partition 2, offset 3: order 8 of tom
+   [analytics-lesson] partition 1, offset 0: order 5 of maya
+   [analytics-lesson] partition 0, offset 0: order 1 of dana
+   [analytics-lesson] partition 0, offset 1: order 3 of dana
+   [analytics-lesson] partition 0, offset 2: order 6 of dana

@@ -1,0 +1,5051 @@
+{
+ "incident": "partner",
+ "alerts": [
+  {
+   "name": "ConsumerLagGrowing",
+   "state": "firing",
+   "service": "payments",
+   "summary": "More than 20 orders wait in Kafka for the payments service",
+   "value": 107,
+   "since": "2026-12-16T21:27:06"
+  }
+ ],
+ "metrics": {
+  "sum by (code) (rate(http_requests_total{service=\"orders\"}[1m]))": [
+   {
+    "labels": {
+     "code": "202"
+    },
+    "value": 7.6122
+   }
+  ],
+  "sum by (service, code) (rate(http_requests_total[1m]))": [
+   {
+    "labels": {
+     "code": "200",
+     "service": "inventory"
+    },
+    "value": 15.3761
+   },
+   {
+    "labels": {
+     "code": "202",
+     "service": "orders"
+    },
+    "value": 7.6122
+   }
+  ],
+  "sum by (service, path, code) (rate(http_requests_total[1m]))": [
+   {
+    "labels": {
+     "code": "200",
+     "path": "/stock",
+     "service": "inventory"
+    },
+    "value": 15.3761
+   },
+   {
+    "labels": {
+     "code": "202",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 7.6122
+   }
+  ],
+  "sum by (partition) (kafka_consumer_lag)": [
+   {
+    "labels": {
+     "partition": "0"
+    },
+    "value": 107
+   },
+   {
+    "labels": {
+     "partition": "1"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "partition": "2"
+    },
+    "value": 1
+   }
+  ],
+  "sum by (topic, partition) (kafka_consumer_lag{group=\"payments\"})": [
+   {
+    "labels": {
+     "partition": "0",
+     "topic": "orders"
+    },
+    "value": 107
+   },
+   {
+    "labels": {
+     "partition": "1",
+     "topic": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "partition": "2",
+     "topic": "orders"
+    },
+    "value": 1
+   }
+  ],
+  "sum(rate(http_requests_total{service=\"orders\",code=\"500\"}[1m])) / sum(rate(http_requests_total{service=\"orders\"}[1m]))": [],
+  "histogram_quantile(0.95, sum by (le) (rate(http_request_seconds_bucket{service=\"orders\"}[1m])))": [
+   {
+    "labels": {},
+    "value": 0.1853
+   }
+  ],
+  "histogram_quantile(0.5, sum by (le) (rate(http_request_seconds_bucket{service=\"orders\"}[1m])))": [
+   {
+    "labels": {},
+    "value": 0.0785
+   }
+  ],
+  "histogram_quantile(0.95, sum by (le) (rate(http_request_seconds_bucket{service=\"inventory\"}[1m])))": [
+   {
+    "labels": {},
+    "value": 0.0488
+   }
+  ],
+  "histogram_quantile(0.95, sum by (le, service) (rate(http_request_seconds_bucket[1m])))": [
+   {
+    "labels": {
+     "service": "inventory"
+    },
+    "value": 0.0488
+   },
+   {
+    "labels": {
+     "service": "orders"
+    },
+    "value": 0.1853
+   }
+  ],
+  "sum by (service) (rate(http_requests_total[1m]))": [
+   {
+    "labels": {
+     "service": "inventory"
+    },
+    "value": 15.3761
+   },
+   {
+    "labels": {
+     "service": "orders"
+    },
+    "value": 7.6122
+   }
+  ],
+  "kafka_consumer_lag": [
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "0",
+     "topic": "orders"
+    },
+    "value": 107
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "1",
+     "topic": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "2",
+     "topic": "orders"
+    },
+    "value": 1
+   }
+  ],
+  "sum(kafka_consumer_lag{group=\"payments\"})": [
+   {
+    "labels": {},
+    "value": 108
+   }
+  ],
+  "kafka_consumer_lag{group=\"payments\"}": [
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "0",
+     "topic": "orders"
+    },
+    "value": 107
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "1",
+     "topic": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "2",
+     "topic": "orders"
+    },
+    "value": 1
+   }
+  ],
+  "sum by (status) (rate(payments_total[1m]))": [
+   {
+    "labels": {
+     "status": "paid"
+    },
+    "value": 6.3315
+   },
+   {
+    "labels": {
+     "status": "retry"
+    },
+    "value": 4.0703
+   }
+  ],
+  "up": [
+   {
+    "labels": {
+     "__name__": "up",
+     "instance": "localhost:8102",
+     "job": "shop"
+    },
+    "value": 1
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "instance": "localhost:8103",
+     "job": "shop"
+    },
+    "value": 1
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "instance": "localhost:8101",
+     "job": "shop"
+    },
+    "value": 1
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "instance": "localhost:8104",
+     "job": "shop"
+    },
+    "value": 1
+   }
+  ],
+  "http_requests_total{service=\"orders\"}": [
+   {
+    "labels": {
+     "__name__": "http_requests_total",
+     "code": "202",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   }
+  ],
+  "http_request_seconds_bucket{service=\"orders\"}": [
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.025",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.05",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 394
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.1",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 897
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.2",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.3",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.4",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.6",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.8",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "1.0",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "2.0",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "5.0",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "+Inf",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1402
+   }
+  ]
+ },
+ "series": {
+  "requests": [
+   {
+    "labels": {
+     "code": "202"
+    },
+    "points": [
+     [
+      -148,
+      6.8322
+     ],
+     [
+      -144,
+      6.8663
+     ],
+     [
+      -140,
+      7.0357
+     ],
+     [
+      -136,
+      7.0356
+     ],
+     [
+      -132,
+      6.9171
+     ],
+     [
+      -128,
+      6.9001
+     ],
+     [
+      -124,
+      7.3883
+     ],
+     [
+      -120,
+      8.0101
+     ],
+     [
+      -116,
+      7.8281
+     ],
+     [
+      -112,
+      7.7228
+     ],
+     [
+      -108,
+      8.0212
+     ],
+     [
+      -104,
+      7.8106
+     ],
+     [
+      -100,
+      7.7404
+     ],
+     [
+      -96,
+      7.6198
+     ],
+     [
+      -92,
+      7.4633
+     ],
+     [
+      -88,
+      7.495
+     ],
+     [
+      -84,
+      7.6178
+     ],
+     [
+      -80,
+      7.7932
+     ],
+     [
+      -76,
+      7.9688
+     ],
+     [
+      -72,
+      7.9336
+     ],
+     [
+      -68,
+      7.846
+     ],
+     [
+      -64,
+      7.8794
+     ],
+     [
+      -60,
+      7.862
+     ],
+     [
+      -56,
+      8.0698
+     ],
+     [
+      -52,
+      7.8493
+     ],
+     [
+      -48,
+      8.0529
+     ],
+     [
+      -44,
+      7.9341
+     ],
+     [
+      -40,
+      7.9002
+     ],
+     [
+      -36,
+      7.9341
+     ],
+     [
+      -32,
+      7.9336
+     ],
+     [
+      -28,
+      7.6984
+     ],
+     [
+      -24,
+      7.612
+     ],
+     [
+      -20,
+      7.4595
+     ],
+     [
+      -16,
+      7.4427
+     ],
+     [
+      -12,
+      7.5275
+     ],
+     [
+      -8,
+      7.6461
+     ],
+     [
+      -4,
+      7.7818
+     ],
+     [
+      0,
+      7.6122
+     ]
+    ]
+   }
+  ],
+  "errors": [],
+  "p95": [
+   {
+    "labels": {},
+    "points": [
+     [
+      -148,
+      0.179
+     ],
+     [
+      -144,
+      0.1807
+     ],
+     [
+      -140,
+      0.1827
+     ],
+     [
+      -136,
+      0.1844
+     ],
+     [
+      -132,
+      0.186
+     ],
+     [
+      -128,
+      0.187
+     ],
+     [
+      -124,
+      0.1865
+     ],
+     [
+      -120,
+      0.1864
+     ],
+     [
+      -116,
+      0.1864
+     ],
+     [
+      -112,
+      0.1858
+     ],
+     [
+      -108,
+      0.1858
+     ],
+     [
+      -104,
+      0.1859
+     ],
+     [
+      -100,
+      0.1859
+     ],
+     [
+      -96,
+      0.1862
+     ],
+     [
+      -92,
+      0.1863
+     ],
+     [
+      -88,
+      0.1865
+     ],
+     [
+      -84,
+      0.1866
+     ],
+     [
+      -80,
+      0.1866
+     ],
+     [
+      -76,
+      0.1863
+     ],
+     [
+      -72,
+      0.1862
+     ],
+     [
+      -68,
+      0.1865
+     ],
+     [
+      -64,
+      0.1864
+     ],
+     [
+      -60,
+      0.1865
+     ],
+     [
+      -56,
+      0.1868
+     ],
+     [
+      -52,
+      0.1867
+     ],
+     [
+      -48,
+      0.1864
+     ],
+     [
+      -44,
+      0.1866
+     ],
+     [
+      -40,
+      0.1866
+     ],
+     [
+      -36,
+      0.1869
+     ],
+     [
+      -32,
+      0.1867
+     ],
+     [
+      -28,
+      0.1864
+     ],
+     [
+      -24,
+      0.1867
+     ],
+     [
+      -20,
+      0.1862
+     ],
+     [
+      -16,
+      0.186
+     ],
+     [
+      -12,
+      0.1859
+     ],
+     [
+      -8,
+      0.1862
+     ],
+     [
+      -4,
+      0.1856
+     ],
+     [
+      0,
+      0.1853
+     ]
+    ]
+   }
+  ],
+  "p50": [
+   {
+    "labels": {
+     "partition": "0",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      1
+     ],
+     [
+      -72,
+      8
+     ],
+     [
+      -68,
+      12
+     ],
+     [
+      -64,
+      15
+     ],
+     [
+      -60,
+      19
+     ],
+     [
+      -56,
+      27
+     ],
+     [
+      -52,
+      36
+     ],
+     [
+      -48,
+      43
+     ],
+     [
+      -44,
+      47
+     ],
+     [
+      -40,
+      54
+     ],
+     [
+      -36,
+      59
+     ],
+     [
+      -32,
+      67
+     ],
+     [
+      -28,
+      74
+     ],
+     [
+      -24,
+      82
+     ],
+     [
+      -20,
+      90
+     ],
+     [
+      -16,
+      93
+     ],
+     [
+      -12,
+      97
+     ],
+     [
+      -8,
+      101
+     ],
+     [
+      -4,
+      105
+     ],
+     [
+      0,
+      107
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "partition": "1",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      1
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      1
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      1
+     ],
+     [
+      -60,
+      1
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      3
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      1
+     ],
+     [
+      -32,
+      1
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "partition": "2",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      1
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      2
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      1
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      4
+     ],
+     [
+      -44,
+      1
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      1
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      1
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      2
+     ],
+     [
+      -16,
+      1
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      2
+     ],
+     [
+      -4,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  ],
+  "lag": [
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "0",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      1
+     ],
+     [
+      -72,
+      8
+     ],
+     [
+      -68,
+      12
+     ],
+     [
+      -64,
+      15
+     ],
+     [
+      -60,
+      19
+     ],
+     [
+      -56,
+      27
+     ],
+     [
+      -52,
+      36
+     ],
+     [
+      -48,
+      43
+     ],
+     [
+      -44,
+      47
+     ],
+     [
+      -40,
+      54
+     ],
+     [
+      -36,
+      59
+     ],
+     [
+      -32,
+      67
+     ],
+     [
+      -28,
+      74
+     ],
+     [
+      -24,
+      82
+     ],
+     [
+      -20,
+      90
+     ],
+     [
+      -16,
+      93
+     ],
+     [
+      -12,
+      97
+     ],
+     [
+      -8,
+      101
+     ],
+     [
+      -4,
+      105
+     ],
+     [
+      0,
+      107
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "1",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      1
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      1
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      1
+     ],
+     [
+      -60,
+      1
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      3
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      1
+     ],
+     [
+      -32,
+      1
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "2",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      1
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      2
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      1
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      4
+     ],
+     [
+      -44,
+      1
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      1
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      1
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      2
+     ],
+     [
+      -16,
+      1
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      2
+     ],
+     [
+      -4,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  ],
+  "payments": [
+   {
+    "labels": {
+     "status": "paid"
+    },
+    "points": [
+     [
+      -148,
+      6.8089
+     ],
+     [
+      -144,
+      6.8439
+     ],
+     [
+      -140,
+      7.1598
+     ],
+     [
+      -136,
+      6.9669
+     ],
+     [
+      -132,
+      6.8789
+     ],
+     [
+      -128,
+      6.9061
+     ],
+     [
+      -124,
+      7.4053
+     ],
+     [
+      -120,
+      8.0443
+     ],
+     [
+      -116,
+      7.8107
+     ],
+     [
+      -112,
+      7.6879
+     ],
+     [
+      -108,
+      8.0212
+     ],
+     [
+      -104,
+      7.8632
+     ],
+     [
+      -100,
+      7.6702
+     ],
+     [
+      -96,
+      7.6373
+     ],
+     [
+      -92,
+      7.4287
+     ],
+     [
+      -88,
+      7.546
+     ],
+     [
+      -84,
+      7.6645
+     ],
+     [
+      -80,
+      7.9021
+     ],
+     [
+      -76,
+      7.9021
+     ],
+     [
+      -72,
+      7.7324
+     ],
+     [
+      -68,
+      7.6307
+     ],
+     [
+      -64,
+      7.5797
+     ],
+     [
+      -60,
+      7.5306
+     ],
+     [
+      -56,
+      7.4934
+     ],
+     [
+      -52,
+      7.1713
+     ],
+     [
+      -48,
+      7.2899
+     ],
+     [
+      -44,
+      7.0695
+     ],
+     [
+      -40,
+      6.8492
+     ],
+     [
+      -36,
+      6.866
+     ],
+     [
+      -32,
+      6.8491
+     ],
+     [
+      -28,
+      6.3311
+     ],
+     [
+      -24,
+      6.1772
+     ],
+     [
+      -20,
+      5.9314
+     ],
+     [
+      -16,
+      6.0893
+     ],
+     [
+      -12,
+      6.0718
+     ],
+     [
+      -8,
+      6.107
+     ],
+     [
+      -4,
+      6.1946
+     ],
+     [
+      0,
+      6.3315
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "status": "retry"
+    },
+    "points": [
+     [
+      -148,
+      0.0389
+     ],
+     [
+      -144,
+      0.0404
+     ],
+     [
+      -140,
+      0.0216
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0.022
+     ],
+     [
+      -104,
+      0.0404
+     ],
+     [
+      -100,
+      0.0773
+     ],
+     [
+      -96,
+      0.1128
+     ],
+     [
+      -92,
+      0.1291
+     ],
+     [
+      -88,
+      0.1381
+     ],
+     [
+      -84,
+      0.1375
+     ],
+     [
+      -80,
+      0.1371
+     ],
+     [
+      -76,
+      0.3589
+     ],
+     [
+      -72,
+      0.5968
+     ],
+     [
+      -68,
+      0.8681
+     ],
+     [
+      -64,
+      1.1557
+     ],
+     [
+      -60,
+      1.4257
+     ],
+     [
+      -56,
+      1.6953
+     ],
+     [
+      -52,
+      1.9836
+     ],
+     [
+      -48,
+      2.2039
+     ],
+     [
+      -44,
+      2.4074
+     ],
+     [
+      -40,
+      2.6617
+     ],
+     [
+      -36,
+      2.9159
+     ],
+     [
+      -32,
+      3.2042
+     ],
+     [
+      -28,
+      3.5308
+     ],
+     [
+      -24,
+      3.8432
+     ],
+     [
+      -20,
+      4.0361
+     ],
+     [
+      -16,
+      4.0712
+     ],
+     [
+      -12,
+      4.0888
+     ],
+     [
+      -8,
+      4.0713
+     ],
+     [
+      -4,
+      4.0888
+     ],
+     [
+      0,
+      4.0703
+     ]
+    ]
+   }
+  ],
+  "raw": [
+   {
+    "labels": {
+     "__name__": "http_requests_total",
+     "code": "202",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "points": [
+     [
+      -148,
+      267
+     ],
+     [
+      -144,
+      294
+     ],
+     [
+      -140,
+      327
+     ],
+     [
+      -136,
+      352
+     ],
+     [
+      -132,
+      379
+     ],
+     [
+      -128,
+      407
+     ],
+     [
+      -124,
+      438
+     ],
+     [
+      -120,
+      470
+     ],
+     [
+      -116,
+      494
+     ],
+     [
+      -112,
+      523
+     ],
+     [
+      -108,
+      561
+     ],
+     [
+      -104,
+      588
+     ],
+     [
+      -100,
+      621
+     ],
+     [
+      -96,
+      654
+     ],
+     [
+      -92,
+      678
+     ],
+     [
+      -88,
+      709
+     ],
+     [
+      -84,
+      750
+     ],
+     [
+      -80,
+      787
+     ],
+     [
+      -76,
+      822
+     ],
+     [
+      -72,
+      843
+     ],
+     [
+      -68,
+      875
+     ],
+     [
+      -64,
+      906
+     ],
+     [
+      -60,
+      934
+     ],
+     [
+      -56,
+      982
+     ],
+     [
+      -52,
+      1006
+     ],
+     [
+      -48,
+      1048
+     ],
+     [
+      -44,
+      1075
+     ],
+     [
+      -40,
+      1104
+     ],
+     [
+      -36,
+      1136
+     ],
+     [
+      -32,
+      1164
+     ],
+     [
+      -28,
+      1186
+     ],
+     [
+      -24,
+      1218
+     ],
+     [
+      -20,
+      1247
+     ],
+     [
+      -16,
+      1277
+     ],
+     [
+      -12,
+      1307
+     ],
+     [
+      -8,
+      1342
+     ],
+     [
+      -4,
+      1377
+     ],
+     [
+      0,
+      1402
+     ]
+    ]
+   }
+  ]
+ },
+ "traces": [
+  {
+   "trace_id": "e1082cc44042a5a84d01fc90702d09b5",
+   "duration_ms": 287.2,
+   "spans": [
+    {
+     "id": "7b16449938aad711",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 141.5,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "f8d39d40b15f6584",
+     "parent": "7b16449938aad711",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 45.9,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=shirt"
+     }
+    },
+    {
+     "id": "f8a0dc0bf0d393fe",
+     "parent": "f8d39d40b15f6584",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.3,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "cd5b5627f1ab6139",
+     "parent": "f8a0dc0bf0d393fe",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 3.5,
+     "ms": 40.4,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "8249dc1f0fabefb4",
+     "parent": "7b16449938aad711",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 46.5,
+     "ms": 47.3,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=poster"
+     }
+    },
+    {
+     "id": "64fc1d9ea13d7f46",
+     "parent": "8249dc1f0fabefb4",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 51.3,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "8439146e83fde966",
+     "parent": "64fc1d9ea13d7f46",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 51.4,
+     "ms": 40.3,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "033639c2566d769b",
+     "parent": "7b16449938aad711",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 94.2,
+     "ms": 45.8,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=bag"
+     }
+    },
+    {
+     "id": "8ef73c95bfdd0b6c",
+     "parent": "033639c2566d769b",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 97.2,
+     "ms": 40.8,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "7b35e0484d5729e4",
+     "parent": "8ef73c95bfdd0b6c",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 97.4,
+     "ms": 40.4,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "7287f7dff6eab824",
+     "parent": "7b16449938aad711",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 140.6,
+     "ms": 0.4,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "6fa4428ff388ea9a",
+     "parent": "7287f7dff6eab824",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 276,
+     "ms": 11.2,
+     "error": false,
+     "tags": {
+      "kafka.offset": "12088",
+      "kafka.partition": "2"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "bbb4f92bde34ea5d80d8726b35b270ec",
+   "duration_ms": 178.7,
+   "spans": [
+    {
+     "id": "563becd925873249",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 46.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "0739bf70247e6bfb",
+     "parent": "563becd925873249",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.3,
+     "ms": 45,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=socks"
+     }
+    },
+    {
+     "id": "4c964fa378cdfac8",
+     "parent": "0739bf70247e6bfb",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3,
+     "ms": 41.1,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "5dbddaa22c8fb18a",
+     "parent": "4c964fa378cdfac8",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 3.2,
+     "ms": 40.6,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "27ff2cff26dca5db",
+     "parent": "563becd925873249",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 45.7,
+     "ms": 0.5,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "3e3ec278edac3f91",
+     "parent": "27ff2cff26dca5db",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 166.8,
+     "ms": 11.9,
+     "error": false,
+     "tags": {
+      "kafka.offset": "12086",
+      "kafka.partition": "2"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "6f896dc208cb7f17fd757375a68868ce",
+   "duration_ms": 163.1,
+   "spans": [
+    {
+     "id": "9276c7516ca82ca2",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 141.2,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "2633d2b3c0af5638",
+     "parent": "9276c7516ca82ca2",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 45.7,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=umbrella"
+     }
+    },
+    {
+     "id": "aa283c6268224978",
+     "parent": "2633d2b3c0af5638",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.4,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "a80b7571269a20b7",
+     "parent": "aa283c6268224978",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 3.6,
+     "ms": 40.3,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "ff62ebe108282626",
+     "parent": "9276c7516ca82ca2",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 46.3,
+     "ms": 48.6,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=mug"
+     }
+    },
+    {
+     "id": "2240d0c1ba95fc0c",
+     "parent": "ff62ebe108282626",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 48.1,
+     "ms": 40.9,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "a30ab0c684ca670a",
+     "parent": "2240d0c1ba95fc0c",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 48.2,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "0bf96002a1650b10",
+     "parent": "9276c7516ca82ca2",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 95,
+     "ms": 45.1,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=poster"
+     }
+    },
+    {
+     "id": "d1f6131611e654b9",
+     "parent": "0bf96002a1650b10",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 96.6,
+     "ms": 41.8,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "f8e355e2ab3e36ce",
+     "parent": "d1f6131611e654b9",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 96.7,
+     "ms": 41.6,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "368e49eb82a82c32",
+     "parent": "9276c7516ca82ca2",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 140.6,
+     "ms": 0.3,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "b8f4d62a90d6c5e5",
+     "parent": "368e49eb82a82c32",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 152.2,
+     "ms": 10.9,
+     "error": false,
+     "tags": {
+      "kafka.offset": "12087",
+      "kafka.partition": "2"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "53ed3bbf15a4fa6ba2ab5748950bc49a",
+   "duration_ms": 150.4,
+   "spans": [
+    {
+     "id": "4044ec8e100adf8d",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 150.4,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "74cee38c1c0c4062",
+     "parent": "4044ec8e100adf8d",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.4,
+     "ms": 56.1,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=pen"
+     }
+    },
+    {
+     "id": "12c264725961c4a3",
+     "parent": "74cee38c1c0c4062",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 13.3,
+     "ms": 40.5,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "fda675616bc48766",
+     "parent": "12c264725961c4a3",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 13.4,
+     "ms": 40.3,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "55fe2bbdce556185",
+     "parent": "4044ec8e100adf8d",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 56.8,
+     "ms": 45.5,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=keyring"
+     }
+    },
+    {
+     "id": "a01efbfed7294314",
+     "parent": "55fe2bbdce556185",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 59.7,
+     "ms": 41,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "7b523313b67479d3",
+     "parent": "a01efbfed7294314",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 59.9,
+     "ms": 40.5,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "b800b7d84e18c1c8",
+     "parent": "4044ec8e100adf8d",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 102.7,
+     "ms": 46.8,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=bottle"
+     }
+    },
+    {
+     "id": "dcbc67d042206b82",
+     "parent": "b800b7d84e18c1c8",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 107.7,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "27f8e0631b153feb",
+     "parent": "dcbc67d042206b82",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 107.9,
+     "ms": 40.4,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "0e8ae52aa7e11584",
+     "parent": "4044ec8e100adf8d",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 149.8,
+     "ms": 0.3,
+     "error": false,
+     "tags": {}
+    }
+   ]
+  },
+  {
+   "trace_id": "66d15903fc5a2624c18e1d60151be07f",
+   "duration_ms": 104.7,
+   "spans": [
+    {
+     "id": "d7a258c3039d8376",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 104.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "cfdc29eca9717cfc",
+     "parent": "d7a258c3039d8376",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.9,
+     "ms": 51.5,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=notebook"
+     }
+    },
+    {
+     "id": "2863b0c64b02c5e0",
+     "parent": "cfdc29eca9717cfc",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 6.8,
+     "ms": 41.6,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "cbef36b75a3f685d",
+     "parent": "2863b0c64b02c5e0",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 7,
+     "ms": 41.1,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "7aa485710741b15c",
+     "parent": "d7a258c3039d8376",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 53.6,
+     "ms": 49.6,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=poster"
+     }
+    },
+    {
+     "id": "7ab7837b9edb0e05",
+     "parent": "7aa485710741b15c",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 59.9,
+     "ms": 41.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "26d38b23b588dc2d",
+     "parent": "7ab7837b9edb0e05",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 60.1,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "c1fc39f9f428d64c",
+     "parent": "d7a258c3039d8376",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 103.7,
+     "ms": 0.5,
+     "error": false,
+     "tags": {}
+    }
+   ]
+  },
+  {
+   "trace_id": "d54ab0011f9de68cec896cae21f1e014",
+   "duration_ms": 98,
+   "spans": [
+    {
+     "id": "b70d0c4fdc37fef4",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 98,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "b61be9487e4a3d37",
+     "parent": "b70d0c4fdc37fef4",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.3,
+     "ms": 48.2,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=bag"
+     }
+    },
+    {
+     "id": "2077da94aacd66ef",
+     "parent": "b61be9487e4a3d37",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 5.1,
+     "ms": 41.2,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "f2e9325bc926bbd3",
+     "parent": "2077da94aacd66ef",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 5.5,
+     "ms": 40.6,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "286eb49678bbaba2",
+     "parent": "b70d0c4fdc37fef4",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 48.9,
+     "ms": 48.4,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=poster"
+     }
+    },
+    {
+     "id": "09fe7d61724af430",
+     "parent": "286eb49678bbaba2",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 54.9,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "337621ee39e17cb4",
+     "parent": "09fe7d61724af430",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 55.1,
+     "ms": 40.4,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "740efc818b77422e",
+     "parent": "b70d0c4fdc37fef4",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 97.5,
+     "ms": 0.3,
+     "error": false,
+     "tags": {}
+    }
+   ]
+  },
+  {
+   "trace_id": "0750549c361fc778bfcea6acc1b2a4b9",
+   "duration_ms": 92,
+   "spans": [
+    {
+     "id": "b96360d64ce7e0b3",
+     "parent": "2e35870dba5a140e",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0,
+     "ms": 46.2,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=shirt",
+      "@jaeger@warnings": {
+       "values": [
+        {
+         "stringValue": "parent span ID=2e35870dba5a140e is not in the trace; skipping clock skew adjustment"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "2e36c4b3ef116ac1",
+     "parent": "b96360d64ce7e0b3",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.6,
+     "ms": 41.2,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "00fea6b525786cee",
+     "parent": "2e36c4b3ef116ac1",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 4.3,
+     "ms": 40.5,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "4acc04e05ab7d088",
+     "parent": "2e35870dba5a140e",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 46.6,
+     "ms": 45.4,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=socks",
+      "@jaeger@warnings": {
+       "values": [
+        {
+         "stringValue": "parent span ID=2e35870dba5a140e is not in the trace; skipping clock skew adjustment"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "b02d6b44aa2762f9",
+     "parent": "4acc04e05ab7d088",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 49.2,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "8cac17dcf95f6236",
+     "parent": "b02d6b44aa2762f9",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 49.4,
+     "ms": 40.3,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "a17846c102cbc2f8f5472b7423c916fe",
+   "duration_ms": 49.9,
+   "spans": [
+    {
+     "id": "1c01185bd1de4c7c",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 49.9,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "039a222a10c776b2",
+     "parent": "1c01185bd1de4c7c",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 46.7,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=umbrella"
+     }
+    },
+    {
+     "id": "efa236d6dba374ac",
+     "parent": "039a222a10c776b2",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.3,
+     "ms": 40.9,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "1873e1ea237c1ae1",
+     "parent": "efa236d6dba374ac",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 3.4,
+     "ms": 40.6,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "6b836c0174f667d2",
+     "parent": "1c01185bd1de4c7c",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 48.1,
+     "ms": 1.2,
+     "error": false,
+     "tags": {}
+    }
+   ]
+  },
+  {
+   "trace_id": "4f0213148de0c63a315a245242e900bd",
+   "duration_ms": 1.4,
+   "spans": [
+    {
+     "id": "d5d3177d79b67f44",
+     "parent": null,
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 0,
+     "ms": 1.4,
+     "error": false,
+     "tags": {
+      "kafka.offset": "3307",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "79b1d1bad5cbbd082acefdf11fb0b28e",
+   "duration_ms": 1,
+   "spans": [
+    {
+     "id": "a711c341da26099b",
+     "parent": null,
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 0,
+     "ms": 1,
+     "error": false,
+     "tags": {
+      "kafka.offset": "3307",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "a7abfdc819411afa92b9e11e8ae91537",
+   "duration_ms": 1,
+   "spans": [
+    {
+     "id": "b06fa9e06a1f69ef",
+     "parent": null,
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 0,
+     "ms": 1,
+     "error": false,
+     "tags": {
+      "kafka.offset": "3307",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "3736c4bfea4ab76037b0be753ebcb1f7",
+   "duration_ms": 0.9,
+   "spans": [
+    {
+     "id": "b9c113cc0d2451ab",
+     "parent": null,
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 0,
+     "ms": 0.9,
+     "error": false,
+     "tags": {
+      "kafka.offset": "3307",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "84f24e88055675fec49ac0a456de927c",
+   "duration_ms": 0.9,
+   "spans": [
+    {
+     "id": "90c1b4350f91ff6c",
+     "parent": null,
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 0,
+     "ms": 0.9,
+     "error": false,
+     "tags": {
+      "kafka.offset": "3307",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "5cf307588c93e36f8b959f4936d1bdae",
+   "duration_ms": 0.7,
+   "spans": [
+    {
+     "id": "f8b8b2c65c073b33",
+     "parent": null,
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 0,
+     "ms": 0.7,
+     "error": false,
+     "tags": {
+      "kafka.offset": "3307",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "532582ff57c6feb176ef5161250b480f",
+   "duration_ms": 0.7,
+   "spans": [
+    {
+     "id": "42588d6377f9624a",
+     "parent": null,
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 0,
+     "ms": 0.7,
+     "error": false,
+     "tags": {
+      "kafka.offset": "3307",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "e7491cfa1c6ae8d3ff944e18e0ffa319",
+   "duration_ms": 0.6,
+   "spans": [
+    {
+     "id": "f89ea3aa22fec78c",
+     "parent": null,
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 0,
+     "ms": 0.6,
+     "error": false,
+     "tags": {
+      "kafka.offset": "3307",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "6ff78ed30b525f059259e5c7ca33f6a6",
+   "duration_ms": 0.6,
+   "spans": [
+    {
+     "id": "62b1ac2114e0d442",
+     "parent": null,
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 0,
+     "ms": 0.6,
+     "error": false,
+     "tags": {
+      "kafka.offset": "3307",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  }
+ ],
+ "logs": [
+  {
+   "@timestamp": "2026-12-16T21:28:05.092559+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 1bbe2948 accepted, total 20300",
+   "order_id": "1bbe2948",
+   "trace_id": "e1082cc44042a5a84d01fc90702d09b5"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:05.025625+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 315, will retry: KeyError: 'total'",
+   "trace_id": "e7491cfa1c6ae8d3ff944e18e0ffa319",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:05.022284+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order c215a434 paid",
+   "order_id": "c215a434",
+   "trace_id": "6f896dc208cb7f17fd757375a68868ce"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:05.000481+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order c215a434 accepted, total 13840",
+   "order_id": "c215a434",
+   "trace_id": "6f896dc208cb7f17fd757375a68868ce"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.809367+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 314, will retry: KeyError: 'total'",
+   "trace_id": "84f24e88055675fec49ac0a456de927c",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.803886+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 5a800db7 paid",
+   "order_id": "5a800db7",
+   "trace_id": "bbb4f92bde34ea5d80d8726b35b270ec"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.672314+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 5a800db7 accepted, total 2320",
+   "order_id": "5a800db7",
+   "trace_id": "bbb4f92bde34ea5d80d8726b35b270ec"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.589179+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 313, will retry: KeyError: 'total'",
+   "trace_id": "79b1d1bad5cbbd082acefdf11fb0b28e",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.584669+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 8b4ecf1b paid",
+   "order_id": "8b4ecf1b",
+   "trace_id": "98184026e942ba264fc0ec4aed67c924"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.568859+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 62485d6c paid",
+   "order_id": "62485d6c",
+   "trace_id": "0168a860897cba6cead91bbda9aa1786"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.388877+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 8b4ecf1b accepted, total 3150",
+   "order_id": "8b4ecf1b",
+   "trace_id": "98184026e942ba264fc0ec4aed67c924"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.353956+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 312, will retry: KeyError: 'total'",
+   "trace_id": "5cf307588c93e36f8b959f4936d1bdae",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.332867+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 62485d6c accepted, total 12240",
+   "order_id": "62485d6c",
+   "trace_id": "0168a860897cba6cead91bbda9aa1786"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.293833+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 7ddd16e7 accepted, total 7900",
+   "order_id": "7ddd16e7",
+   "trace_id": "c7de37ed4d0ef5c08db8aad585480af3"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.151117+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 311, will retry: KeyError: 'total'",
+   "trace_id": "4f0213148de0c63a315a245242e900bd",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.147288+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order e64f7c6a paid",
+   "order_id": "e64f7c6a",
+   "trace_id": "e895ef8ab9a7ede66f80a57e51201c43"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.132677+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 1e51295e paid",
+   "order_id": "1e51295e",
+   "trace_id": "bfcec5685c627b40e573871e5a09f504"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.117103+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 4f695d5c paid",
+   "order_id": "4f695d5c",
+   "trace_id": "6a420b418e3e8d8d51f2345c3d529520"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:04.074339+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order e64f7c6a accepted, total 10240",
+   "order_id": "e64f7c6a",
+   "trace_id": "e895ef8ab9a7ede66f80a57e51201c43"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.903321+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 310, will retry: KeyError: 'total'",
+   "trace_id": "6ff78ed30b525f059259e5c7ca33f6a6",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.899672+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order dfd6d5b4 paid",
+   "order_id": "dfd6d5b4",
+   "trace_id": "cbd62adb2e947d36c176cd0d05e0f808"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.767981+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 1e51295e accepted, total 2960",
+   "order_id": "1e51295e",
+   "trace_id": "bfcec5685c627b40e573871e5a09f504"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.758079+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 4f695d5c accepted, total 16500",
+   "order_id": "4f695d5c",
+   "trace_id": "6a420b418e3e8d8d51f2345c3d529520"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.685099+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 309, will retry: KeyError: 'total'",
+   "trace_id": "532582ff57c6feb176ef5161250b480f",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.680880+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 9a28bb65 paid",
+   "order_id": "9a28bb65",
+   "trace_id": "bd82f419d92da404a440b5afe8484dad"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.678585+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 74bd7b8d accepted, total 3900",
+   "order_id": "74bd7b8d",
+   "trace_id": "0713045237fad9f40422ce3e449aff52"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.666905+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 0ec30692 paid",
+   "order_id": "0ec30692",
+   "trace_id": "050acdcddbd1182ecbfb9c3e3c898ddb"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.649173+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 09ef8827 paid",
+   "order_id": "09ef8827",
+   "trace_id": "1cc8903aa12d2cb707981c1ec498f5b7"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.644403+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order dfd6d5b4 accepted, total 14850",
+   "order_id": "dfd6d5b4",
+   "trace_id": "cbd62adb2e947d36c176cd0d05e0f808"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.539186+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 9a28bb65 accepted, total 2320",
+   "order_id": "9a28bb65",
+   "trace_id": "bd82f419d92da404a440b5afe8484dad"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.430189+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 308, will retry: KeyError: 'total'",
+   "trace_id": "a7abfdc819411afa92b9e11e8ae91537",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.426188+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 0483b2c8 paid",
+   "order_id": "0483b2c8",
+   "trace_id": "af88f0fb8452298bf25101f8bd58ba3e"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.353220+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 0ec30692 accepted, total 22800",
+   "order_id": "0ec30692",
+   "trace_id": "050acdcddbd1182ecbfb9c3e3c898ddb"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.272747+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 09ef8827 accepted, total 4320",
+   "order_id": "09ef8827",
+   "trace_id": "1cc8903aa12d2cb707981c1ec498f5b7"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.224402+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 0483b2c8 accepted, total 9900",
+   "order_id": "0483b2c8",
+   "trace_id": "af88f0fb8452298bf25101f8bd58ba3e"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.212764+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 307, will retry: KeyError: 'total'",
+   "trace_id": "7bc15e0d237ac8f89c7b738a81d525b8",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.209992+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 529c948a paid",
+   "order_id": "529c948a",
+   "trace_id": "6d15f1690620e4f9a390c68fe315d4b4"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.196357+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order dc9c27d0 paid",
+   "order_id": "dc9c27d0",
+   "trace_id": "0279cf829d81dff5c4e5a283340cf7d3"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:03.158657+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 529c948a accepted, total 9520",
+   "order_id": "529c948a",
+   "trace_id": "6d15f1690620e4f9a390c68fe315d4b4"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.983046+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 306, will retry: KeyError: 'total'",
+   "trace_id": "badbbcf0b5a5e390f8e125fe081c6c03",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.978314+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 6a9f1675 paid",
+   "order_id": "6a9f1675",
+   "trace_id": "f0cb1ea92b2ea1ede3ce834bd75a53f0"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.962477+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order cb5fa625 paid",
+   "order_id": "cb5fa625",
+   "trace_id": "f63121408fe2fc667b37707b18eee1c7"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.807367+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order dc9c27d0 accepted, total 8900",
+   "order_id": "dc9c27d0",
+   "trace_id": "0279cf829d81dff5c4e5a283340cf7d3"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.769410+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 6a9f1675 accepted, total 3920",
+   "order_id": "6a9f1675",
+   "trace_id": "f0cb1ea92b2ea1ede3ce834bd75a53f0"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.747269+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 305, will retry: KeyError: 'total'",
+   "trace_id": "0297315c2e06d4854c0e4d3871fac816",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.744073+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 6014c6b6 paid",
+   "order_id": "6014c6b6",
+   "trace_id": "49f995f52040c4603736238ee3e9f2c2"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.529388+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 1, will retry: BankTimeout: no answer from the bank",
+   "trace_id": "f63121408fe2fc667b37707b18eee1c7",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 31, in handle\n    bank(order[\"customer\"], order[\"total\"])\n  File \"payments.py\", line 23, in call_bank\n    raise BankTimeout(\"no answer from the bank\")\nBankTimeout: no answer from the bank\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.462941+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 6014c6b6 accepted, total 5490",
+   "order_id": "6014c6b6",
+   "trace_id": "49f995f52040c4603736238ee3e9f2c2"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.316271+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 304, will retry: KeyError: 'total'",
+   "trace_id": "ff2447d01ce91e4603f4f7a02a26c84e",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.313279+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 4eb3bbb3 paid",
+   "order_id": "4eb3bbb3",
+   "trace_id": "a6fea30c1d22705e26d9ea411c56ab7f"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.302552+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order cb5fa625 accepted, total 3900",
+   "order_id": "cb5fa625",
+   "trace_id": "f63121408fe2fc667b37707b18eee1c7"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.176164+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 4eb3bbb3 accepted, total 2900",
+   "order_id": "4eb3bbb3",
+   "trace_id": "a6fea30c1d22705e26d9ea411c56ab7f"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:02.100147+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 303, will retry: KeyError: 'total'",
+   "trace_id": "a2451c27b72b24ed17103ce3c1c7e724",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:01.830008+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order d6c92b58 paid",
+   "order_id": "d6c92b58",
+   "trace_id": "077148e11fcd64236a6cdeb975c32088"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:01.614110+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 302, will retry: KeyError: 'total'",
+   "trace_id": "c314db29510e588953d0090dfb603423",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:01.611235+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 8464b036 paid",
+   "order_id": "8464b036",
+   "trace_id": "e0a730bd6db96aaa4f13395b56be438c"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:01.588197+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order d6c92b58 accepted, total 10800",
+   "order_id": "d6c92b58",
+   "trace_id": "077148e11fcd64236a6cdeb975c32088"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:01.586133+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 8464b036 accepted, total 14700",
+   "order_id": "8464b036",
+   "trace_id": "e0a730bd6db96aaa4f13395b56be438c"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:01.398352+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 301, will retry: KeyError: 'total'",
+   "trace_id": "cc2661b54a1bd04db00e31e8d9fb502b",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:01.395258+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order ed93acb0 paid",
+   "order_id": "ed93acb0",
+   "trace_id": "2a8cb24c50d91ac4156c2a09cdccb0bd"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:01.168653+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 300, will retry: KeyError: 'total'",
+   "trace_id": "70dbaef08209d12df9a13f840e5a1c7b",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:00.935682+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 299, will retry: KeyError: 'total'",
+   "trace_id": "723d5805c6803e5de40d503edb9bdb61",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:00.665693+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 298, will retry: KeyError: 'total'",
+   "trace_id": "6cd569a68e6a3df84955f558d8e1c5e3",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:00.447254+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 297, will retry: KeyError: 'total'",
+   "trace_id": "11959bb54f055571865e28130f040cac",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:28:00.192307+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 296, will retry: KeyError: 'total'",
+   "trace_id": "c03d3d8b3ebc11bc7b13b6bf23678ed5",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:27:59.960402+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 295, will retry: KeyError: 'total'",
+   "trace_id": "d791803aed6a7e4bafcbb7eba8f7430b",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:27:59.742437+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 294, will retry: KeyError: 'total'",
+   "trace_id": "b186d766083f8a0dc3d498e838ab4cd7",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:27:59.509103+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 293, will retry: KeyError: 'total'",
+   "trace_id": "294085e5d9920719f829b3e440c8fdc0",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:27:59.291289+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 292, will retry: KeyError: 'total'",
+   "trace_id": "a5bfca4955fff1fb3d0fe8a8ab0d8bde",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 30, in handle\n    if order[\"total\"] > 0:\nKeyError: 'total'\n"
+  }
+ ],
+ "messages": {
+  "orders/2/12088": "{\"order_id\": \"1bbe2948\", \"customer\": \"amir\", \"items\": [{\"product\": \"shirt\", \"qty\": 1}, {\"product\": \"poster\", \"qty\": 1}, {\"product\": \"bag\", \"qty\": 1}], \"full\": 20300, \"total\": 20300, \"saved_percent\": 0}",
+  "orders/2/12086": "{\"order_id\": \"5a800db7\", \"customer\": \"noa\", \"items\": [{\"product\": \"socks\", \"qty\": 1}], \"full\": 2900, \"total\": 2320, \"saved_percent\": 20}",
+  "orders/2/12087": "{\"order_id\": \"c215a434\", \"customer\": \"adi\", \"items\": [{\"product\": \"umbrella\", \"qty\": 1}, {\"product\": \"mug\", \"qty\": 1}, {\"product\": \"poster\", \"qty\": 1}], \"full\": 17300, \"total\": 13840, \"saved_percent\": 20}",
+  "orders/0/3307": "{\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}"
+ },
+ "recovery": {
+  "errors": [],
+  "p95": [
+   {
+    "labels": {},
+    "points": [
+     [
+      -300,
+      0.186
+     ],
+     [
+      -296,
+      0.187
+     ],
+     [
+      -292,
+      0.1865
+     ],
+     [
+      -288,
+      0.1864
+     ],
+     [
+      -284,
+      0.1864
+     ],
+     [
+      -280,
+      0.1858
+     ],
+     [
+      -276,
+      0.1858
+     ],
+     [
+      -272,
+      0.1859
+     ],
+     [
+      -268,
+      0.1859
+     ],
+     [
+      -264,
+      0.1862
+     ],
+     [
+      -260,
+      0.1863
+     ],
+     [
+      -256,
+      0.1865
+     ],
+     [
+      -252,
+      0.1866
+     ],
+     [
+      -248,
+      0.1866
+     ],
+     [
+      -244,
+      0.1863
+     ],
+     [
+      -240,
+      0.1862
+     ],
+     [
+      -236,
+      0.1865
+     ],
+     [
+      -232,
+      0.1864
+     ],
+     [
+      -228,
+      0.1865
+     ],
+     [
+      -224,
+      0.1868
+     ],
+     [
+      -220,
+      0.1867
+     ],
+     [
+      -216,
+      0.1864
+     ],
+     [
+      -212,
+      0.1866
+     ],
+     [
+      -208,
+      0.1866
+     ],
+     [
+      -204,
+      0.1869
+     ],
+     [
+      -200,
+      0.1867
+     ],
+     [
+      -196,
+      0.1864
+     ],
+     [
+      -192,
+      0.1867
+     ],
+     [
+      -188,
+      0.1862
+     ],
+     [
+      -184,
+      0.186
+     ],
+     [
+      -180,
+      0.1859
+     ],
+     [
+      -176,
+      0.1862
+     ],
+     [
+      -172,
+      0.1856
+     ],
+     [
+      -168,
+      0.1853
+     ],
+     [
+      -164,
+      0.1853
+     ],
+     [
+      -160,
+      0.1855
+     ],
+     [
+      -156,
+      0.1859
+     ],
+     [
+      -152,
+      0.1853
+     ],
+     [
+      -148,
+      0.185
+     ],
+     [
+      -144,
+      0.185
+     ],
+     [
+      -140,
+      0.1842
+     ],
+     [
+      -136,
+      0.1839
+     ],
+     [
+      -132,
+      0.184
+     ],
+     [
+      -128,
+      0.1836
+     ],
+     [
+      -124,
+      0.1837
+     ],
+     [
+      -120,
+      0.1835
+     ],
+     [
+      -116,
+      0.1841
+     ],
+     [
+      -112,
+      0.1851
+     ],
+     [
+      -108,
+      0.185
+     ],
+     [
+      -104,
+      0.1857
+     ],
+     [
+      -100,
+      0.1865
+     ],
+     [
+      -96,
+      0.1862
+     ],
+     [
+      -92,
+      0.1864
+     ],
+     [
+      -88,
+      0.1869
+     ],
+     [
+      -84,
+      0.1873
+     ],
+     [
+      -80,
+      0.1875
+     ],
+     [
+      -76,
+      0.1875
+     ],
+     [
+      -72,
+      0.1878
+     ],
+     [
+      -68,
+      0.1883
+     ],
+     [
+      -64,
+      0.1884
+     ],
+     [
+      -60,
+      0.1882
+     ],
+     [
+      -56,
+      0.1875
+     ],
+     [
+      -52,
+      0.1876
+     ],
+     [
+      -48,
+      0.1873
+     ],
+     [
+      -44,
+      0.1874
+     ],
+     [
+      -40,
+      0.1868
+     ],
+     [
+      -36,
+      0.1868
+     ],
+     [
+      -32,
+      0.186
+     ],
+     [
+      -28,
+      0.1861
+     ],
+     [
+      -24,
+      0.186
+     ],
+     [
+      -20,
+      0.1864
+     ],
+     [
+      -16,
+      0.1862
+     ],
+     [
+      -12,
+      0.1861
+     ],
+     [
+      -8,
+      0.1859
+     ],
+     [
+      -4,
+      0.1862
+     ],
+     [
+      0,
+      0.1868
+     ]
+    ]
+   }
+  ],
+  "lag": [
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "0",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -300,
+      0
+     ],
+     [
+      -296,
+      0
+     ],
+     [
+      -292,
+      0
+     ],
+     [
+      -288,
+      0
+     ],
+     [
+      -284,
+      0
+     ],
+     [
+      -280,
+      0
+     ],
+     [
+      -276,
+      0
+     ],
+     [
+      -272,
+      0
+     ],
+     [
+      -268,
+      0
+     ],
+     [
+      -264,
+      0
+     ],
+     [
+      -260,
+      0
+     ],
+     [
+      -256,
+      0
+     ],
+     [
+      -252,
+      0
+     ],
+     [
+      -248,
+      0
+     ],
+     [
+      -244,
+      1
+     ],
+     [
+      -240,
+      8
+     ],
+     [
+      -236,
+      12
+     ],
+     [
+      -232,
+      15
+     ],
+     [
+      -228,
+      19
+     ],
+     [
+      -224,
+      27
+     ],
+     [
+      -220,
+      36
+     ],
+     [
+      -216,
+      43
+     ],
+     [
+      -212,
+      47
+     ],
+     [
+      -208,
+      54
+     ],
+     [
+      -204,
+      59
+     ],
+     [
+      -200,
+      67
+     ],
+     [
+      -196,
+      74
+     ],
+     [
+      -192,
+      82
+     ],
+     [
+      -188,
+      90
+     ],
+     [
+      -184,
+      93
+     ],
+     [
+      -180,
+      97
+     ],
+     [
+      -176,
+      101
+     ],
+     [
+      -172,
+      105
+     ],
+     [
+      -168,
+      107
+     ],
+     [
+      -164,
+      111
+     ],
+     [
+      -160,
+      113
+     ],
+     [
+      -156,
+      118
+     ],
+     [
+      -152,
+      127
+     ],
+     [
+      -148,
+      130
+     ],
+     [
+      -144,
+      132
+     ],
+     [
+      -140,
+      140
+     ],
+     [
+      -136,
+      146
+     ],
+     [
+      -132,
+      152
+     ],
+     [
+      -128,
+      157
+     ],
+     [
+      -124,
+      163
+     ],
+     [
+      -120,
+      167
+     ],
+     [
+      -116,
+      175
+     ],
+     [
+      -112,
+      178
+     ],
+     [
+      -108,
+      27
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      1
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      1
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      1
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      1
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "1",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -300,
+      0
+     ],
+     [
+      -296,
+      0
+     ],
+     [
+      -292,
+      0
+     ],
+     [
+      -288,
+      1
+     ],
+     [
+      -284,
+      0
+     ],
+     [
+      -280,
+      0
+     ],
+     [
+      -276,
+      0
+     ],
+     [
+      -272,
+      0
+     ],
+     [
+      -268,
+      0
+     ],
+     [
+      -264,
+      0
+     ],
+     [
+      -260,
+      0
+     ],
+     [
+      -256,
+      0
+     ],
+     [
+      -252,
+      0
+     ],
+     [
+      -248,
+      0
+     ],
+     [
+      -244,
+      0
+     ],
+     [
+      -240,
+      0
+     ],
+     [
+      -236,
+      0
+     ],
+     [
+      -232,
+      1
+     ],
+     [
+      -228,
+      1
+     ],
+     [
+      -224,
+      0
+     ],
+     [
+      -220,
+      0
+     ],
+     [
+      -216,
+      3
+     ],
+     [
+      -212,
+      0
+     ],
+     [
+      -208,
+      0
+     ],
+     [
+      -204,
+      1
+     ],
+     [
+      -200,
+      1
+     ],
+     [
+      -196,
+      0
+     ],
+     [
+      -192,
+      0
+     ],
+     [
+      -188,
+      0
+     ],
+     [
+      -184,
+      0
+     ],
+     [
+      -180,
+      0
+     ],
+     [
+      -176,
+      0
+     ],
+     [
+      -172,
+      1
+     ],
+     [
+      -168,
+      0
+     ],
+     [
+      -164,
+      0
+     ],
+     [
+      -160,
+      0
+     ],
+     [
+      -156,
+      0
+     ],
+     [
+      -152,
+      2
+     ],
+     [
+      -148,
+      2
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      11
+     ],
+     [
+      -108,
+      5
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "2",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -300,
+      0
+     ],
+     [
+      -296,
+      0
+     ],
+     [
+      -292,
+      0
+     ],
+     [
+      -288,
+      0
+     ],
+     [
+      -284,
+      1
+     ],
+     [
+      -280,
+      0
+     ],
+     [
+      -276,
+      0
+     ],
+     [
+      -272,
+      0
+     ],
+     [
+      -268,
+      0
+     ],
+     [
+      -264,
+      0
+     ],
+     [
+      -260,
+      0
+     ],
+     [
+      -256,
+      0
+     ],
+     [
+      -252,
+      0
+     ],
+     [
+      -248,
+      0
+     ],
+     [
+      -244,
+      2
+     ],
+     [
+      -240,
+      0
+     ],
+     [
+      -236,
+      0
+     ],
+     [
+      -232,
+      0
+     ],
+     [
+      -228,
+      0
+     ],
+     [
+      -224,
+      1
+     ],
+     [
+      -220,
+      0
+     ],
+     [
+      -216,
+      4
+     ],
+     [
+      -212,
+      1
+     ],
+     [
+      -208,
+      0
+     ],
+     [
+      -204,
+      1
+     ],
+     [
+      -200,
+      0
+     ],
+     [
+      -196,
+      1
+     ],
+     [
+      -192,
+      0
+     ],
+     [
+      -188,
+      2
+     ],
+     [
+      -184,
+      1
+     ],
+     [
+      -180,
+      0
+     ],
+     [
+      -176,
+      2
+     ],
+     [
+      -172,
+      1
+     ],
+     [
+      -168,
+      1
+     ],
+     [
+      -164,
+      0
+     ],
+     [
+      -160,
+      4
+     ],
+     [
+      -156,
+      4
+     ],
+     [
+      -152,
+      0
+     ],
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      3
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      1
+     ],
+     [
+      -128,
+      3
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      1
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      6
+     ],
+     [
+      -108,
+      3
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      2
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      1
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      1
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      1
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  ]
+ }
+}

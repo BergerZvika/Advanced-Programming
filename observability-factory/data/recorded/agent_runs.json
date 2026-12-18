@@ -1,0 +1,779 @@
+{
+ "free-sample": {
+  "alert": "HighErrorRate",
+  "pr": 1,
+  "turns": 26,
+  "seconds": 32.2,
+  "model": "claude-opus-5-5",
+  "events": [
+   {
+    "turn": 1,
+    "type": "tool",
+    "name": "query_metrics",
+    "args": {
+     "promql": "sum by (service,path,code) (rate(http_requests_total[1m]))"
+    },
+    "result": "[{\"labels\": {\"code\": \"200\", \"path\": \"/stock\", \"service\": \"inventory\"}, \"value\": 14.5692}, {\"labels\": {\"code\": \"202\", \"path\": \"/orders\", \"service\": \"orders\"}, \"value\": 6.3794}, {\"labels\": {\"code\": \"500\", \"path\": \"/orders\", \"service\": \"orders\"}, \"value\": 1.7414}]",
+    "error": false
+   },
+   {
+    "turn": 2,
+    "type": "tool",
+    "name": "search_logs",
+    "args": {
+     "level": "ERROR"
+    },
+    "result": "{\n \"total\": 341,\n \"lines\": [\n  {\n   \"@timestamp\": \"2026-12-16T21:51:02.050753+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 1, will retry: BankTimeout: no answer from the bank\",\n   \"trace_id\": \"43dccc78009e7fc05c4b0361a86a7bdd\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 31, in handle\\n    bank(order[\\\"customer\\\"], order[\\\"total\\\"])\\n  File \\\"workspace/shop/payments.py\\\", line 23, in call_bank\\n    raise BankTimeout(\\\"no answer from the bank\\\")\\nBankTimeout: no answer from the bank\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:51:02.025674+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"ERROR\",\n   \"message\": \"POST /orders failed: ZeroDivisionError: division by zero\",\n   \"trace_id\": \"ced7ce0cc52711e13a1478faf021d853\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/telemetry.py\\\", line 80, in handle_any\\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\\n  File \\\"workspace/shop/orders.py\\\", line 17, in create_order\\n    **price_cart(body[\\\"items\\\"], body.get(\\\"coupon\\\"))}\\n  File \\\"workspace/shop/pricing.py\\\", line 12, in price_cart\\n    return {\\\"full\\\": full, \\\"total\\\": total, \\\"saved_percent\\\": round(100 * (full - total) / full)}\\nZeroDivisionError: division by zero\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:51:01.221792+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"ERROR\",\n   \"message\": \"POST /orders failed: ZeroDivisionError: division by zero\",\n   \"trace_id\": \"40b10604f9f97b5506db1fc0a2d03361\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/telemetry.py\\\", line 80, in handle_any\\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\\n  File \\\"workspace/shop/orders.py\\\", line 17, in create_order\\n    **price_cart(body[\\\"items\\\"], body.get(\\\"coupon\\\"))}\\n  File \\\"workspace/shop/pricing.py\\\", line 12, in price_cart\\n    return {\\\"full\\\": full, \\\"total\\\": total, \\\"saved_percent\\\": round(100 * (full - total) / full)}\\nZeroDivisionError: division by zero\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:50:59.825398+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"ERROR\",\n   \"message\": \"POST /orders failed: ZeroDivisionError: division by zero\",\n   \"trace_id\": \"7b5684de750b5877e835f46fb8d3ea73\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/telemetry.py\\\", line 80, in handle_any\\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\\n  File \\\"workspace/shop/orders.py\\\", line 17, in create_order\\n    **price_cart(body[\\\"items\\\"], body.get(\\\"coupon\\\"))}\\n  File \\\"workspace/shop/pricing.py\\\", line 12, in price_cart\\n    return {\\\"full\\\": full, \\\"total\\\": total, \\\"saved_percent\\\": round(100 * (full - total) / full)}\\nZeroDivisionError: division by zero\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:50:58.021799+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"ERROR\",\n   \"message\": \"POST /orders failed: ZeroDivisionError: division by zero\",\n   \"trace_id\": \"e328544d0cf473560ec9bec1939fe7dd\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/telemetry.py\\\", line 80, in handle_any\\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\\n  File \\\"workspace/shop/orders.py\\\", line 17, in create_order\\n    **price_cart(body[\\\"items\\\"], body.get(\\\"coupon\\\"))}\\n  File \\\"workspace/shop/pricing.py\\\", line 12, in price_cart\\n    return {\\\"full\\\": full, \\\"total\\\": total, \\\"saved_percent\\\": round(100 * (full - total) / full)}\\nZeroDivisionError: division by zero\\n\"\n  }\n ]\n}",
+    "error": false
+   },
+   {
+    "turn": 3,
+    "type": "tool",
+    "name": "list_alerts",
+    "args": {},
+    "result": "[\n {\n  \"name\": \"HighErrorRate\",\n  \"state\": \"firing\",\n  \"service\": \"orders\",\n  \"summary\": \"More than 5% of the order requests fail with HTTP 500\",\n  \"value\": 0.221,\n  \"since\": \"2026-12-16T21:49:44\"\n }\n]",
+    "error": false
+   },
+   {
+    "turn": 4,
+    "type": "tool",
+    "name": "list_files",
+    "args": {},
+    "result": "README.md\nbus.py\ninventory.py\norders.py\npayments.py\npricing.py\nstock.py\ntelemetry.py\ntests/conftest.py\ntests/test_shop.py",
+    "error": false
+   },
+   {
+    "turn": 5,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "pricing.py"
+    },
+    "result": "\"\"\"Prices. All amounts are whole agorot (1 ILS = 100), so there are no rounding surprises.\"\"\"\nPRICES = {\"mug\": 3900, \"shirt\": 7900, \"cap\": 4900, \"bottle\": 5900, \"notebook\": 2500, \"pen\": 700,\n          \"socks\": 2900, \"bag\": 8900, \"poster\": 3500, \"keyring\": 1200, \"umbrella\": 9900, \"lamp\": 12900,\n          \"sticker\": 0}            # stickers are free samples\nCOUPONS = {\"WELCOME10\": 10, \"STUDENT20\": 20}\n\n\ndef price_cart(items: list[dict], coupon: str | None = None) -> dict:\n    \"\"\"{\"full\": before the coupon, \"total\": to pay, \"saved_percent\": shown to the customer}\"\"\"\n    full = sum(PRICES[i[\"product\"]] * i[\"qty\"] for i in items)\n    total = full * (100 - COUPONS.get(coupon, 0)) // 100\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\n",
+    "error": false
+   },
+   {
+    "turn": 6,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "orders.py"
+    },
+    "result": "\"\"\"The orders service: POST /orders {\"customer\": \"dana\", \"items\": [{\"product\": \"mug\", \"qty\": 1}], \"coupon\": \"WELCOME10\"}\"\"\"\nimport json\nimport uuid\n\nimport bus\nimport telemetry\nfrom pricing import price_cart\nfrom stock import missing_items\n\n\ndef create_order(query, body):\n    missing = missing_items(body[\"items\"])\n    if missing:\n        telemetry.log(\"WARNING\", f\"out of stock: {', '.join(missing)}\")\n        return 409, {\"missing\": missing}\n    order = {\"order_id\": uuid.uuid4().hex[:8], \"customer\": body[\"customer\"], \"items\": body[\"items\"],\n             **price_cart(body[\"items\"], body.get(\"coupon\"))}\n    with telemetry.tracer.start_as_current_span(\"send to kafka\", kind=telemetry.trace.SpanKind.PRODUCER):\n        bus.publish(bus.ORDERS, order[\"customer\"], json.dumps(order), telemetry.trace_headers())\n    telemetry.log(\"INFO\", f\"order {order['order_id']} accepted, total {order['total']}\", order_id=order[\"order_id\"])\n    return 202, order\n\n\nif __name__ == \"__main__\":\n    telemetry.start(\"orders\", lambda line: bus.publish(bus.LOGS, \"orders\", line))\n    telemetry.serve(8101, {\"POST /orders\": create_order})\n",
+    "error": false
+   },
+   {
+    "turn": 7,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "stock.py"
+    },
+    "result": "\"\"\"Asks the inventory service whether a cart is in stock.\"\"\"\nimport json\nimport os\nimport urllib.request\n\nimport telemetry\n\nINVENTORY = os.environ.get(\"INVENTORY_URL\", \"http://localhost:8102\")\n\n\ndef http_get(path: str) -> dict:\n    with telemetry.tracer.start_as_current_span(\"ask inventory\", kind=telemetry.trace.SpanKind.CLIENT) as span:\n        span.set_attribute(\"url.path\", path)\n        req = urllib.request.Request(INVENTORY + path, headers=telemetry.trace_headers())\n        with urllib.request.urlopen(req, timeout=10) as r:\n            return json.loads(r.read())\n\n\ndef missing_items(items: list[dict], get=http_get) -> list[str]:\n    \"\"\"The products we do not have enough of. get(path) calls inventory and returns {product: amount}.\"\"\"\n    missing = []\n    for item in items:\n        stock = get(f\"/stock?product={item['product']}\")\n        if stock.get(item[\"product\"], 0) < item[\"qty\"]:\n            missing.append(item[\"product\"])\n    return missing\n",
+    "error": false
+   },
+   {
+    "turn": 8,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "payments.py"
+    },
+    "result": "\"\"\"The payments service: reads the topic \"orders\", charges the customer, writes to the topic \"payments\".\"\"\"\nimport json\nimport random\nimport signal\nimport sys\nimport threading\nimport time\n\nimport bus\nimport telemetry\nfrom prometheus_client import Counter\n\nRESULTS = Counter(\"payments_total\", \"Processed orders\", [\"status\"])\n\n\nclass BankTimeout(Exception):\n    \"\"\"The bank did not answer. It usually works on the next attempt.\"\"\"\n\n\ndef call_bank(customer: str, amount: int) -> None:\n    time.sleep(0.01)\n    if random.random() < 0.01:\n        raise BankTimeout(\"no answer from the bank\")\n\n\ndef handle(raw: bytes, attempt: int = 1, bank=call_bank, publish=bus.publish) -> bool:\n    \"\"\"Process one message. True = done, move on. False = read the same message again (attempt + 1).\"\"\"\n    try:\n        order = json.loads(raw)\n        if order[\"total\"] > 0:\n            bank(order[\"customer\"], order[\"total\"])\n        publish(bus.PAYMENTS, order[\"customer\"], json.dumps({\"order_id\": order[\"order_id\"], \"paid\": order[\"total\"]}))\n        telemetry.log(\"INFO\", f\"order {order['order_id']} paid\", order_id=order[\"order_id\"])\n        RESULTS.labels(\"paid\").inc()\n        return True\n    except Exception as exc:\n        telemetry.log(\"ERROR\", f\"payment failed on attempt {attempt}, will retry: {type(exc).__name__}: {exc}\")\n        RESULTS.labels(\"retry\").inc()\n        return False\n\n\ndef main():\n    from confluent_kafka import Consumer, TopicPartition\n    consumer = Consumer({\"bootstrap.servers\": bus.BROKER, \"group.id\": \"payments\",\n                         \"enable.auto.commit\": False, \"auto.offset.reset\": \"earliest\"})\n    consumer.subscribe([bus.ORDERS])\n    attempts = {}                                             # (partition, offset) -> how many times we tried\n    signal.signal(signal.SIGTERM, lambda *args: sys.exit())   # a new version is being deployed\n    try:\n        while True:\n            msg = consumer.poll(1)\n            if msg is None or msg.error():\n                continue\n            place = (msg.partition(), msg.offset())\n            attempts[place] = attempts.get(place, 0) + 1\n            headers = {k: v.decode() for k, v in msg.headers() or []}\n            with telemetry.tracer.start_as_current_span(\"process order\", context=telemetry.propagate.extract(headers),\n                                                        kind=telemetry.trace.SpanKind.CONSUMER) as span:\n                span.set_attribute(\"kafka.partition\", msg.partition())\n                span.set_attribute(\"kafka.offset\", msg.offset())\n                done = handle(msg.value(), attempts[place])\n            if done:\n                consumer.commit(msg, asynchronous=False)          # \"we are finished up to here\"\n                del attempts[place]\n            else:\n                consumer.seek(TopicPartition(msg.topic(), *place))   # read the same message again\n                time.sleep(0.2)\n    finally:\n        consumer.close()      # leave the group now. Otherwise Kafka waits 45 s before the next consumer gets our partitions\n\n\nif __name__ == \"__main__\":\n    telemetry.start(\"payments\", lambda line: bus.publish(bus.LOGS, \"payments\", line))\n    threading.Thread(target=telemetry.serve, args=(8103, {}), daemon=True).start()     # only /metrics\n    main()\n",
+    "error": false
+   },
+   {
+    "turn": 9,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "tests/test_shop.py"
+    },
+    "result": "\"\"\"The tests the shop had before the incidents. They all pass, and all three bugs are still there.\"\"\"\nimport json\n\nimport payments\nfrom pricing import price_cart\nfrom stock import missing_items\n\nORDER = {\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": 3510}\n\n\ndef test_price_with_coupon():\n    assert price_cart([{\"product\": \"mug\", \"qty\": 1}], \"WELCOME10\") == {\"full\": 3900, \"total\": 3510, \"saved_percent\": 10}\n\n\ndef test_price_without_coupon():\n    assert price_cart([{\"product\": \"pen\", \"qty\": 3}]) == {\"full\": 2100, \"total\": 2100, \"saved_percent\": 0}\n\n\ndef test_missing_items():\n    stock = {\"mug\": 5, \"cap\": 1}\n    get = lambda path: {s: stock.get(s, 0) for s in path.split(\"product=\")[1].split(\",\")}\n    assert missing_items([{\"product\": \"mug\", \"qty\": 2}, {\"product\": \"cap\", \"qty\": 2}, {\"product\": \"lamp\", \"qty\": 1}], get) == [\"cap\", \"lamp\"]\n\n\ndef test_payment_is_published():\n    sent = []\n    assert payments.handle(json.dumps(ORDER).encode(), bank=lambda *a: None, publish=lambda *a: sent.append(a)) is True\n    assert sent[0][0] == \"payments\"\n\n\ndef test_bank_timeout_is_retried():\n    def bank(*args):\n        raise payments.BankTimeout(\"no answer\")\n    sent = []\n    assert payments.handle(json.dumps(ORDER).encode(), attempt=1, bank=bank, publish=lambda *a: sent.append(a)) is False\n    assert sent == []                  # nothing lost, nothing marked as paid\n",
+    "error": false
+   },
+   {
+    "turn": 10,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "README.md"
+    },
+    "result": "# APS Shop\n\nThree small services. `orders` (HTTP, 8101) asks `inventory` (HTTP, 8102) for stock, prices the cart and\nwrites the order to the Kafka topic `orders`. `payments` (8103) reads that topic, charges, and writes to `payments`.\n\n| File | What |\n|---|---|\n| `orders.py` | POST /orders |\n| `pricing.py` | prices and the \"you saved\" text |\n| `stock.py` | asks inventory whether the cart is in stock |\n| `inventory.py` | GET /stock?product=a or /stock?product=a,b,c (one database query per request, about 40 ms) |\n| `payments.py` | the Kafka consumer |\n| `bus.py` | topic names and the Kafka producer |\n| `telemetry.py` | metrics, traces and logs for all services |\n\nTests: `python -m pytest -q`\n",
+    "error": false
+   },
+   {
+    "turn": 11,
+    "type": "tool",
+    "name": "get_trace",
+    "args": {
+     "trace_id": "ced7ce0cc52711e13a1478faf021d853"
+    },
+    "result": "trace ced7ce0cc52711e13a1478faf021d853  47.3 ms, 4 spans\n  orders: POST /orders  @0.0 ms  took 47.3 ms  ERROR  http.response.status_code=500\n    orders: ask inventory  @0.5 ms  took 45.8 ms  url.path=/stock?product=sticker\n      inventory: GET /stock  @4.1 ms  took 41.0 ms  http.response.status_code=200\n        inventory: SELECT stock  @4.4 ms  took 40.5 ms  db.rows=1",
+    "error": false
+   },
+   {
+    "turn": 12,
+    "type": "tool",
+    "name": "search_logs",
+    "args": {
+     "trace_id": "ced7ce0cc52711e13a1478faf021d853"
+    },
+    "result": "{\n \"total\": 1,\n \"lines\": [\n  {\n   \"@timestamp\": \"2026-12-16T21:51:02.025674+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"ERROR\",\n   \"message\": \"POST /orders failed: ZeroDivisionError: division by zero\",\n   \"trace_id\": \"ced7ce0cc52711e13a1478faf021d853\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/telemetry.py\\\", line 80, in handle_any\\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\\n  File \\\"workspace/shop/orders.py\\\", line 17, in create_order\\n    **price_cart(body[\\\"items\\\"], body.get(\\\"coupon\\\"))}\\n  File \\\"workspace/shop/pricing.py\\\", line 12, in price_cart\\n    return {\\\"full\\\": full, \\\"total\\\": total, \\\"saved_percent\\\": round(100 * (full - total) / full)}\\nZeroDivisionError: division by zero\\n\"\n  }\n ]\n}",
+    "error": false
+   },
+   {
+    "turn": 13,
+    "type": "tool",
+    "name": "search_logs",
+    "args": {
+     "service": "orders",
+     "level": "ERROR",
+     "text": "ZeroDivisionError",
+     "limit": 1
+    },
+    "result": "{\n \"total\": 323,\n \"lines\": [\n  {\n   \"@timestamp\": \"2026-12-16T21:51:07.297275+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"ERROR\",\n   \"message\": \"POST /orders failed: ZeroDivisionError: division by zero\",\n   \"trace_id\": \"5ab73a937afc889293ceb55b78f17b46\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/telemetry.py\\\", line 80, in handle_any\\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\\n  File \\\"workspace/shop/orders.py\\\", line 17, in create_order\\n    **price_cart(body[\\\"items\\\"], body.get(\\\"coupon\\\"))}\\n  File \\\"workspace/shop/pricing.py\\\", line 12, in price_cart\\n    return {\\\"full\\\": full, \\\"total\\\": total, \\\"saved_percent\\\": round(100 * (full - total) / full)}\\nZeroDivisionError: division by zero\\n\"\n  }\n ]\n}",
+    "error": false
+   },
+   {
+    "turn": 14,
+    "type": "tool",
+    "name": "search_logs",
+    "args": {
+     "service": "orders",
+     "level": "ERROR",
+     "limit": 1
+    },
+    "result": "{\n \"total\": 325,\n \"lines\": [\n  {\n   \"@timestamp\": \"2026-12-16T21:51:07.619562+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"ERROR\",\n   \"message\": \"POST /orders failed: ZeroDivisionError: division by zero\",\n   \"trace_id\": \"347a44eb64a436f818019c1a96dff5b5\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/telemetry.py\\\", line 80, in handle_any\\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\\n  File \\\"workspace/shop/orders.py\\\", line 17, in create_order\\n    **price_cart(body[\\\"items\\\"], body.get(\\\"coupon\\\"))}\\n  File \\\"workspace/shop/pricing.py\\\", line 12, in price_cart\\n    return {\\\"full\\\": full, \\\"total\\\": total, \\\"saved_percent\\\": round(100 * (full - total) / full)}\\nZeroDivisionError: division by zero\\n\"\n  }\n ]\n}",
+    "error": false
+   },
+   {
+    "turn": 15,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "inventory.py"
+    },
+    "result": "\"\"\"The inventory service: GET /stock?product=mug or GET /stock?product=mug,cap,pen\"\"\"\nimport time\n\nimport bus\nimport telemetry\n\nSTOCK = {\"mug\": 900, \"shirt\": 500, \"cap\": 800, \"bottle\": 300, \"notebook\": 700, \"pen\": 9000, \"socks\": 650,\n         \"bag\": 120, \"poster\": 400, \"keyring\": 5000, \"umbrella\": 80, \"lamp\": 60, \"sticker\": 99999}\n\n\ndef query_database(products: list[str]) -> dict:\n    \"\"\"Stands in for: SELECT product, amount FROM stock WHERE product IN (...)   One query is about 40 ms, for 1 product or for 50.\"\"\"\n    with telemetry.tracer.start_as_current_span(\"SELECT stock\") as span:\n        span.set_attribute(\"db.rows\", len(products))\n        time.sleep(0.04)\n        return {product: STOCK.get(product, 0) for product in products}\n\n\ndef get_stock(query, body):\n    return 200, query_database(query[\"product\"].split(\",\"))\n\n\nif __name__ == \"__main__\":\n    telemetry.start(\"inventory\", lambda line: bus.publish(bus.LOGS, \"inventory\", line))\n    telemetry.serve(8102, {\"GET /stock\": get_stock})\n",
+    "error": false
+   },
+   {
+    "turn": 16,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "tests/conftest.py"
+    },
+    "result": "import sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n",
+    "error": false
+   },
+   {
+    "turn": 18,
+    "type": "text",
+    "text": "The cause is clear: carts holding only the free sticker have `full == 0`, and `price_cart` divides by it. Payments already handles a zero total."
+   },
+   {
+    "turn": 19,
+    "type": "tool",
+    "name": "add_test",
+    "args": {
+     "name": "test_free_cart.py",
+     "code": "from pricing import price_cart\n\n\ndef test_cart_with_only_free_items():\n    assert price_cart([{\"product\": \"sticker\", \"qty\": 1}]) == {\"full\": 0, \"total\": 0, \"saved_percent\": 0}\n\n\ndef test_free_cart_with_coupon():\n    assert price_cart([{\"product\": \"sticker\", \"qty\": 2}], \"WELCOME10\") == {\"full\": 0, \"total\": 0, \"saved_percent\": 0}\n"
+    },
+    "result": "wrote tests/test_free_cart.py",
+    "error": false
+   },
+   {
+    "turn": 20,
+    "type": "tool",
+    "name": "run_tests",
+    "args": {},
+    "result": "exit code 1\nFF.....                                                                  [100%]\n=================================== FAILURES ===================================\n________________________ test_cart_with_only_free_items ________________________\ntests/test_free_cart.py:5: in test_cart_with_only_free_items\n    assert price_cart([{\"product\": \"sticker\", \"qty\": 1}]) == {\"full\": 0, \"total\": 0, \"saved_percent\": 0}\npricing.py:12: in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nE   ZeroDivisionError: division by zero\n__________________________ test_free_cart_with_coupon __________________________\ntests/test_free_cart.py:9: in test_free_cart_with_coupon\n    assert price_cart([{\"product\": \"sticker\", \"qty\": 2}], \"WELCOME10\") == {\"full\": 0, \"total\": 0, \"saved_percent\": 0}\npricing.py:12: in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nE   ZeroDivisionError: division by zero\n=========================== short test summary info ============================\nFAILED tests/test_free_cart.py::test_cart_with_only_free_items - ZeroDivision...\nFAILED tests/test_free_cart.py::test_free_cart_with_coupon - ZeroDivisionErro...\n2 failed, 5 passed in 0.25s",
+    "error": false
+   },
+   {
+    "turn": 21,
+    "type": "text",
+    "text": "Both tests fail with the same error as production. Now the fix."
+   },
+   {
+    "turn": 22,
+    "type": "tool",
+    "name": "edit_file",
+    "args": {
+     "path": "pricing.py",
+     "old": "round(100 * (full - total) / full)}",
+     "new": "round(100 * (full - total) / full) if full else 0}"
+    },
+    "result": "changed pricing.py",
+    "error": false
+   },
+   {
+    "turn": 23,
+    "type": "tool",
+    "name": "query_metrics",
+    "args": {
+     "promql": "sum(rate(http_requests_total{service=\"orders\",code=\"500\"}[1m])) / sum(rate(http_requests_total{service=\"orders\"}[1m]))"
+    },
+    "result": "[{\"labels\": {}, \"value\": 0.2262}]",
+    "error": false
+   },
+   {
+    "turn": 24,
+    "type": "tool",
+    "name": "run_tests",
+    "args": {},
+    "result": "exit code 0\n.......                                                                  [100%]\n7 passed in 0.20s",
+    "error": false
+   },
+   {
+    "turn": 25,
+    "type": "tool",
+    "name": "open_pull_request",
+    "args": {
+     "title": "Fix HTTP 500 on orders that contain only free items",
+     "cause": "price_cart computes saved_percent by dividing by the full price. A cart with only free stickers (price 0) has a full price of 0, so it raises ZeroDivisionError and POST /orders returns 500.",
+     "evidence": "About 22.6% of order requests return 500 (1.74/s failed against 6.38/s accepted in an earlier sample). The orders ERROR logs sampled all show \"ZeroDivisionError: division by zero\" at pricing.py line 12 (over 320 matching lines). Trace ced7ce0cc52711e13a1478faf021d853: the cart is /stock?product=sticker, inventory answered 200, then orders failed with 500. The new tests reproduce the same error on the old code.",
+     "fix": "saved_percent is 0 when the full price is 0; all other prices are unchanged. payments.handle already skips the bank when the total is 0, so free orders can pass through it. Not solved: orders that already failed were never sent to Kafka and are not recovered. Not changed: the occasional BankTimeout in payments, which is retried by design."
+    },
+    "result": "opened pull request #1 \nPASS  scope      2 changed lines in pricing.py\nPASS  old tests  unchanged\nPASS  new test   tests/test_free_cart.py\nPASS  red        the new test fails on the old code, as it should\nPASS  green      7 passed in 0.20s",
+    "error": false
+   },
+   {
+    "turn": 26,
+    "type": "text",
+    "text": "I found the cause of the failing orders and opened pull request #1 with a fix. All its gates passed, but the alert will keep firing until someone reviews, merges and deploys it.\n\n**Cause:** Orders that contain only free stickers crash. `price_cart` in `pricing.py` works out the \"you saved\" percentage by dividing by the cart's full price. For these carts the full price is 0, so it raises `ZeroDivisionError` and the customer gets an HTTP 500.\n\n**Evidence**\n- **Error rate:** about 22.6% of order requests are failing.\n- **Logs:** there are more than 320 matching error lines, and every orders error I sampled points to that same line.\n- **Trace:** in `ced7ce0cc52711e13a1478faf021d853`, the cart held only `sticker`. Inventory answered normally, then orders failed.\n\n**Fix:** The saved percentage is now 0 when the full price is 0, and all other prices are unchanged. I added two tests, for a free cart with and without a coupon. Both failed on the old code with the production error, and all 7 tests now pass.\n\n**For the reviewer**\n- **Lost orders:** orders that already failed never reached Kafka, so this fix doesn't recover them. Those customers would need to order again.\n- **After deploying:** check that the 500 rate drops and the alert clears.\n- **Separate from this alert:** payments logged a `BankTimeout`, which it retries by design. I left that alone."
+   }
+  ],
+  "live": true,
+  "pull_request": {
+   "number": 1,
+   "status": "open",
+   "alert": "HighErrorRate",
+   "branch": "fix-higherrorrate-235059",
+   "title": "Fix HTTP 500 on orders that contain only free items",
+   "body": "## Alert\nHighErrorRate\n\n## Cause\nprice_cart computes saved_percent by dividing by the full price. A cart with only free stickers (price 0) has a full price of 0, so it raises ZeroDivisionError and POST /orders returns 500.\n\n## Evidence\nAbout 22.6% of order requests return 500 (1.74/s failed against 6.38/s accepted in an earlier sample). The orders ERROR logs sampled all show \"ZeroDivisionError: division by zero\" at pricing.py line 12 (over 320 matching lines). Trace ced7ce0cc52711e13a1478faf021d853: the cart is /stock?product=sticker, inventory answered 200, then orders failed with 500. The new tests reproduce the same error on the old code.\n\n## Fix\nsaved_percent is 0 when the full price is 0; all other prices are unchanged. payments.handle already skips the bank when the total is 0, so free orders can pass through it. Not solved: orders that already failed were never sent to Kafka and are not recovered. Not changed: the occasional BankTimeout in payments, which is retried by design.\n\n## Gates\n```\nPASS  scope      2 changed lines in pricing.py\nPASS  old tests  unchanged\nPASS  new test   tests/test_free_cart.py\nPASS  red        the new test fails on the old code, as it should\nPASS  green      7 passed in 0.20s\n```\nOpened by the shop factory. A human decides about the merge.\n",
+   "diff": "diff --git a/pricing.py b/pricing.py\nindex 449294d..f4772aa 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -9,4 +9,4 @@ def price_cart(items: list[dict], coupon: str | None = None) -> dict:\n     \"\"\"{\"full\": before the coupon, \"total\": to pay, \"saved_percent\": shown to the customer}\"\"\"\n     full = sum(PRICES[i[\"product\"]] * i[\"qty\"] for i in items)\n     total = full * (100 - COUPONS.get(coupon, 0)) // 100\n-    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\n+    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full) if full else 0}\ndiff --git a/tests/test_free_cart.py b/tests/test_free_cart.py\nnew file mode 100644\nindex 0000000..66ece6c\n--- /dev/null\n+++ b/tests/test_free_cart.py\n@@ -0,0 +1,9 @@\n+from pricing import price_cart\n+\n+\n+def test_cart_with_only_free_items():\n+    assert price_cart([{\"product\": \"sticker\", \"qty\": 1}]) == {\"full\": 0, \"total\": 0, \"saved_percent\": 0}\n+\n+\n+def test_free_cart_with_coupon():\n+    assert price_cart([{\"product\": \"sticker\", \"qty\": 2}], \"WELCOME10\") == {\"full\": 0, \"total\": 0, \"saved_percent\": 0}",
+   "url": ""
+  }
+ },
+ "party-pack": {
+  "alert": "SlowCheckout",
+  "pr": 1,
+  "turns": 24,
+  "seconds": 32.5,
+  "model": "claude-opus-5-5",
+  "events": [
+   {
+    "turn": 1,
+    "type": "tool",
+    "name": "query_metrics",
+    "args": {
+     "promql": "histogram_quantile(0.95, sum by (service, path, le) (rate(http_request_seconds_bucket[1m])))"
+    },
+    "result": "[{\"labels\": {\"path\": \"/stock\", \"service\": \"inventory\"}, \"value\": 0.0489}, {\"labels\": {\"path\": \"/orders\", \"service\": \"orders\"}, \"value\": 0.5797}]",
+    "error": false
+   },
+   {
+    "turn": 2,
+    "type": "tool",
+    "name": "query_metrics",
+    "args": {
+     "promql": "sum by (service, path, code) (rate(http_requests_total[1m]))"
+    },
+    "result": "[{\"labels\": {\"code\": \"200\", \"path\": \"/stock\", \"service\": \"inventory\"}, \"value\": 43.9547}, {\"labels\": {\"code\": \"202\", \"path\": \"/orders\", \"service\": \"orders\"}, \"value\": 8.3849}]",
+    "error": false
+   },
+   {
+    "turn": 3,
+    "type": "tool",
+    "name": "find_traces",
+    "args": {
+     "min_ms": 300
+    },
+    "result": "72d4e5f8df539552a2568fb2b1546992  550.7 ms  14 spans\nac6241559167e4936b62a3f11089c2d8  537.4 ms  16 spans\nf29fe0ba6e0e9c2d9f55468cde8634c2  597.6 ms  31 spans\n6dc94789b1e5d3958854b428e901308e  590.3 ms  39 spans\na40acac263f69abe2834c3e389cb0840  582.1 ms  39 spans",
+    "error": false
+   },
+   {
+    "turn": 4,
+    "type": "tool",
+    "name": "search_logs",
+    "args": {
+     "limit": 10
+    },
+    "result": "{\n \"total\": 4664,\n \"lines\": [\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.401565+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order ad7499b6 paid\",\n   \"order_id\": \"ad7499b6\",\n   \"trace_id\": \"6dc94789b1e5d3958854b428e901308e\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.388312+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order 31e1badc paid\",\n   \"order_id\": \"31e1badc\",\n   \"trace_id\": \"77243ceba111b8597502c7179b1ea02a\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.376176+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order ad7499b6 accepted, total 65100\",\n   \"order_id\": \"ad7499b6\",\n   \"trace_id\": \"6dc94789b1e5d3958854b428e901308e\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.369355+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order 31e1badc accepted, total 8910\",\n   \"order_id\": \"31e1badc\",\n   \"trace_id\": \"77243ceba111b8597502c7179b1ea02a\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.361472+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order d2deea59 paid\",\n   \"order_id\": \"d2deea59\",\n   \"trace_id\": \"5760c2c2d38a652075f8d9f4de8f18e4\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.342865+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order d2deea59 accepted, total 16300\",\n   \"order_id\": \"d2deea59\",\n   \"trace_id\": \"5760c2c2d38a652075f8d9f4de8f18e4\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.289646+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order bf03e0d9 paid\",\n   \"order_id\": \"bf03e0d9\",\n   \"trace_id\": \"a40acac263f69abe2834c3e389cb0840\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.269517+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order bf03e0d9 accepted, total 65100\",\n   \"order_id\": \"bf03e0d9\",\n   \"trace_id\": \"a40acac263f69abe2834c3e389cb0840\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.157132+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order 3e140abd paid\",\n   \"order_id\": \"3e140abd\",\n   \"trace_id\": \"4d0de673eccd0d8b098d7ed0859853f1\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:22:04.138522+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order 3e140abd accepted, total 65100\",\n   \"order_id\": \"3e140abd\",\n   \"trace_id\": \"4d0de673eccd0d8b098d7ed0859853f1\"\n  }\n ]\n}",
+    "error": false
+   },
+   {
+    "turn": 5,
+    "type": "tool",
+    "name": "list_files",
+    "args": {},
+    "result": "README.md\nbus.py\ninventory.py\norders.py\npayments.py\npricing.py\nstock.py\ntelemetry.py\ntests/conftest.py\ntests/test_shop.py",
+    "error": false
+   },
+   {
+    "turn": 6,
+    "type": "tool",
+    "name": "list_alerts",
+    "args": {},
+    "result": "[\n {\n  \"name\": \"SlowCheckout\",\n  \"state\": \"firing\",\n  \"service\": \"orders\",\n  \"summary\": \"The slowest 5% of the order requests take more than 0.4 s\",\n  \"value\": 0.58,\n  \"since\": \"2026-12-16T21:20:48\"\n }\n]",
+    "error": false
+   },
+   {
+    "turn": 7,
+    "type": "tool",
+    "name": "get_trace",
+    "args": {
+     "trace_id": "6dc94789b1e5d3958854b428e901308e"
+    },
+    "result": "trace 6dc94789b1e5d3958854b428e901308e  590.3 ms, 39 spans\n  orders: POST /orders  @0.0 ms  took 564.9 ms  http.response.status_code=202\n    orders: ask inventory  @0.2 ms  took 45.3 ms  url.path=/stock?product=mug\n      inventory: GET /stock  @3.2 ms  took 41.0 ms  http.response.status_code=200\n        inventory: SELECT stock  @3.3 ms  took 40.7 ms  db.rows=1\n    orders: ask inventory  @45.7 ms  took 44.9 ms  url.path=/stock?product=shirt\n      inventory: GET /stock  @48.9 ms  took 40.8 ms  http.response.status_code=200\n        inventory: SELECT stock  @49.0 ms  took 40.6 ms  db.rows=1\n    orders: ask inventory  @90.8 ms  took 51.7 ms  url.path=/stock?product=cap\n      inventory: GET /stock  @93.3 ms  took 40.5 ms  http.response.status_code=200\n        inventory: SELECT stock  @93.4 ms  took 40.3 ms  db.rows=1\n    orders: ask inventory  @142.9 ms  took 49.3 ms  url.path=/stock?product=bottle\n      inventory: GET /stock  @146.4 ms  took 43.4 ms  http.response.status_code=200\n        inventory: SELECT stock  @146.5 ms  took 43.2 ms  db.rows=1\n    orders: ask inventory  @192.3 ms  took 48.5 ms  url.path=/stock?product=notebook\n      inventory: GET /stock  @197.4 ms  took 40.9 ms  http.response.status_code=200\n        inventory: SELECT stock  @197.5 ms  took 40.7 ms  db.rows=1\n    orders: ask inventory  @241.0 ms  took 46.5 ms  url.path=/stock?product=pen\n      inventory: GET /stock  @244.3 ms  took 40.8 ms  http.response.status_code=200\n        inventory: SELECT stock  @244.4 ms  took 40.6 ms  db.rows=1\n    orders: ask inventory  @287.9 ms  took 48.2 ms  url.path=/stock?product=socks\n      inventory: GET /stock  @293.8 ms  took 41.0 ms  http.response.status_code=200\n        inventory: SELECT stock  @294.1 ms  took 40.6 ms  db.rows=1\n    orders: ask inventory  @336.4 ms  took 44.2 ms  url.path=/stock?product=bag\n      inventory: GET /stock  @338.3 ms  took 40.6 ms  http.response.status_code=200\n        inventory: SELECT stock  @338.4 ms  took 40.4 ms  db.rows=1\n    orders: ask inventory  @380.9 ms  took 45.6 ms  url.path=/stock?product=poster\n      inventory: GET /stock  @384.6 ms  took 40.7 ms  http.response.status_code=200\n        inventory: SELECT stock  @384.8 ms  took 40.4 ms  db.rows=1\n    orders: ask inventory  @426.8 ms  took 45.8 ms  url.path=/stock?product=keyring\n      inventory: GET /stock  @430.4 ms  took 40.7 ms  http.response.status_code=200\n        inventory: SELECT stock  @430.5 ms  took 40.4 ms  db.rows=1\n    orders: ask inventory  @472.9 ms  took 45.8 ms  url.path=/stock?product=umbrella\n      inventory: GET /stock  @476.9 ms  took 40.6 ms  http.response.status_code=200\n        inventory: SELECT stock  @477.0 ms  took 40.3 ms  db.rows=1\n    orders: ask inventory  @519.0 ms  took 44.7 ms  url.path=/stock?product=lamp\n      inventory: GET /stock  @522.0 ms  took 40.6 ms  http.response.status_code=200\n        inventory: SELECT stock  @522.2 ms  took 40.3 ms  db.rows=1\n    orders: send to kafka  @564.2 ms  took 0.3 ms  \n      payments: process order  @579.0 ms  took 11.3 ms  kafka.offset=10481 kafka.partition=2",
+    "error": false
+   },
+   {
+    "turn": 8,
+    "type": "tool",
+    "name": "get_trace",
+    "args": {
+     "trace_id": "72d4e5f8df539552a2568fb2b1546992"
+    },
+    "result": "trace 72d4e5f8df539552a2568fb2b1546992  570.1 ms, 39 spans\n  orders: POST /orders  @0.0 ms  took 550.7 ms  http.response.status_code=202\n    orders: ask inventory  @0.2 ms  took 45.7 ms  url.path=/stock?product=mug\n      inventory: GET /stock  @3.9 ms  took 40.5 ms  http.response.status_code=200\n        inventory: SELECT stock  @4.0 ms  took 40.3 ms  db.rows=1\n    orders: ask inventory  @46.1 ms  took 46.6 ms  url.path=/stock?product=shirt\n      inventory: GET /stock  @49.9 ms  took 40.9 ms  http.response.status_code=200\n        inventory: SELECT stock  @50.2 ms  took 40.5 ms  db.rows=1\n    orders: ask inventory  @93.0 ms  took 47.3 ms  url.path=/stock?product=cap\n      inventory: GET /stock  @98.2 ms  took 40.8 ms  http.response.status_code=200\n        inventory: SELECT stock  @98.3 ms  took 40.4 ms  db.rows=1\n    orders: ask inventory  @140.6 ms  took 44.6 ms  url.path=/stock?product=bottle\n      inventory: GET /stock  @143.2 ms  took 40.7 ms  http.response.status_code=200\n        inventory: SELECT stock  @143.4 ms  took 40.4 ms  db.rows=1\n    orders: ask inventory  @185.6 ms  took 45.1 ms  url.path=/stock?product=notebook\n      inventory: GET /stock  @188.1 ms  took 40.7 ms  http.response.status_code=200\n        inventory: SELECT stock  @188.2 ms  took 40.4 ms  db.rows=1\n    orders: ask inventory  @230.9 ms  took 48.5 ms  url.path=/stock?product=pen\n      inventory: GET /stock  @237.7 ms  took 40.9 ms  http.response.status_code=200\n        inventory: SELECT stock  @237.9 ms  took 40.5 ms  db.rows=1\n    orders: ask inventory  @279.7 ms  took 44.5 ms  url.path=/stock?product=socks\n      inventory: GET /stock  @281.6 ms  took 40.6 ms  http.response.status_code=200\n        inventory: SELECT stock  @281.7 ms  took 40.4 ms  db.rows=1\n    orders: ask inventory  @324.4 ms  took 44.5 ms  url.path=/stock?product=bag\n      inventory: GET /stock  @327.2 ms  took 40.5 ms  http.response.status_code=200\n        inventory: SELECT stock  @327.3 ms  took 40.3 ms  db.rows=1\n    orders: ask inventory  @369.1 ms  took 45.7 ms  url.path=/stock?product=poster\n      inventory: GET /stock  @373.1 ms  took 40.6 ms  http.response.status_code=200\n        inventory: SELECT stock  @373.2 ms  took 40.4 ms  db.rows=1\n    orders: ask inventory  @415.0 ms  took 45.4 ms  url.path=/stock?product=keyring\n      inventory: GET /stock  @417.1 ms  took 41.9 ms  http.response.status_code=200\n        inventory: SELECT stock  @417.3 ms  took 41.7 ms  db.rows=1\n    orders: ask inventory  @460.9 ms  took 43.6 ms  url.path=/stock?product=umbrella\n      inventory: GET /stock  @462.9 ms  took 40.5 ms  http.response.status_code=200\n        inventory: SELECT stock  @463.0 ms  took 40.3 ms  db.rows=1\n    orders: ask inventory  @504.7 ms  took 44.9 ms  url.path=/stock?product=lamp\n      inventory: GET /stock  @506.4 ms  took 42.2 ms  http.response.status_code=200\n        inventory: SELECT stock  @506.6 ms  took 41.8 ms  db.rows=1\n    orders: send to kafka  @549.9 ms  took 0.3 ms  \n      payments: process order  @558.7 ms  took 11.4 ms  kafka.offset=10486 kafka.partition=2",
+    "error": false
+   },
+   {
+    "turn": 9,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "orders.py"
+    },
+    "result": "\"\"\"The orders service: POST /orders {\"customer\": \"dana\", \"items\": [{\"product\": \"mug\", \"qty\": 1}], \"coupon\": \"WELCOME10\"}\"\"\"\nimport json\nimport uuid\n\nimport bus\nimport telemetry\nfrom pricing import price_cart\nfrom stock import missing_items\n\n\ndef create_order(query, body):\n    missing = missing_items(body[\"items\"])\n    if missing:\n        telemetry.log(\"WARNING\", f\"out of stock: {', '.join(missing)}\")\n        return 409, {\"missing\": missing}\n    order = {\"order_id\": uuid.uuid4().hex[:8], \"customer\": body[\"customer\"], \"items\": body[\"items\"],\n             **price_cart(body[\"items\"], body.get(\"coupon\"))}\n    with telemetry.tracer.start_as_current_span(\"send to kafka\", kind=telemetry.trace.SpanKind.PRODUCER):\n        bus.publish(bus.ORDERS, order[\"customer\"], json.dumps(order), telemetry.trace_headers())\n    telemetry.log(\"INFO\", f\"order {order['order_id']} accepted, total {order['total']}\", order_id=order[\"order_id\"])\n    return 202, order\n\n\nif __name__ == \"__main__\":\n    telemetry.start(\"orders\", lambda line: bus.publish(bus.LOGS, \"orders\", line))\n    telemetry.serve(8101, {\"POST /orders\": create_order})\n",
+    "error": false
+   },
+   {
+    "turn": 10,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "inventory.py"
+    },
+    "result": "\"\"\"The inventory service: GET /stock?product=mug or GET /stock?product=mug,cap,pen\"\"\"\nimport time\n\nimport bus\nimport telemetry\n\nSTOCK = {\"mug\": 900, \"shirt\": 500, \"cap\": 800, \"bottle\": 300, \"notebook\": 700, \"pen\": 9000, \"socks\": 650,\n         \"bag\": 120, \"poster\": 400, \"keyring\": 5000, \"umbrella\": 80, \"lamp\": 60, \"sticker\": 99999}\n\n\ndef query_database(products: list[str]) -> dict:\n    \"\"\"Stands in for: SELECT product, amount FROM stock WHERE product IN (...)   One query is about 40 ms, for 1 product or for 50.\"\"\"\n    with telemetry.tracer.start_as_current_span(\"SELECT stock\") as span:\n        span.set_attribute(\"db.rows\", len(products))\n        time.sleep(0.04)\n        return {product: STOCK.get(product, 0) for product in products}\n\n\ndef get_stock(query, body):\n    return 200, query_database(query[\"product\"].split(\",\"))\n\n\nif __name__ == \"__main__\":\n    telemetry.start(\"inventory\", lambda line: bus.publish(bus.LOGS, \"inventory\", line))\n    telemetry.serve(8102, {\"GET /stock\": get_stock})\n",
+    "error": false
+   },
+   {
+    "turn": 11,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "stock.py"
+    },
+    "result": "\"\"\"Asks the inventory service whether a cart is in stock.\"\"\"\nimport json\nimport os\nimport urllib.request\n\nimport telemetry\n\nINVENTORY = os.environ.get(\"INVENTORY_URL\", \"http://localhost:8102\")\n\n\ndef http_get(path: str) -> dict:\n    with telemetry.tracer.start_as_current_span(\"ask inventory\", kind=telemetry.trace.SpanKind.CLIENT) as span:\n        span.set_attribute(\"url.path\", path)\n        req = urllib.request.Request(INVENTORY + path, headers=telemetry.trace_headers())\n        with urllib.request.urlopen(req, timeout=10) as r:\n            return json.loads(r.read())\n\n\ndef missing_items(items: list[dict], get=http_get) -> list[str]:\n    \"\"\"The products we do not have enough of. get(path) calls inventory and returns {product: amount}.\"\"\"\n    missing = []\n    for item in items:\n        stock = get(f\"/stock?product={item['product']}\")\n        if stock.get(item[\"product\"], 0) < item[\"qty\"]:\n            missing.append(item[\"product\"])\n    return missing\n",
+    "error": false
+   },
+   {
+    "turn": 12,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "pricing.py"
+    },
+    "result": "\"\"\"Prices. All amounts are whole agorot (1 ILS = 100), so there are no rounding surprises.\"\"\"\nPRICES = {\"mug\": 3900, \"shirt\": 7900, \"cap\": 4900, \"bottle\": 5900, \"notebook\": 2500, \"pen\": 700,\n          \"socks\": 2900, \"bag\": 8900, \"poster\": 3500, \"keyring\": 1200, \"umbrella\": 9900, \"lamp\": 12900,\n          \"sticker\": 0}            # stickers are free samples\nCOUPONS = {\"WELCOME10\": 10, \"STUDENT20\": 20}\n\n\ndef price_cart(items: list[dict], coupon: str | None = None) -> dict:\n    \"\"\"{\"full\": before the coupon, \"total\": to pay, \"saved_percent\": shown to the customer}\"\"\"\n    full = sum(PRICES[i[\"product\"]] * i[\"qty\"] for i in items)\n    total = full * (100 - COUPONS.get(coupon, 0)) // 100\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\n",
+    "error": false
+   },
+   {
+    "turn": 13,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "tests/test_shop.py"
+    },
+    "result": "\"\"\"The tests the shop had before the incidents. They all pass, and all three bugs are still there.\"\"\"\nimport json\n\nimport payments\nfrom pricing import price_cart\nfrom stock import missing_items\n\nORDER = {\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": 3510}\n\n\ndef test_price_with_coupon():\n    assert price_cart([{\"product\": \"mug\", \"qty\": 1}], \"WELCOME10\") == {\"full\": 3900, \"total\": 3510, \"saved_percent\": 10}\n\n\ndef test_price_without_coupon():\n    assert price_cart([{\"product\": \"pen\", \"qty\": 3}]) == {\"full\": 2100, \"total\": 2100, \"saved_percent\": 0}\n\n\ndef test_missing_items():\n    stock = {\"mug\": 5, \"cap\": 1}\n    get = lambda path: {s: stock.get(s, 0) for s in path.split(\"product=\")[1].split(\",\")}\n    assert missing_items([{\"product\": \"mug\", \"qty\": 2}, {\"product\": \"cap\", \"qty\": 2}, {\"product\": \"lamp\", \"qty\": 1}], get) == [\"cap\", \"lamp\"]\n\n\ndef test_payment_is_published():\n    sent = []\n    assert payments.handle(json.dumps(ORDER).encode(), bank=lambda *a: None, publish=lambda *a: sent.append(a)) is True\n    assert sent[0][0] == \"payments\"\n\n\ndef test_bank_timeout_is_retried():\n    def bank(*args):\n        raise payments.BankTimeout(\"no answer\")\n    sent = []\n    assert payments.handle(json.dumps(ORDER).encode(), attempt=1, bank=bank, publish=lambda *a: sent.append(a)) is False\n    assert sent == []                  # nothing lost, nothing marked as paid\n",
+    "error": false
+   },
+   {
+    "turn": 14,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "tests/conftest.py"
+    },
+    "result": "import sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n",
+    "error": false
+   },
+   {
+    "turn": 15,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "README.md"
+    },
+    "result": "# APS Shop\n\nThree small services. `orders` (HTTP, 8101) asks `inventory` (HTTP, 8102) for stock, prices the cart and\nwrites the order to the Kafka topic `orders`. `payments` (8103) reads that topic, charges, and writes to `payments`.\n\n| File | What |\n|---|---|\n| `orders.py` | POST /orders |\n| `pricing.py` | prices and the \"you saved\" text |\n| `stock.py` | asks inventory whether the cart is in stock |\n| `inventory.py` | GET /stock?product=a or /stock?product=a,b,c (one database query per request, about 40 ms) |\n| `payments.py` | the Kafka consumer |\n| `bus.py` | topic names and the Kafka producer |\n| `telemetry.py` | metrics, traces and logs for all services |\n\nTests: `python -m pytest -q`\n",
+    "error": false
+   },
+   {
+    "turn": 16,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "bus.py"
+    },
+    "result": "\"\"\"Kafka: topic names and one function that sends a message.\"\"\"\nimport os\n\nBROKER = os.environ.get(\"KAFKA\", \"localhost:9092\")\nORDERS = \"orders\"\nPAYMENTS = \"payments\"\nDEAD_LETTER = \"orders.dlq\"          # messages nobody could process: kept here for a human to look at\nLOGS = \"logs\"\n\n_producer = None\n\n\ndef publish(topic: str, key: str, value: bytes | str, headers: dict | None = None) -> None:\n    \"\"\"Same key -> same partition -> the order of the messages is kept.\"\"\"\n    global _producer\n    if _producer is None:\n        from confluent_kafka import Producer\n        _producer = Producer({\"bootstrap.servers\": BROKER, \"linger.ms\": 5})\n    _producer.produce(topic, key=key, value=value, headers=list((headers or {}).items()))\n    _producer.poll(0)\n",
+    "error": false
+   },
+   {
+    "turn": 18,
+    "type": "text",
+    "text": "The cause is clear: `missing_items` makes one 45 ms inventory call per cart line, one after another, although `/stock` accepts several products at once."
+   },
+   {
+    "turn": 19,
+    "type": "tool",
+    "name": "add_test",
+    "args": {
+     "name": "test_stock_batch.py",
+     "code": "from stock import missing_items\n\n\ndef test_big_cart_asks_inventory_once():\n    stock = {\"mug\": 5, \"cap\": 1, \"pen\": 9}\n    calls = []\n\n    def get(path):\n        calls.append(path)\n        return {s: stock.get(s, 0) for s in path.split(\"product=\")[1].split(\",\")}\n\n    items = [{\"product\": \"mug\", \"qty\": 2}, {\"product\": \"cap\", \"qty\": 2}, {\"product\": \"pen\", \"qty\": 1}, {\"product\": \"lamp\", \"qty\": 1}]\n    assert missing_items(items, get) == [\"cap\", \"lamp\"]\n    assert len(calls) == 1, f\"one request per cart, not per item: {calls}\"\n"
+    },
+    "result": "wrote tests/test_stock_batch.py",
+    "error": false
+   },
+   {
+    "turn": 20,
+    "type": "tool",
+    "name": "edit_file",
+    "args": {
+     "path": "stock.py",
+     "old": "    missing = []\n    for item in items:\n        stock = get(f\"/stock?product={item['product']}\")\n",
+     "new": "    missing = []\n    stock = get(\"/stock?product=\" + \",\".join(item[\"product\"] for item in items))     # one request for the whole cart\n    for item in items:\n"
+    },
+    "result": "changed stock.py",
+    "error": false
+   },
+   {
+    "turn": 21,
+    "type": "tool",
+    "name": "run_tests",
+    "args": {},
+    "result": "exit code 0\n......                                                                   [100%]\n6 passed in 0.25s",
+    "error": false
+   },
+   {
+    "turn": 22,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "stock.py"
+    },
+    "result": "\"\"\"Asks the inventory service whether a cart is in stock.\"\"\"\nimport json\nimport os\nimport urllib.request\n\nimport telemetry\n\nINVENTORY = os.environ.get(\"INVENTORY_URL\", \"http://localhost:8102\")\n\n\ndef http_get(path: str) -> dict:\n    with telemetry.tracer.start_as_current_span(\"ask inventory\", kind=telemetry.trace.SpanKind.CLIENT) as span:\n        span.set_attribute(\"url.path\", path)\n        req = urllib.request.Request(INVENTORY + path, headers=telemetry.trace_headers())\n        with urllib.request.urlopen(req, timeout=10) as r:\n            return json.loads(r.read())\n\n\ndef missing_items(items: list[dict], get=http_get) -> list[str]:\n    \"\"\"The products we do not have enough of. get(path) calls inventory and returns {product: amount}.\"\"\"\n    missing = []\n    stock = get(\"/stock?product=\" + \",\".join(item[\"product\"] for item in items))     # one request for the whole cart\n    for item in items:\n        if stock.get(item[\"product\"], 0) < item[\"qty\"]:\n            missing.append(item[\"product\"])\n    return missing\n",
+    "error": false
+   },
+   {
+    "turn": 23,
+    "type": "tool",
+    "name": "open_pull_request",
+    "args": {
+     "title": "Ask inventory once per cart instead of once per item",
+     "cause": "missing_items() in stock.py sent one GET /stock request per cart item, one after another. Each request runs its own database query of about 40 ms, so checkout time grows with the number of items in the cart.",
+     "evidence": "p95 of POST /orders was 0.58 s (alert limit 0.4 s), while p95 of inventory /stock was only 0.049 s. Inventory received 43.95 requests/s for 8.38 orders/s, about 5.2 calls per order. Trace 6dc94789b1e5d3958854b428e901308e: POST /orders took 564.9 ms, with 12 sequential \"ask inventory\" spans of 44-52 ms each, one product per call; the Kafka send took 0.3 ms. Trace 72d4e5f8df539552a2568fb2b1546992 shows the same pattern (550.7 ms, 12 calls). All order responses in the metrics were 202.",
+     "fix": "missing_items() now asks for all products of the cart in one request (/stock?product=a,b,c), which inventory already supports with a single query. The new test checks that a 4-item cart makes exactly one call and still reports the right missing items. Not solved: the query itself still takes about 40 ms, and the same product on two lines is still checked per line, not summed (unchanged behaviour). The latency gain has not been measured in production; check the p95 after deploy."
+    },
+    "result": "opened pull request #1 \nPASS  scope      2 changed lines in stock.py\nPASS  old tests  unchanged\nPASS  new test   tests/test_stock_batch.py\nPASS  red        the new test fails on the old code, as it should\nPASS  green      6 passed in 0.22s",
+    "error": false
+   },
+   {
+    "turn": 24,
+    "type": "text",
+    "text": "I found the cause of the slow checkouts and opened pull request #1 with the fix. It passed all the gates and needs your review. The alert will keep firing until the fix is merged and deployed.\n\n**Cause:** `missing_items()` in `stock.py` asked inventory about each cart item separately, one after another. Each call takes about 45 ms, mostly a 40 ms database query, so big carts are slow.\n\n**Evidence**\n- **Where the time goes:** the slowest 5% of `POST /orders` requests took 0.58 s or more. For inventory's `/stock` that figure was only 0.049 s.\n- **Too many calls:** inventory was getting about 44 requests/s for 8.4 orders/s, or roughly 5 per order.\n- **One slow order:** trace `6dc94789b1e5d3958854b428e901308e` took 565 ms, almost all of it in 12 back-to-back inventory calls. A second trace showed the same pattern.\n- **No failures:** every order response in the metrics was a 202, so orders were slow but not failing.\n\n**Fix:** the shop now asks for the whole cart in one request, which inventory already supports with a single query. I added a test that fails on the old code, and all 6 tests pass.\n\n**After deploying:** check that the `POST /orders` p95 falls below 0.4 s and the alert clears. From the traces, I'd expect a 12-item order to take well under 100 ms, but I haven't measured that.\n\n**Not changed:** if the same product appears on two lines of a cart, each line is still checked against stock separately, not added together. That could let an order exceed the available stock, so it may deserve its own ticket."
+   }
+  ],
+  "live": true,
+  "pull_request": {
+   "number": 1,
+   "status": "open",
+   "alert": "SlowCheckout",
+   "branch": "fix-slowcheckout-232159",
+   "title": "Ask inventory once per cart instead of once per item",
+   "body": "## Alert\nSlowCheckout\n\n## Cause\nmissing_items() in stock.py sent one GET /stock request per cart item, one after another. Each request runs its own database query of about 40 ms, so checkout time grows with the number of items in the cart.\n\n## Evidence\np95 of POST /orders was 0.58 s (alert limit 0.4 s), while p95 of inventory /stock was only 0.049 s. Inventory received 43.95 requests/s for 8.38 orders/s, about 5.2 calls per order. Trace 6dc94789b1e5d3958854b428e901308e: POST /orders took 564.9 ms, with 12 sequential \"ask inventory\" spans of 44-52 ms each, one product per call; the Kafka send took 0.3 ms. Trace 72d4e5f8df539552a2568fb2b1546992 shows the same pattern (550.7 ms, 12 calls). All order responses in the metrics were 202.\n\n## Fix\nmissing_items() now asks for all products of the cart in one request (/stock?product=a,b,c), which inventory already supports with a single query. The new test checks that a 4-item cart makes exactly one call and still reports the right missing items. Not solved: the query itself still takes about 40 ms, and the same product on two lines is still checked per line, not summed (unchanged behaviour). The latency gain has not been measured in production; check the p95 after deploy.\n\n## Gates\n```\nPASS  scope      2 changed lines in stock.py\nPASS  old tests  unchanged\nPASS  new test   tests/test_stock_batch.py\nPASS  red        the new test fails on the old code, as it should\nPASS  green      6 passed in 0.22s\n```\nOpened by the shop factory. A human decides about the merge.\n",
+   "diff": "diff --git a/stock.py b/stock.py\nindex 2f42f35..00461f1 100644\n--- a/stock.py\n+++ b/stock.py\n@@ -19,8 +19,8 @@ def http_get(path: str) -> dict:\n def missing_items(items: list[dict], get=http_get) -> list[str]:\n     \"\"\"The products we do not have enough of. get(path) calls inventory and returns {product: amount}.\"\"\"\n     missing = []\n+    stock = get(\"/stock?product=\" + \",\".join(item[\"product\"] for item in items))     # one request for the whole cart\n     for item in items:\n-        stock = get(f\"/stock?product={item['product']}\")\n         if stock.get(item[\"product\"], 0) < item[\"qty\"]:\n             missing.append(item[\"product\"])\n     return missing\ndiff --git a/tests/test_stock_batch.py b/tests/test_stock_batch.py\nnew file mode 100644\nindex 0000000..6fa7d4f\n--- /dev/null\n+++ b/tests/test_stock_batch.py\n@@ -0,0 +1,14 @@\n+from stock import missing_items\n+\n+\n+def test_big_cart_asks_inventory_once():\n+    stock = {\"mug\": 5, \"cap\": 1, \"pen\": 9}\n+    calls = []\n+\n+    def get(path):\n+        calls.append(path)\n+        return {s: stock.get(s, 0) for s in path.split(\"product=\")[1].split(\",\")}\n+\n+    items = [{\"product\": \"mug\", \"qty\": 2}, {\"product\": \"cap\", \"qty\": 2}, {\"product\": \"pen\", \"qty\": 1}, {\"product\": \"lamp\", \"qty\": 1}]\n+    assert missing_items(items, get) == [\"cap\", \"lamp\"]\n+    assert len(calls) == 1, f\"one request per cart, not per item: {calls}\"",
+   "url": ""
+  }
+ },
+ "partner": {
+  "alert": "ConsumerLagGrowing",
+  "pr": 1,
+  "turns": 30,
+  "seconds": 47.2,
+  "model": "claude-opus-5-5",
+  "events": [
+   {
+    "turn": 1,
+    "type": "tool",
+    "name": "query_metrics",
+    "args": {
+     "promql": "kafka_consumer_lag"
+    },
+    "result": "[{\"labels\": {\"__name__\": \"kafka_consumer_lag\", \"group\": \"payments\", \"instance\": \"localhost:8104\", \"job\": \"shop\", \"partition\": \"0\", \"topic\": \"orders\"}, \"value\": 112.0}, {\"labels\": {\"__name__\": \"kafka_consumer_lag\", \"group\": \"payments\", \"instance\": \"localhost:8104\", \"job\": \"shop\", \"partition\": \"1\", \"topic\": \"orders\"}, \"value\": 0.0}, {\"labels\": {\"__name__\": \"kafka_consumer_lag\", \"group\": \"payments\", \"instance\": \"localhost:8104\", \"job\": \"shop\", \"partition\": \"2\", \"topic\": \"orders\"}, \"value\": 0.0}]",
+    "error": false
+   },
+   {
+    "turn": 2,
+    "type": "tool",
+    "name": "query_metrics",
+    "args": {
+     "promql": "sum by (status) (rate(payments_total[1m]))"
+    },
+    "result": "[{\"labels\": {\"status\": \"paid\"}, \"value\": 6.7228}, {\"labels\": {\"status\": \"retry\"}, \"value\": 4.1074}]",
+    "error": false
+   },
+   {
+    "turn": 3,
+    "type": "tool",
+    "name": "search_logs",
+    "args": {
+     "service": "payments",
+     "limit": 10
+    },
+    "result": "{\n \"total\": 2549,\n \"lines\": [\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.793258+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 340, will retry: KeyError: 'total'\",\n   \"trace_id\": \"4d6b4c17b861e3f08a4aee59b24159ff\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 30, in handle\\n    if order[\\\"total\\\"] > 0:\\nKeyError: 'total'\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.789715+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order c28051f3 paid\",\n   \"order_id\": \"c28051f3\",\n   \"trace_id\": \"a0ce2e2fb01a2ef8e56dabb022c0fa31\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.544117+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 339, will retry: KeyError: 'total'\",\n   \"trace_id\": \"5c8c9160568ed0f614e71fe121222bd0\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 30, in handle\\n    if order[\\\"total\\\"] > 0:\\nKeyError: 'total'\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.539921+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order 17fc581e paid\",\n   \"order_id\": \"17fc581e\",\n   \"trace_id\": \"c3e3fe4bc1374fb451c14bb85a771f0a\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.326365+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 338, will retry: KeyError: 'total'\",\n   \"trace_id\": \"27997645f997e7c55898dd1f16c8fed2\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 30, in handle\\n    if order[\\\"total\\\"] > 0:\\nKeyError: 'total'\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.322944+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order a3176b1a paid\",\n   \"order_id\": \"a3176b1a\",\n   \"trace_id\": \"b2a8a0c82f8ebd39e07938b12f747b9e\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.309001+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order a87d09c4 paid\",\n   \"order_id\": \"a87d09c4\",\n   \"trace_id\": \"696af2277424afcc0335d51bd1c66636\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.296206+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order 647b7779 paid\",\n   \"order_id\": \"647b7779\",\n   \"trace_id\": \"a44e5ec7bfee780ba2babe90cf5ad9f5\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.282705+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order 9d7d3829 paid\",\n   \"order_id\": \"9d7d3829\",\n   \"trace_id\": \"5a5424c65b1bd8202dc8509d7a040494\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.266959+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"INFO\",\n   \"message\": \"order 6dae87e5 paid\",\n   \"order_id\": \"6dae87e5\",\n   \"trace_id\": \"eacc995d65cdc57d216cf1ca476a6071\"\n  }\n ]\n}",
+    "error": false
+   },
+   {
+    "turn": 4,
+    "type": "tool",
+    "name": "search_logs",
+    "args": {
+     "level": "ERROR"
+    },
+    "result": "{\n \"total\": 368,\n \"lines\": [\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.793258+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 340, will retry: KeyError: 'total'\",\n   \"trace_id\": \"4d6b4c17b861e3f08a4aee59b24159ff\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 30, in handle\\n    if order[\\\"total\\\"] > 0:\\nKeyError: 'total'\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.544117+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 339, will retry: KeyError: 'total'\",\n   \"trace_id\": \"5c8c9160568ed0f614e71fe121222bd0\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 30, in handle\\n    if order[\\\"total\\\"] > 0:\\nKeyError: 'total'\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.326365+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 338, will retry: KeyError: 'total'\",\n   \"trace_id\": \"27997645f997e7c55898dd1f16c8fed2\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 30, in handle\\n    if order[\\\"total\\\"] > 0:\\nKeyError: 'total'\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:10.053099+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 337, will retry: KeyError: 'total'\",\n   \"trace_id\": \"e86fe49ae9872180131f9108700c070b\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 30, in handle\\n    if order[\\\"total\\\"] > 0:\\nKeyError: 'total'\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:09.794276+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 336, will retry: KeyError: 'total'\",\n   \"trace_id\": \"6582b4382cbb906f3e01c97154f15d83\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 30, in handle\\n    if order[\\\"total\\\"] > 0:\\nKeyError: 'total'\\n\"\n  }\n ]\n}",
+    "error": false
+   },
+   {
+    "turn": 5,
+    "type": "tool",
+    "name": "find_traces",
+    "args": {
+     "service": "payments"
+    },
+    "result": "ec68ae8b07b29d3e5804d83bc18e378b  71.4 ms  6 spans\ne999b57da9b5a60da9f656db1a98d259  414.4 ms  12 spans\n4cef19be6cb8451a0415dacf214ce7c0  0.8 ms  1 spans\n3b60ad24e22f6fc2f2fa31ac4668cc21  310.2 ms  9 spans\nda97a70040dd90ad3ab900abd4adea02  544.5 ms  12 spans",
+    "error": false
+   },
+   {
+    "turn": 6,
+    "type": "tool",
+    "name": "list_files",
+    "args": {},
+    "result": "README.md\nbus.py\ninventory.py\norders.py\npayments.py\npricing.py\nstock.py\ntelemetry.py\ntests/conftest.py\ntests/test_shop.py",
+    "error": false
+   },
+   {
+    "turn": 7,
+    "type": "tool",
+    "name": "list_alerts",
+    "args": {},
+    "result": "[\n {\n  \"name\": \"ConsumerLagGrowing\",\n  \"state\": \"firing\",\n  \"service\": \"payments\",\n  \"summary\": \"More than 20 orders wait in Kafka for the payments service\",\n  \"value\": 111.0,\n  \"since\": \"2026-12-16T21:27:06\"\n }\n]",
+    "error": false
+   },
+   {
+    "turn": 9,
+    "type": "text",
+    "text": "Partition 0 is blocked by one message that has been retried more than 340 times. Next I'll identify that message and read the code."
+   },
+   {
+    "turn": 10,
+    "type": "tool",
+    "name": "get_trace",
+    "args": {
+     "trace_id": "4d6b4c17b861e3f08a4aee59b24159ff"
+    },
+    "result": "trace 4d6b4c17b861e3f08a4aee59b24159ff  0.5 ms, 1 spans\n  payments: process order  @0.0 ms  took 0.5 ms  kafka.offset=3307 kafka.partition=0",
+    "error": false
+   },
+   {
+    "turn": 11,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "payments.py"
+    },
+    "result": "\"\"\"The payments service: reads the topic \"orders\", charges the customer, writes to the topic \"payments\".\"\"\"\nimport json\nimport random\nimport signal\nimport sys\nimport threading\nimport time\n\nimport bus\nimport telemetry\nfrom prometheus_client import Counter\n\nRESULTS = Counter(\"payments_total\", \"Processed orders\", [\"status\"])\n\n\nclass BankTimeout(Exception):\n    \"\"\"The bank did not answer. It usually works on the next attempt.\"\"\"\n\n\ndef call_bank(customer: str, amount: int) -> None:\n    time.sleep(0.01)\n    if random.random() < 0.01:\n        raise BankTimeout(\"no answer from the bank\")\n\n\ndef handle(raw: bytes, attempt: int = 1, bank=call_bank, publish=bus.publish) -> bool:\n    \"\"\"Process one message. True = done, move on. False = read the same message again (attempt + 1).\"\"\"\n    try:\n        order = json.loads(raw)\n        if order[\"total\"] > 0:\n            bank(order[\"customer\"], order[\"total\"])\n        publish(bus.PAYMENTS, order[\"customer\"], json.dumps({\"order_id\": order[\"order_id\"], \"paid\": order[\"total\"]}))\n        telemetry.log(\"INFO\", f\"order {order['order_id']} paid\", order_id=order[\"order_id\"])\n        RESULTS.labels(\"paid\").inc()\n        return True\n    except Exception as exc:\n        telemetry.log(\"ERROR\", f\"payment failed on attempt {attempt}, will retry: {type(exc).__name__}: {exc}\")\n        RESULTS.labels(\"retry\").inc()\n        return False\n\n\ndef main():\n    from confluent_kafka import Consumer, TopicPartition\n    consumer = Consumer({\"bootstrap.servers\": bus.BROKER, \"group.id\": \"payments\",\n                         \"enable.auto.commit\": False, \"auto.offset.reset\": \"earliest\"})\n    consumer.subscribe([bus.ORDERS])\n    attempts = {}                                             # (partition, offset) -> how many times we tried\n    signal.signal(signal.SIGTERM, lambda *args: sys.exit())   # a new version is being deployed\n    try:\n        while True:\n            msg = consumer.poll(1)\n            if msg is None or msg.error():\n                continue\n            place = (msg.partition(), msg.offset())\n            attempts[place] = attempts.get(place, 0) + 1\n            headers = {k: v.decode() for k, v in msg.headers() or []}\n            with telemetry.tracer.start_as_current_span(\"process order\", context=telemetry.propagate.extract(headers),\n                                                        kind=telemetry.trace.SpanKind.CONSUMER) as span:\n                span.set_attribute(\"kafka.partition\", msg.partition())\n                span.set_attribute(\"kafka.offset\", msg.offset())\n                done = handle(msg.value(), attempts[place])\n            if done:\n                consumer.commit(msg, asynchronous=False)          # \"we are finished up to here\"\n                del attempts[place]\n            else:\n                consumer.seek(TopicPartition(msg.topic(), *place))   # read the same message again\n                time.sleep(0.2)\n    finally:\n        consumer.close()      # leave the group now. Otherwise Kafka waits 45 s before the next consumer gets our partitions\n\n\nif __name__ == \"__main__\":\n    telemetry.start(\"payments\", lambda line: bus.publish(bus.LOGS, \"payments\", line))\n    threading.Thread(target=telemetry.serve, args=(8103, {}), daemon=True).start()     # only /metrics\n    main()\n",
+    "error": false
+   },
+   {
+    "turn": 12,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "bus.py"
+    },
+    "result": "\"\"\"Kafka: topic names and one function that sends a message.\"\"\"\nimport os\n\nBROKER = os.environ.get(\"KAFKA\", \"localhost:9092\")\nORDERS = \"orders\"\nPAYMENTS = \"payments\"\nDEAD_LETTER = \"orders.dlq\"          # messages nobody could process: kept here for a human to look at\nLOGS = \"logs\"\n\n_producer = None\n\n\ndef publish(topic: str, key: str, value: bytes | str, headers: dict | None = None) -> None:\n    \"\"\"Same key -> same partition -> the order of the messages is kept.\"\"\"\n    global _producer\n    if _producer is None:\n        from confluent_kafka import Producer\n        _producer = Producer({\"bootstrap.servers\": BROKER, \"linger.ms\": 5})\n    _producer.produce(topic, key=key, value=value, headers=list((headers or {}).items()))\n    _producer.poll(0)\n",
+    "error": false
+   },
+   {
+    "turn": 13,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "orders.py"
+    },
+    "result": "\"\"\"The orders service: POST /orders {\"customer\": \"dana\", \"items\": [{\"product\": \"mug\", \"qty\": 1}], \"coupon\": \"WELCOME10\"}\"\"\"\nimport json\nimport uuid\n\nimport bus\nimport telemetry\nfrom pricing import price_cart\nfrom stock import missing_items\n\n\ndef create_order(query, body):\n    missing = missing_items(body[\"items\"])\n    if missing:\n        telemetry.log(\"WARNING\", f\"out of stock: {', '.join(missing)}\")\n        return 409, {\"missing\": missing}\n    order = {\"order_id\": uuid.uuid4().hex[:8], \"customer\": body[\"customer\"], \"items\": body[\"items\"],\n             **price_cart(body[\"items\"], body.get(\"coupon\"))}\n    with telemetry.tracer.start_as_current_span(\"send to kafka\", kind=telemetry.trace.SpanKind.PRODUCER):\n        bus.publish(bus.ORDERS, order[\"customer\"], json.dumps(order), telemetry.trace_headers())\n    telemetry.log(\"INFO\", f\"order {order['order_id']} accepted, total {order['total']}\", order_id=order[\"order_id\"])\n    return 202, order\n\n\nif __name__ == \"__main__\":\n    telemetry.start(\"orders\", lambda line: bus.publish(bus.LOGS, \"orders\", line))\n    telemetry.serve(8101, {\"POST /orders\": create_order})\n",
+    "error": false
+   },
+   {
+    "turn": 14,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "pricing.py"
+    },
+    "result": "\"\"\"Prices. All amounts are whole agorot (1 ILS = 100), so there are no rounding surprises.\"\"\"\nPRICES = {\"mug\": 3900, \"shirt\": 7900, \"cap\": 4900, \"bottle\": 5900, \"notebook\": 2500, \"pen\": 700,\n          \"socks\": 2900, \"bag\": 8900, \"poster\": 3500, \"keyring\": 1200, \"umbrella\": 9900, \"lamp\": 12900,\n          \"sticker\": 0}            # stickers are free samples\nCOUPONS = {\"WELCOME10\": 10, \"STUDENT20\": 20}\n\n\ndef price_cart(items: list[dict], coupon: str | None = None) -> dict:\n    \"\"\"{\"full\": before the coupon, \"total\": to pay, \"saved_percent\": shown to the customer}\"\"\"\n    full = sum(PRICES[i[\"product\"]] * i[\"qty\"] for i in items)\n    total = full * (100 - COUPONS.get(coupon, 0)) // 100\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\n",
+    "error": false
+   },
+   {
+    "turn": 15,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "README.md"
+    },
+    "result": "# APS Shop\n\nThree small services. `orders` (HTTP, 8101) asks `inventory` (HTTP, 8102) for stock, prices the cart and\nwrites the order to the Kafka topic `orders`. `payments` (8103) reads that topic, charges, and writes to `payments`.\n\n| File | What |\n|---|---|\n| `orders.py` | POST /orders |\n| `pricing.py` | prices and the \"you saved\" text |\n| `stock.py` | asks inventory whether the cart is in stock |\n| `inventory.py` | GET /stock?product=a or /stock?product=a,b,c (one database query per request, about 40 ms) |\n| `payments.py` | the Kafka consumer |\n| `bus.py` | topic names and the Kafka producer |\n| `telemetry.py` | metrics, traces and logs for all services |\n\nTests: `python -m pytest -q`\n",
+    "error": false
+   },
+   {
+    "turn": 16,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "tests/test_shop.py"
+    },
+    "result": "\"\"\"The tests the shop had before the incidents. They all pass, and all three bugs are still there.\"\"\"\nimport json\n\nimport payments\nfrom pricing import price_cart\nfrom stock import missing_items\n\nORDER = {\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": 3510}\n\n\ndef test_price_with_coupon():\n    assert price_cart([{\"product\": \"mug\", \"qty\": 1}], \"WELCOME10\") == {\"full\": 3900, \"total\": 3510, \"saved_percent\": 10}\n\n\ndef test_price_without_coupon():\n    assert price_cart([{\"product\": \"pen\", \"qty\": 3}]) == {\"full\": 2100, \"total\": 2100, \"saved_percent\": 0}\n\n\ndef test_missing_items():\n    stock = {\"mug\": 5, \"cap\": 1}\n    get = lambda path: {s: stock.get(s, 0) for s in path.split(\"product=\")[1].split(\",\")}\n    assert missing_items([{\"product\": \"mug\", \"qty\": 2}, {\"product\": \"cap\", \"qty\": 2}, {\"product\": \"lamp\", \"qty\": 1}], get) == [\"cap\", \"lamp\"]\n\n\ndef test_payment_is_published():\n    sent = []\n    assert payments.handle(json.dumps(ORDER).encode(), bank=lambda *a: None, publish=lambda *a: sent.append(a)) is True\n    assert sent[0][0] == \"payments\"\n\n\ndef test_bank_timeout_is_retried():\n    def bank(*args):\n        raise payments.BankTimeout(\"no answer\")\n    sent = []\n    assert payments.handle(json.dumps(ORDER).encode(), attempt=1, bank=bank, publish=lambda *a: sent.append(a)) is False\n    assert sent == []                  # nothing lost, nothing marked as paid\n",
+    "error": false
+   },
+   {
+    "turn": 17,
+    "type": "tool",
+    "name": "read_file",
+    "args": {
+     "path": "tests/conftest.py"
+    },
+    "result": "import sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n",
+    "error": false
+   },
+   {
+    "turn": 18,
+    "type": "tool",
+    "name": "search_logs",
+    "args": {
+     "service": "orders",
+     "limit": 10
+    },
+    "result": "{\n \"total\": 2303,\n \"lines\": [\n  {\n   \"@timestamp\": \"2026-12-16T21:28:18.016035+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order daa140c4 accepted, total 3500\",\n   \"order_id\": \"daa140c4\",\n   \"trace_id\": \"65100b48fea179a3a0677e1fb436dbc0\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:17.827179+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order 4077c9a7 accepted, total 7110\",\n   \"order_id\": \"4077c9a7\",\n   \"trace_id\": \"035123496a45c10087cf35777cfdcad5\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:17.720119+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order e3263dd0 accepted, total 12900\",\n   \"order_id\": \"e3263dd0\",\n   \"trace_id\": \"49c4cd3ba57f6e2556df0e3689808566\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:17.673845+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order 249884ce accepted, total 10620\",\n   \"order_id\": \"249884ce\",\n   \"trace_id\": \"cbfa29766d5762d5575b58d4d403e6a0\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:17.560465+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order daa2c4a4 accepted, total 2320\",\n   \"order_id\": \"daa2c4a4\",\n   \"trace_id\": \"33382d9d58c620a3840209ea224336d8\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:17.263375+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order 46c065ad accepted, total 20800\",\n   \"order_id\": \"46c065ad\",\n   \"trace_id\": \"9182c6010ddf217c397bd60170917ec9\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:17.103989+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order f0e35a9f accepted, total 960\",\n   \"order_id\": \"f0e35a9f\",\n   \"trace_id\": \"5f2e2fa8d5f319630318380ad2ad1ca3\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:16.579676+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order dd73d84c accepted, total 11610\",\n   \"order_id\": \"dd73d84c\",\n   \"trace_id\": \"a5220b361c6b5d0fdb8ba416334cd34b\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:16.368928+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order e4585795 accepted, total 25700\",\n   \"order_id\": \"e4585795\",\n   \"trace_id\": \"a506cfcd72e04a63323d9bc9ba6d42bc\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:16.282914+00:00\",\n   \"service\": \"orders\",\n   \"level\": \"INFO\",\n   \"message\": \"order 59cdd0b7 accepted, total 4480\",\n   \"order_id\": \"59cdd0b7\",\n   \"trace_id\": \"7a58cd4e9a2317dcc2f3482a187323b8\"\n  }\n ]\n}",
+    "error": false
+   },
+   {
+    "turn": 19,
+    "type": "tool",
+    "name": "read_message",
+    "args": {
+     "topic": "orders",
+     "partition": 0,
+     "offset": 3307
+    },
+    "result": "{\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}",
+    "error": false
+   },
+   {
+    "turn": 20,
+    "type": "tool",
+    "name": "search_logs",
+    "args": {
+     "text": "BankTimeout"
+    },
+    "result": "{\n \"total\": 29,\n \"lines\": [\n  {\n   \"@timestamp\": \"2026-12-16T21:28:16.430311+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 1, will retry: BankTimeout: no answer from the bank\",\n   \"trace_id\": \"5562c34b9816a5456a49fb3a90162fb8\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 31, in handle\\n    bank(order[\\\"customer\\\"], order[\\\"total\\\"])\\n  File \\\"workspace/shop/payments.py\\\", line 23, in call_bank\\n    raise BankTimeout(\\\"no answer from the bank\\\")\\nBankTimeout: no answer from the bank\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:15.770083+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 1, will retry: BankTimeout: no answer from the bank\",\n   \"trace_id\": \"d968ab8e3c87fe373c2b201ea2dfe4df\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 31, in handle\\n    bank(order[\\\"customer\\\"], order[\\\"total\\\"])\\n  File \\\"workspace/shop/payments.py\\\", line 23, in call_bank\\n    raise BankTimeout(\\\"no answer from the bank\\\")\\nBankTimeout: no answer from the bank\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:08.113204+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 1, will retry: BankTimeout: no answer from the bank\",\n   \"trace_id\": \"df68c49bfcd51d684ab5ba7d56b82c67\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 31, in handle\\n    bank(order[\\\"customer\\\"], order[\\\"total\\\"])\\n  File \\\"workspace/shop/payments.py\\\", line 23, in call_bank\\n    raise BankTimeout(\\\"no answer from the bank\\\")\\nBankTimeout: no answer from the bank\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:28:02.529388+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 1, will retry: BankTimeout: no answer from the bank\",\n   \"trace_id\": \"f63121408fe2fc667b37707b18eee1c7\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 31, in handle\\n    bank(order[\\\"customer\\\"], order[\\\"total\\\"])\\n  File \\\"workspace/shop/payments.py\\\", line 23, in call_bank\\n    raise BankTimeout(\\\"no answer from the bank\\\")\\nBankTimeout: no answer from the bank\\n\"\n  },\n  {\n   \"@timestamp\": \"2026-12-16T21:27:55.751166+00:00\",\n   \"service\": \"payments\",\n   \"level\": \"ERROR\",\n   \"message\": \"payment failed on attempt 1, will retry: BankTimeout: no answer from the bank\",\n   \"trace_id\": \"2f8487a88f2778588e5e19fca772c3e1\",\n   \"error\": \"Traceback (most recent call last):\\n  File \\\"workspace/shop/payments.py\\\", line 31, in handle\\n    bank(order[\\\"customer\\\"], order[\\\"total\\\"])\\n  File \\\"workspace/shop/payments.py\\\", line 23, in call_bank\\n    raise BankTimeout(\\\"no answer from the bank\\\")\\nBankTimeout: no answer from the bank\\n\"\n  }\n ]\n}",
+    "error": false
+   },
+   {
+    "turn": 21,
+    "type": "tool",
+    "name": "read_message",
+    "args": {
+     "topic": "orders.dlq",
+     "partition": 0,
+     "offset": 0
+    },
+    "result": "{\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}",
+    "error": false
+   },
+   {
+    "turn": 24,
+    "type": "tool",
+    "name": "add_test",
+    "args": {
+     "name": "test_poison_message.py",
+     "code": "\"\"\"A message that can never be processed must not block its partition.\"\"\"\nimport json\n\nimport pytest\n\nimport bus\nimport payments\n\n\n@pytest.mark.parametrize(\"raw\", [\n    b'{\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}',       # the message of the incident\n    b'{\"customer\": \"dana\", \"total\": 3900}',                                   # must be found before the charge\n    b'{\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": \"3900\"}',\n    b'[]',\n    b'not json',\n])\ndef test_unprocessable_message_goes_to_dead_letter(raw):\n    sent, charged = [], []\n    done = payments.handle(raw, bank=lambda *a: charged.append(a), publish=lambda *a: sent.append(a))\n    assert done is True                                    # the consumer moves on\n    assert [(a[0], a[2]) for a in sent] == [(bus.DEAD_LETTER, raw)]        # kept unchanged for a human\n    assert charged == []\n\n\ndef test_message_is_not_skipped_when_dead_letter_fails():\n    def publish(*args):\n        raise RuntimeError(\"kafka is down\")\n    assert payments.handle(b\"not json\", bank=lambda *a: None, publish=publish) is False\n\n\ndef test_long_bank_outage_does_not_dead_letter_a_valid_order():\n    def bank(*args):\n        raise payments.BankTimeout(\"no answer\")\n    sent = []\n    raw = json.dumps({\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": 3900}).encode()\n    assert payments.handle(raw, attempt=500, bank=bank, publish=lambda *a: sent.append(a)) is False\n    assert sent == []\n"
+    },
+    "result": "wrote tests/test_poison_message.py",
+    "error": false
+   },
+   {
+    "turn": 25,
+    "type": "tool",
+    "name": "run_tests",
+    "args": {},
+    "result": "exit code 1\ngoes_to_dead_letter[{\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}] _\ntests/test_poison_message.py:20: in test_unprocessable_message_goes_to_dead_letter\n    assert done is True                                    # the consumer moves on\nE   assert False is True\n----------------------------- Captured stderr call -----------------------------\n[test] ERROR payment failed on attempt 1, will retry: KeyError: 'total'\n_ test_unprocessable_message_goes_to_dead_letter[{\"customer\": \"dana\", \"total\": 3900}] _\ntests/test_poison_message.py:20: in test_unprocessable_message_goes_to_dead_letter\n    assert done is True                                    # the consumer moves on\nE   assert False is True\n----------------------------- Captured stderr call -----------------------------\n[test] ERROR payment failed on attempt 1, will retry: KeyError: 'order_id'\n_ test_unprocessable_message_goes_to_dead_letter[{\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": \"3900\"}] _\ntests/test_poison_message.py:20: in test_unprocessable_message_goes_to_dead_letter\n    assert done is True                                    # the consumer moves on\nE   assert False is True\n----------------------------- Captured stderr call -----------------------------\n[test] ERROR payment failed on attempt 1, will retry: TypeError: '>' not supported between instances of 'str' and 'int'\n______________ test_unprocessable_message_goes_to_dead_letter[[]] ______________\ntests/test_poison_message.py:20: in test_unprocessable_message_goes_to_dead_letter\n    assert done is True                                    # the consumer moves on\nE   assert False is True\n----------------------------- Captured stderr call -----------------------------\n[test] ERROR payment failed on attempt 1, will retry: TypeError: list indices must be integers or slices, not str\n___________ test_unprocessable_message_goes_to_dead_letter[not json] ___________\ntests/test_poison_message.py:20: in test_unprocessable_message_goes_to_dead_letter\n    assert done is True                                    # the consumer moves on\nE   assert False is True\n----------------------------- Captured stderr call -----------------------------\n[test] ERROR payment failed on attempt 1, will retry: JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n=========================== short test summary info ============================\nFAILED tests/test_poison_message.py::test_unprocessable_message_goes_to_dead_letter[{\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}]\nFAILED tests/test_poison_message.py::test_unprocessable_message_goes_to_dead_letter[{\"customer\": \"dana\", \"total\": 3900}]\nFAILED tests/test_poison_message.py::test_unprocessable_message_goes_to_dead_letter[{\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": \"3900\"}]\nFAILED tests/test_poison_message.py::test_unprocessable_message_goes_to_dead_letter[[]]\nFAILED tests/test_poison_message.py::test_unprocessable_message_goes_to_dead_letter[not json]\n5 failed, 7 passed in 0.35s",
+    "error": false
+   },
+   {
+    "turn": 26,
+    "type": "text",
+    "text": "The five poison-message cases fail on the old code, as they should. Now the fix."
+   },
+   {
+    "turn": 27,
+    "type": "tool",
+    "name": "edit_file",
+    "args": {
+     "path": "payments.py",
+     "old": "        order = json.loads(raw)\n        if order[\"total\"] > 0:\n            bank(",
+     "new": "        try:                                                  # check everything we need before any money moves\n            order = json.loads(raw)\n            order[\"order_id\"], order[\"customer\"]\n            must_charge = order[\"total\"] > 0\n        except (ValueError, KeyError, TypeError) as exc:      # the message is broken: a retry can never help\n            publish(bus.DEAD_LETTER, None, raw)\n            telemetry.log(\"ERROR\", f\"message cannot be processed, sent to {bus.DEAD_LETTER}: {type(exc).__name__}: {exc}\")\n            RESULTS.labels(\"dead_letter\").inc()\n            return True\n        if must_charge:\n            bank("
+    },
+    "result": "changed payments.py",
+    "error": false
+   },
+   {
+    "turn": 28,
+    "type": "tool",
+    "name": "run_tests",
+    "args": {},
+    "result": "exit code 0\n............                                                             [100%]\n12 passed in 0.22s",
+    "error": false
+   },
+   {
+    "turn": 29,
+    "type": "tool",
+    "name": "open_pull_request",
+    "args": {
+     "title": "payments: send unprocessable orders to orders.dlq instead of retrying forever",
+     "cause": "payments.handle() treats every exception as temporary and asks for the same message again. The message at orders/0/3307 has \"amount\" but no \"total\", so it raises KeyError on every attempt. The consumer keeps seeking back to it, and all later orders in partition 0 wait.",
+     "evidence": "- kafka_consumer_lag for group payments: partition 0 = 112, partitions 1 and 2 = 0.\n- Log: \"payment failed on attempt 340, will retry: KeyError: 'total'\" at payments.py line 30, trace 4d6b4c17b861e3f08a4aee59b24159ff, which has kafka.partition=0 and kafka.offset=3307.\n- Message at that address: {\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}. orders.py always writes \"total\", so this does not match what its current code produces.\n- The BankTimeout errors seen in the logs were on attempt 1. They are temporary and not the cause.",
+     "fix": "handle() now checks the message before charging. If it is not valid JSON, lacks order_id, customer or total, or has a non-numeric total, the unchanged bytes go to orders.dlq, an ERROR is logged, payments_total{status=\"dead_letter\"} is counted, and the consumer moves on. Bank timeouts and failed publishes are still retried without a limit, so a bank outage does not dead-letter valid orders.\n\nNot solved:\n- PX-77 is not charged. A human must decide what to do with it, and find who writes \"amount\" instead of \"total\".\n- orders.dlq partition 0 offset 0 already held an identical PX-77 message before this change. Check where it came from, and avoid handling the order twice.\n- bus.publish is asynchronous, so a crash just after the offset commit could lose a message that was not yet delivered. This already applied to the payments topic and now applies to orders.dlq too.\n- There is no alert on dead-lettered messages."
+    },
+    "result": "opened pull request #1 \nPASS  scope      12 changed lines in payments.py\nPASS  old tests  unchanged\nPASS  new test   tests/test_poison_message.py\nPASS  red        the new test fails on the old code, as it should\nPASS  green      12 passed in 0.28s",
+    "error": false
+   },
+   {
+    "turn": 30,
+    "type": "text",
+    "text": "I found the cause and opened pull request #1, which passed all its checks. The alert will keep firing until someone reviews, merges and deploys it.\n\n**Cause:** One malformed order is blocking partition 0 of the `orders` topic. The message at offset 3307 is `{\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}`, with `amount` where `total` should be. The payments service treats every error as temporary, so it had retried this message at least 340 times. Every order behind it is stuck.\n\n**Impact:** 112 orders were waiting in partition 0 when I checked, and the number was growing. Partitions 1 and 2 had no lag, and their orders were still being paid.\n\n**Fix:** `payments.py` now checks each message before charging. If a message can't be processed, it goes unchanged to `orders.dlq`, an error is logged, and the service moves on. Bank timeouts are still retried without limit, so a bank outage won't cause valid orders to be set aside.\n\n**For a human to check:**\n1. **PX-77 has not been charged by this service.** Someone needs to decide what to do with this order.\n2. **Source of the message:** `orders.py` always writes `total`, so this message probably came from something else, possibly a partner integration. If the sender isn't fixed, more of its orders will land in `orders.dlq` unpaid.\n3. **Possible duplicate:** `orders.dlq` already had an identical PX-77 message at partition 0, offset 0, before this fix. I don't know how it got there. After deployment there will probably be a second copy, so take care not to handle the order twice.\n4. **No alert on `orders.dlq`:** I'd add one on `payments_total{status=\"dead_letter\"}`, because these orders no longer show up as lag.\n5. **Small risk of losing a message:** Kafka sends are asynchronous, so a crash right after the offset is committed could lose one. This already applied to the `payments` topic and now applies to `orders.dlq` too.\n\nAfter deployment, check that partition 0's lag falls back to about zero."
+   }
+  ],
+  "live": true,
+  "pull_request": {
+   "number": 1,
+   "status": "open",
+   "alert": "ConsumerLagGrowing",
+   "branch": "fix-consumerlaggrowing-232807",
+   "title": "payments: send unprocessable orders to orders.dlq instead of retrying forever",
+   "body": "## Alert\nConsumerLagGrowing\n\n## Cause\npayments.handle() treats every exception as temporary and asks for the same message again. The message at orders/0/3307 has \"amount\" but no \"total\", so it raises KeyError on every attempt. The consumer keeps seeking back to it, and all later orders in partition 0 wait.\n\n## Evidence\n- kafka_consumer_lag for group payments: partition 0 = 112, partitions 1 and 2 = 0.\n- Log: \"payment failed on attempt 340, will retry: KeyError: 'total'\" at payments.py line 30, trace 4d6b4c17b861e3f08a4aee59b24159ff, which has kafka.partition=0 and kafka.offset=3307.\n- Message at that address: {\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}. orders.py always writes \"total\", so this does not match what its current code produces.\n- The BankTimeout errors seen in the logs were on attempt 1. They are temporary and not the cause.\n\n## Fix\nhandle() now checks the message before charging. If it is not valid JSON, lacks order_id, customer or total, or has a non-numeric total, the unchanged bytes go to orders.dlq, an ERROR is logged, payments_total{status=\"dead_letter\"} is counted, and the consumer moves on. Bank timeouts and failed publishes are still retried without a limit, so a bank outage does not dead-letter valid orders.\n\nNot solved:\n- PX-77 is not charged. A human must decide what to do with it, and find who writes \"amount\" instead of \"total\".\n- orders.dlq partition 0 offset 0 already held an identical PX-77 message before this change. Check where it came from, and avoid handling the order twice.\n- bus.publish is asynchronous, so a crash just after the offset commit could lose a message that was not yet delivered. This already applied to the payments topic and now applies to orders.dlq too.\n- There is no alert on dead-lettered messages.\n\n## Gates\n```\nPASS  scope      12 changed lines in payments.py\nPASS  old tests  unchanged\nPASS  new test   tests/test_poison_message.py\nPASS  red        the new test fails on the old code, as it should\nPASS  green      12 passed in 0.28s\n```\nOpened by the shop factory. A human decides about the merge.\n",
+   "diff": "diff --git a/payments.py b/payments.py\nindex 195774e..417475e 100644\n--- a/payments.py\n+++ b/payments.py\n@@ -26,8 +26,16 @@ def call_bank(customer: str, amount: int) -> None:\n def handle(raw: bytes, attempt: int = 1, bank=call_bank, publish=bus.publish) -> bool:\n     \"\"\"Process one message. True = done, move on. False = read the same message again (attempt + 1).\"\"\"\n     try:\n-        order = json.loads(raw)\n-        if order[\"total\"] > 0:\n+        try:                                                  # check everything we need before any money moves\n+            order = json.loads(raw)\n+            order[\"order_id\"], order[\"customer\"]\n+            must_charge = order[\"total\"] > 0\n+        except (ValueError, KeyError, TypeError) as exc:      # the message is broken: a retry can never help\n+            publish(bus.DEAD_LETTER, None, raw)\n+            telemetry.log(\"ERROR\", f\"message cannot be processed, sent to {bus.DEAD_LETTER}: {type(exc).__name__}: {exc}\")\n+            RESULTS.labels(\"dead_letter\").inc()\n+            return True\n+        if must_charge:\n             bank(order[\"customer\"], order[\"total\"])\n         publish(bus.PAYMENTS, order[\"customer\"], json.dumps({\"order_id\": order[\"order_id\"], \"paid\": order[\"total\"]}))\n         telemetry.log(\"INFO\", f\"order {order['order_id']} paid\", order_id=order[\"order_id\"])\ndiff --git a/tests/test_poison_message.py b/tests/test_poison_message.py\nnew file mode 100644\nindex 0000000..87adfdd\n--- /dev/null\n+++ b/tests/test_poison_message.py\n@@ -0,0 +1,37 @@\n+\"\"\"A message that can never be processed must not block its partition.\"\"\"\n+import json\n+\n+import pytest\n+\n+import bus\n+import payments\n+\n+\n+@pytest.mark.parametrize(\"raw\", [\n+    b'{\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}',       # the message of the incident\n+    b'{\"customer\": \"dana\", \"total\": 3900}',                                   # must be found before the charge\n+    b'{\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": \"3900\"}',\n+    b'[]',\n+    b'not json',\n+])\n+def test_unprocessable_message_goes_to_dead_letter(raw):\n+    sent, charged = [], []\n+    done = payments.handle(raw, bank=lambda *a: charged.append(a), publish=lambda *a: sent.append(a))\n+    assert done is True                                    # the consumer moves on\n+    assert [(a[0], a[2]) for a in sent] == [(bus.DEAD_LETTER, raw)]        # kept unchanged for a human\n+    assert charged == []\n+\n+\n+def test_message_is_not_skipped_when_dead_letter_fails():\n+    def publish(*args):\n+        raise RuntimeError(\"kafka is down\")\n+    assert payments.handle(b\"not json\", bank=lambda *a: None, publish=publish) is False\n+\n+\n+def test_long_bank_outage_does_not_dead_letter_a_valid_order():\n+    def bank(*args):\n+        raise payments.BankTimeout(\"no answer\")\n+    sent = []\n+    raw = json.dumps({\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": 3900}).encode()\n+    assert payments.handle(raw, attempt=500, bank=bank, publish=lambda *a: sent.append(a)) is False\n+    assert sent == []",
+   "url": ""
+  }
+ }
+}

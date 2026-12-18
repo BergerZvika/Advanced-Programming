@@ -1,0 +1,113 @@
+% ============================================================== Chapter 0
+\section{לפני שמתחילים}
+
+\subsection{הבעיה}
+חנות מקוונת רצה על שלושה שירותים. בשעה שלוש בלילה חלק מההזמנות נכשלות. איך יודעים שזה קרה? איך מוצאים איפה?
+ואם מצאנו, האם אדם חייב לקום כדי לתקן שורה אחת?
+
+המחברת עונה על שלוש השאלות לפי הסדר:
+\begin{enumerate}
+  \item \textbf{לדעת שקרה משהו.} השירותים מדווחים מספרים, לוגים ו־\en{traces}, וכלל התרעה אומר מתי המצב לא תקין.
+  \item \textbf{למצוא את הסיבה.} עוברים מההתרעה לשורת הקוד, קודם ביד.
+  \item \textbf{לתקן.} סוכן \en{AI} עושה את אותה דרך, כותב בדיקה ותיקון ופותח \en{pull request}. קוד רגיל בודק אותו, ואדם ממזג.
+\end{enumerate}
+
+\begin{keyidea}
+\textbf{ניטור} (\en{monitoring}) עונה על שאלה שהכנו מראש: ״האם יותר מ־5\% מההזמנות נכשלות?״.
+\textbf{נצפות} (\en{observability}) היא היכולת לענות גם על שאלה שלא הכנו: ״למה דווקא ההזמנה הזאת נכשלה?״.
+בשביל השנייה צריך לשמור נתונים עשירים, ולקשור אותם זה לזה.
+\end{keyidea}
+
+\subsection{שלושה סוגי נתונים ומזהה אחד}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.29\textwidth}p{0.25\textwidth}p{0.2\textwidth}@{}}
+\toprule
+\textbf{סוג} & \textbf{מה זה} & \textbf{על מה הוא עונה} & \textbf{הכלי אצלנו} \\
+\midrule
+\en{Metrics} (מדדים) & מספרים לאורך זמן & כמה? ממתי? & \en{Prometheus} \\
+\en{Logs} (לוגים) & שורה על כל אירוע & מה בדיוק קרה? & \en{Elasticsearch} \\
+\en{Traces} (מעקב) & הדרך של בקשה אחת בין השירותים & איפה הלך הזמן? & \en{Jaeger} \\
+\bottomrule
+\end{tabular}
+\end{center}
+כל שורת לוג וכל \en{trace} נושאים את אותו \code{trace\_id}. בזכותו אפשר לעבור משורת שגיאה אחת לכל הדרך שההזמנה עשתה.
+
+שני כלים נוספים מציגים: \en{Grafana} מציירת גרפים מכל המקורות במסך אחד, ו־\en{Kibana} היא המסך של \en{Elasticsearch}.
+\en{Kafka} היא חלק מהחנות עצמה: דרכה עוברות ההזמנות, וגם הלוגים.
+
+\subsection{החנות}
+\begin{diagram}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=9mm and 12mm]
+\node[box] (c) {Customers\\traffic.py};
+\node[svc, right=of c] (o) {orders\\8101};
+\node[mcp, right=14mm of o] (k) {Kafka\\orders, logs};
+\node[svc, right=of k] (p) {payments\\8103};
+\node[svc, above=of o] (i) {inventory\\8102};
+\node[rag, below=14mm of o] (pr) {Prometheus};
+\node[rag, left=of pr] (g) {Grafana};
+\node[rag, below=14mm of k] (e) {Elasticsearch};
+\node[rag, right=of e] (kb) {Kibana};
+\node[rag, above=of p] (j) {Jaeger};
+\draw[arr] (c) -- (o);
+\draw[arr] (o) -- node[lbl,left]{HTTP} (i);
+\draw[arr] (o) -- (k); \draw[arr] (k) -- (p);
+\draw[arr] (pr) -- node[lbl,left]{reads /metrics} (o);
+\draw[arr] (k) -- node[lbl,right]{logs} (e);
+\draw[arr] (g) -- (pr); \draw[arr] (kb) -- (e);
+\draw[arr] (o.north east) -- node[lbl,above,sloped]{spans} (j.west);
+\draw[arr] (p) -- node[lbl,right]{spans} (j);
+\end{tikzpicture}}
+\end{diagram}
+\begin{itemize}
+  \item \code{orders} מקבל הזמנה ב־\en{HTTP}, שואל את \code{inventory} אם יש במלאי, מחשב מחיר, וכותב את ההזמנה ל־\en{Kafka}.
+  \item \code{payments} קורא את ההזמנות מ־\en{Kafka} ומחייב את הלקוח. הלקוח לא מחכה לו.
+\end{itemize}
+
+בקוד יש \textbf{שלושה באגים}, ולכל אחד תעבורה שמפעילה אותו:
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.25\textwidth}p{0.48\textwidth}@{}}
+\toprule
+\textbf{תעבורה} & \textbf{התרעה} & \textbf{מה קורה} \\
+\midrule
+\code{free-sample} & \code{HighErrorRate} & עגלה שיש בה רק מוצרים חינמיים מפילה את חישוב המחיר \\
+\code{party-pack} & \code{SlowCheckout} & עגלה גדולה נבדקת במלאי מוצר אחר מוצר \\
+\code{partner} & \code{ConsumerLagGrowing} & הודעה פגומה אחת תוקעת את כל מי שאחריה \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{התקנה והרצה}
+\begin{LTR}
+\begin{shcode}
+cd observability-factory
+bash setup.sh        # creates .venv and installs the packages
+bash run_all.sh      # every step in order
+\end{shcode}
+\end{LTR}
+הכלים עובדים בשני מצבים, והשורה הראשונה של כל פלט אומרת באיזה מהם אנחנו:
+\begin{description}[leftmargin=1.5em]
+  \item[\en{RECORDED}] אין מערכת פעילה. התשובות מגיעות מ־\code{data/recorded/}, שהוקלט בהרצה אמיתית.
+  \item[\en{LIVE}] ששת הכלים רצים, ב־\en{Docker} או עם \code{infra/native.sh}, והשאלות נשלחות אליהם.
+\end{description}
+המסמך לא מניח ידע קודם בכלים האלה. צריך לקרוא \en{Python} בסיסי ולהכיר שורת פקודה ו־\en{git}.
+\subsection{המעבדה}
+את כל השלבים אפשר לראות גם בדף אחד, \code{observability-factory-lab.html}, שנפתח בדפדפן בלי שרת. בכל לשונית יש כפתור \en{Python code for this tab} עם הקוד של השלבים שלה.
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.5\textwidth}p{0.13\textwidth}@{}}
+\toprule
+\textbf{לשונית} & \textbf{מה רואים} & \textbf{שלבים} \\
+\midrule
+\en{1 · Big picture} & מפת המערכת, ודוגמאות של הזמנה שעוברת בה & \LR{2} \\
+\LR{2--7} & כל כלי בלשונית משלו: \en{Kafka}, \en{Prometheus}, \en{Grafana}, \en{Jaeger}, \en{Elastic + Kibana}, \en{OpenTelemetry} & \LR{1, 3--7} \\
+\en{8 · The agents} & חמישה סוכנים, אותה לולאה ועבודות שונות & \LR{8, 9, 9b} \\
+\en{9 · The gates} & אדם, מודל נוסף, וחמישה שערים בקוד & \LR{10, 10b} \\
+\en{10 · Prompt injection} & קופון שמנסה לתת לסוכן הוראות & \LR{10c} \\
+\en{11 · Code} & כל הקבצים, וחלקם רצים בדפדפן & הכול \\
+\bottomrule
+\end{tabular}
+\end{center}
+את \en{MCP} ואת לולאת הסוכן נסביר בקצרה. מי שרוצה את הפרטים ימצא אותם במעבדת \code{mcp-rag}.

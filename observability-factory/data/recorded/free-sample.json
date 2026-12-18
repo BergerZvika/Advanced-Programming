@@ -1,0 +1,5859 @@
+{
+ "incident": "free-sample",
+ "alerts": [
+  {
+   "name": "HighErrorRate",
+   "state": "firing",
+   "service": "orders",
+   "summary": "More than 5% of the order requests fail with HTTP 500",
+   "value": 0.222,
+   "since": "2026-12-16T21:49:44"
+  }
+ ],
+ "metrics": {
+  "sum by (code) (rate(http_requests_total{service=\"orders\"}[1m]))": [
+   {
+    "labels": {
+     "code": "202"
+    },
+    "value": 6.3622
+   },
+   {
+    "labels": {
+     "code": "500"
+    },
+    "value": 1.8104
+   }
+  ],
+  "sum by (service, code) (rate(http_requests_total[1m]))": [
+   {
+    "labels": {
+     "code": "200",
+     "service": "inventory"
+    },
+    "value": 14.6722
+   },
+   {
+    "labels": {
+     "code": "202",
+     "service": "orders"
+    },
+    "value": 6.3622
+   },
+   {
+    "labels": {
+     "code": "500",
+     "service": "orders"
+    },
+    "value": 1.8104
+   }
+  ],
+  "sum by (service, path, code) (rate(http_requests_total[1m]))": [
+   {
+    "labels": {
+     "code": "200",
+     "path": "/stock",
+     "service": "inventory"
+    },
+    "value": 14.6722
+   },
+   {
+    "labels": {
+     "code": "202",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 6.3622
+   },
+   {
+    "labels": {
+     "code": "500",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1.8104
+   }
+  ],
+  "sum by (partition) (kafka_consumer_lag)": [
+   {
+    "labels": {
+     "partition": "0"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "partition": "1"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "partition": "2"
+    },
+    "value": 0
+   }
+  ],
+  "sum by (topic, partition) (kafka_consumer_lag{group=\"payments\"})": [
+   {
+    "labels": {
+     "partition": "0",
+     "topic": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "partition": "1",
+     "topic": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "partition": "2",
+     "topic": "orders"
+    },
+    "value": 0
+   }
+  ],
+  "sum(rate(http_requests_total{service=\"orders\",code=\"500\"}[1m])) / sum(rate(http_requests_total{service=\"orders\"}[1m]))": [
+   {
+    "labels": {},
+    "value": 0.2215
+   }
+  ],
+  "histogram_quantile(0.95, sum by (le) (rate(http_request_seconds_bucket{service=\"orders\"}[1m])))": [
+   {
+    "labels": {},
+    "value": 0.1837
+   }
+  ],
+  "histogram_quantile(0.5, sum by (le) (rate(http_request_seconds_bucket{service=\"orders\"}[1m])))": [
+   {
+    "labels": {},
+    "value": 0.0729
+   }
+  ],
+  "histogram_quantile(0.95, sum by (le) (rate(http_request_seconds_bucket{service=\"inventory\"}[1m])))": [
+   {
+    "labels": {},
+    "value": 0.0488
+   }
+  ],
+  "histogram_quantile(0.95, sum by (le, service) (rate(http_request_seconds_bucket[1m])))": [
+   {
+    "labels": {
+     "service": "inventory"
+    },
+    "value": 0.0488
+   },
+   {
+    "labels": {
+     "service": "orders"
+    },
+    "value": 0.1837
+   }
+  ],
+  "sum by (service) (rate(http_requests_total[1m]))": [
+   {
+    "labels": {
+     "service": "inventory"
+    },
+    "value": 14.6722
+   },
+   {
+    "labels": {
+     "service": "orders"
+    },
+    "value": 8.1726
+   }
+  ],
+  "kafka_consumer_lag": [
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "0",
+     "topic": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "1",
+     "topic": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "2",
+     "topic": "orders"
+    },
+    "value": 0
+   }
+  ],
+  "sum(kafka_consumer_lag{group=\"payments\"})": [
+   {
+    "labels": {},
+    "value": 0
+   }
+  ],
+  "kafka_consumer_lag{group=\"payments\"}": [
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "0",
+     "topic": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "1",
+     "topic": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "2",
+     "topic": "orders"
+    },
+    "value": 0
+   }
+  ],
+  "sum by (status) (rate(payments_total[1m]))": [
+   {
+    "labels": {
+     "status": "paid"
+    },
+    "value": 6.2414
+   },
+   {
+    "labels": {
+     "status": "retry"
+    },
+    "value": 0.1034
+   }
+  ],
+  "up": [
+   {
+    "labels": {
+     "__name__": "up",
+     "instance": "localhost:8102",
+     "job": "shop"
+    },
+    "value": 1
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "instance": "localhost:8103",
+     "job": "shop"
+    },
+    "value": 1
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "instance": "localhost:8101",
+     "job": "shop"
+    },
+    "value": 1
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "instance": "localhost:8104",
+     "job": "shop"
+    },
+    "value": 1
+   }
+  ],
+  "http_requests_total{service=\"orders\"}": [
+   {
+    "labels": {
+     "__name__": "http_requests_total",
+     "code": "202",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1277
+   },
+   {
+    "labels": {
+     "__name__": "http_requests_total",
+     "code": "500",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 149
+   }
+  ],
+  "http_request_seconds_bucket{service=\"orders\"}": [
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.025",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 0
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.05",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 453
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.1",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 938
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.2",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1426
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.3",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1426
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.4",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1426
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.6",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1426
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "0.8",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1426
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "1.0",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1426
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "2.0",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1426
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "5.0",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1426
+   },
+   {
+    "labels": {
+     "__name__": "http_request_seconds_bucket",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "le": "+Inf",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "value": 1426
+   }
+  ]
+ },
+ "series": {
+  "requests": [
+   {
+    "labels": {
+     "code": "202"
+    },
+    "points": [
+     [
+      -148,
+      4.095
+     ],
+     [
+      -144,
+      4.4541
+     ],
+     [
+      -140,
+      4.9022
+     ],
+     [
+      -136,
+      5.3853
+     ],
+     [
+      -132,
+      5.8166
+     ],
+     [
+      -128,
+      6.5416
+     ],
+     [
+      -124,
+      7.076
+     ],
+     [
+      -120,
+      7.5691
+     ],
+     [
+      -116,
+      7.5171
+     ],
+     [
+      -112,
+      7.569
+     ],
+     [
+      -108,
+      7.5001
+     ],
+     [
+      -104,
+      7.6033
+     ],
+     [
+      -100,
+      7.7069
+     ],
+     [
+      -96,
+      7.8622
+     ],
+     [
+      -92,
+      7.845
+     ],
+     [
+      -88,
+      7.9999
+     ],
+     [
+      -84,
+      8.0001
+     ],
+     [
+      -80,
+      8.1723
+     ],
+     [
+      -76,
+      8.2588
+     ],
+     [
+      -72,
+      8.0691
+     ],
+     [
+      -68,
+      7.845
+     ],
+     [
+      -64,
+      7.7586
+     ],
+     [
+      -60,
+      7.5001
+     ],
+     [
+      -56,
+      7.3105
+     ],
+     [
+      -52,
+      7.276
+     ],
+     [
+      -48,
+      7.1378
+     ],
+     [
+      -44,
+      6.862
+     ],
+     [
+      -40,
+      6.6552
+     ],
+     [
+      -36,
+      6.5516
+     ],
+     [
+      -32,
+      6.3449
+     ],
+     [
+      -28,
+      6.1552
+     ],
+     [
+      -24,
+      6.0862
+     ],
+     [
+      -20,
+      6.0691
+     ],
+     [
+      -16,
+      5.9483
+     ],
+     [
+      -12,
+      6.0345
+     ],
+     [
+      -8,
+      6.1897
+     ],
+     [
+      -4,
+      6.3793
+     ],
+     [
+      0,
+      6.3622
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "code": "500"
+    },
+    "points": [
+     [
+      -72,
+      0.2265
+     ],
+     [
+      -68,
+      0.3598
+     ],
+     [
+      -64,
+      0.4726
+     ],
+     [
+      -60,
+      0.7192
+     ],
+     [
+      -56,
+      0.7962
+     ],
+     [
+      -52,
+      0.9827
+     ],
+     [
+      -48,
+      1.0974
+     ],
+     [
+      -44,
+      1.3182
+     ],
+     [
+      -40,
+      1.5206
+     ],
+     [
+      -36,
+      1.6006
+     ],
+     [
+      -32,
+      1.6466
+     ],
+     [
+      -28,
+      1.6755
+     ],
+     [
+      -24,
+      1.7387
+     ],
+     [
+      -20,
+      1.8723
+     ],
+     [
+      -16,
+      1.8793
+     ],
+     [
+      -12,
+      1.8793
+     ],
+     [
+      -8,
+      1.9138
+     ],
+     [
+      -4,
+      1.9138
+     ],
+     [
+      0,
+      1.8104
+     ]
+    ]
+   }
+  ],
+  "errors": [
+   {
+    "labels": {},
+    "points": [
+     [
+      -72,
+      0.0273
+     ],
+     [
+      -68,
+      0.0439
+     ],
+     [
+      -64,
+      0.0574
+     ],
+     [
+      -60,
+      0.0875
+     ],
+     [
+      -56,
+      0.0982
+     ],
+     [
+      -52,
+      0.119
+     ],
+     [
+      -48,
+      0.1333
+     ],
+     [
+      -44,
+      0.1611
+     ],
+     [
+      -40,
+      0.186
+     ],
+     [
+      -36,
+      0.1963
+     ],
+     [
+      -32,
+      0.206
+     ],
+     [
+      -28,
+      0.214
+     ],
+     [
+      -24,
+      0.2222
+     ],
+     [
+      -20,
+      0.2358
+     ],
+     [
+      -16,
+      0.2401
+     ],
+     [
+      -12,
+      0.2375
+     ],
+     [
+      -8,
+      0.2362
+     ],
+     [
+      -4,
+      0.2308
+     ],
+     [
+      0,
+      0.2215
+     ]
+    ]
+   }
+  ],
+  "p95": [
+   {
+    "labels": {},
+    "points": [
+     [
+      -148,
+      0.1867
+     ],
+     [
+      -144,
+      0.186
+     ],
+     [
+      -140,
+      0.1862
+     ],
+     [
+      -136,
+      0.1859
+     ],
+     [
+      -132,
+      0.1864
+     ],
+     [
+      -128,
+      0.1867
+     ],
+     [
+      -124,
+      0.1869
+     ],
+     [
+      -120,
+      0.1869
+     ],
+     [
+      -116,
+      0.1873
+     ],
+     [
+      -112,
+      0.1875
+     ],
+     [
+      -108,
+      0.1871
+     ],
+     [
+      -104,
+      0.1873
+     ],
+     [
+      -100,
+      0.187
+     ],
+     [
+      -96,
+      0.1873
+     ],
+     [
+      -92,
+      0.1874
+     ],
+     [
+      -88,
+      0.1876
+     ],
+     [
+      -84,
+      0.1875
+     ],
+     [
+      -80,
+      0.1878
+     ],
+     [
+      -76,
+      0.1875
+     ],
+     [
+      -72,
+      0.1869
+     ],
+     [
+      -68,
+      0.1864
+     ],
+     [
+      -64,
+      0.1859
+     ],
+     [
+      -60,
+      0.1855
+     ],
+     [
+      -56,
+      0.1849
+     ],
+     [
+      -52,
+      0.1854
+     ],
+     [
+      -48,
+      0.1855
+     ],
+     [
+      -44,
+      0.1852
+     ],
+     [
+      -40,
+      0.1849
+     ],
+     [
+      -36,
+      0.1846
+     ],
+     [
+      -32,
+      0.1844
+     ],
+     [
+      -28,
+      0.1841
+     ],
+     [
+      -24,
+      0.1834
+     ],
+     [
+      -20,
+      0.1835
+     ],
+     [
+      -16,
+      0.1838
+     ],
+     [
+      -12,
+      0.1836
+     ],
+     [
+      -8,
+      0.1828
+     ],
+     [
+      -4,
+      0.1832
+     ],
+     [
+      0,
+      0.1837
+     ]
+    ]
+   }
+  ],
+  "p50": [
+   {
+    "labels": {
+     "partition": "0",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      1
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      1
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "partition": "1",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      1
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      1
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "partition": "2",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      1
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      1
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  ],
+  "lag": [
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "0",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      1
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      1
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "1",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      1
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      1
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "2",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      1
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      0
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      1
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  ],
+  "payments": [
+   {
+    "labels": {
+     "status": "paid"
+    },
+    "points": [
+     [
+      -148,
+      3.988
+     ],
+     [
+      -144,
+      4.4213
+     ],
+     [
+      -140,
+      4.9046
+     ],
+     [
+      -136,
+      5.3714
+     ],
+     [
+      -132,
+      5.9547
+     ],
+     [
+      -128,
+      6.488
+     ],
+     [
+      -124,
+      7.1048
+     ],
+     [
+      -120,
+      7.4999
+     ],
+     [
+      -116,
+      7.4654
+     ],
+     [
+      -112,
+      7.6379
+     ],
+     [
+      -108,
+      7.5
+     ],
+     [
+      -104,
+      7.6036
+     ],
+     [
+      -100,
+      7.7414
+     ],
+     [
+      -96,
+      7.7586
+     ],
+     [
+      -92,
+      7.8447
+     ],
+     [
+      -88,
+      7.9828
+     ],
+     [
+      -84,
+      8.1034
+     ],
+     [
+      -80,
+      8.0862
+     ],
+     [
+      -76,
+      8.2931
+     ],
+     [
+      -72,
+      7.9483
+     ],
+     [
+      -68,
+      7.8103
+     ],
+     [
+      -64,
+      7.6207
+     ],
+     [
+      -60,
+      7.3966
+     ],
+     [
+      -56,
+      7.2241
+     ],
+     [
+      -52,
+      7.1895
+     ],
+     [
+      -48,
+      6.9483
+     ],
+     [
+      -44,
+      6.8448
+     ],
+     [
+      -40,
+      6.6034
+     ],
+     [
+      -36,
+      6.431
+     ],
+     [
+      -32,
+      6.2931
+     ],
+     [
+      -28,
+      6.1723
+     ],
+     [
+      -24,
+      6.0344
+     ],
+     [
+      -20,
+      5.9653
+     ],
+     [
+      -16,
+      5.8966
+     ],
+     [
+      -12,
+      6.1379
+     ],
+     [
+      -8,
+      6.207
+     ],
+     [
+      -4,
+      6.4138
+     ],
+     [
+      0,
+      6.2414
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "status": "retry"
+    },
+    "points": [
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0.0184
+     ],
+     [
+      -132,
+      0.0358
+     ],
+     [
+      -128,
+      0.0353
+     ],
+     [
+      -124,
+      0.0524
+     ],
+     [
+      -120,
+      0.0867
+     ],
+     [
+      -116,
+      0.0862
+     ],
+     [
+      -112,
+      0.1031
+     ],
+     [
+      -108,
+      0.1027
+     ],
+     [
+      -104,
+      0.1025
+     ],
+     [
+      -100,
+      0.1023
+     ],
+     [
+      -96,
+      0.1361
+     ],
+     [
+      -92,
+      0.1359
+     ],
+     [
+      -88,
+      0.1379
+     ],
+     [
+      -84,
+      0.1379
+     ],
+     [
+      -80,
+      0.1207
+     ],
+     [
+      -76,
+      0.1034
+     ],
+     [
+      -72,
+      0.1034
+     ],
+     [
+      -68,
+      0.0862
+     ],
+     [
+      -64,
+      0.0517
+     ],
+     [
+      -60,
+      0.0517
+     ],
+     [
+      -56,
+      0.0517
+     ],
+     [
+      -52,
+      0.0345
+     ],
+     [
+      -48,
+      0.0517
+     ],
+     [
+      -44,
+      0.0517
+     ],
+     [
+      -40,
+      0.0517
+     ],
+     [
+      -36,
+      0.0517
+     ],
+     [
+      -32,
+      0.0517
+     ],
+     [
+      -28,
+      0.069
+     ],
+     [
+      -24,
+      0.069
+     ],
+     [
+      -20,
+      0.069
+     ],
+     [
+      -16,
+      0.069
+     ],
+     [
+      -12,
+      0.0862
+     ],
+     [
+      -8,
+      0.0862
+     ],
+     [
+      -4,
+      0.1034
+     ],
+     [
+      0,
+      0.1034
+     ]
+    ]
+   }
+  ],
+  "raw": [
+   {
+    "labels": {
+     "__name__": "http_requests_total",
+     "code": "202",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "points": [
+     [
+      -148,
+      232
+     ],
+     [
+      -144,
+      254
+     ],
+     [
+      -140,
+      281
+     ],
+     [
+      -136,
+      310
+     ],
+     [
+      -132,
+      336
+     ],
+     [
+      -128,
+      379
+     ],
+     [
+      -124,
+      411
+     ],
+     [
+      -120,
+      442
+     ],
+     [
+      -116,
+      477
+     ],
+     [
+      -112,
+      511
+     ],
+     [
+      -108,
+      541
+     ],
+     [
+      -104,
+      575
+     ],
+     [
+      -100,
+      607
+     ],
+     [
+      -96,
+      640
+     ],
+     [
+      -92,
+      671
+     ],
+     [
+      -88,
+      704
+     ],
+     [
+      -84,
+      732
+     ],
+     [
+      -80,
+      770
+     ],
+     [
+      -76,
+      802
+     ],
+     [
+      -72,
+      831
+     ],
+     [
+      -68,
+      846
+     ],
+     [
+      -64,
+      878
+     ],
+     [
+      -60,
+      894
+     ],
+     [
+      -56,
+      921
+     ],
+     [
+      -52,
+      947
+     ],
+     [
+      -48,
+      973
+     ],
+     [
+      -44,
+      990
+     ],
+     [
+      -40,
+      1011
+     ],
+     [
+      -36,
+      1035
+     ],
+     [
+      -32,
+      1057
+     ],
+     [
+      -28,
+      1074
+     ],
+     [
+      -24,
+      1103
+     ],
+     [
+      -20,
+      1135
+     ],
+     [
+      -16,
+      1160
+     ],
+     [
+      -12,
+      1191
+     ],
+     [
+      -8,
+      1226
+     ],
+     [
+      -4,
+      1253
+     ],
+     [
+      0,
+      1277
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "__name__": "http_requests_total",
+     "code": "500",
+     "instance": "localhost:8101",
+     "job": "shop",
+     "path": "/orders",
+     "service": "orders"
+    },
+    "points": [
+     [
+      -76,
+      2
+     ],
+     [
+      -72,
+      10
+     ],
+     [
+      -68,
+      18
+     ],
+     [
+      -64,
+      25
+     ],
+     [
+      -60,
+      39
+     ],
+     [
+      -56,
+      44
+     ],
+     [
+      -52,
+      55
+     ],
+     [
+      -48,
+      62
+     ],
+     [
+      -44,
+      75
+     ],
+     [
+      -40,
+      87
+     ],
+     [
+      -36,
+      92
+     ],
+     [
+      -32,
+      95
+     ],
+     [
+      -28,
+      97
+     ],
+     [
+      -24,
+      101
+     ],
+     [
+      -20,
+      109
+     ],
+     [
+      -16,
+      116
+     ],
+     [
+      -12,
+      124
+     ],
+     [
+      -8,
+      134
+     ],
+     [
+      -4,
+      142
+     ],
+     [
+      0,
+      149
+     ]
+    ]
+   }
+  ]
+ },
+ "traces": [
+  {
+   "trace_id": "046dd1360b38b04cb7dd5ac08012dcd5",
+   "duration_ms": 171.8,
+   "spans": [
+    {
+     "id": "da897287f6b52389",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 149.9,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "85bb358719ec14b8",
+     "parent": "da897287f6b52389",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.3,
+     "ms": 47.6,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=bottle"
+     }
+    },
+    {
+     "id": "ba488b9d04888189",
+     "parent": "85bb358719ec14b8",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.8,
+     "ms": 41.4,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "a4ea8292b20626d7",
+     "parent": "ba488b9d04888189",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 4,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "19697d70b4d4151d",
+     "parent": "da897287f6b52389",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 48.5,
+     "ms": 51.1,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=lamp"
+     }
+    },
+    {
+     "id": "8454dbecb008c8d2",
+     "parent": "19697d70b4d4151d",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 54.9,
+     "ms": 41.6,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "87157a309b830b3a",
+     "parent": "8454dbecb008c8d2",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 55.1,
+     "ms": 41.1,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "7d1411e827223718",
+     "parent": "da897287f6b52389",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 100.1,
+     "ms": 48.8,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=cap"
+     }
+    },
+    {
+     "id": "ee4f6344286215f9",
+     "parent": "7d1411e827223718",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 105.8,
+     "ms": 41,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "c1eac2caa16b6a44",
+     "parent": "ee4f6344286215f9",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 106.1,
+     "ms": 40.5,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "003e91762026eafa",
+     "parent": "da897287f6b52389",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 149.4,
+     "ms": 0.3,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "031627efa244bbde",
+     "parent": "003e91762026eafa",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 159.4,
+     "ms": 12.4,
+     "error": false,
+     "tags": {
+      "kafka.offset": "7419",
+      "kafka.partition": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "2a43eac9d61740b0d00657dd9039e6b3",
+   "duration_ms": 169.5,
+   "spans": [
+    {
+     "id": "50b1caeca844ed88",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 148.8,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "e8642f5b6a38feef",
+     "parent": "50b1caeca844ed88",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.3,
+     "ms": 45.8,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=mug"
+     }
+    },
+    {
+     "id": "3f7d5368dccbced2",
+     "parent": "e8642f5b6a38feef",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.8,
+     "ms": 40.8,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "ca4c60104489eb6e",
+     "parent": "3f7d5368dccbced2",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 3.9,
+     "ms": 40.4,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "e655a6e3bbc3eed1",
+     "parent": "50b1caeca844ed88",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 46.4,
+     "ms": 47.1,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=shirt"
+     }
+    },
+    {
+     "id": "641433616012f1f9",
+     "parent": "e655a6e3bbc3eed1",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 49.1,
+     "ms": 40.9,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "5790c76c26700e7a",
+     "parent": "641433616012f1f9",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 49.3,
+     "ms": 40.5,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "ffdd4675de5d5383",
+     "parent": "50b1caeca844ed88",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 94,
+     "ms": 51.6,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=bottle"
+     }
+    },
+    {
+     "id": "d04f203043faeae1",
+     "parent": "ffdd4675de5d5383",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 100.4,
+     "ms": 41.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "d38481b7522e57a8",
+     "parent": "d04f203043faeae1",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 101,
+     "ms": 40.6,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "465b33317957618c",
+     "parent": "50b1caeca844ed88",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 146.4,
+     "ms": 1.8,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "d724080af07af3a5",
+     "parent": "465b33317957618c",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 157.6,
+     "ms": 11.9,
+     "error": false,
+     "tags": {
+      "kafka.offset": "7418",
+      "kafka.partition": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "a4b6bfc0620dc2065128903e2df8cbcc",
+   "duration_ms": 165.9,
+   "spans": [
+    {
+     "id": "9922ce3410cecd57",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 143.9,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "8fd842e343d5b376",
+     "parent": "9922ce3410cecd57",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.6,
+     "ms": 47.9,
+     "error": false,
+     "tags": {
+      "@jaeger@warnings": {
+       "values": [
+        {
+         "stringValue": "parent span ID=9922ce3410cecd57 is not in the trace; skipping clock skew adjustment"
+        }
+       ]
+      },
+      "url.path": "/stock?product=lamp"
+     }
+    },
+    {
+     "id": "1ccae45157cb9553",
+     "parent": "8fd842e343d5b376",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 5.4,
+     "ms": 41.1,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "97c7a31bf2daf126",
+     "parent": "1ccae45157cb9553",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 5.7,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "8b88ddf9f0159e53",
+     "parent": "9922ce3410cecd57",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 48.9,
+     "ms": 45.3,
+     "error": false,
+     "tags": {
+      "@jaeger@warnings": {
+       "values": [
+        {
+         "stringValue": "parent span ID=9922ce3410cecd57 is not in the trace; skipping clock skew adjustment"
+        }
+       ]
+      },
+      "url.path": "/stock?product=bottle"
+     }
+    },
+    {
+     "id": "abcb7d27e46d758e",
+     "parent": "8b88ddf9f0159e53",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 51.3,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "83293c4e0226393c",
+     "parent": "abcb7d27e46d758e",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 51.5,
+     "ms": 40.3,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "0cd74224198ffc47",
+     "parent": "9922ce3410cecd57",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 94.5,
+     "ms": 48.6,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=keyring"
+     }
+    },
+    {
+     "id": "cb6fb24f7ae11427",
+     "parent": "0cd74224198ffc47",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 100.6,
+     "ms": 41.3,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "4e8898ae09f47d65",
+     "parent": "cb6fb24f7ae11427",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 100.7,
+     "ms": 41.1,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "1fed244c89bee4b3",
+     "parent": "9922ce3410cecd57",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 143.5,
+     "ms": 0.3,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "892554a8c25c6c90",
+     "parent": "1fed244c89bee4b3",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 155.2,
+     "ms": 10.7,
+     "error": false,
+     "tags": {
+      "kafka.offset": "17186",
+      "kafka.partition": "2"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "2c9e13f71d310e8fc4adaf43e5c04dc4",
+   "duration_ms": 161.3,
+   "spans": [
+    {
+     "id": "78d6cec7d9e3f007",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 141.4,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "336a870c68e94f86",
+     "parent": "78d6cec7d9e3f007",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 45.1,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=keyring"
+     }
+    },
+    {
+     "id": "1ad4ebfc2f0660e5",
+     "parent": "336a870c68e94f86",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 2.8,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "1a21837769ffc5cb",
+     "parent": "1ad4ebfc2f0660e5",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 3,
+     "ms": 40.4,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "04114d7aacc2ef82",
+     "parent": "78d6cec7d9e3f007",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 45.6,
+     "ms": 47.4,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=poster"
+     }
+    },
+    {
+     "id": "242c3bd71162295e",
+     "parent": "04114d7aacc2ef82",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 48.7,
+     "ms": 41.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "894c761e729a4772",
+     "parent": "242c3bd71162295e",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 48.9,
+     "ms": 40.9,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "3b94a20939949c5c",
+     "parent": "78d6cec7d9e3f007",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 93.3,
+     "ms": 47.4,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=pen"
+     }
+    },
+    {
+     "id": "a134b0578a035b63",
+     "parent": "3b94a20939949c5c",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 97.9,
+     "ms": 41.6,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "f1d5384795ad0208",
+     "parent": "a134b0578a035b63",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 99.1,
+     "ms": 40.3,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "f29b1539f5d154a0",
+     "parent": "78d6cec7d9e3f007",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 141,
+     "ms": 0.3,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "f3089805184a30d4",
+     "parent": "f29b1539f5d154a0",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 150.5,
+     "ms": 10.8,
+     "error": false,
+     "tags": {
+      "kafka.offset": "4914",
+      "kafka.partition": "0"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "c7778701fead69e1360f9e5272ca58ef",
+   "duration_ms": 115.5,
+   "spans": [
+    {
+     "id": "0b7c25ff81ec2a88",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 96.1,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "b0f481755960a967",
+     "parent": "0b7c25ff81ec2a88",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 49.5,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=bag"
+     }
+    },
+    {
+     "id": "d81fc4a9a3eb8e30",
+     "parent": "b0f481755960a967",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 6.3,
+     "ms": 41.9,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "aa44422c36d47572",
+     "parent": "d81fc4a9a3eb8e30",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 7.2,
+     "ms": 40.9,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "6bcd1f909b1b268d",
+     "parent": "0b7c25ff81ec2a88",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 50,
+     "ms": 45,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=shirt"
+     }
+    },
+    {
+     "id": "40c90b44894b6045",
+     "parent": "6bcd1f909b1b268d",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 52.5,
+     "ms": 41.1,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "91721163bd195b6a",
+     "parent": "40c90b44894b6045",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 52.6,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "9173d85bcda803d4",
+     "parent": "0b7c25ff81ec2a88",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 95.5,
+     "ms": 0.4,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "4a00e3beae82a09e",
+     "parent": "9173d85bcda803d4",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 104.6,
+     "ms": 10.9,
+     "error": false,
+     "tags": {
+      "kafka.offset": "17183",
+      "kafka.partition": "2"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "d57b1dba7ab56e9cc04319a486afa2dd",
+   "duration_ms": 110.7,
+   "spans": [
+    {
+     "id": "7bee18b17d308120",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 92,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "798f77c8a7480dcd",
+     "parent": "7bee18b17d308120",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 46,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=bag"
+     }
+    },
+    {
+     "id": "f575ad5debb1cd5f",
+     "parent": "798f77c8a7480dcd",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 4.1,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "1aafe1ae6b12b53e",
+     "parent": "f575ad5debb1cd5f",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 4.3,
+     "ms": 40.5,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "806605156c594e9e",
+     "parent": "7bee18b17d308120",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 46.6,
+     "ms": 44.5,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=pen"
+     }
+    },
+    {
+     "id": "f37d730f9e558fb6",
+     "parent": "806605156c594e9e",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 48.9,
+     "ms": 40.8,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "d9f6d59de1cfb2c8",
+     "parent": "f37d730f9e558fb6",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 49.1,
+     "ms": 40.4,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "b93372d2763108be",
+     "parent": "7bee18b17d308120",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 91.5,
+     "ms": 0.3,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "9a7addff7055e1c5",
+     "parent": "b93372d2763108be",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 99.7,
+     "ms": 11,
+     "error": false,
+     "tags": {
+      "kafka.offset": "7416",
+      "kafka.partition": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "10254d1e4aa4358101447bdd2614e3d3",
+   "duration_ms": 72.4,
+   "spans": [
+    {
+     "id": "a4c2d9d3e76754f3",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 48.1,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "5d129d55855f7524",
+     "parent": "a4c2d9d3e76754f3",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 45.5,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=keyring"
+     }
+    },
+    {
+     "id": "5942ec5ad4b92364",
+     "parent": "5d129d55855f7524",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.1,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "b59d94de6bfca69b",
+     "parent": "5942ec5ad4b92364",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 3.2,
+     "ms": 40.4,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "fdf1a2290ad1df9c",
+     "parent": "a4c2d9d3e76754f3",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 46.6,
+     "ms": 0.5,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "b1797b1626bdc6c6",
+     "parent": "fdf1a2290ad1df9c",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 61.3,
+     "ms": 11.1,
+     "error": false,
+     "tags": {
+      "kafka.offset": "17184",
+      "kafka.partition": "2"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "93cef0cdc3bc227d21b774039c6750af",
+   "duration_ms": 68.9,
+   "spans": [
+    {
+     "id": "0be3805a1c3130c8",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 46.6,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "9cace09afd70fc65",
+     "parent": "0be3805a1c3130c8",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 45.5,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=keyring"
+     }
+    },
+    {
+     "id": "dc465ccf221bc8c6",
+     "parent": "9cace09afd70fc65",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 2.5,
+     "ms": 41.2,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "84f0a00e1f0bedd7",
+     "parent": "dc465ccf221bc8c6",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 2.7,
+     "ms": 40.8,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "3384be2b6c982c06",
+     "parent": "0be3805a1c3130c8",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 46.2,
+     "ms": 0.3,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "46ec0894bad151b1",
+     "parent": "3384be2b6c982c06",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 57.7,
+     "ms": 11.2,
+     "error": false,
+     "tags": {
+      "kafka.offset": "7417",
+      "kafka.partition": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "b1f444452a9807a21324dafd758db0cb",
+   "duration_ms": 68.8,
+   "spans": [
+    {
+     "id": "44851f8d8549e6b9",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 45.8,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "eea5b4ed92befdb5",
+     "parent": "44851f8d8549e6b9",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 44.4,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=pen"
+     }
+    },
+    {
+     "id": "856f905aec95d429",
+     "parent": "eea5b4ed92befdb5",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 2.5,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "41275986d92d7090",
+     "parent": "856f905aec95d429",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 2.6,
+     "ms": 40.5,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "aeedee6926c6f687",
+     "parent": "44851f8d8549e6b9",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 45,
+     "ms": 0.4,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "a89bab0a157411a5",
+     "parent": "aeedee6926c6f687",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 57.6,
+     "ms": 11.2,
+     "error": false,
+     "tags": {
+      "kafka.offset": "17185",
+      "kafka.partition": "2"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "f96dc7b3af42cc1dc6b2505c70a01184",
+   "duration_ms": 67.6,
+   "spans": [
+    {
+     "id": "9f9513adcc3f1e90",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 48.4,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "202"
+     }
+    },
+    {
+     "id": "6bc2b95312e401f3",
+     "parent": "9f9513adcc3f1e90",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.4,
+     "ms": 47.2,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=keyring"
+     }
+    },
+    {
+     "id": "aa1f4f6c190df1a5",
+     "parent": "6bc2b95312e401f3",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 4.7,
+     "ms": 41.2,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "2a19055b2333cc2d",
+     "parent": "aa1f4f6c190df1a5",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 5.2,
+     "ms": 40.5,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    },
+    {
+     "id": "62c3e0b1e7834de4",
+     "parent": "9f9513adcc3f1e90",
+     "service": "orders",
+     "name": "send to kafka",
+     "start_ms": 47.9,
+     "ms": 0.3,
+     "error": false,
+     "tags": {}
+    },
+    {
+     "id": "dd299d9aeadc48d2",
+     "parent": "62c3e0b1e7834de4",
+     "service": "payments",
+     "name": "process order",
+     "start_ms": 56.6,
+     "ms": 11,
+     "error": false,
+     "tags": {
+      "kafka.offset": "17182",
+      "kafka.partition": "2"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "3f18160401257621d9af8a7bf42b3eb4",
+   "duration_ms": 58.1,
+   "spans": [
+    {
+     "id": "6471b9045a52840d",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 58.1,
+     "error": true,
+     "tags": {
+      "http.response.status_code": "500"
+     }
+    },
+    {
+     "id": "ccd3bf010e7823be",
+     "parent": "6471b9045a52840d",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.2,
+     "ms": 50.2,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=sticker"
+     }
+    },
+    {
+     "id": "77d549b50c955ff7",
+     "parent": "ccd3bf010e7823be",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 6.3,
+     "ms": 41.8,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "4c9972a09dfa1130",
+     "parent": "77d549b50c955ff7",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 6.4,
+     "ms": 41.3,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "dd0439791b60f582e2776e0412dc6bd3",
+   "duration_ms": 53,
+   "spans": [
+    {
+     "id": "0aaf0ccd894dcb32",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 53,
+     "error": true,
+     "tags": {
+      "http.response.status_code": "500"
+     }
+    },
+    {
+     "id": "996c877df7edfa30",
+     "parent": "0aaf0ccd894dcb32",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.3,
+     "ms": 50.2,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=sticker"
+     }
+    },
+    {
+     "id": "105d661fde32cb02",
+     "parent": "996c877df7edfa30",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 7.4,
+     "ms": 41,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "e91ca8f8555a7577",
+     "parent": "105d661fde32cb02",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 7.5,
+     "ms": 40.6,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "418d0c470a18318febecae3335827d12",
+   "duration_ms": 52.4,
+   "spans": [
+    {
+     "id": "4c366c7217c204d6",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 52.4,
+     "error": true,
+     "tags": {
+      "http.response.status_code": "500"
+     }
+    },
+    {
+     "id": "1889759c50b5b444",
+     "parent": "4c366c7217c204d6",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.5,
+     "ms": 50.2,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=sticker"
+     }
+    },
+    {
+     "id": "6766bb7fb897eac3",
+     "parent": "1889759c50b5b444",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 6.5,
+     "ms": 41.2,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "a250f3d978943ebe",
+     "parent": "6766bb7fb897eac3",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 6.7,
+     "ms": 40.8,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "ec6acd7c3173b53039e09eca26709515",
+   "duration_ms": 51.6,
+   "spans": [
+    {
+     "id": "d1c394873991d3fa",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 51.6,
+     "error": true,
+     "tags": {
+      "http.response.status_code": "500"
+     }
+    },
+    {
+     "id": "e1458599a3e56d1d",
+     "parent": "d1c394873991d3fa",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 1.2,
+     "ms": 49,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=sticker"
+     }
+    },
+    {
+     "id": "b612d4fd24560dac",
+     "parent": "e1458599a3e56d1d",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 7.5,
+     "ms": 41.1,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "3f939952447ebdb4",
+     "parent": "b612d4fd24560dac",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 7.9,
+     "ms": 40.6,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "eab137f5df97b3bf6e2bc7cd6158a0bf",
+   "duration_ms": 49.1,
+   "spans": [
+    {
+     "id": "fecaa9c64602a688",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 49.1,
+     "error": true,
+     "tags": {
+      "http.response.status_code": "500"
+     }
+    },
+    {
+     "id": "44fd78b22ebc5ca9",
+     "parent": "fecaa9c64602a688",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.3,
+     "ms": 47.1,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=sticker"
+     }
+    },
+    {
+     "id": "09cf3e48ceca2009",
+     "parent": "44fd78b22ebc5ca9",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.7,
+     "ms": 41.4,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "dc3d1939c08e4a53",
+     "parent": "09cf3e48ceca2009",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 3.8,
+     "ms": 40.8,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "fbfac0ee4b0944975d03178adb771cef",
+   "duration_ms": 48.8,
+   "spans": [
+    {
+     "id": "bd3655486a3ece92",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 48.8,
+     "error": true,
+     "tags": {
+      "http.response.status_code": "500"
+     }
+    },
+    {
+     "id": "df0b3c5d75b750ef",
+     "parent": "bd3655486a3ece92",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.4,
+     "ms": 47,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=sticker"
+     }
+    },
+    {
+     "id": "1283d1c518955080",
+     "parent": "df0b3c5d75b750ef",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.7,
+     "ms": 41.1,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "58b9f0213374a7ce",
+     "parent": "1283d1c518955080",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 3.9,
+     "ms": 40.7,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "b93e4a2d8a8bdf91a8947a11ec38173d",
+   "duration_ms": 48.8,
+   "spans": [
+    {
+     "id": "91a666913256fbae",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 48.8,
+     "error": true,
+     "tags": {
+      "http.response.status_code": "500"
+     }
+    },
+    {
+     "id": "417871fe681ca1b4",
+     "parent": "91a666913256fbae",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.3,
+     "ms": 47.3,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=sticker"
+     }
+    },
+    {
+     "id": "f9d3019ce1728640",
+     "parent": "417871fe681ca1b4",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 3.9,
+     "ms": 41.4,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "c474caa223d82212",
+     "parent": "f9d3019ce1728640",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 4,
+     "ms": 40.8,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    }
+   ]
+  },
+  {
+   "trace_id": "41e6dc923306939811df22b886c7adcf",
+   "duration_ms": 45.1,
+   "spans": [
+    {
+     "id": "7eea685323e8d6a9",
+     "parent": null,
+     "service": "orders",
+     "name": "POST /orders",
+     "start_ms": 0,
+     "ms": 45.1,
+     "error": true,
+     "tags": {
+      "http.response.status_code": "500"
+     }
+    },
+    {
+     "id": "8f1ebdd6b04939cf",
+     "parent": "7eea685323e8d6a9",
+     "service": "orders",
+     "name": "ask inventory",
+     "start_ms": 0.1,
+     "ms": 43.8,
+     "error": false,
+     "tags": {
+      "url.path": "/stock?product=sticker"
+     }
+    },
+    {
+     "id": "634dd3ea11ac775e",
+     "parent": "8f1ebdd6b04939cf",
+     "service": "inventory",
+     "name": "GET /stock",
+     "start_ms": 2,
+     "ms": 40.5,
+     "error": false,
+     "tags": {
+      "http.response.status_code": "200"
+     }
+    },
+    {
+     "id": "92b4f1a7261c21e5",
+     "parent": "634dd3ea11ac775e",
+     "service": "inventory",
+     "name": "SELECT stock",
+     "start_ms": 2.1,
+     "ms": 40.3,
+     "error": false,
+     "tags": {
+      "db.rows": "1"
+     }
+    }
+   ]
+  }
+ ],
+ "logs": [
+  {
+   "@timestamp": "2026-12-16T21:50:49.659361+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "fbfac0ee4b0944975d03178adb771cef",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:49.259291+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "ec6acd7c3173b53039e09eca26709515",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:49.031903+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "418d0c470a18318febecae3335827d12",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.827531+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 99778f35 paid",
+   "order_id": "99778f35",
+   "trace_id": "b1f444452a9807a21324dafd758db0cb"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.804593+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 99778f35 accepted, total 700",
+   "order_id": "99778f35",
+   "trace_id": "b1f444452a9807a21324dafd758db0cb"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.746851+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 777df055 paid",
+   "order_id": "777df055",
+   "trace_id": "2a43eac9d61740b0d00657dd9039e6b3"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.725997+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 777df055 accepted, total 17700",
+   "order_id": "777df055",
+   "trace_id": "2a43eac9d61740b0d00657dd9039e6b3"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.663519+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order a5962366 paid",
+   "order_id": "a5962366",
+   "trace_id": "93cef0cdc3bc227d21b774039c6750af"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.641324+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order a5962366 accepted, total 1200",
+   "order_id": "a5962366",
+   "trace_id": "93cef0cdc3bc227d21b774039c6750af"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.635221+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "b93e4a2d8a8bdf91a8947a11ec38173d",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.121990+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order a994da5a paid",
+   "order_id": "a994da5a",
+   "trace_id": "d57b1dba7ab56e9cc04319a486afa2dd"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.103512+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order a994da5a accepted, total 7680",
+   "order_id": "a994da5a",
+   "trace_id": "d57b1dba7ab56e9cc04319a486afa2dd"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.063682+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "41e6dc923306939811df22b886c7adcf",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.053139+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 6cc87bbb paid",
+   "order_id": "6cc87bbb",
+   "trace_id": "2c9e13f71d310e8fc4adaf43e5c04dc4"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:48.033317+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 6cc87bbb accepted, total 5400",
+   "order_id": "6cc87bbb",
+   "trace_id": "2c9e13f71d310e8fc4adaf43e5c04dc4"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:47.992403+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 425c90a5 paid",
+   "order_id": "425c90a5",
+   "trace_id": "10254d1e4aa4358101447bdd2614e3d3"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:47.967896+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 425c90a5 accepted, total 1080",
+   "order_id": "425c90a5",
+   "trace_id": "10254d1e4aa4358101447bdd2614e3d3"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:47.908553+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 940237cc paid",
+   "order_id": "940237cc",
+   "trace_id": "c7778701fead69e1360f9e5272ca58ef"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:47.889284+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 940237cc accepted, total 16800",
+   "order_id": "940237cc",
+   "trace_id": "c7778701fead69e1360f9e5272ca58ef"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:47.699995+00:00",
+   "service": "payments",
+   "level": "INFO",
+   "message": "order 6b1d8dae paid",
+   "order_id": "6b1d8dae",
+   "trace_id": "f96dc7b3af42cc1dc6b2505c70a01184"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:47.680833+00:00",
+   "service": "orders",
+   "level": "INFO",
+   "message": "order 6b1d8dae accepted, total 960",
+   "order_id": "6b1d8dae",
+   "trace_id": "f96dc7b3af42cc1dc6b2505c70a01184"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:47.349756+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "eab137f5df97b3bf6e2bc7cd6158a0bf",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:46.790994+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "3f18160401257621d9af8a7bf42b3eb4",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:46.344300+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "dd0439791b60f582e2776e0412dc6bd3",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:45.726879+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "6aacc5861d43a367089e1e5b25ba9bb1",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:45.467886+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "613b1008d5ecd371ed266bb8977be406",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:44.972166+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "8988f2723584b31e8348bee1a38f8c12",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:44.616254+00:00",
+   "service": "payments",
+   "level": "ERROR",
+   "message": "payment failed on attempt 1, will retry: BankTimeout: no answer from the bank",
+   "trace_id": "0ecfebe920b030a01eca269b636f524c",
+   "error": "Traceback (most recent call last):\n  File \"payments.py\", line 31, in handle\n    bank(order[\"customer\"], order[\"total\"])\n  File \"payments.py\", line 23, in call_bank\n    raise BankTimeout(\"no answer from the bank\")\nBankTimeout: no answer from the bank\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:44.081816+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "e4e197f5e00041ab0c26f84d648c7d5d",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:43.891132+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "b51fccd00012843b1149c65b6eb6f994",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:43.888210+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "15f6266a1c8cf7e9857886a870ad92af",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:43.314013+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "f110d25d41d7da16a9b4301ae8eafe71",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:42.823410+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "ca3fc8cd2c52856d159822bd734dbe32",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:41.095662+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "6277f12a3af82a57341e805cf62cd118",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:41.061301+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "73e89ee12048b488edb9ea7d7f87b6d9",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:40.912481+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "7886bcccd7f8a71d58dc0603cf0b9c80",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:39.882930+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "ac46cccf6cbeceb1634e14439f528b0d",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:39.857514+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "c4d04828ecb0115185d2334efbf6812b",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:39.347181+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "883090109ca60bea76a8f569e07202c7",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:39.329464+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "f5c37fb53363257ae851b99eb658629b",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  },
+  {
+   "@timestamp": "2026-12-16T21:50:38.218380+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "4edbca25805ee9480b570ec211475a79",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, answer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_order\n    **price_cart(body[\"items\"], body.get(\"coupon\"))}\n  File \"pricing.py\", line 12, in price_cart\n    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\nZeroDivisionError: division by zero\n"
+  }
+ ],
+ "messages": {
+  "orders/1/7419": "{\"order_id\": \"f0bd4350\", \"customer\": \"ruth\", \"items\": [{\"product\": \"bottle\", \"qty\": 1}, {\"product\": \"lamp\", \"qty\": 1}, {\"product\": \"cap\", \"qty\": 1}], \"full\": 23700, \"total\": 18960, \"saved_percent\": 20}",
+  "orders/1/7418": "{\"order_id\": \"777df055\", \"customer\": \"gal\", \"items\": [{\"product\": \"mug\", \"qty\": 1}, {\"product\": \"shirt\", \"qty\": 1}, {\"product\": \"bottle\", \"qty\": 1}], \"full\": 17700, \"total\": 17700, \"saved_percent\": 0}",
+  "orders/2/17186": "{\"order_id\": \"a1f6343d\", \"customer\": \"eli\", \"items\": [{\"product\": \"lamp\", \"qty\": 1}, {\"product\": \"bottle\", \"qty\": 1}, {\"product\": \"keyring\", \"qty\": 1}], \"full\": 20000, \"total\": 20000, \"saved_percent\": 0}",
+  "orders/0/4914": "{\"order_id\": \"6cc87bbb\", \"customer\": \"yael\", \"items\": [{\"product\": \"keyring\", \"qty\": 1}, {\"product\": \"poster\", \"qty\": 1}, {\"product\": \"pen\", \"qty\": 1}], \"full\": 5400, \"total\": 5400, \"saved_percent\": 0}",
+  "orders/2/17183": "{\"order_id\": \"940237cc\", \"customer\": \"lior\", \"items\": [{\"product\": \"bag\", \"qty\": 1}, {\"product\": \"shirt\", \"qty\": 1}], \"full\": 16800, \"total\": 16800, \"saved_percent\": 0}",
+  "orders/1/7416": "{\"order_id\": \"a994da5a\", \"customer\": \"maya\", \"items\": [{\"product\": \"bag\", \"qty\": 1}, {\"product\": \"pen\", \"qty\": 1}], \"full\": 9600, \"total\": 7680, \"saved_percent\": 20}",
+  "orders/2/17184": "{\"order_id\": \"425c90a5\", \"customer\": \"adi\", \"items\": [{\"product\": \"keyring\", \"qty\": 1}], \"full\": 1200, \"total\": 1080, \"saved_percent\": 10}",
+  "orders/1/7417": "{\"order_id\": \"a5962366\", \"customer\": \"maya\", \"items\": [{\"product\": \"keyring\", \"qty\": 1}], \"full\": 1200, \"total\": 1200, \"saved_percent\": 0}",
+  "orders/2/17185": "{\"order_id\": \"99778f35\", \"customer\": \"adi\", \"items\": [{\"product\": \"pen\", \"qty\": 1}], \"full\": 700, \"total\": 700, \"saved_percent\": 0}",
+  "orders/2/17182": "{\"order_id\": \"6b1d8dae\", \"customer\": \"noa\", \"items\": [{\"product\": \"keyring\", \"qty\": 1}], \"full\": 1200, \"total\": 960, \"saved_percent\": 20}"
+ },
+ "recovery": {
+  "errors": [
+   {
+    "labels": {},
+    "points": [
+     [
+      -236,
+      0.0217
+     ],
+     [
+      -232,
+      0.0383
+     ],
+     [
+      -228,
+      0.0522
+     ],
+     [
+      -224,
+      0.0814
+     ],
+     [
+      -220,
+      0.0926
+     ],
+     [
+      -216,
+      0.1134
+     ],
+     [
+      -212,
+      0.1279
+     ],
+     [
+      -208,
+      0.1556
+     ],
+     [
+      -204,
+      0.1804
+     ],
+     [
+      -200,
+      0.191
+     ],
+     [
+      -196,
+      0.201
+     ],
+     [
+      -192,
+      0.2092
+     ],
+     [
+      -188,
+      0.2177
+     ],
+     [
+      -184,
+      0.2314
+     ],
+     [
+      -180,
+      0.2401
+     ],
+     [
+      -176,
+      0.2375
+     ],
+     [
+      -172,
+      0.2362
+     ],
+     [
+      -168,
+      0.2308
+     ],
+     [
+      -164,
+      0.2215
+     ],
+     [
+      -160,
+      0.227
+     ],
+     [
+      -156,
+      0.2404
+     ],
+     [
+      -152,
+      0.2213
+     ],
+     [
+      -148,
+      0.2021
+     ],
+     [
+      -144,
+      0.2093
+     ],
+     [
+      -140,
+      0.2154
+     ],
+     [
+      -136,
+      0.2262
+     ],
+     [
+      -132,
+      0.2257
+     ],
+     [
+      -128,
+      0.2278
+     ],
+     [
+      -124,
+      0.2276
+     ],
+     [
+      -120,
+      0.2335
+     ],
+     [
+      -116,
+      0.2251
+     ],
+     [
+      -112,
+      0.208
+     ],
+     [
+      -108,
+      0.1929
+     ],
+     [
+      -104,
+      0.1749
+     ],
+     [
+      -100,
+      0.1515
+     ],
+     [
+      -96,
+      0.132
+     ],
+     [
+      -92,
+      0.1243
+     ],
+     [
+      -88,
+      0.1109
+     ],
+     [
+      -84,
+      0.0863
+     ],
+     [
+      -80,
+      0.0678
+     ],
+     [
+      -76,
+      0.0506
+     ],
+     [
+      -72,
+      0.0415
+     ],
+     [
+      -68,
+      0.0364
+     ],
+     [
+      -64,
+      0.0288
+     ]
+    ]
+   }
+  ],
+  "p95": [
+   {
+    "labels": {},
+    "points": [
+     [
+      -300,
+      0.1859
+     ],
+     [
+      -296,
+      0.1865
+     ],
+     [
+      -292,
+      0.1867
+     ],
+     [
+      -288,
+      0.1869
+     ],
+     [
+      -284,
+      0.1869
+     ],
+     [
+      -280,
+      0.1873
+     ],
+     [
+      -276,
+      0.1875
+     ],
+     [
+      -272,
+      0.1871
+     ],
+     [
+      -268,
+      0.1873
+     ],
+     [
+      -264,
+      0.187
+     ],
+     [
+      -260,
+      0.1873
+     ],
+     [
+      -256,
+      0.1874
+     ],
+     [
+      -252,
+      0.1876
+     ],
+     [
+      -248,
+      0.1875
+     ],
+     [
+      -244,
+      0.1878
+     ],
+     [
+      -240,
+      0.1875
+     ],
+     [
+      -236,
+      0.1869
+     ],
+     [
+      -232,
+      0.1864
+     ],
+     [
+      -228,
+      0.1859
+     ],
+     [
+      -224,
+      0.1855
+     ],
+     [
+      -220,
+      0.1849
+     ],
+     [
+      -216,
+      0.1854
+     ],
+     [
+      -212,
+      0.1855
+     ],
+     [
+      -208,
+      0.1852
+     ],
+     [
+      -204,
+      0.1849
+     ],
+     [
+      -200,
+      0.1846
+     ],
+     [
+      -196,
+      0.1844
+     ],
+     [
+      -192,
+      0.1841
+     ],
+     [
+      -188,
+      0.1834
+     ],
+     [
+      -184,
+      0.1835
+     ],
+     [
+      -180,
+      0.1838
+     ],
+     [
+      -176,
+      0.1836
+     ],
+     [
+      -172,
+      0.1828
+     ],
+     [
+      -168,
+      0.1832
+     ],
+     [
+      -164,
+      0.1837
+     ],
+     [
+      -160,
+      0.1836
+     ],
+     [
+      -156,
+      0.1823
+     ],
+     [
+      -152,
+      0.1826
+     ],
+     [
+      -148,
+      0.1828
+     ],
+     [
+      -144,
+      0.1825
+     ],
+     [
+      -140,
+      0.1817
+     ],
+     [
+      -136,
+      0.1824
+     ],
+     [
+      -132,
+      0.1827
+     ],
+     [
+      -128,
+      0.1823
+     ],
+     [
+      -124,
+      0.1823
+     ],
+     [
+      -120,
+      0.1823
+     ],
+     [
+      -116,
+      0.1837
+     ],
+     [
+      -112,
+      0.1828
+     ],
+     [
+      -108,
+      0.1828
+     ],
+     [
+      -104,
+      0.1823
+     ],
+     [
+      -100,
+      0.183
+     ],
+     [
+      -96,
+      0.1823
+     ],
+     [
+      -92,
+      0.1819
+     ],
+     [
+      -88,
+      0.1817
+     ],
+     [
+      -84,
+      0.1817
+     ],
+     [
+      -80,
+      0.1817
+     ],
+     [
+      -76,
+      0.1814
+     ],
+     [
+      -72,
+      0.1822
+     ],
+     [
+      -68,
+      0.1825
+     ],
+     [
+      -64,
+      0.1818
+     ],
+     [
+      -60,
+      0.1816
+     ],
+     [
+      -56,
+      0.1816
+     ],
+     [
+      -52,
+      0.1819
+     ],
+     [
+      -48,
+      0.1819
+     ],
+     [
+      -44,
+      0.1813
+     ],
+     [
+      -40,
+      0.1808
+     ],
+     [
+      -36,
+      0.1811
+     ],
+     [
+      -32,
+      0.1803
+     ],
+     [
+      -28,
+      0.1811
+     ],
+     [
+      -24,
+      0.1814
+     ],
+     [
+      -20,
+      0.1819
+     ],
+     [
+      -16,
+      0.1817
+     ],
+     [
+      -12,
+      0.1816
+     ],
+     [
+      -8,
+      0.1823
+     ],
+     [
+      -4,
+      0.1829
+     ],
+     [
+      0,
+      0.1834
+     ]
+    ]
+   }
+  ],
+  "lag": [
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "0",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -300,
+      0
+     ],
+     [
+      -296,
+      0
+     ],
+     [
+      -292,
+      0
+     ],
+     [
+      -288,
+      0
+     ],
+     [
+      -284,
+      0
+     ],
+     [
+      -280,
+      0
+     ],
+     [
+      -276,
+      1
+     ],
+     [
+      -272,
+      0
+     ],
+     [
+      -268,
+      0
+     ],
+     [
+      -264,
+      0
+     ],
+     [
+      -260,
+      0
+     ],
+     [
+      -256,
+      0
+     ],
+     [
+      -252,
+      0
+     ],
+     [
+      -248,
+      0
+     ],
+     [
+      -244,
+      1
+     ],
+     [
+      -240,
+      0
+     ],
+     [
+      -236,
+      0
+     ],
+     [
+      -232,
+      0
+     ],
+     [
+      -228,
+      0
+     ],
+     [
+      -224,
+      0
+     ],
+     [
+      -220,
+      0
+     ],
+     [
+      -216,
+      0
+     ],
+     [
+      -212,
+      0
+     ],
+     [
+      -208,
+      0
+     ],
+     [
+      -204,
+      0
+     ],
+     [
+      -200,
+      0
+     ],
+     [
+      -196,
+      0
+     ],
+     [
+      -192,
+      0
+     ],
+     [
+      -188,
+      0
+     ],
+     [
+      -184,
+      0
+     ],
+     [
+      -180,
+      0
+     ],
+     [
+      -176,
+      0
+     ],
+     [
+      -172,
+      0
+     ],
+     [
+      -168,
+      0
+     ],
+     [
+      -164,
+      0
+     ],
+     [
+      -160,
+      0
+     ],
+     [
+      -156,
+      0
+     ],
+     [
+      -152,
+      0
+     ],
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      3
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "1",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -300,
+      1
+     ],
+     [
+      -296,
+      0
+     ],
+     [
+      -292,
+      0
+     ],
+     [
+      -288,
+      0
+     ],
+     [
+      -284,
+      0
+     ],
+     [
+      -280,
+      0
+     ],
+     [
+      -276,
+      0
+     ],
+     [
+      -272,
+      0
+     ],
+     [
+      -268,
+      0
+     ],
+     [
+      -264,
+      0
+     ],
+     [
+      -260,
+      0
+     ],
+     [
+      -256,
+      1
+     ],
+     [
+      -252,
+      0
+     ],
+     [
+      -248,
+      0
+     ],
+     [
+      -244,
+      0
+     ],
+     [
+      -240,
+      0
+     ],
+     [
+      -236,
+      0
+     ],
+     [
+      -232,
+      0
+     ],
+     [
+      -228,
+      0
+     ],
+     [
+      -224,
+      0
+     ],
+     [
+      -220,
+      0
+     ],
+     [
+      -216,
+      0
+     ],
+     [
+      -212,
+      0
+     ],
+     [
+      -208,
+      0
+     ],
+     [
+      -204,
+      0
+     ],
+     [
+      -200,
+      0
+     ],
+     [
+      -196,
+      0
+     ],
+     [
+      -192,
+      0
+     ],
+     [
+      -188,
+      0
+     ],
+     [
+      -184,
+      0
+     ],
+     [
+      -180,
+      0
+     ],
+     [
+      -176,
+      0
+     ],
+     [
+      -172,
+      0
+     ],
+     [
+      -168,
+      0
+     ],
+     [
+      -164,
+      0
+     ],
+     [
+      -160,
+      0
+     ],
+     [
+      -156,
+      0
+     ],
+     [
+      -152,
+      0
+     ],
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      2
+     ],
+     [
+      -112,
+      0
+     ],
+     [
+      -108,
+      1
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      1
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      0
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      0
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "labels": {
+     "__name__": "kafka_consumer_lag",
+     "group": "payments",
+     "instance": "localhost:8104",
+     "job": "shop",
+     "partition": "2",
+     "topic": "orders"
+    },
+    "points": [
+     [
+      -300,
+      0
+     ],
+     [
+      -296,
+      0
+     ],
+     [
+      -292,
+      0
+     ],
+     [
+      -288,
+      1
+     ],
+     [
+      -284,
+      0
+     ],
+     [
+      -280,
+      0
+     ],
+     [
+      -276,
+      0
+     ],
+     [
+      -272,
+      0
+     ],
+     [
+      -268,
+      0
+     ],
+     [
+      -264,
+      0
+     ],
+     [
+      -260,
+      1
+     ],
+     [
+      -256,
+      0
+     ],
+     [
+      -252,
+      0
+     ],
+     [
+      -248,
+      0
+     ],
+     [
+      -244,
+      0
+     ],
+     [
+      -240,
+      0
+     ],
+     [
+      -236,
+      0
+     ],
+     [
+      -232,
+      0
+     ],
+     [
+      -228,
+      0
+     ],
+     [
+      -224,
+      0
+     ],
+     [
+      -220,
+      0
+     ],
+     [
+      -216,
+      0
+     ],
+     [
+      -212,
+      0
+     ],
+     [
+      -208,
+      0
+     ],
+     [
+      -204,
+      0
+     ],
+     [
+      -200,
+      0
+     ],
+     [
+      -196,
+      0
+     ],
+     [
+      -192,
+      0
+     ],
+     [
+      -188,
+      0
+     ],
+     [
+      -184,
+      0
+     ],
+     [
+      -180,
+      0
+     ],
+     [
+      -176,
+      0
+     ],
+     [
+      -172,
+      0
+     ],
+     [
+      -168,
+      0
+     ],
+     [
+      -164,
+      0
+     ],
+     [
+      -160,
+      0
+     ],
+     [
+      -156,
+      1
+     ],
+     [
+      -152,
+      0
+     ],
+     [
+      -148,
+      0
+     ],
+     [
+      -144,
+      0
+     ],
+     [
+      -140,
+      0
+     ],
+     [
+      -136,
+      0
+     ],
+     [
+      -132,
+      0
+     ],
+     [
+      -128,
+      0
+     ],
+     [
+      -124,
+      0
+     ],
+     [
+      -120,
+      0
+     ],
+     [
+      -116,
+      10
+     ],
+     [
+      -112,
+      1
+     ],
+     [
+      -108,
+      0
+     ],
+     [
+      -104,
+      0
+     ],
+     [
+      -100,
+      0
+     ],
+     [
+      -96,
+      0
+     ],
+     [
+      -92,
+      0
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -84,
+      0
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      -76,
+      0
+     ],
+     [
+      -72,
+      0
+     ],
+     [
+      -68,
+      0
+     ],
+     [
+      -64,
+      0
+     ],
+     [
+      -60,
+      0
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -52,
+      0
+     ],
+     [
+      -48,
+      0
+     ],
+     [
+      -44,
+      0
+     ],
+     [
+      -40,
+      0
+     ],
+     [
+      -36,
+      0
+     ],
+     [
+      -32,
+      1
+     ],
+     [
+      -28,
+      0
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      -16,
+      0
+     ],
+     [
+      -12,
+      0
+     ],
+     [
+      -8,
+      2
+     ],
+     [
+      -4,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  ]
+ }
+}

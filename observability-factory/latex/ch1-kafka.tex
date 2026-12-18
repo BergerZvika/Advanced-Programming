@@ -1,0 +1,84 @@
+% ============================================================== Chapter 1
+\section{\en{Kafka}: יומן שהרבה קוראים ממנו}
+
+\subsection{למה לא פשוט לקרוא לשירות התשלומים?}
+אם \code{orders} קורא ל־\code{payments} ב־\en{HTTP}, הלקוח מחכה לבנק, ואם \code{payments} נפל, ההזמנה נכשלת.
+עם \en{Kafka} השירות כותב ״יש הזמנה חדשה״ ועונה ללקוח מיד. \code{payments} יקרא כשיוכל, גם אם היה כבוי שעה.
+
+\begin{analogy}[{ספר משמרת}]
+ברוב התורים הודעה נמחקת אחרי שלקחו אותה. \en{Kafka} דומה יותר לספר משמרת: רק מוסיפים שורות בסוף, אף אחד לא מוחק,
+וכל קורא שם סימנייה במקום שאליו הגיע. שני קוראים יכולים להיות בעמודים שונים.
+\end{analogy}
+
+\begin{description}[leftmargin=1.5em]
+  \item[\en{Topic}] נושא: רשימת הודעות בעלת שם, למשל \code{orders}.
+  \item[\en{Partition}] כל נושא מחולק לכמה רשימות נפרדות. הסדר נשמר רק \textbf{בתוך} \en{partition}.
+  \item[\en{Offset}] המספר הסידורי של הודעה ב־\en{partition} שלה. הכתובת של הודעה היא נושא, \en{partition} ו־\en{offset}.
+  \item[\en{Key}] המפתח קובע את ה־\en{partition}. אצלנו המפתח הוא הלקוח, ולכן ההזמנות של אותו לקוח נשארות בסדר.
+  \item[\en{Consumer group}] קבוצת קוראים שמתחלקת בעבודה. כל \en{partition} שייך לחבר אחד בקבוצה.
+  \item[\en{Commit}] ״סיימתי עד כאן״. זו הסימנייה של הקבוצה.
+  \item[\en{Lag}] כמה הודעות מחכות: ה־\en{offset} האחרון פחות הסימנייה.
+\end{description}
+
+\subsection{שלב \LR{1a}: \en{Kafka} ב־40 שורות}
+\pyfile[firstline=12,lastline=37]{../step1_kafka/01a_mini_kafka.py}
+\outfile{01a}
+\begin{itemize}
+  \item כל ההזמנות של \code{dana} הגיעו ל־\en{partition} 0, בסדר הנכון.
+  \item החבר הרביעי בקבוצה לא קיבל כלום. \textbf{מספר ה־\en{partitions} הוא המספר המרבי של קוראים שעובדים במקביל.}
+  \item לקבוצה \code{analytics} עדיין מחכה כל היומן. הקריאה של \code{payments} לא לקחה ממנה דבר.
+\end{itemize}
+
+\subsection{שלב \LR{1b}: אותו דבר על \en{Kafka} אמיתית}
+\outfile[lastline=23]{01b}
+שימו לב לסדר ההדפסה בחלק הראשון: הזמנה 5 אושרה לפני הזמנה 1. אין סדר בין \en{partitions} שונים.
+בחלק 3 הקורא עלה מחדש והמשיך אחרי ה־\en{commit} האחרון, כלומר הסימנייה נשמרה בשרת ולא בזיכרון שלו.
+
+\subsection{מתי עושים \en{commit}}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.33\textwidth}p{0.33\textwidth}@{}}
+\toprule
+& \textbf{\en{commit} לפני העבודה} & \textbf{\en{commit} אחרי העבודה} \\
+\midrule
+השירות נפל באמצע & ההודעה אבדה & ההודעה תגיע שוב \\
+השם המקובל & \en{at most once} & \en{at least once} \\
+מה צריך להוסיף & כלום, אם מותר לאבד & טיפול בכפילויות \\
+\bottomrule
+\end{tabular}
+\end{center}
+תשלום אסור לאבד, ולכן אצלנו ה־\en{commit} אחרי העבודה. המחיר הוא שאותה הזמנה יכולה להגיע פעמיים,
+ובמערכת אמיתית בודקים לפי \code{order\_id} שלא חייבנו כבר.
+
+\subsection{הלולאה של \code{payments}, והבאג שמסתתר בה}
+\pyfile[firstline=50,lastline=67]{../shop/payments.py}
+אם הטיפול נכשל, \code{seek} מחזיר את הקורא לאותה הודעה. זה נכון כשהבנק לא ענה: בניסיון הבא הוא יענה.
+אבל מה אם ההודעה עצמה פגומה?
+\pyfile[firstline=26,lastline=39]{../shop/payments.py}
+\begin{warn}[{\en{Poison message}: הודעה מורעלת}]
+\code{except Exception} מטפל בכל תקלה באותה צורה. להודעה בלי השדה \code{total} אין סיכוי להצליח, לא בניסיון השני ולא ב־300.
+היא חוזרת לנצח, וכל ההזמנות שאחריה באותו \en{partition} מחכות. שאר ה־\en{partitions} ממשיכים לעבוד, ולכן קשה לשים לב.
+\end{warn}
+הפתרון המקובל הוא \en{dead letter topic}: מעבירים הודעה שלא תצליח לעולם לנושא נפרד (\code{orders.dlq}), עושים \en{commit} וממשיכים.
+ההודעה לא נמחקת, ואדם יכול לבדוק אותה. נחזור לכאן כשהסוכן יתקן את זה.
+
+% ------------------------------------------------------------------ step 2
+\subsection{שלב 2: איך החנות מדווחת על עצמה}
+כל שירות קורא ל־\code{telemetry.py}. כך נכתבת שורת לוג:
+\pyfile[firstline=42,lastline=54]{../shop/telemetry.py}
+זהו \textbf{לוג מובנה} (\en{structured log}): אובייקט \en{JSON} עם שדות, ולא משפט חופשי. אפשר לשאול ״כל השגיאות של \code{orders}״ בלי לפענח טקסט.
+ה־\code{trace\_id} נוסף לבד, והמתכנת לא יכול לשכוח אותו.
+
+איך הלוגים מגיעים ל־\en{Elasticsearch}? דרך \en{Kafka}, עם התוכנית \code{log\_shipper.py}. אם \en{Elasticsearch} איטי או כבוי,
+החנות לא מחכה לו. השורות נשארות ב־\en{Kafka} עד שהוא חוזר.
+
+גם ה־\en{lag} צריך להפוך למדד. התוכנית \code{lag\_exporter.py} מחשבת אותו כל 2 שניות:
+\pyfile[firstline=17,lastline=25]{../step2_shop/lag_exporter.py}
+
+\begin{exercise}[{תרגילים לחלק הזה}]
+\begin{enumerate}[leftmargin=1.2em]
+  \item ב־\code{01a} שנו ל־5 \en{partitions}. כמה חברים בקבוצה עובדים עכשיו? האם ההזמנות של \code{dana} עדיין בסדר?
+  \item הוסיפו ל־\code{MiniKafka} טיפול בהודעה מורעלת: אחרי 3 ניסיונות מעבירים אותה לרשימה \code{dlq}.
+  \item למה לא פותרים את הבעיה עם ״אחרי 3 ניסיונות מדלגים״? מה יקרה להזמנות תקינות אם הבנק נפל לעשר דקות?
+\end{enumerate}
+\end{exercise}

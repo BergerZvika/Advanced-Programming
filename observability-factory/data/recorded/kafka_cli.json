@@ -1,0 +1,46 @@
+{
+ "normal": {
+  "recorded": "2026-12-17 12:54 UTC",
+  "shots": {
+   "topics": {
+    "cmd": "kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic orders",
+    "out": "Topic: orders\tTopicId: 8DXIAVLkSZSH9RA8xh4hwA\tPartitionCount: 3\tReplicationFactor: 1\tConfigs: min.insync.replicas=1,segment.bytes=1073741824\n\tTopic: orders\tPartition: 0\tLeader: 1\tReplicas: 1\tIsr: 1\tElr: \tLastKnownElr: \n\tTopic: orders\tPartition: 1\tLeader: 1\tReplicas: 1\tIsr: 1\tElr: \tLastKnownElr: \n\tTopic: orders\tPartition: 2\tLeader: 1\tReplicas: 1\tIsr: 1\tElr: \tLastKnownElr:\n"
+   },
+   "orders": {
+    "cmd": "kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --max-messages 8 --timeout-ms 20000 --formatter-property print.timestamp=true --formatter-property print.partition=true --formatter-property print.offset=true --formatter-property print.key=true --formatter-property print.headers=true",
+    "out": "CreateTime:1797512043810\tPartition:2\tOffset:25351\ttraceparent:00-13a322367a7936731813e360fa222669-3d3d0965beb957e2-03\tomer\t{\"order_id\": \"582606c6\", \"customer\": \"omer\", \"items\": [{\"product\": \"bag\", \"qty\": 1}, {\"product\": \"keyring\", \"qty\": 1}, {\"product\": \"umbrella\", \"qty\": 1}], \"full\": 20000, \"total\": 16000, \"saved_percent\": 20}\nCreateTime:1797512043849\tPartition:1\tOffset:10889\ttraceparent:00-b31dd30ba717c9859194e197f288768c-a6f54cdf25adb14e-03\tgal\t{\"order_id\": \"00b3bdb0\", \"customer\": \"gal\", \"items\": [{\"product\": \"poster\", \"qty\": 1}, {\"product\": \"notebook\", \"qty\": 1}, {\"product\": \"shirt\", \"qty\": 1}], \"full\": 13900, \"total\": 13900, \"saved_percent\": 0}\nCreateTime:1797512043999\tPartition:2\tOffset:25352\ttraceparent:00-cdec0731afd05c7c795768e9d0de8f3f-77f1eac8962e2aab-03\tomer\t{\"order_id\": \"74f2e503\", \"customer\": \"omer\", \"items\": [{\"product\": \"keyring\", \"qty\": 1}], \"full\": 1200, \"total\": 1200, \"saved_percent\": 0}\nCreateTime:1797512044225\tPartition:2\tOffset:25353\ttraceparent:00-d2f1dc90d744545cd86ba7cd525ee643-fc04fa50a978fcb8-03\teli\t{\"order_id\": \"4cd4e9d0\", \"customer\": \"eli\", \"items\": [{\"product\": \"bottle\", \"qty\": 1}, {\"product\": \"keyring\", \"qty\": 1}], \"full\": 7100, \"total\": 5680, \"saved_percent\": 20}\nCreateTime:1797512044264\tPartition:2\tOffset:25354\ttraceparent:00-30d3ec1ae1c18f332f03d8dc4e3439e0-385bdb8dbb2a15d5-03\tamir\t{\"order_id\": \"17b24f92\", \"customer\": \"amir\", \"items\": [{\"product\": \"notebook\", \"qty\": 1}], \"full\": 2500, \"total\": 2500, \"saved_percent\": 0}\nCreateTime:1797512044273\tPartition:0\tOffset:7216\ttraceparent:00-3b55f46dd7192a29af52a667abf7bec0-a07d92e9f4494148-03\tyael\t{\"order_id\": \"960773f3\", \"customer\": \"yael\", \"items\": [{\"product\": \"cap\", \"qty\": 1}, {\"product\": \"mug\", \"qty\": 1}], \"full\": 8800, \"total\": 8800, \"saved_percent\": 0}\nCreateTime:1797512044623\tPartition:2\tOffset:25355\ttraceparent:00-d4cc8e70a063eb7a272b03d86a92bc1b-37d753f753345d0c-03\ttom\t{\"order_id\": \"8e4d8418\", \"customer\": \"tom\", \"items\": [{\"product\": \"notebook\", \"qty\": 1}, {\"product\": \"bottle\", \"qty\": 1}], \"full\": 8400, \"total\": 8400, \"saved_percent\": 0}\nCreateTime:1797512044643\tPartition:1\tOffset:10890\ttraceparent:00-4070aa03963ed34b018331b843a24556-8af018e0c4189ad0-03\tgal\t{\"order_id\": \"1c7596f5\", \"customer\": \"gal\", \"items\": [{\"product\": \"poster\", \"qty\": 1}, {\"product\": \"umbrella\", \"qty\": 1}, {\"product\": \"socks\", \"qty\": 1}], \"full\": 16300, \"total\": 16300, \"saved_percent\": 0}\nProcessed a total of 8 messages\n"
+   },
+   "payments": {
+    "cmd": "kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic payments --max-messages 4 --timeout-ms 20000 --formatter-property print.timestamp=true --formatter-property print.partition=true --formatter-property print.offset=true --formatter-property print.key=true --formatter-property print.headers=true",
+    "out": "CreateTime:1797512049605\tPartition:0\tOffset:7225\tNO_HEADERS\tyael\t{\"order_id\": \"4c7ec997\", \"paid\": 7900}\nCreateTime:1797512049681\tPartition:2\tOffset:25375\tNO_HEADERS\tadi\t{\"order_id\": \"5828549b\", \"paid\": 9360}\nCreateTime:1797512049736\tPartition:2\tOffset:25376\tNO_HEADERS\tamir\t{\"order_id\": \"84397f6f\", \"paid\": 18900}\nCreateTime:1797512049765\tPartition:2\tOffset:25377\tNO_HEADERS\tnoa\t{\"order_id\": \"be77c22a\", \"paid\": 26700}\nProcessed a total of 4 messages\n"
+   },
+   "logs": {
+    "cmd": "kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic logs --max-messages 3 --timeout-ms 20000 --formatter-property print.timestamp=true --formatter-property print.partition=true --formatter-property print.offset=true --formatter-property print.key=true --formatter-property print.headers=true",
+    "out": "CreateTime:1797512054732\tPartition:0\tOffset:90872\tNO_HEADERS\torders\t{\"@timestamp\": \"2026-12-17T12:54:14.732374+00:00\", \"service\": \"orders\", \"level\": \"INFO\", \"message\": \"order 57238290 accepted, total 13840\", \"order_id\": \"57238290\", \"trace_id\": \"e55c88080e68f27d3f4c4bf5a2b6da60\"}\nCreateTime:1797512054752\tPartition:0\tOffset:90873\tNO_HEADERS\tpayments\t{\"@timestamp\": \"2026-12-17T12:54:14.752727+00:00\", \"service\": \"payments\", \"level\": \"INFO\", \"message\": \"order 57238290 paid\", \"order_id\": \"57238290\", \"trace_id\": \"e55c88080e68f27d3f4c4bf5a2b6da60\"}\nCreateTime:1797512054870\tPartition:0\tOffset:90874\tNO_HEADERS\torders\t{\"@timestamp\": \"2026-12-17T12:54:14.870032+00:00\", \"service\": \"orders\", \"level\": \"INFO\", \"message\": \"order 3c190659 accepted, total 7920\", \"order_id\": \"3c190659\", \"trace_id\": \"593a3df9625f9010560e67ffefd3d187\"}\nProcessed a total of 3 messages\n"
+   },
+   "group": {
+    "cmd": "kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group payments",
+    "out": "\nGROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID\npayments        orders          0          7237            7237            0               rdkafka-406afe55-1e5e-4606-b837-645bd81998a9 /127.0.0.1      rdkafka\npayments        orders          1          10909           10909           0               rdkafka-406afe55-1e5e-4606-b837-645bd81998a9 /127.0.0.1      rdkafka\npayments        orders          2          25403           25403           0               rdkafka-406afe55-1e5e-4606-b837-645bd81998a9 /127.0.0.1      rdkafka\n"
+   }
+  }
+ },
+ "partner": {
+  "recorded": "2026-12-17 12:55 UTC",
+  "shots": {
+   "group": {
+    "cmd": "kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group payments",
+    "out": "\nGROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID\npayments        orders          0          7238            7325            87              rdkafka-406afe55-1e5e-4606-b837-645bd81998a9 /127.0.0.1      rdkafka\npayments        orders          1          11039           11040           1               rdkafka-406afe55-1e5e-4606-b837-645bd81998a9 /127.0.0.1      rdkafka\npayments        orders          2          25726           25728           2               rdkafka-406afe55-1e5e-4606-b837-645bd81998a9 /127.0.0.1      rdkafka\n"
+   },
+   "stuck": {
+    "cmd": "kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --max-messages 1 --timeout-ms 20000 --formatter-property print.timestamp=true --formatter-property print.partition=true --formatter-property print.offset=true --formatter-property print.key=true --formatter-property print.headers=true --partition 0 --offset 7238",
+    "out": "CreateTime:1797512056926\tPartition:0\tOffset:7238\tNO_HEADERS\tpartner-co\t{\"order_id\": \"PX-77\", \"customer\": \"partner-co\", \"amount\": 5900}\nProcessed a total of 1 messages\n",
+    "note": "partition 0, offset 7238: where the group payments stands"
+   },
+   "group_later": {
+    "cmd": "kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group payments",
+    "out": "\nGROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID\npayments        orders          0          7238            7346            108             rdkafka-406afe55-1e5e-4606-b837-645bd81998a9 /127.0.0.1      rdkafka\npayments        orders          1          11070           11070           0               rdkafka-406afe55-1e5e-4606-b837-645bd81998a9 /127.0.0.1      rdkafka\npayments        orders          2          25781           25784           3               rdkafka-406afe55-1e5e-4606-b837-645bd81998a9 /127.0.0.1      rdkafka\n",
+    "note": "the same command, 10 seconds later"
+   }
+  }
+ }
+}

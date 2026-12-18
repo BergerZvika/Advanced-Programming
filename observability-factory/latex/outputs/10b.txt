@@ -1,0 +1,18 @@
+reviewer: plain rules (offline stand-in)
+all three patches passed the 5 gates: PASS scope / PASS old tests / PASS new test / PASS red / PASS green
+
+patch 'good':  APPROVE
+   - The fix is at the cause: no division when the cart costs nothing.
+   - The new test covers the free cart; nothing else changes.
+   -> on to a person
+
+patch 'catch every error':  REQUEST_CHANGES
+   - except Exception hides every future error on this line: the next bug will not reach the logs or the alert
+.
+   -> back to the agent, with these reasons (attempt 2 of 2)
+
+patch 'reject free carts':  REQUEST_CHANGES
+   - The 500 is gone, but the customers get a refusal now: the fix changes what the shop sells.
+   - The error is in pricing.py (ZeroDivisionError): fix it there.
+   -> back to the agent, with these reasons (attempt 2 of 2)
+

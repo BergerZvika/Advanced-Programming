@@ -1,0 +1,11 @@
+1. A normal day with one bot
+   3 s  203.0.113.7:   181 req/s, the median client sends 2.6  (1/3 s)
+   4 s  203.0.113.7:   235 req/s, the median client sends 2.1  (2/3 s)
+   5 s  203.0.113.7:   182 req/s, the median client sends 3.2  (3/3 s)
+   5 s  ACTION rate-limit 203.0.113.7 to 2 req/s for 10 minutes -> it gets HTTP 429
+         note to on-call: 203.0.113.7 sent ~182 req/s (56x the median). Make permanent or undo?
+  allow-listed and never limited: 10.0.0.99
+
+2. Sale day: every customer sends 3x more, so the median rises too
+  no action: nobody stands out
+  allow-listed and never limited: 10.0.0.99

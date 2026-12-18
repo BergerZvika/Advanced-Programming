@@ -1,0 +1,15 @@
+.venv/
+.stack/
+__pycache__/
+.pytest_cache/
+workspace/
+logs/
+latex/*.aux
+latex/*.log
+latex/*.out
+latex/*.toc
+latex/*.nav
+latex/*.snm
+latex/*.vrb
+latex/*.pdf
+.claude/

@@ -1,0 +1,58 @@
+read  list_alerts        Alerts that are pending or firing in Prometheus.
+read  query_metrics      Run a PromQL query. Metrics: http_requests_total{service,path,code}, http_request_sec
+onds_bucket{service,path,le},
+read  search_logs        Search the logs in Elasticsearch, newest first. Errors include the Python stack trace
+ and a trace_id.
+read  find_traces        Find recent traces in Jaeger. Returns one line per trace; use get_trace for the detai
+ls.
+read  get_trace          One trace as a tree: who called whom, when each step started and how long it took.
+read  read_message       Read one Kafka message by its address, without removing it. Topics: orders, payments,
+ orders.dlq.
+read  list_files         Files of the shop's repository.
+read  read_file          Read one file of the repository.
+WRITE edit_file          Replace one piece of text in a file. Keep the change as small as possible.
+WRITE add_test           Write tests/<name>: a test that fails on the old code and passes on your fix. Test fu
+nctions that already exist.
+read  run_tests          Run all tests of the repository on the current code.
+WRITE open_pull_request  Check the fix with the gates and open a pull request for a human. If a gate stops it,
+ repair and call again.
+
+> list_alerts {}
+[
+ {
+  "name": "HighErrorRate",
+  "state": "firing",
+  "service": "orders",
+  "summary": "More than 5% of the order requests fail with HTTP 500",
+  "value": 0.222,
+  "since": "2026-12-16T21:49:44"
+ }
+]
+
+> query_metrics {'promql': 'up'}
+[{"labels": {"__name__": "up", "instance": "localhost:8102", "job": "shop"}, "value": 1}, {"labels": {"__name_
+_": "up", "instance": "localhost:8103", "job": "shop"}, "value": 1}, {"labels": {"__name__": "up", "instance":
+ "localhost:8101", "job": "shop"}, "value": 1}, {"labels": {"__name__": "up", "instance": "localhost:8104", "j
+ob": "shop"}, "value": 1}]
+
+> search_logs {'level': 'ERROR', 'limit': 1}
+{
+ "total": 25,
+ "lines": [
+  {
+   "@timestamp": "2026-12-16T21:50:49.659361+00:00",
+   "service": "orders",
+   "level": "ERROR",
+   "message": "POST /orders failed: ZeroDivisionError: division by zero",
+   "trace_id": "fbfac0ee4b0944975d03178adb771cef",
+   "error": "Traceback (most recent call last):\n  File \"telemetry.py\", line 80, in handle_any\n    code, an
+swer = route({k: v[0] for k, v in parse_qs(url.query).items()},\n  File \"orders.py\", line 17, in create_orde
+r\n    **price_cart(body[
+
+> find_traces {'service': 'orders', 'limit': 2}
+046dd1360b38b04cb7dd5ac08012dcd5  171.8 ms  12 spans
+2a43eac9d61740b0d00657dd9039e6b3  169.5 ms  12 spans
+
+> read_file {'path': 'orders.py'}   (error)
+Error executing tool read_file: no worktree: the server was started without FACTORY_WORKTREE, only the monitor
+ing tools work

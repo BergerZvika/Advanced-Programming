@@ -1,0 +1,7 @@
+counter samples: [(0, 1200), (15, 1320), (30, 1440), (45, 15), (60, 135)]
+rate = 6.25 requests per second (the service restarted at second 45)
+
+buckets (at most -> requests): {0.05: 10, 0.1: 60, 0.2: 80, 0.4: 88, 0.8: 100}
+p50 = 0.090 s
+p95 = 0.633 s
+average = about 0.166 s   <- looks fine and hides the slow 12%

@@ -1,0 +1,10 @@
+finished HighErrorRate
+finished SlowCheckout
+finished ConsumerLagGrowing
+
+alert                 PR    hidden  turns  seconds  model
+HighErrorRate         yes   pass    9      2.0      offline playbook (no LLM)
+SlowCheckout          yes   pass    11     1.9      offline playbook (no LLM)
+ConsumerLagGrowing    yes   pass    13     1.9      offline playbook (no LLM)
+
+score: 3/3

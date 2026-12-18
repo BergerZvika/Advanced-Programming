@@ -1,0 +1,56 @@
+% Lecture notes (Hebrew): observability + software factory. Build with:  bash latex/build.sh
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\input{common.tex}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\small\foreignlanguage{hebrew}{\LR{Observability + Software Factory} \textemdash\ מחברת הרצאה}}
+\fancyhead[L]{\small\LR{\thepage}}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{4em}
+\setlength{\headheight}{14pt}
+\lstset{aboveskip=6pt,belowskip=6pt}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries\color{accent} מהתרעה לתיקון\par}
+\vspace{0.6cm}
+{\Large לראות מה קורה במערכת, ולבנות סוכן שמתקן אותה\par}
+\vspace{0.4cm}
+{\large \LR{Kafka \,\textbullet\, Prometheus \,\textbullet\, Grafana \,\textbullet\, Jaeger \,\textbullet\, Elasticsearch \,\textbullet\, Kibana}\par}
+\vspace{1.5cm}
+\begin{diagram}
+\begin{tikzpicture}[node distance=7mm and 11mm]
+\node[svc] (u) {Shop\\breaks};
+\node[rag, right=of u] (h) {Metrics, logs,\\traces};
+\node[mcp, right=of h] (s) {Alert\\fires};
+\node[llm, right=of s] (i) {Agent\\over MCP};
+\node[box, right=of i] (p) {Pull\\request};
+\draw[arr] (u) -- (h); \draw[arr] (h) -- (s); \draw[arr] (s) -- (i); \draw[arr] (i) -- (p);
+\end{tikzpicture}
+\end{diagram}
+\vspace{1.5cm}
+{\large מחברת הרצאה: הסברים, קוד, פלט אמיתי ותרגילים\par}
+\vspace{0.3cm}
+{\normalsize קורס תכנות מתקדם \textbullet\ \en{Advanced Programming}\par}
+\vfill
+{\small כל הקוד נמצא בתיקייה \code{observability-factory}. רוב השלבים רצים גם בלי \en{Docker} ובלי מודל.
+הפלטים והמסכים שמופיעים כאן צולמו מהרצות אמיתיות.\par}
+\end{titlepage}
+
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\newpage
+
+\input{ch0-intro}
+\input{ch1-kafka}
+\input{ch2-metrics}
+\input{ch3-traces-logs}
+\input{ch4-agent}
+\input{ch5-factory}
+
+\end{document}

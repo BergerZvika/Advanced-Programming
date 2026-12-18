@@ -1,0 +1,30 @@
+1. produce: the key chooses the partition
+   order 1 of dana  -> partition 0, offset 0
+   order 2 of omer  -> partition 2, offset 0
+   order 3 of dana  -> partition 0, offset 1
+   order 4 of noa   -> partition 2, offset 1
+   order 5 of maya  -> partition 1, offset 0
+   order 6 of dana  -> partition 0, offset 2
+   order 7 of omer  -> partition 2, offset 2
+   order 8 of tom   -> partition 2, offset 3
+
+2. a group shares the partitions
+   {'A': [0, 1, 2]}
+   {'A': [0, 2], 'B': [1]}
+   {'A': [0], 'B': [1], 'C': [2]}
+   {'A': [0], 'B': [1], 'C': [2], 'D': []}
+   the fourth member gets nothing: 3 partitions = at most 3 working members
+
+3. the group 'payments' reads 4 messages and commits
+   partition 0, offset 0: order 1 of dana
+   partition 1, offset 0: order 5 of maya
+   partition 2, offset 0: order 2 of omer
+   partition 0, offset 1: order 3 of dana
+   lag of payments  (per partition): [1, 0, 3]
+   lag of analytics (per partition): [3, 1, 4]  <- another group, it still has every message
+
+4. a message that always fails: without a commit the group gets the same message again
+   attempt 1: partition 0 gives offset 2
+   attempt 2: partition 0 gives offset 2
+   attempt 3: partition 0 gives offset 2
+   everything behind it waits, and the lag grows. This is incident 3 of the shop.

@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 2s            # real systems use 15-60 s; short here so the lab reacts fast
+  evaluation_interval: 2s
+rule_files: [alerts.yml]
+# The shop's numbers do not come from a scrape any more: the OpenTelemetry Collector pulls /metrics
+# and pushes them here over OTLP (start Prometheus with --web.enable-otlp-receiver, see docker-compose.yml).
+# The names stay the same (http_requests_total, ...), so alerts.yml did not change. job="shop".
+storage:
+  tsdb:
+    out_of_order_time_window: 30m   # pushed samples may arrive a little late
+scrape_configs:
+  - job_name: otel-collector     # Prometheus still scrapes one thing: the collector's own numbers
+    static_configs:
+      - targets: [otel-collector:8889]

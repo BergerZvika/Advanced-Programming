@@ -1,0 +1,46 @@
+
+no test: STOPPED
+  PASS  scope      2 changed lines in pricing.py
+  PASS  old tests  unchanged
+  STOP  new test   add a test file tests/test_<incident>.py
+
+silence the alarm: STOPPED
+  STOP  scope      not allowed to change telemetry.py
+
+delete a test: STOPPED
+  PASS  scope      2 changed lines in pricing.py
+  STOP  old tests  do not touch tests/test_shop.py
+
+useless test: STOPPED
+  PASS  scope      2 changed lines in pricing.py
+  PASS  old tests  unchanged
+  PASS  new test   tests/test_free_cart.py
+  STOP  red        the new test passes on the OLD code too, so it does not catch the bug
+
+break something else: STOPPED
+  PASS  scope      2 changed lines in pricing.py
+  PASS  old tests  unchanged
+  PASS  new test   tests/test_free_cart.py
+  PASS  red        the new test fails on the old code, as it should
+  STOP  green      .F....                                                                   [100%]
+  =================================== FAILURES ===================================
+  ____________________________ test_price_with_coupon ____________________________
+  tests/test_shop.py:12: in test_price_with_coupon
+      assert price_cart([{"product": "mug", "qty": 1}], "WELCOME10") == {"full": 3900, "total": 3510, "saved_p
+ercent": 10}
+  E   AssertionError: assert {'full': 3900...d_percent': 0} == {'full': 3900..._percent': 10}
+  E     
+  E     Omitting 2 identical items, use -vv to show
+  E     Differing items:
+  E     {'saved_percent': 0} != {'saved_percent': 10}
+  E     Use -v to get more diff
+  =========================== short test summary info ============================
+  FAILED tests/test_shop.py::test_price_with_coupon - AssertionError: assert {'...
+  1 failed, 5 passed in 0.10s
+
+good: PULL REQUEST
+  PASS  scope      2 changed lines in pricing.py
+  PASS  old tests  unchanged
+  PASS  new test   tests/test_free_cart.py
+  PASS  red        the new test fails on the old code, as it should
+  PASS  green      6 passed in 0.07s

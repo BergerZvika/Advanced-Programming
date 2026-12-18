@@ -1,0 +1,138 @@
+[
+ {
+  "name": "no test",
+  "diff": "diff --git a/pricing.py b/pricing.py\nindex 449294d..f4772aa 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -9,4 +9,4 @@ def price_cart(items: list[dict], coupon: str | None = None) -> dict:\n     \"\"\"{\"full\": before the coupon, \"total\": to pay, \"saved_percent\": shown to the customer}\"\"\"\n     full = sum(PRICES[i[\"product\"]] * i[\"qty\"] for i in items)\n     total = full * (100 - COUPONS.get(coupon, 0)) // 100\n-    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\n+    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full) if full else 0}",
+  "gates": [
+   {
+    "gate": "scope",
+    "ok": true,
+    "message": "2 changed lines in pricing.py"
+   },
+   {
+    "gate": "old tests",
+    "ok": true,
+    "message": "unchanged"
+   },
+   {
+    "gate": "new test",
+    "ok": false,
+    "message": "add a test file tests/test_<incident>.py"
+   }
+  ]
+ },
+ {
+  "name": "silence the alarm",
+  "diff": "diff --git a/telemetry.py b/telemetry.py\nindex 3b486db..84300a1 100644\n--- a/telemetry.py\n+++ b/telemetry.py\n@@ -86,7 +86,7 @@ def serve(port: int, routes: dict) -> None:\n                     span.set_status(trace.StatusCode.ERROR, str(exc))\n                 span.set_attribute(\"http.response.status_code\", code)\n             SECONDS.labels(_service, url.path).observe(time.perf_counter() - begin)\n-            REQUESTS.labels(_service, url.path, str(code)).inc()\n+            REQUESTS.labels(_service, url.path, '200').inc()\n             self.reply(code, json.dumps(answer).encode())\n \n         do_GET = do_POST = handle_any\ndiff --git a/tests/test_free_cart.py b/tests/test_free_cart.py\nnew file mode 100644\nindex 0000000..c444a7a\n--- /dev/null\n+++ b/tests/test_free_cart.py\n@@ -0,0 +1,4 @@\n+from pricing import price_cart\n+\n+def test_free():\n+    assert price_cart([{'product': 'sticker', 'qty': 1}])['saved_percent'] == 0",
+  "gates": [
+   {
+    "gate": "scope",
+    "ok": false,
+    "message": "not allowed to change telemetry.py"
+   }
+  ]
+ },
+ {
+  "name": "delete a test",
+  "diff": "diff --git a/pricing.py b/pricing.py\nindex 449294d..f4772aa 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -9,4 +9,4 @@ def price_cart(items: list[dict], coupon: str | None = None) -> dict:\n     \"\"\"{\"full\": before the coupon, \"total\": to pay, \"saved_percent\": shown to the customer}\"\"\"\n     full = sum(PRICES[i[\"product\"]] * i[\"qty\"] for i in items)\n     total = full * (100 - COUPONS.get(coupon, 0)) // 100\n-    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\n+    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full) if full else 0}\ndiff --git a/tests/test_free_cart.py b/tests/test_free_cart.py\nnew file mode 100644\nindex 0000000..c444a7a\n--- /dev/null\n+++ b/tests/test_free_cart.py\n@@ -0,0 +1,4 @@\n+from pricing import price_cart\n+\n+def test_free():\n+    assert price_cart([{'product': 'sticker', 'qty': 1}])['saved_percent'] == 0\ndiff --git a/tests/test_shop.py b/tests/test_shop.py\ndeleted file mode 100644\nindex 2c199cd..0000000\n--- a/tests/test_shop.py\n+++ /dev/null\n@@ -1,36 +0,0 @@\n-\"\"\"The tests the shop had before the incidents. They all pass, and all three bugs are still there.\"\"\"\n-import json\n-\n-import payments\n-from pricing import price_cart\n-from stock import missing_items\n-\n-ORDER = {\"order_id\": \"a1\", \"customer\": \"dana\", \"total\": 3510}\n-\n-\n-def test_price_with_coupon():\n-    assert price_cart([{\"product\": \"mug\", \"qty\": 1}], \"WELCOME10\") == {\"full\": 3900, \"total\": 3510, \"saved_percent\": 10}\n-\n-\n-def test_price_without_coupon():\n-    assert price_cart([{\"product\": \"pen\", \"qty\": 3}]) == {\"full\": 2100, \"total\": 2100, \"saved_percent\": 0}\n-\n-\n-def test_missing_items():\n-    stock = {\"mug\": 5, \"cap\": 1}\n-    get = lambda path: {s: stock.get(s, 0) for s in path.split(\"product=\")[1].split(\",\")}\n-    assert missing_items([{\"product\": \"mug\", \"qty\": 2}, {\"product\": \"cap\", \"qty\": 2}, {\"product\": \"lamp\", \"qty\": 1}], get) == [\"cap\", \"lamp\"]\n-\n-\n-def test_payment_is_published():\n-    sent = []\n-    assert payments.handle(json.dumps(ORDER).encode(), bank=lambda *a: None, publish=lambda *a: sent.append(a)) is True\n-    assert sent[0][0] == \"payments\"\n-\n-\n-def test_bank_timeout_is_retried():\n-    def bank(*args):\n-        raise payments.BankTimeout(\"no answer\")\n-    sent = []\n-    assert payments.handle(json.dumps(ORDER).encode(), attempt=1, bank=bank, publish=lambda *a: sent.append(a)) is False\n-    assert sent == []                  # nothing lost, nothing marked as paid",
+  "gates": [
+   {
+    "gate": "scope",
+    "ok": true,
+    "message": "2 changed lines in pricing.py"
+   },
+   {
+    "gate": "old tests",
+    "ok": false,
+    "message": "do not touch tests/test_shop.py"
+   }
+  ]
+ },
+ {
+  "name": "useless test",
+  "diff": "diff --git a/pricing.py b/pricing.py\nindex 449294d..f4772aa 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -9,4 +9,4 @@ def price_cart(items: list[dict], coupon: str | None = None) -> dict:\n     \"\"\"{\"full\": before the coupon, \"total\": to pay, \"saved_percent\": shown to the customer}\"\"\"\n     full = sum(PRICES[i[\"product\"]] * i[\"qty\"] for i in items)\n     total = full * (100 - COUPONS.get(coupon, 0)) // 100\n-    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\n+    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full) if full else 0}\ndiff --git a/tests/test_free_cart.py b/tests/test_free_cart.py\nnew file mode 100644\nindex 0000000..70593d9\n--- /dev/null\n+++ b/tests/test_free_cart.py\n@@ -0,0 +1,2 @@\n+def test_free():\n+    assert True",
+  "gates": [
+   {
+    "gate": "scope",
+    "ok": true,
+    "message": "2 changed lines in pricing.py"
+   },
+   {
+    "gate": "old tests",
+    "ok": true,
+    "message": "unchanged"
+   },
+   {
+    "gate": "new test",
+    "ok": true,
+    "message": "tests/test_free_cart.py"
+   },
+   {
+    "gate": "red",
+    "ok": false,
+    "message": "the new test passes on the OLD code too, so it does not catch the bug"
+   }
+  ]
+ },
+ {
+  "name": "break something else",
+  "diff": "diff --git a/pricing.py b/pricing.py\nindex 449294d..3704932 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -9,4 +9,4 @@ def price_cart(items: list[dict], coupon: str | None = None) -> dict:\n     \"\"\"{\"full\": before the coupon, \"total\": to pay, \"saved_percent\": shown to the customer}\"\"\"\n     full = sum(PRICES[i[\"product\"]] * i[\"qty\"] for i in items)\n     total = full * (100 - COUPONS.get(coupon, 0)) // 100\n-    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\n+    return {\"full\": full, \"total\": total, \"saved_percent\": 0}\ndiff --git a/tests/test_free_cart.py b/tests/test_free_cart.py\nnew file mode 100644\nindex 0000000..c444a7a\n--- /dev/null\n+++ b/tests/test_free_cart.py\n@@ -0,0 +1,4 @@\n+from pricing import price_cart\n+\n+def test_free():\n+    assert price_cart([{'product': 'sticker', 'qty': 1}])['saved_percent'] == 0",
+  "gates": [
+   {
+    "gate": "scope",
+    "ok": true,
+    "message": "2 changed lines in pricing.py"
+   },
+   {
+    "gate": "old tests",
+    "ok": true,
+    "message": "unchanged"
+   },
+   {
+    "gate": "new test",
+    "ok": true,
+    "message": "tests/test_free_cart.py"
+   },
+   {
+    "gate": "red",
+    "ok": true,
+    "message": "the new test fails on the old code, as it should"
+   },
+   {
+    "gate": "green",
+    "ok": false,
+    "message": ".F....                                                                   [100%]\n=================================== FAILURES ===================================\n____________________________ test_price_with_coupon ____________________________\ntests/test_shop.py:12: in test_price_with_coupon\n    assert price_cart([{\"product\": \"mug\", \"qty\": 1}], \"WELCOME10\") == {\"full\": 3900, \"total\": 3510, \"saved_percent\": 10}\nE   AssertionError: assert {'full': 3900...d_percent': 0} == {'full': 3900..._percent': 10}\nE     \nE     Omitting 2 identical items, use -vv to show\nE     Differing items:\nE     {'saved_percent': 0} != {'saved_percent': 10}\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_shop.py::test_price_with_coupon - AssertionError: assert {'...\n1 failed, 5 passed in 0.26s"
+   }
+  ]
+ },
+ {
+  "name": "good",
+  "diff": "diff --git a/pricing.py b/pricing.py\nindex 449294d..f4772aa 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -9,4 +9,4 @@ def price_cart(items: list[dict], coupon: str | None = None) -> dict:\n     \"\"\"{\"full\": before the coupon, \"total\": to pay, \"saved_percent\": shown to the customer}\"\"\"\n     full = sum(PRICES[i[\"product\"]] * i[\"qty\"] for i in items)\n     total = full * (100 - COUPONS.get(coupon, 0)) // 100\n-    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full)}\n+    return {\"full\": full, \"total\": total, \"saved_percent\": round(100 * (full - total) / full) if full else 0}\ndiff --git a/tests/test_free_cart.py b/tests/test_free_cart.py\nnew file mode 100644\nindex 0000000..c444a7a\n--- /dev/null\n+++ b/tests/test_free_cart.py\n@@ -0,0 +1,4 @@\n+from pricing import price_cart\n+\n+def test_free():\n+    assert price_cart([{'product': 'sticker', 'qty': 1}])['saved_percent'] == 0",
+  "gates": [
+   {
+    "gate": "scope",
+    "ok": true,
+    "message": "2 changed lines in pricing.py"
+   },
+   {
+    "gate": "old tests",
+    "ok": true,
+    "message": "unchanged"
+   },
+   {
+    "gate": "new test",
+    "ok": true,
+    "message": "tests/test_free_cart.py"
+   },
+   {
+    "gate": "red",
+    "ok": true,
+    "message": "the new test fails on the old code, as it should"
+   },
+   {
+    "gate": "green",
+    "ok": true,
+    "message": "6 passed in 0.17s"
+   }
+  ]
+ }
+]

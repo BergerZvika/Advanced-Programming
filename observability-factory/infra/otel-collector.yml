@@ -1,0 +1,75 @@
+# The OpenTelemetry Collector: ONE door for all three signals.
+#
+#   traces   the services send spans (OTLP, :4318)  -> collector -> Jaeger
+#   metrics  the collector pulls /metrics every 2 s -> collector -> Prometheus (OTLP, Prometheus' own receiver)
+#   logs     the collector reads Kafka topic "logs" -> collector -> Elasticsearch, index shop-logs
+#
+# Each pipeline = receivers -> processors -> exporters. To change where the data goes, change this file:
+# the shop's code does not change. The addresses come from the environment, so the same file works in
+# Docker (the defaults) and as plain processes (infra/native.sh sets the variables).
+extensions:
+  json_log_encoding:              # one Kafka message = one JSON log line
+    array_mode: false
+
+receivers:
+  otlp:                           # spans from shop/telemetry.py (OTLP_URL, default http://localhost:4318)
+    protocols:
+      grpc: {endpoint: "0.0.0.0:4317"}
+      http: {endpoint: "0.0.0.0:4318"}
+  prometheus:                     # pulls /metrics, the job Prometheus did before
+    config:
+      scrape_configs:
+        - job_name: shop
+          scrape_interval: 2s     # real systems use 15-60 s; short here so the lab reacts fast
+          static_configs:
+            - targets:
+                - "${env:SHOP_HOST:-host.docker.internal}:8101"   # orders
+                - "${env:SHOP_HOST:-host.docker.internal}:8102"   # inventory
+                - "${env:SHOP_HOST:-host.docker.internal}:8103"   # payments
+                - "${env:SHOP_HOST:-host.docker.internal}:8104"   # lag exporter
+  kafka:                          # the log lines, the job of step2_shop/log_shipper.py before
+    brokers: ["${env:KAFKA:-kafka:19092}"]
+    group_id: otel-collector
+    initial_offset: earliest      # lines written before the collector started are not lost
+    message_marking: {after: true, on_error: false}   # a line counts as read only after Elasticsearch took it
+    error_backoff: {enabled: true, initial_interval: 1s, max_interval: 10s}   # ...otherwise wait and read it again
+    logs:
+      topics: [logs]
+      encoding: json_log_encoding
+
+processors:
+  memory_limiter:                 # refuse data before the collector runs out of memory; the senders retry
+    check_interval: 1s
+    limit_mib: 400
+    spike_limit_mib: 100
+
+exporters:
+  otlp_http/jaeger:
+    endpoint: "${env:JAEGER_OTLP:-http://jaeger:4318}"
+    sending_queue: {batch: {flush_timeout: 1s}}   # send in groups: fewer requests, at least once a second
+  otlp_http/prometheus:           # Prometheus speaks OTLP when started with --web.enable-otlp-receiver
+    endpoint: "${env:PROM_URL:-http://prometheus:9090}/api/v1/otlp"
+    sending_queue: {batch: {flush_timeout: 1s}}
+  elasticsearch:
+    endpoint: "${env:ES_URL:-http://elasticsearch:9200}"
+    logs_index: shop-logs
+    mapping:
+      allowed_modes: [bodymap]    # the JSON line itself is the document, like log_shipper.py wrote it
+    sending_queue:                # up to 5000 lines wait in memory; when it is full, the rest waits in Kafka
+      sizer: items
+      queue_size: 5000
+      batch: {sizer: items, min_size: 1000, max_size: 5000, flush_timeout: 1s}
+    retry: {max_retries: 1000, max_interval: 10s}   # Elasticsearch down? keep trying; Kafka keeps the rest
+
+service:
+  extensions: [json_log_encoding]
+  telemetry:                      # the collector's own numbers (in, out, failed), for Prometheus
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus: {host: "0.0.0.0", port: 8889}
+  pipelines:
+    traces: {receivers: [otlp], processors: [memory_limiter], exporters: [otlp_http/jaeger]}
+    metrics: {receivers: [prometheus, otlp], processors: [memory_limiter], exporters: [otlp_http/prometheus]}
+    logs: {receivers: [kafka], processors: [memory_limiter], exporters: [elasticsearch]}

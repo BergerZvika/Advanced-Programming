@@ -1,0 +1,60 @@
+[mode: RECORDED - real answers from data/recorded/free-sample.json]
+
+POST shop-logs/_search
+{
+ "size": 5,
+ "sort": [
+  {
+   "@timestamp": "desc"
+  }
+ ],
+ "query": {
+  "bool": {
+   "must": [],
+   "filter": [
+    {
+     "range": {
+      "@timestamp": {
+       "gte": "now-5m"
+      }
+     }
+    },
+    {
+     "term": {
+      "level": "ERROR"
+     }
+    }
+   ]
+  }
+ }
+}
+
+25 lines match, the newest:
+
+21:50:49 orders    ERROR   POST /orders failed: ZeroDivisionError: division by zero
+   trace_id fbfac0ee4b0944975d03178adb771cef
+       **price_cart(body["items"], body.get("coupon"))}
+     File "pricing.py", line 12, in price_cart
+       return {"full": full, "total": total, "saved_percent": round(100 * (full - total) / full)}
+   ZeroDivisionError: division by zero
+
+21:50:49 orders    ERROR   POST /orders failed: ZeroDivisionError: division by zero
+   trace_id ec6acd7c3173b53039e09eca26709515
+       **price_cart(body["items"], body.get("coupon"))}
+     File "pricing.py", line 12, in price_cart
+       return {"full": full, "total": total, "saved_percent": round(100 * (full - total) / full)}
+   ZeroDivisionError: division by zero
+
+21:50:49 orders    ERROR   POST /orders failed: ZeroDivisionError: division by zero
+   trace_id 418d0c470a18318febecae3335827d12
+       **price_cart(body["items"], body.get("coupon"))}
+     File "pricing.py", line 12, in price_cart
+       return {"full": full, "total": total, "saved_percent": round(100 * (full - total) / full)}
+   ZeroDivisionError: division by zero
+
+21:50:48 orders    ERROR   POST /orders failed: ZeroDivisionError: division by zero
+   trace_id b93e4a2d8a8bdf91a8947a11ec38173d
+       **price_cart(body["items"], body.get("coupon"))}
+     File "pricing.py", line 12, in price_cart
+       return {"full": full, "total": total, "saved_percent": round(100 * (full - total) / full)}
+   ZeroDivisionError: division by zero

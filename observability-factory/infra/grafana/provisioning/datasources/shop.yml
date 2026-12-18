@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - {name: Prometheus, uid: prom, type: prometheus, url: $PROM_URL, isDefault: true}
+  - {name: Jaeger, uid: jaeger, type: jaeger, url: $JAEGER_URL}
+  - name: Elasticsearch
+    uid: es
+    type: elasticsearch
+    url: $ES_URL
+    jsonData: {index: shop-logs, timeField: "@timestamp", logMessageField: message, logLevelField: level}
