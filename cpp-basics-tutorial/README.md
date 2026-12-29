@@ -40,7 +40,7 @@ cpp-basics-tutorial/
 ├── build.sh           # Compiles every step*/*.cpp into build/<basename>
 ├── run_all.sh         # Runs every compiled demo with a pause between each
 ├── README.md          # This file
-├── index.html         # Single-page interactive lab (CodeMirror + per-demo output)
+├── index.html         # Redirect to this lab's tab in ../cpp/index.html
 ├── build/             # Created by build.sh (gitignored)
 │
 ├── step1_hello_world/             ── starting points ──
