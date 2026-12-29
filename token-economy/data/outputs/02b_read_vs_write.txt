@@ -1,0 +1,20 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+1. The same text: written by the model, then read by the model
+    tokens     write      read   one written token = this many read tokens
+        50      5.1s      1.5s   3.9
+       100      9.5s      2.5s   4.0
+       200     24.8s      5.6s   4.6
+       400     48.2s     10.6s   4.6
+
+2. When does every token arrive?
+   What is a hash table? Answer in one sentence.
+   A hash table is a data structure that stores key-value pairs in an array using a hash function to map unique keys to specific indices, allowing for efficient lookup, insertion, and deletion of elements.
+   first token after 0.36s, then one about every 152 ms, 40 in all
+
+3. Why not all at once? The next word depends on the word before it
+   My favorite animal is the ...
+    12.5%  ' oct'       -> opus. I love how intelligent and adaptable they are. They have eight
+     8.4%  ' elephant'  -> . Elephants are known for their large ears, which help them to
+     7.9%  ' dolphin'   -> . I love how intelligent and social they are. They are known for
+     5.4%  ' slo'       -> th. I love how slow and relaxed they are. They seem to

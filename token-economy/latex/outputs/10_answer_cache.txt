@@ -1,0 +1,29 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+   How close are the dangerous pairs? (cosine similarity of the embeddings)
+      0.932  'Where is the Moed A exam?' ~ 'Where is the Moed B exam?'
+      0.895  'When is Moed A?' ~ 'When is Moed B?'
+      0.718  'How many points do I lose per late day?' ~ 'What is the penalty for each day I am late?'
+
+   12 questions in a row:
+   no cache           model calls 12   wrong answers from the cache 0   input  1866    55.4s  $0.006292
+   exact              model calls  9   wrong answers from the cache 0   input  1384    42.8s  $0.004738
+   semantic >= 0.95   model calls  9   wrong answers from the cache 0   input  1384    42.8s  $0.004738
+   semantic >= 0.85   model calls  5   wrong answers from the cache 2   input   800    27.1s  $0.0027
+
+   the 0.85 cache, question by question:
+      model      How many points do I lose per late day?
+      model      Where is the Moed A exam?
+      HIT ok     how many points do i lose per late day   <- answered with: How many points do I lose per late day?
+      model      What is the penalty for each day I am late?
+      HIT WRONG  Where is the Moed B exam?   <- answered with: Where is the Moed A exam?
+      HIT ok     Where is Moed A?   <- answered with: Where is the Moed A exam?
+      model      Can I bring a calculator to the exam?
+      HIT ok     Are calculators allowed in the exam?   <- answered with: Can I bring a calculator to the exam?
+      HIT ok     How many points do I lose per late day?   <- answered with: How many points do I lose per late day?
+      model      When is Moed B?
+      HIT WRONG  When is Moed A?   <- answered with: When is Moed B?
+      HIT ok     can I bring a calculator to the exam   <- answered with: Can I bring a calculator to the exam?
+
+   An exact cache is always safe. A semantic cache saves more and sometimes answers the WRONG
+   question: pick its threshold with labelled data like this, and never cache personal answers.

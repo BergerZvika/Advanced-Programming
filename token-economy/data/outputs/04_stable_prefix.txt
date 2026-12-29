@@ -1,0 +1,25 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+   The system prompt (rules + handbook) is 1239 tokens; it is the same in every request.
+
+   BAD: time at the top
+      How many points do I lose per late day?    input  1286  read in  39.43s   -> You lose 5 points per late day, up to a maximum of 3 days.
+      Where is the Moed A exam?                  input  1284  read in  40.74s   -> The Moed A exam is held in the Kaplan building, hall 201.
+      How big is a project team?                 input  1283  read in  37.35s   -> A project team can consist of 2 or 3 students.
+
+   GOOD: time at the end
+      How many points do I lose per late day?    input  1286  read in   1.78s   -> You lose 5 points per late day, up to a maximum of 3 days.
+      Where is the Moed A exam?                  input  1284  read in   1.49s   -> The Moed A exam is in the Kaplan building, hall 201.
+      How big is a project team?                 input  1283  read in   1.21s   -> A final project team can consist of 2 or 3 students.
+
+   Same token COUNT in both layouts: the counter reports every token you sent.
+   But the GOOD layout read its 2nd and 3rd request in a fraction of the time: the prefix was cached.
+   BAD  read time, requests 2-3:  78.09s
+   GOOD read time, requests 2-3:   2.70s
+
+   1000 questions a day on claude-sonnet-5-6 (a 5-minute cache that stays warm; the prefix is over the
+   512-token minimum, so it can be cached):
+      BAD layout  (nothing reusable):     $2.76
+      GOOD layout (prefix read from cache): $0.410874   (6.7x cheaper)
+   Order every prompt from the most stable to the most changing:
+   tools -> system prompt -> documents -> old history -> the new question.

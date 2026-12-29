@@ -1,0 +1,48 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": [
+  {
+   "way": "default",
+   "input": 251,
+   "output": 75,
+   "write_s": 13.836153,
+   "answer": "The late submission policy works as follows:\n\n- For every day a submission is late, up to a maximum of 3 days, the student loses 5 points.\n- After 3 days, the submission receives a grade of 0.\n- Students have 4 \"grace days\" for the whole semester that can be used on labs only (not on projects)."
+  },
+  {
+   "way": "one sentence",
+   "input": 256,
+   "output": 51,
+   "write_s": 9.312605,
+   "answer": "Late work loses 5 points for every day it is late, up to a maximum of 3 days, after which it receives a grade of 0, and students have 4 \"grace days\" that can be used on labs only."
+  },
+  {
+   "way": "max_tokens=20",
+   "input": 251,
+   "output": 20,
+   "write_s": 3.734325,
+   "answer": "The late submission policy works as follows:\n\n- For every day a submission is late, up to a"
+  },
+  {
+   "way": "JSON schema",
+   "input": 255,
+   "output": 20,
+   "write_s": 3.90199,
+   "answer": "{\n  \"points_per_day\": 5,\n  \"max_days\": 3\n}"
+  },
+  {
+   "way": "fix: whole file",
+   "input": 240,
+   "output": 353,
+   "write_s": 68.436107999,
+   "answer": "Here's the corrected code:\n\n```python\ndef average(grades):\n    \"\"\"The average of a list of grades, 0 for an empty list.\"\"\"\n    if not grades:\n        return 0\n    total = sum(grades)\n    return total / len(grades)\n\n\ndef passed(exam, labs):\n    \"\"\"A student passes with an exam grade of at least 55 and a lab average of at least 60.\"\"\"\n    return exam >= 55 and average(labs) >= 60\n\n\ndef final_grade(exam, labs):\n    \"\"\"70% exam, 30% labs, rounded.\"\"\"\n    return round(0.7 * exam + 0.3 * average(labs))\n\n\ndef report(students):\n    for name, exam, labs in students:\n        status = \"passed\" if passed(exam, labs) else \"failed\"\n        print(f\"{name}: {final_grade(exam, labs)} ({status})\")\n```\n\nExplanation of the changes:\n\n1. Added a check at the beginning of the `average` function to return 0 immediately if the input list is empty. This prevents the division by zero error.\n\n2. Replaced the `for g in grades` loop with `sum(grades)`, which is a more efficient and Pythonic way to calculate the sum of all elements in the list.\n\n3. Used the `sum` function to calculate the total of the grades, which is more efficient and readable than manually adding up all the elements.\n\n4. Removed the `len(grades)` call, as it's not necessary with the `sum` function.\n\nWith these changes, the `average` function will now correctly return 0 for an empty list, as specified in its docstring."
+  },
+  {
+   "way": "fix: only the change",
+   "input": 257,
+   "output": 100,
+   "write_s": 18.330103,
+   "answer": "OLD:\n```python\ndef average(grades):\n    \"\"\"The average of a list of grades, 0 for an empty list.\"\"\"\n    total = 0\n    for g in grades:\n        total += g\n    return total / len(grades)\n```\nNEW:\n```python\ndef average(grades):\n    \"\"\"The average of a list of grades, 0 for an empty list.\"\"\"\n    return sum(grades) / len(grades) if grades else 0\n```"
+  }
+ ]
+}

@@ -1,0 +1,582 @@
+% Slides (Hebrew): Token Economy. Build with:  bash latex/build.sh
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\usepackage{booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{block title}{bg=accent,fg=white}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{black!50}\LR{\insertframenumber}\hspace{4mm}\vspace{2mm}}
+\lstset{basicstyle=\ttfamily\scriptsize}
+\lstdefinestyle{out}{basicstyle=\ttfamily\tiny\color{white}, columns=fullflexible, keepspaces=true,
+  backgroundcolor=\color{outbg}, frame=single, rulecolor=\color{outbg}, breaklines=true, breakindent=0pt, numbers=none}
+\newcommand\sect[1]{\begin{frame}\centering\vfill{\Huge\bfseries\color{accent}#1\par}\vfill\end{frame}}
+
+\newcommand\slideshot[2][0.6]{\begin{center}\begin{otherlanguage}{english}\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.96\textwidth,height=#1\textheight,keepaspectratio]{#2}}\end{otherlanguage}\end{center}}
+\title{כלכלת טוקנים}
+\subtitle{איך משתמשים במודל שפה בחוכמה: פחות טוקנים, אותה איכות}
+\date{}
+\begin{document}
+
+\begin{frame}
+\titlepage
+\begin{diagram}
+\begin{tikzpicture}[node distance=5mm and 8mm, every node/.append style={font=\footnotesize}]
+\node[box] (q) {Question};
+\node[rag, right=of q] (p) {system, tools, history, documents};
+\node[llm, right=of p] (m) {Model};
+\node[mcp, right=of m] (a) {Answer};
+\draw[arr] (q) -- (p); \draw[arr] (p) -- node[lbl,above]{input} (m); \draw[arr] (m) -- node[lbl,above]{output} (a);
+\end{tikzpicture}
+\end{diagram}
+\end{frame}
+
+\begin{frame}{טוקן הוא כסף, זמן ומקום}
+\begin{itemize}
+  \item \textbf{כסף}: הענן גובה לפי טוקנים. טוקן פלט יקר פי 5 מטוקן קלט
+  \item \textbf{זמן}: אצלנו כ־30 טוקני קלט ו־6 טוקני פלט בשנייה
+  \item \textbf{מקום}: חלון ההקשר מוגבל, ומה שלא נכנס לא קיים
+\end{itemize}
+\vspace{3mm}
+\begin{keyidea}
+טוקן שלא נשלח הוא החיסכון היחיד שתמיד עובד.\\
+אבל חיסכון שפוגע בתשובות אינו חיסכון: \textbf{מודדים עלות וגם איכות}.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}{איך מודדים בלי לשלם}
+\centering\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.33\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{המספר} & \textbf{מ־\en{Ollama}} & \textbf{בענן} \\
+\midrule
+טוקני קלט & \code{prompt\_eval\_count} & מחיר קלט \\
+טוקני פלט & \code{eval\_count} & מחיר פלט, פי 5 \\
+שניות & \code{prompt\_eval\_duration} & זמן תגובה \\
+פגיעה במטמון & זמן הקריאה יורד & פי 20 זול \\
+\bottomrule
+\end{tabular}
+\vspace{4mm}
+\begin{itemize}
+  \item \code{llama3.2:3b} רץ אצלנו, על מעבד, בחינם
+  \item את אותם מספרים ״מתמחרים״ לפי \en{Haiku}, \en{Sonnet} ו־\en{Opus}
+  \item הדולרים הם הערכה: לכל מודל \en{tokenizer} משלו. \textbf{היחסים} נשמרים
+\end{itemize}
+\end{frame}
+
+\begin{frame}{המחירים, דולר למיליון טוקנים}
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{מודל} & \textbf{קלט} & \textbf{פלט} & \textbf{כתיבה למטמון} & \textbf{קריאה ממטמון} \\
+\midrule
+\code{claude-haiku-5-5} & 0.10 & 0.50 & 0.125 & 0.01 \\
+\code{claude-sonnet-5-6} & 2.00 & 10.00 & 2.50 & 0.10 \\
+\code{claude-opus-5-6} & 4.00 & 20.00 & 5.00 & 0.20 \\
+\bottomrule
+\end{tabular}
+\vspace{4mm}
+\begin{itemize}
+  \item \en{Batch API}: חצי מחיר, תשובה תוך 24 שעות
+  \item פרומפט קצר מ־512 טוקנים לא נשמר במטמון
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{מפת הדרכים: שלב 0 ועוד 13 שלבים}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{\color{accent}למדוד ולסדר}
+\begin{enumerate}\setcounter{enumi}{-1}
+\item איך עובד \en{tokenizer}
+\item טוקנים ופורמטים
+\item המונה
+\item היסטוריה שגדלה
+\item מטמון תחילית
+\item פלט של כלים
+\item הגדרות כלים
+\end{enumerate}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{\color{accent2}לקצץ ולדלג}
+\begin{enumerate}\setcounter{enumi}{6}
+\item תקציב אחזור
+\item שליטה בפלט
+\item שיחות ארוכות
+\item מטמון תשובות
+\item מפל ואצווה
+\item קוד, לא עבודה
+\item האתגר
+\end{enumerate}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{LTR}
+\begin{shcode}
+bash setup.sh && bash run_all.sh && python3 serve_lab.py
+\end{shcode}
+\end{LTR}
+\end{frame}
+
+% =====================================================================
+\sect{איך עובד \en{tokenizer}}
+
+\begin{frame}{שלב 0: מטקסט למספרים}
+\slideshot[0.62]{tzPipeline}
+\small תווים $\rightarrow$ בתים של \en{UTF-8} $\rightarrow$ חלוקה מוקדמת $\rightarrow$ איחודים $\rightarrow$ מספרים. המודל רואה רק את המספרים.
+\end{frame}
+
+\begin{frame}{\en{Byte Pair Encoding}}
+\begin{enumerate}
+  \item מתחילים מ־256 הבתים: אין טקסט ״לא מוכר״
+  \item סופרים זוגות של שכנים בטקסט אימון גדול
+  \item מאחדים את הזוג השכיח ביותר לטוקן חדש, ורושמים
+  \item חוזרים. \en{llama3.2}: 280{,}147 פעמים, 128{,}256 טוקנים
+\end{enumerate}
+\vspace{2mm}
+\begin{keyidea}
+כדי לחתוך טקסט חדש, משחזרים את האיחודים \textbf{לפי הסדר}. מה ששכיח באימון הופך לטוקן אחד.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}[fragile]{האימון, ב־16 שורות}
+\pyfile[firstline=58,lastline=73,basicstyle=\ttfamily\scriptsize]{../step0_tokenizer/00a_bpe_from_scratch.py}
+\end{frame}
+
+\begin{frame}{מאמנים על מדריך הקורס}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}\centering\includegraphics[height=0.62\textheight,keepaspectratio]{img/tzMergeTable}\end{column}
+\begin{column}{0.48\textwidth}\centering\includegraphics[height=0.62\textheight,keepaspectratio]{img/tzCurve}\end{column}
+\end{columns}
+\small 5{,}118 בתים $\rightarrow$ 1{,}895 טוקנים אחרי 400 איחודים. עברית לא הופיעה: נשארה בית לטוקן.
+\end{frame}
+
+\begin{frame}{ה־\en{tokenizer} האמיתי של \en{llama3.2}}
+\slideshot[0.5]{tzRealHe}
+\small
+\begin{itemize}
+  \item \en{Ollama} מחזיר את אוצר המילים והאיחודים, ואותו אלגוריתם סופר בדיוק כמו המודל: 7 מתוך 7
+  \item 71{,}202 טוקנים של אותיות באנגלית, \textbf{20} עם אות עברית. משפט עברי: 43 טוקנים ל־45 תווים
+\end{itemize}
+\end{frame}
+
+\begin{frame}{מספרים, רווחים ואותיות גדולות}
+\slideshot[0.3]{tzRealNum}
+\slideshot[0.3]{tzRealCase}
+\small \code{1234567} הוא \code{123|456|7}. \code{" late"}, \code{" Late"}, \code{"LATE"}: טוקנים שונים.
+\end{frame}
+
+\begin{frame}{מה זה אומר}
+\small
+\begin{itemize}
+  \item עברית, אימוג׳י, מזהים ומילים נדירות: הרבה חתיכות, הרבה כסף
+  \item מודל רואה חתיכות, לא אותיות ולא ספרות: חשבון וספירת אותיות, תנו לקוד
+  \item לכל משפחת מודלים \en{tokenizer} משלה: סופרים עם המונה של ה־\en{API}, לא ״4 תווים לטוקן״
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\sect{למדוד}
+
+\begin{frame}{שלב 1: אותה משמעות, מחיר שונה}
+\slideshot{tokChart}
+\small
+\begin{itemize}
+  \item עברית: 68 טוקנים במקום 22, \textbf{פי 3.1}. \en{UUID}: טוקן לכל תו
+  \item 16 רווחים של הזחה: טוקן אחד
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{איך סופרים טוקנים ב־\en{Ollama}}
+\pyfile[firstline=156,lastline=161,basicstyle=\ttfamily\scriptsize]{../lib/llm.py}
+\begin{itemize}
+  \item שולחים את הטקסט \en{raw}, בלי תבנית צ׳אט
+  \item מבקשים טוקן פלט אחד. המונה הוא הטקסט ועוד טוקן התחלה
+\end{itemize}
+\begin{warn}[{\code{num\_predict: 0}}]
+פירושו ״בלי הגבלה״. המודל כתב 12 דקות.
+\end{warn}
+\end{frame}
+
+\begin{frame}{שלב 1b: אותם נתונים, פורמט אחר}
+\slideshot{fmtChart}
+\small
+\begin{itemize}
+  \item \en{CSV}: 30\% מה־\en{JSON} המעוצב. \en{JSON} חוזר על כל שם שדה בכל שורה
+  \item דף אינטרנט: \en{HTML} גולמי 705 טוקנים, הטקסט 66
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{שלב 2: המונה}
+\outfile[firstline=3,lastline=8]{02_meter}
+\outfile[firstline=16,lastline=20]{02_meter}
+\small
+\begin{itemize}
+  \item השאלה 11 טוקנים, הבקשה 41: \textbf{האריזה} עולה כסף בכל בקשה
+  \item ״בפירוט״: 300 טוקני פלט במקום 42, פי 6 במחיר
+  \item כתיבת טוקן = קריאת 18 טוקנים. בענן: פי 5
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\sect{ההקשר}
+
+\begin{frame}{שלב 3: שיחה שולחת הכול, בכל תור}
+\slideshot{hisIn}
+\small
+\begin{itemize}
+  \item הקלט לתור גדל בקו ישר, הסכום כמו משולש: שיחה כפולה, פי 4 במחיר
+  \item 50 תורות: 78{,}650 טוקנים. וזמן הקריאה נשאר כשנייה: מטמון
+\end{itemize}
+\end{frame}
+
+\begin{frame}{מטמון תחילית}
+\begin{diagram}
+\begin{tikzpicture}[node distance=0mm, every node/.append style={font=\footnotesize, minimum height=8mm}]
+\node[good, minimum width=55mm] (a) {system + tools + documents};
+\node[good, right=of a, minimum width=30mm] (b) {old turns};
+\node[bad, right=of b, minimum width=22mm] (c) {new question};
+\node[lbl, above=1mm of a.north east, anchor=south] {from the cache};
+\node[lbl, above=1mm of c] {read now};
+\end{tikzpicture}
+\end{diagram}
+\begin{itemize}
+  \item המודל שומר את מה שחישב על ההתחלה, וקורא רק את החדש
+  \item \en{Claude}: קריאה ממטמון \textbf{פי 20 זולה}, כתיבה אליו יקרה ב־25\%
+  \item רק \textbf{התחלה משותפת}: תו אחד שונה בהתחלה, והכול נקרא מחדש
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{שלב 4: איפה שמים את השעה}
+\pyfile[firstline=32,lastline=39,basicstyle=\ttfamily\scriptsize]{../step4_prefix_cache/04_stable_prefix.py}
+\begin{itemize}
+  \item אותו מדריך (1{,}239 טוקנים), אותן שאלות. ההבדל: שורה אחת
+\end{itemize}
+\end{frame}
+
+\begin{frame}{שלב 4: התוצאה}
+\slideshot{pcChart}
+\small
+\begin{itemize}
+  \item מספר טוקנים \textbf{זהה}. רק השעון מראה את המטמון: 78 שניות מול 2.7
+  \item 1{,}000 שאלות ביום על \en{Sonnet}: \$2.76 מול \$0.41, \textbf{פי 6.7}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{הכלל: מהיציב אל המשתנה}
+\begin{diagram}
+\begin{tikzpicture}[node distance=2mm, every node/.append style={font=\footnotesize, minimum height=9mm}]
+\node[good] (a) {tools};
+\node[good, right=of a] (b) {system prompt};
+\node[good, right=of b] (c) {documents};
+\node[svc, right=of c] (d) {old history};
+\node[bad, right=of d] (e) {new question, time, user};
+\draw[arr] ([yshift=-8mm]a.south west) -- node[lbl,below]{never changes $\longrightarrow$ changes every request} ([yshift=-8mm]e.south east);
+\end{tikzpicture}
+\end{diagram}
+\vspace{4mm}
+\begin{keyidea}
+שעה, מזהה בקשה, שם משתמש, מספר אקראי: \textbf{לסוף}.\\
+ורשימת הכלים: אותה רשימה, באותו סדר, בכל בקשה.
+\end{keyidea}
+\end{frame}
+
+% =====================================================================
+\sect{מה נכנס להקשר}
+
+\begin{frame}{שלב 5: מה שכלי מחזיר}
+\slideshot{toChart}
+\small
+\begin{itemize}
+  \item \code{tail}, 40 השורות האחרונות: זול, ו\textbf{טועה}. השגיאות היו קודם
+  \item \code{summary}: 84 טוקנים במקום 3{,}206, ונכון. \textbf{לספור זו עבודה של קוד}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{כלי טוב מסנן וסופר}
+\pyfile[firstline=49,lastline=52,basicstyle=\ttfamily\scriptsize]{../step5_tool_output/05_trim_tool_output.py}
+\begin{itemize}
+  \item מחזיר כמה שורות, ו\textbf{כמה הושמטו}
+  \item נותן למודל לבקש עוד אם צריך
+  \item ומה שהוא מחזיר נשלח שוב בכל תור שאחריו (שלב 3)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{שלב 6: הגדרות כלים הן קלט, בכל בקשה}
+\slideshot[0.55]{trChart}
+\small
+\begin{itemize}
+  \item כ־61 טוקנים לכלי. 24 כלים: 1{,}510 טוקנים, לשאלה של 20
+  \item נתב שבוחר 3: 280 טוקנים, ואותו כלי נבחר
+  \item 20 תורות של סוכן: 29{,}460 טוקנים רק על תיאור כלים
+\end{itemize}
+\end{frame}
+
+\begin{frame}{כלים מיותרים גם מבלבלים}
+\begin{warn}
+עם 12 כלים שלא צריך, \code{llama3.2} ענה על \textbf{7 מתוך 8} שאלות בקריאה לכלי, במקום בתשובה.
+\end{warn}
+\begin{itemize}
+  \item פחות כלים, תיאורים קצרים
+  \item נתב או \en{tool search}: טוענים רק מה שהשאלה צריכה
+  \item רשימה קבועה בין בקשות, כדי שתישאר במטמון
+\end{itemize}
+\end{frame}
+
+\begin{frame}{שלב 7: תקציב האחזור}
+\slideshot[0.45]{rbChart}
+\small
+\begin{itemize}
+  \item כל המדריך: 6/7, 8{,}949 טוקנים. \code{k=3}: \textbf{7/7}, 1{,}339 טוקנים. \code{k=1}: 6/7
+  \item פחות טקסט ויותר תשובות נכונות: בהקשר ארוך מודל קטן מתבלבל
+\end{itemize}
+\begin{keyidea}
+התקציב הקטן ביותר ששומר על הציון. מבחן מחליט, לא תחושה.
+\end{keyidea}
+\end{frame}
+
+% =====================================================================
+\sect{הפלט ושיחות ארוכות}
+
+\begin{frame}{שלב 8: לשלוט בפלט}
+\slideshot{ocChart}
+\small
+\begin{itemize}
+  \item \code{max\_tokens=20}: זול, אבל התשובה \textbf{נחתכה}. גבול בטיחות, לא סגנון
+  \item סכמת \en{JSON}: 20 טוקנים, והקוד קורא את השדות
+  \item תיקון באג: קובץ שלם 353, רק השינוי 100. \textbf{פי 3.5}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{שלב 9: לשכוח בכוונה}
+\slideshot{cpChart}
+\small
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\code{full} & הכול & זכר את 17, יקר \\
+\code{window} & 4 הודעות אחרונות & שכח \\
+\code{summary} & המודל מסכם את הישן & שכח, ויקר מ־\code{full} \\
+\code{pinned} & 4 אחרונות + עובדות שהאפליקציה שמרה & \textbf{זכר, וזול} \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% =====================================================================
+\sect{הבקשה שלא נשלחת}
+
+\begin{frame}{שלב 10: מטמון תשובות}
+\outfile[firstline=3,lastline=13]{10_answer_cache}
+\small
+\begin{itemize}
+  \item מדויק: חסך 3 מ־12, \textbf{אף פעם לא טועה}
+  \item סמנטי 0.85: חסך 7, ו\textbf{ענה פעמיים על שאלה אחרת}
+  \item ״מועד א׳״ ו״מועד ב׳״: 0.932. \en{Embedding} מודד נושא, לא את הפרט
+\end{itemize}
+\end{frame}
+
+\begin{frame}{הסף נבחר עם נתונים}
+\begin{warn}
+\begin{itemize}
+  \item את הסף בוחרים עם שאלות מתויגות, כמו כאן
+  \item לעולם לא שומרים תשובות אישיות במטמון משותף
+\end{itemize}
+\end{warn}
+\vspace{3mm}
+בלשונית \en{10 · Answer cache} יש מחוון: מצאו את הסף הנמוך ביותר בלי אף פגיעה שגויה.
+\end{frame}
+
+\begin{frame}[fragile]{שלב 11a: כללים לפני המודל}
+\pyfile[firstline=22,lastline=32,basicstyle=\ttfamily\tiny]{../step11_cascade_batch/11a_cascade.py}
+\small
+\begin{itemize}
+  \item 7 מ־12 מיילים בכללים, בעשרות מיקרו־שניות
+  \item מפל: \textbf{11/12} עם 5 קריאות. מודל לבד: 10/12 עם 12
+\end{itemize}
+\end{frame}
+
+\begin{frame}{שלב 11b: אצווה}
+\slideshot{baChart}
+\small
+\begin{itemize}
+  \item 12 מיילים בבקשה אחת: 300 טוקני קלט במקום 1{,}270
+  \item אבל 9/12 במקום 10/12. \textbf{חיסכון רק כל עוד האיכות נשמרת}
+  \item \en{Batch API}: עוד חצי מחיר, לעבודה שאף אחד לא מחכה לה
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\sect{\en{Code Mode}}
+
+\begin{frame}{שלב 12א: לולאת כלים מול \en{Code Mode}}
+\slideshot[0.62]{cmLanes}
+\small 12 מאגרים, 4 נכשלו. \code{get\_ci(repo)} מחזיר לוג של 403 טוקנים. איזו בדיקה נכשלה בכל אחד?
+\end{frame}
+
+\begin{frame}{החשבון}
+\slideshot[0.55]{cmChart}
+\small
+\begin{itemize}
+  \item קריאות לכלים: 14 סבבים, 36{,}380 טוקנים, 345 שניות, \textbf{2/4} ו־3 טעויות
+  \item \en{Code Mode}: 3 סבבים, 1{,}250 טוקנים, 66 שניות, \textbf{4/4}. פי 29 פחות
+\end{itemize}
+\end{frame}
+
+\begin{frame}{המודל רואה את הפלט ומתקן}
+\begin{itemize}
+  \item סקריפט 1 הדפיס \code{team-03: test\_parser.py}: שם הקובץ, לא הבדיקה
+  \item המודל קרא 31 טוקנים, ושלח סקריפט 2 עם \code{group(2)}
+  \item \code{team-03: test\_empty\_file}. נכון
+\end{itemize}
+\begin{keyidea}
+תיקון עלה 404 טוקנים, לא 5{,}000. הלוגים לא עברו דרך המודל אף פעם.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}[fragile]{\en{Code Mode} ב־\en{Claude Code}}
+\small
+\begin{itemize}
+  \item \textbf{בלי}: \en{Claude} מבקש \en{Bash}, \en{Read}, \en{Edit} אחד אחד, וקורא כל תוצאה
+  \item \textbf{עם}: \en{Claude} כותב \en{JavaScript} שמבצע את הקריאות, ו־\en{Claude Code} מריץ אותו
+  \item במקביל, תוצאה אחת לקריאה הבאה, ורק מה שצריך חוזר להקשר
+\end{itemize}
+\begin{LTR}
+\begin{shcode}
+CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude
+\end{shcode}
+\end{LTR}
+\begin{block}{ב־\en{Claude API}}
+\en{Code execution tool} ו־\en{Programmatic tool calling}: הכלים נקראים מתוך קוד, והתוצאות לא עוברות דרך ההקשר.
+\en{Anthropic}: 150{,}000 טוקנים ירדו ל־2{,}000 (98.7\%).
+\end{block}
+\end{frame}
+
+
+
+\begin{frame}{שלב 12ב: אותו רעיון לנתונים}
+\slideshot[0.45]{wcDoOut}
+\small
+\begin{itemize}
+  \item 120 סטודנטים, שלוש שאלות: כמה עברו, מי הראשון, מה הממוצע
+  \item \textbf{לעשות את העבודה}: כל השורות בפרומפט, והמודל מחשב בראש
+  \item \textbf{לכתוב קוד}: שמות העמודות ו־3 שורות. המודל כותב \code{solve(rows)}, ו\textbf{המחשב שלנו} מריץ
+\end{itemize}
+\end{frame}
+
+\begin{frame}{התוצאה}
+\slideshot[0.55]{wcAnswers}
+\small
+\begin{itemize}
+  \item לעשות את העבודה: 2{,}188 טוקנים, 102 שניות, \textbf{0/3}. ״234 עברו״, מתוך 120
+  \item לכתוב קוד: 464 טוקנים, פעם אחת. הסקריפט רץ ב־163 אלפיות שנייה: \textbf{3/3}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{כשהנתונים גדלים}
+\slideshot[0.55]{wcLine}
+\small
+\begin{itemize}
+  \item 17 טוקנים לשורה: 12{,}000 סטודנטים הם 207{,}000 טוקנים. לא נכנס להקשר
+  \item הסקריפט: 417 אלפיות שנייה, \textbf{0 טוקנים}. ומחר, על נתונים חדשים: שוב 0
+\end{itemize}
+\end{frame}
+
+\begin{frame}{גם קוד טועה, אבל באותה דרך}
+על 12{,}000 סטודנטים הסקריפט צדק ב־\textbf{2/3}. בקוד שהמודל כתב:
+\begin{itemize}
+  \item ציון סופי מעוגל לספרה אחרי הנקודה, ולא למספר שלם
+  \item הראשון נבחר רק מבין מי שעבר
+\end{itemize}
+\begin{keyidea}
+מודל שמחשב בראש טועה אחרת בכל פעם. קוד אפשר \textbf{לקרוא}, \textbf{לבדוק} על תשובה ידועה, ו\textbf{לתקן פעם אחת}.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}{מתי עבודה ומתי קוד}
+\centering\small
+\begin{tabular}{@{}p{0.44\textwidth}p{0.44\textwidth}@{}}
+\toprule
+\textbf{לתת למודל את העבודה} & \textbf{לבקש מהמודל קוד} \\
+\midrule
+לסכם, לסווג, לענות על שאלה & לספור, לסכם, ממוצע, למיין, מקסימום \\
+שיקול דעת & לסנן ולהמיר הרבה שורות, קבצים, לוגים \\
+תשובה חד־פעמית על טקסט קצר & אותה משימה מחר, על נתונים חדשים \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{המודל כותב את התוכנית, המחשב עושה את העבודה}
+\begin{itemize}
+  \item \en{Claude Code} לא קורא את כל הפרויקט: \code{grep} ו־\code{find}, ורק השורות שנמצאו
+  \item סקריפט קצר כדי לספור, לסנן או להמיר; בדיקות, ורק מה שנכשל
+  \item \en{Code Mode}: גם הקריאות לכלים עצמן הן קוד
+\end{itemize}
+\begin{warn}
+קוד של מודל רץ בארגז חול: בלי רשת, בלי הקבצים שלכם, עם הגבלת זמן.
+\end{warn}
+\end{frame}
+
+% =====================================================================
+\sect{האתגר}
+
+\begin{frame}[fragile]{\code{wasteful()}: כל הטעויות, בכוונה}
+\pyfile[firstline=36,lastline=44,basicstyle=\ttfamily\tiny]{../step13_challenge/assistants.py}
+\end{frame}
+
+\begin{frame}[fragile]{\code{lean()}: מתקן אותן}
+\pyfile[firstline=50,lastline=57,basicstyle=\ttfamily\tiny]{../step13_challenge/assistants.py}
+\begin{itemize}
+  \item מטמון מדויק, \en{RAG} עם 2 קטעים, תשובה קצרה, בלי היסטוריה
+\end{itemize}
+\end{frame}
+
+\begin{frame}{לוח התוצאות}
+\slideshot[0.5]{sbChart}
+\begin{keyidea}
+שניהם 8/8. \textbf{פי 8 זול}, ו־26 שניות במקום 7 דקות.
+\end{keyidea}
+\end{frame}
+
+\begin{frame}[fragile]{תורכם: \en{student.py}}
+\begin{itemize}
+  \item מתחיל כעותק של \code{wasteful()}
+  \item המטרה: \textbf{פי 5 זול}, בלי אף תשובה נכונה פחות
+  \item שינוי אחד בכל פעם, ומדידה אחרי כל שינוי
+\end{itemize}
+\begin{LTR}
+\begin{shcode}
+python3 step13_challenge/13_scoreboard.py lean student
+\end{shcode}
+\end{LTR}
+\small
+השעה לסוף, \code{PERSONA} קצר, \en{RAG}, משפט אחד, בלי היסטוריה, מטמון תשובות.
+\end{frame}
+
+\begin{frame}{סיכום}
+\centering\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.45\textwidth}@{}}
+\toprule
+\textbf{הכלל} & \textbf{המספר שלנו} \\
+\midrule
+סופרים טוקנים, לא תווים & עברית פי 3.1 \\
+מעצבים נתונים בקוד & \en{CSV} 30\% מ־\en{JSON} \\
+מהיציב אל המשתנה & פי 6.7 זול, פי 29 מהר \\
+כלים מסננים וסופרים & 84 במקום 3{,}206, ונכון \\
+רק הכלים הרלוונטיים & 61 טוקנים לכלי, בכל בקשה \\
+התקציב הקטן ששומר על הציון & \code{k=3}: 7/7, שביעית מהטוקנים \\
+אורך, מבנה, שינוי & פי 3.5 פחות פלט \\
+שוכחים בכוונה & \code{pinned} זכר \\
+מטמון מדויק; סמנטי בזהירות & 2 תשובות שגויות ב־0.85 \\
+כללים, ואז מודל & 11/12 עם 5 קריאות \\
+\en{Code Mode}: קוד קורא לכלים & פי 29 פחות, 4/4 מול 2/4 \\
+קוד, לא עבודה & 0/3 מול 3/3, ו־0 טוקנים מחר \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{keyidea}
+שתי עמודות, תמיד: \textbf{עלות} ו\textbf{איכות}.
+\end{keyidea}
+\end{frame}
+
+\end{document}

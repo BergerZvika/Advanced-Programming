@@ -1,0 +1,69 @@
+{
+ "model": "llama3.2:3b",
+ "data": {
+  "n": 120,
+  "table_tokens": 2068,
+  "truth": {
+   "passed": 74,
+   "top_student": "Michal Mizrahi",
+   "average_final": 67.1
+  },
+  "do": {
+   "input": 2188,
+   "output": 30,
+   "seconds": 53.207682,
+   "answer": {
+    "passed": 234,
+    "top_student": "Noa Levi",
+    "average_final": 73.4
+   },
+   "ok": {
+    "passed": false,
+    "top_student": false,
+    "average_final": false
+   }
+  },
+  "code": {
+   "attempts": [
+    {
+     "input": 261,
+     "output": 203,
+     "seconds": 25.077785,
+     "code": "def solve(rows):\n    passed = 0\n    top_student = None\n    top_grade = 0\n    total_grade = 0\n    for row in rows:\n        exam_grade = round(0.7 * row['exam'] + 0.3 * (row['lab1'] + row['lab2'] + row['lab3'] + row['lab4']) / 4, 1)\n        if row['exam'] >= 55 and row['lab1'] + row['lab2'] + row['lab3'] + row['lab4'] >= 60 * 4:\n            passed += 1\n            if exam_grade > top_grade:\n                top_grade = exam_grade\n                top_student = row['name']\n        total_grade += exam_grade\n    average_final = round(total_grade / len(rows), 1)\n    return {'passed': passed, 'top_student': top_student, 'average_final': average_final}",
+     "error": "",
+     "run_ms": 55.44879800072522
+    }
+   ],
+   "answer": {
+    "passed": 74,
+    "top_student": "Michal Mizrahi",
+    "average_final": 67.1
+   },
+   "ok": {
+    "passed": true,
+    "top_student": true,
+    "average_final": true
+   }
+  },
+  "big": {
+   "n": 12000,
+   "ms": 96.71483200145303,
+   "ok": {
+    "passed": true,
+    "top_student": false,
+    "average_final": true
+   },
+   "answer": {
+    "passed": 6964,
+    "top_student": "Yonatan Peretz",
+    "average_final": 67.3
+   },
+   "error": ""
+  },
+  "per_row": 17.233333333333334,
+  "do_fixed": 120,
+  "code_tokens": 464,
+  "num_ctx": 8192,
+  "prompt": "A CSV file has these columns, here are its first 3 rows:\nid,name,lab1,lab2,lab3,lab4,exam\n4001,Noa Levi,63,76,71,76,67\n4002,Amit Azulay,46,34,45,49,41\n4003,Yael Biton,91,80,88,93,94\n\nThe final grade is round(0.7 * exam + 0.3 * the average of lab1..lab4). A student passes with an exam grade of at least 55 AND a lab average of at least 60. Answer three questions: passed = how many students passed; top_student = the name of the student with the highest final grade; average_final = the average final grade of all students, rounded to 1 decimal.\nWrite a Python function solve(rows) that answers. rows is a list of dicts with these keys; every value is an int except name, a str. Return a dict with the keys passed, top_student, average_final. Use only the standard library. Reply with the code only, in one python code block."
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": {
+  "question_tokens": 11,
+  "calls": [
+   {
+    "label": "ask for one sentence",
+    "input": 41,
+    "output": 42,
+    "read_s": 0.780345,
+    "write_s": 6.136614
+   },
+   {
+    "label": "ask for detail",
+    "input": 40,
+    "output": 300,
+    "read_s": 0.417415,
+    "write_s": 54.84587
+   }
+  ],
+  "answers": [
+   "A prompt cache in a language model API is a mechanism that stores and reuses previously generated responses to a specific prompt, allowing the model to recall and reuse relevant information to generate more accurate and efficient responses.",
+   "A prompt cache is a mechanism used in language model APIs to store and reuse previously generated responses to specific input prompts. This cache is designed to improve the performance and efficiency of the language model by reducing the computational resources required to generate new responses.\n\nHere's a detailed explanation of prompt caching:\n\n**Why is prompt caching necessary?**\n\nLanguage models, especially those trained on large datasets, can generate responses to input prompts that are often similar or identical to previously generated responses. This is because the model's training data may contain similar prompts and responses, which can lead to repetitive and redundant output.\n\nPrompt caching addresses this issue by storing the generated responses to specific prompts in a cache, so that if the same prompt is encountered again, the cached response can be retrieved instead of generating a new one.\n\n**How does prompt caching work?**\n\nThe prompt caching mechanism typically involves the following steps:\n\n1. **Prompt hashing**: When a new prompt is received, the input prompt is hashed using a cryptographic hash function. This creates a unique digital fingerprint of the prompt, which serves as a key to identify the cached response.\n2. **Cache lookup**: The hashed prompt is then used to search for a matching cached response in the prompt cache. If a matching response is found, it is retrieved from the cache.\n3. **Response generation**: If no matching cached response is found, the language model generates a new response to the input prompt.\n4. **Cache update**: The newly generated response is then stored in the prompt cache"
+  ]
+ }
+}

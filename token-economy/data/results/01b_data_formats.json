@@ -1,0 +1,74 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": [
+  {
+   "id": "grades",
+   "title": "Grades table",
+   "lesson": "JSON repeats every key in every row; CSV names the columns once. Indentation is paid for too.",
+   "rows": [
+    {
+     "name": "JSON, pretty (indent=4)",
+     "chars": 1569,
+     "tokens": 516,
+     "text": "[\n    {\n        \"id\": 3001,\n        \"name\": \"Noa Levi\",\n        \"lab_avg\": 91,\n        \"exam\": 84,\n        \"passed\": true\n    },\n    {\n        \"id\": 3002,\n        \"name\": \"Amit Cohen\",\n        \"lab_avg\": 78,\n        \"exam\": 52,\n        \"passed\": false\n    },\n    {\n        \"id\": 3003,\n        \"name\": \"Yael Mizrahi\",\n        \"lab_avg\": 88,\n        \"exam\": 90,\n        \"passed\": true\n    },\n    {\n        \"id\": 3004,\n        \"name\": \"Omer Peretz\",\n        \"lab_avg\": 65,\n        \"exam\": 58,\n        \"passed\": true\n    },\n    {\n        \"id\": 3005,\n        \"name\": \"Shira Biton\",\n        \"lab_avg\": 95,\n        \"exam\": 97,\n        \"passed\": true\n    },\n    {\n        \"id\": 3006,\n        \"name\": \"Itai Friedman\",\n        \"lab_avg\": 72,\n        \"exam\": 49,\n        \"passed\": false\n    },\n    {\n        \"id\": 3007,\n        \"name\": \"Maya Katz\",\n        \"lab_avg\": 83,\n        \"exam\": 71,\n        \"passed\": true\n    },\n    {\n        \"id\": 3008,\n        \"name\": \"Daniel Azulay\",\n        \"lab_avg\": 59,\n        \"exam\": 61,\n        \"passed\": true\n    },\n    {\n        \"id\": 3009,\n        \"name\": \"Tamar Golan\",\n        \"lab_avg\": 90,\n        \"exam\": 88,\n        \"passed\": true\n    },\n    {\n        \"id\": 3010,\n        \"name\": \"Yonatan Shapiro\",\n        \"lab_avg\": 68,\n        \"exam\": 55,\n        \"passed\": true\n    },\n    {\n        \"id\": 3011,\n        \"name\": \"Lior Ben-David\",\n        \"lab_avg\": 77,\n        \"exam\": 80,\n        \"passed\": true\n    },\n    {\n        \"id\": 3012,\n        \"name\": \"Roni Ohana\",\n        \"lab_avg\": 85,\n        \"exam\": 66,\n        \"passed\": true\n    }\n]"
+    },
+    {
+     "name": "JSON, compact",
+     "chars": 848,
+     "tokens": 300,
+     "text": "[{\"id\":3001,\"name\":\"Noa Levi\",\"lab_avg\":91,\"exam\":84,\"passed\":true},{\"id\":3002,\"name\":\"Amit Cohen\",\"lab_avg\":78,\"exam\":52,\"passed\":false},{\"id\":3003,\"name\":\"Yael Mizrahi\",\"lab_avg\":88,\"exam\":90,\"passed\":true},{\"id\":3004,\"name\":\"Omer Peretz\",\"lab_avg\":65,\"exam\":58,\"passed\":true},{\"id\":3005,\"name\":\"Shira Biton\",\"lab_avg\":95,\"exam\":97,\"passed\":true},{\"id\":3006,\"name\":\"Itai Friedman\",\"lab_avg\":72,\"exam\":49,\"passed\":false},{\"id\":3007,\"name\":\"Maya Katz\",\"lab_avg\":83,\"exam\":71,\"passed\":true},{\"id\":3008,\"name\":\"Daniel Azulay\",\"lab_avg\":59,\"exam\":61,\"passed\":true},{\"id\":3009,\"name\":\"Tamar Golan\",\"lab_avg\":90,\"exam\":88,\"passed\":true},{\"id\":3010,\"name\":\"Yonatan Shapiro\",\"lab_avg\":68,\"exam\":55,\"passed\":true},{\"id\":3011,\"name\":\"Lior Ben-David\",\"lab_avg\":77,\"exam\":80,\"passed\":true},{\"id\":3012,\"name\":\"Roni Ohana\",\"lab_avg\":85,\"exam\":66,\"passed\":true}]"
+    },
+    {
+     "name": "YAML-like",
+     "chars": 858,
+     "tokens": 391,
+     "text": "- id: 3001\n  name: Noa Levi\n  lab_avg: 91\n  exam: 84\n  passed: True\n- id: 3002\n  name: Amit Cohen\n  lab_avg: 78\n  exam: 52\n  passed: False\n- id: 3003\n  name: Yael Mizrahi\n  lab_avg: 88\n  exam: 90\n  passed: True\n- id: 3004\n  name: Omer Peretz\n  lab_avg: 65\n  exam: 58\n  passed: True\n- id: 3005\n  name: Shira Biton\n  lab_avg: 95\n  exam: 97\n  passed: True\n- id: 3006\n  name: Itai Friedman\n  lab_avg: 72\n  exam: 49\n  passed: False\n- id: 3007\n  name: Maya Katz\n  lab_avg: 83\n  exam: 71\n  passed: True\n- id: 3008\n  name: Daniel Azulay\n  lab_avg: 59\n  exam: 61\n  passed: True\n- id: 3009\n  name: Tamar Golan\n  lab_avg: 90\n  exam: 88\n  passed: True\n- id: 3010\n  name: Yonatan Shapiro\n  lab_avg: 68\n  exam: 55\n  passed: True\n- id: 3011\n  name: Lior Ben-David\n  lab_avg: 77\n  exam: 80\n  passed: True\n- id: 3012\n  name: Roni Ohana\n  lab_avg: 85\n  exam: 66\n  passed: True"
+    },
+    {
+     "name": "Markdown table",
+     "chars": 548,
+     "tokens": 235,
+     "text": "| id | name | lab_avg | exam | passed |\n|---|---|---|---|---|\n| 3001 | Noa Levi | 91 | 84 | True |\n| 3002 | Amit Cohen | 78 | 52 | False |\n| 3003 | Yael Mizrahi | 88 | 90 | True |\n| 3004 | Omer Peretz | 65 | 58 | True |\n| 3005 | Shira Biton | 95 | 97 | True |\n| 3006 | Itai Friedman | 72 | 49 | False |\n| 3007 | Maya Katz | 83 | 71 | True |\n| 3008 | Daniel Azulay | 59 | 61 | True |\n| 3009 | Tamar Golan | 90 | 88 | True |\n| 3010 | Yonatan Shapiro | 68 | 55 | True |\n| 3011 | Lior Ben-David | 77 | 80 | True |\n| 3012 | Roni Ohana | 85 | 66 | True |"
+    },
+    {
+     "name": "CSV",
+     "chars": 370,
+     "tokens": 155,
+     "text": "id,name,lab_avg,exam,passed\n3001,Noa Levi,91,84,True\n3002,Amit Cohen,78,52,False\n3003,Yael Mizrahi,88,90,True\n3004,Omer Peretz,65,58,True\n3005,Shira Biton,95,97,True\n3006,Itai Friedman,72,49,False\n3007,Maya Katz,83,71,True\n3008,Daniel Azulay,59,61,True\n3009,Tamar Golan,90,88,True\n3010,Yonatan Shapiro,68,55,True\n3011,Lior Ben-David,77,80,True\n3012,Roni Ohana,85,66,True"
+    }
+   ]
+  },
+  {
+   "id": "web",
+   "title": "Web page",
+   "lesson": "An agent that reads web pages pays for scripts, CSS classes and menus. Convert to Markdown or text first.",
+   "rows": [
+    {
+     "name": "Raw HTML (as downloaded)",
+     "chars": 2389,
+     "tokens": 705,
+     "text": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Advanced Programming - Submission rules</title>\n<link rel=\"stylesheet\" href=\"/static/css/main.3f9a2c.css\"><link rel=\"icon\" href=\"/favicon.ico\">\n<style>.hero{background:linear-gradient(135deg,#0f172a,#1e293b);padding:48px 24px}.hero h1{font-size:2.4rem;color:#f8fafc}\n.rules li{margin:6px 0;line-height:1.6}.btn-primary{background:#2563eb;border-radius:8px;padding:10px 18px;color:#fff}</style>\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-XXXX12345\"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XXXX12345');</script>\n</head><body class=\"page page-rules theme-dark\">\n<nav class=\"navbar navbar-expand-lg\"><div class=\"container\"><a class=\"navbar-brand\" href=\"/\">AP Course</a>\n<ul class=\"navbar-nav\"><li class=\"nav-item\"><a class=\"nav-link\" href=\"/labs\">Labs</a></li><li class=\"nav-item\"><a class=\"nav-link\" href=\"/grades\">Grades</a></li>\n<li class=\"nav-item\"><a class=\"nav-link active\" href=\"/rules\">Rules</a></li><li class=\"nav-item\"><a class=\"nav-link\" href=\"/contact\">Contact</a></li></ul></div></nav>\n<header class=\"hero\"><div class=\"container\"><h1 class=\"display-4 fw-bold\">Submission rules</h1></div></header>\n<main class=\"container py-5\"><section class=\"rules card shadow-sm\"><div class=\"card-body\">\n<h2 class=\"h4 mb-3\">Late work</h2><ul class=\"rules\">\n<li>Late work loses <strong>5 points</strong> for every day it is late.</li>\n<li>Work more than <strong>3 days</strong> late is not accepted.</li>\n<li>Ask for an extension <em>before</em> the deadline, by email to the course staff.</li></ul>\n<h2 class=\"h4 mb-3 mt-4\">Teams</h2><ul class=\"rules\">\n<li>Teams have 2 or 3 students.</li><li>Every student must commit code to the team repository.</li></ul>\n<a class=\"btn btn-primary mt-3\" href=\"/submit\" data-track=\"cta-submit\">Go to submission</a>\n</div></section></main>\n<footer class=\"footer mt-auto py-3 bg-dark\"><div class=\"container\"><span class=\"text-muted\">&copy; 2026 Advanced Programming. All rights reserved.</span>\n<a href=\"/privacy\" class=\"ms-3\">Privacy</a><a href=\"/terms\" class=\"ms-3\">Terms</a></div></footer>\n<script src=\"/static/js/vendor.8b1e4d.js\"></script><script src=\"/static/js/main.c72a91.js\"></script>\n</body></html>"
+    },
+    {
+     "name": "HTML without script, style, nav",
+     "chars": 555,
+     "tokens": 170,
+     "text": "<!DOCTYPE html>\n<html><body>\n<header><div><h1>Submission rules</h1></div></header>\n<main><section><div>\n<h2>Late work</h2><ul>\n<li>Late work loses <strong>5 points</strong> for every day it is late.</li>\n<li>Work more than <strong>3 days</strong> late is not accepted.</li>\n<li>Ask for an extension <em>before</em> the deadline, by email to the course staff.</li></ul>\n<h2>Teams</h2><ul>\n<li>Teams have 2 or 3 students.</li><li>Every student must commit code to the team repository.</li></ul>\n<a>Go to submission</a>\n</div></section></main>\n</body></html>"
+    },
+    {
+     "name": "Markdown",
+     "chars": 312,
+     "tokens": 78,
+     "text": "# Submission rules\n\n## Late work\n- Late work loses **5 points** for every day it is late.\n- Work more than **3 days** late is not accepted.\n- Ask for an extension *before* the deadline, by email to the course staff.\n\n## Teams\n- Teams have 2 or 3 students.\n- Every student must commit code to the team repository."
+    },
+    {
+     "name": "Plain text",
+     "chars": 286,
+     "tokens": 66,
+     "text": "Submission rules\n\n Late work\nLate work loses 5 points for every day it is late.\nWork more than 3 days late is not accepted.\nAsk for an extension before the deadline, by email to the course staff.\n\n Teams\nTeams have 2 or 3 students.\nEvery student must commit code to the team repository."
+    }
+   ]
+  }
+ ]
+}

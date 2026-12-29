@@ -1,0 +1,279 @@
+{
+ "model": "llama3.2:3b",
+ "data": {
+  "tokens": [
+   {
+    "label": "English",
+    "i": 0,
+    "raw": true,
+    "text": "I love pizza."
+   },
+   {
+    "label": "Hebrew",
+    "i": 1,
+    "raw": true,
+    "text": "אני אוהב פיצה."
+   },
+   {
+    "label": "A number",
+    "i": 2,
+    "raw": true,
+    "text": "1234567"
+   },
+   {
+    "label": "JSON",
+    "i": 3,
+    "raw": true,
+    "text": "{\"food\": \"pizza\"}"
+   },
+   {
+    "label": "Emoji",
+    "i": 4,
+    "raw": true,
+    "text": "🍕"
+   }
+  ],
+  "formats": [
+   {
+    "label": "JSON, pretty (indent=4)",
+    "i": 5,
+    "raw": true,
+    "text": "[\n    {\n        \"name\": \"Noa\",\n        \"grade\": 91\n    },\n    {\n        \"name\": \"Amit\",\n        \"grade\": 78\n    }\n]"
+   },
+   {
+    "label": "JSON, compact",
+    "i": 6,
+    "raw": true,
+    "text": "[{\"name\":\"Noa\",\"grade\":91},{\"name\":\"Amit\",\"grade\":78}]"
+   },
+   {
+    "label": "YAML-like",
+    "i": 7,
+    "raw": true,
+    "text": "- name: Noa\n  grade: 91\n- name: Amit\n  grade: 78"
+   },
+   {
+    "label": "Markdown table",
+    "i": 8,
+    "raw": true,
+    "text": "| name | grade |\n|---|---|\n| Noa | 91 |\n| Amit | 78 |"
+   },
+   {
+    "label": "CSV",
+    "i": 9,
+    "raw": true,
+    "text": "name,grade\nNoa,91\nAmit,78"
+   }
+  ],
+  "sentence": [
+   {
+    "label": "a short sentence",
+    "i": 10
+   }
+  ],
+  "output": [
+   {
+    "label": "only the question",
+    "i": 11
+   },
+   {
+    "label": "one sentence",
+    "i": 12
+   },
+   {
+    "label": "5 words",
+    "i": 13
+   },
+   {
+    "label": "max_tokens=10",
+    "i": 14,
+    "note": "The limit does not make the answer short. It cuts it in the middle."
+   }
+  ],
+  "history": [
+   {
+    "label": "turn 1",
+    "i": 15,
+    "newQ": true
+   },
+   {
+    "label": "turn 2",
+    "i": 16,
+    "newQ": true
+   },
+   {
+    "label": "turn 3",
+    "i": 17,
+    "newQ": true
+   }
+  ],
+  "prefix": [
+   {
+    "label": "Where is the lab?",
+    "i": 18,
+    "group": "BAD: time at the top"
+   },
+   {
+    "label": "When does it open?",
+    "i": 19,
+    "group": "BAD: time at the top"
+   },
+   {
+    "label": "Where is the lab?",
+    "i": 20,
+    "group": "GOOD: time at the end"
+   },
+   {
+    "label": "When does it open?",
+    "i": 21,
+    "group": "GOOD: time at the end"
+   }
+  ],
+  "cache": [
+   {
+    "label": "student 1: a stack",
+    "i": 22,
+    "note": "A new question: the model answers, and the program saves the answer."
+   },
+   {
+    "label": "student 2: a stack, in other words",
+    "q": "Explain in one sentence what a stack is.",
+    "saved": "A stack is a data structure that follows the Last-In-First-Out (LIFO) principle, meaning the most recently added element is the first one to be removed or accessed.",
+    "note": "Other words, the same meaning: the score is 0.94, above the limit of 0.85. The program returns the saved answer, and the model is not called."
+   },
+   {
+    "label": "student 3: a queue",
+    "i": 23,
+    "note": "The closest saved question is about a stack, but the score is only 0.73, below the limit of 0.85. The meaning is different, so the model answers."
+   }
+  ],
+  "tools": [
+   {
+    "label": "1 tool",
+    "i": 24
+   },
+   {
+    "label": "3 tools",
+    "i": 25
+   },
+   {
+    "label": "no tools",
+    "i": 26
+   }
+  ],
+  "rag": [
+   {
+    "label": "all 6 notes",
+    "i": 27
+   },
+   {
+    "label": "only the right note",
+    "i": 28
+   }
+  ],
+  "summary": [
+   {
+    "label": "whole history",
+    "i": 29,
+    "newQ": true,
+    "note": "The model reads every old message again."
+   },
+   {
+    "label": "write the summary",
+    "i": 30,
+    "newQ": true,
+    "note": "One extra request. The model reads the history for the last time."
+   },
+   {
+    "label": "only the summary",
+    "i": 31,
+    "newQ": true,
+    "note": "The old messages are gone. The number comes from the summary."
+   }
+  ],
+  "keep": [
+   {
+    "label": "full",
+    "i": 32,
+    "note": "Everything is sent, so the model knows."
+   },
+   {
+    "label": "window",
+    "i": 33,
+    "note": "Only the last question and answer are sent. The number is not there."
+   },
+   {
+    "label": "pinned",
+    "i": 34,
+    "note": "The last messages, and one line of facts that the program saved."
+   }
+  ],
+  "ci": [
+   {
+    "label": "reads the 3 logs",
+    "i": 35,
+    "group": "tool calls",
+    "note": "All the logs are in the input. With 100 teams there would be 100 logs."
+   },
+   {
+    "label": "1: writes a script",
+    "i": 36,
+    "group": "Code Mode",
+    "note": "The model does not see any log. It only writes the code that reads them."
+   },
+   {
+    "label": "2: reads the result",
+    "i": 37,
+    "group": "Code Mode",
+    "note": "The computer ran the script. Only its result came back. With 100 teams this stays almost the same."
+   }
+  ],
+  "rows": [
+   {
+    "label": "do the job",
+    "i": 38,
+    "note": "Is it right? Count them: 8 grades are 55 or more."
+   },
+   {
+    "label": "write code",
+    "i": 39,
+    "note": "Two numbers are enough as an example. The same line works for 12 grades or for 12,000."
+   }
+  ],
+  "prompt": [
+   {
+    "label": "wasteful",
+    "i": 40
+   },
+   {
+    "label": "best",
+    "i": 41
+   }
+  ],
+  "session": [
+   {
+    "label": "question 1",
+    "i": 42,
+    "group": "wasteful"
+   },
+   {
+    "label": "question 2: the same",
+    "i": 43,
+    "group": "wasteful",
+    "note": "The same question again. The model reads all of it again, and the old answer too."
+   },
+   {
+    "label": "question 1",
+    "i": 44,
+    "group": "lean"
+   },
+   {
+    "label": "question 2: the same",
+    "group": "lean",
+    "q": "When is the exam?",
+    "saved": "The exam is on 14 July at 9:00.",
+    "note": "The same question again: the saved answer, without the model."
+   }
+  ]
+ }
+}

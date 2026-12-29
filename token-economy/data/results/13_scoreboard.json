@@ -1,0 +1,26 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": [
+  {
+   "name": "wasteful",
+   "right": 8,
+   "of": 8,
+   "input": 12634,
+   "output": 237,
+   "seconds": 439.265682,
+   "dollars": 0.027638,
+   "per_million": 3454.75
+  },
+  {
+   "name": "lean",
+   "right": 8,
+   "of": 8,
+   "input": 1083,
+   "output": 128,
+   "seconds": 25.889398,
+   "dollars": 0.0034460000000000003,
+   "per_million": 430.75000000000006
+  }
+ ]
+}

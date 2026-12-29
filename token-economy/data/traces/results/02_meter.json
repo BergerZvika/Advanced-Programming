@@ -1,0 +1,26 @@
+{
+ "model": "llama3.2:3b",
+ "data": {
+  "question_tokens": 11,
+  "calls": [
+   {
+    "label": "ask for one sentence",
+    "input": 41,
+    "output": 42,
+    "read_s": 0.217008,
+    "write_s": 2.2435
+   },
+   {
+    "label": "ask for detail",
+    "input": 40,
+    "output": 300,
+    "read_s": 0.126848,
+    "write_s": 30.039679
+   }
+  ],
+  "answers": [
+   "A prompt cache in a language model API is a mechanism that stores and reuses previously generated responses to a specific prompt, allowing the model to recall and reuse relevant information to generate more accurate and efficient responses.",
+   "A prompt cache is a mechanism used in language model APIs to store and reuse previously generated responses to specific input prompts. This cache is designed to improve the performance and efficiency of the language model by reducing the computational resources required to generate new responses.\n\nHere's a detailed explanation of prompt caching:\n\n**Why is prompt caching necessary?**\n\nLanguage models, especially those trained on large datasets, can generate responses to input prompts in a matter of milliseconds. However, this rapid response generation comes at a cost. Each time a prompt is processed, the model needs to access its vast knowledge base, which can be computationally expensive. Moreover, the model's internal state needs to be updated after each response generation, which can lead to increased latency.\n\n**How does prompt caching work?**\n\nPrompt caching works by storing the responses generated to specific input prompts in a cache. When a new prompt is received, the model checks the cache to see if a response is already stored for that prompt. If a response is found in the cache, the model can simply retrieve it and return it as the response. This approach eliminates the need for the model to re-process the prompt and generate a new response from scratch.\n\n**Types of prompt caching**\n\nThere are two primary types of prompt caching:\n\n1. **Prompt hashing**: In this approach, the input prompt is hashed using a cryptographic hash function, and the resulting hash is used as a key to store the response in the cache. This approach ensures that responses are stored for unique prompts,"
+  ]
+ }
+}

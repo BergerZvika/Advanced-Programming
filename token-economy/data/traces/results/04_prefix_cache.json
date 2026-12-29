@@ -1,0 +1,56 @@
+{
+ "model": "llama3.2:3b",
+ "data": {
+  "prefix": 1239,
+  "rows": [
+   {
+    "layout": "BAD: time at the top",
+    "question": "How many points do I lose per late day?",
+    "input": 1286,
+    "read_s": 28.312132,
+    "output": 23,
+    "answer": "You lose 5 points for every day your work is late, up to a maximum of 3 days."
+   },
+   {
+    "layout": "BAD: time at the top",
+    "question": "Where is the Moed A exam?",
+    "input": 1284,
+    "read_s": 26.852051,
+    "output": 17,
+    "answer": "The Moed A exam is held in the Kaplan building, hall 201."
+   },
+   {
+    "layout": "BAD: time at the top",
+    "question": "How big is a project team?",
+    "input": 1283,
+    "read_s": 26.708258,
+    "output": 14,
+    "answer": "A project team can consist of 2 or 3 students."
+   },
+   {
+    "layout": "GOOD: time at the end",
+    "question": "How many points do I lose per late day?",
+    "input": 1286,
+    "read_s": 27.319367,
+    "output": 19,
+    "answer": "You lose 5 points per late day, up to a maximum of 3 days."
+   },
+   {
+    "layout": "GOOD: time at the end",
+    "question": "Where is the Moed A exam?",
+    "input": 1284,
+    "read_s": 0.931291,
+    "output": 16,
+    "answer": "The Moed A exam is in the Kaplan building, hall 201."
+   },
+   {
+    "layout": "GOOD: time at the end",
+    "question": "How big is a project team?",
+    "input": 1283,
+    "read_s": 0.887278,
+    "output": 14,
+    "answer": "A project team can consist of 2 or 3 students."
+   }
+  ]
+ }
+}

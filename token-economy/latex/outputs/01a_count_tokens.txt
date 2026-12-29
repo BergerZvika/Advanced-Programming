@@ -1,0 +1,16 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+   text                        chars  tokens  chars/token   cost of 1M such inputs on claude-sonnet-5-6
+   English sentence               77      22          3.5       $44.00
+   Same, in Hebrew                72      68          1.1      $136.00
+   Python code                    63      21          3.0       $42.00
+   Pretty JSON                    82      27          3.0       $54.00
+   Compact JSON                   50      15          3.3       $30.00
+   A long number                  52      19          2.7       $38.00
+   A UUID                         36      34          1.1       $68.00
+   Emoji                          15      13          1.2       $26.00
+   16 spaces of indentation       24       3          8.0        $6.00
+
+   The Hebrew sentence says the same thing in 3.1x the tokens: 3.1x the price,
+   the time and the share of the context window. Tokenizers are trained mostly on English.
+   Pretty JSON pays for every space and newline; the compact form says the same for less.

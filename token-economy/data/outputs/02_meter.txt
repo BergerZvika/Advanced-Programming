@@ -1,0 +1,29 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+   The question alone is 11 tokens: 'What is a prompt cache in a language model API?'
+
+   one sentence: 41 tokens in (30 of them are the chat template and instruction), 42 tokens out
+      reading   52.5 tokens/s, writing   6.8 tokens/s
+   detail: 40 tokens in (29 of them are the chat template and instruction), 300 tokens out
+      reading   95.8 tokens/s, writing   5.5 tokens/s
+
+   priced as claude-haiku-5-5:
+   request                              input  output  local s   claude-haiku-5-5
+   ask for one sentence                    41      42      6.9          $0.000025
+   ask for detail                          40     300     55.3          $0.000154
+   TOTAL                                   81     342     62.2          $0.000179
+
+   priced as claude-sonnet-5-6:
+   request                              input  output  local s  claude-sonnet-5-6
+   ask for one sentence                    41      42      6.9          $0.000502
+   ask for detail                          40     300     55.3           $0.00308
+   TOTAL                                   81     342     62.2          $0.003582
+
+   priced as claude-opus-5-6:
+   request                              input  output  local s    claude-opus-5-6
+   ask for one sentence                    41      42      6.9          $0.001004
+   ask for detail                          40     300     55.3           $0.00616
+   TOTAL                                   81     342     62.2          $0.007164
+
+   Locally one output token took the time of 18 input tokens; in the cloud it costs 5 input tokens.
+   Shorter ANSWERS are the cheapest saving there is: ask for them (step 8).

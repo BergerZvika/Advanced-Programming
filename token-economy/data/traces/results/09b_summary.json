@@ -1,0 +1,144 @@
+{
+ "model": "llama3.2:3b",
+ "data": {
+  "before": [
+   69,
+   147,
+   230,
+   336,
+   414,
+   496,
+   589,
+   666,
+   751,
+   836
+  ],
+  "write": {
+   "input": 970,
+   "output": 81,
+   "seconds": 8.846228000000002,
+   "text": "Here is the summary:\n\n**Facts about you and your project:**\n\n* Team number: 17\n* Project: a chess engine in C++\n* Submission date: 25 February\n\n**Topics discussed:**\n\nWe discussed various programming concepts, including unit testing, Git rebase, Docker images, race conditions, hash maps, Continuous Integration, memory leaks, design patterns, and REST APIs.",
+   "ask": "Write a summary of our conversation, so we can continue from it. First list the facts about me and my project: copy every name, number and date exactly. Then write one line about the topics we discussed."
+  },
+  "full": {
+   "input": 8939,
+   "output": 367,
+   "seconds": 46.322438,
+   "dollars": 0.021548,
+   "right": 3,
+   "facts": 3,
+   "per_turn": [
+    933,
+    955,
+    1041,
+    1068,
+    1152,
+    1188,
+    1266,
+    1336
+   ],
+   "answers": [
+    {
+     "question": "What is my team number?",
+     "answer": "Your team number is 17.",
+     "ok": true
+    },
+    {
+     "question": "What is a deadlock?",
+     "answer": "A deadlock is a situation in which two or more threads or processes are blocked indefinitely, each waiting for the other to release a resource, resulting in a permanent stalemate. This can occur when multiple threads try to access shared resources simultaneously, and each thread is waiting for the other threads to release the resources it needs, causing a cycle of waiting and blocking.",
+     "ok": null
+    },
+    {
+     "question": "What is our project?",
+     "answer": "Your team's project is a chess engine in C++.",
+     "ok": true
+    },
+    {
+     "question": "What is a binary search?",
+     "answer": "A binary search is an efficient algorithm for finding an item from a sorted list of items. It works by repeatedly dividing the list in half and searching for the item in one of the two halves until the item is found. This approach reduces the number of comparisons needed to find the item, making it much faster than a linear search for large lists.",
+     "ok": null
+    },
+    {
+     "question": "When do we submit?",
+     "answer": "You and your team, number 17, will submit your chess engine project on February 25.",
+     "ok": true
+    },
+    {
+     "question": "What is a linked list?",
+     "answer": "A linked list is a data structure in which elements are stored in separate objects, called nodes, and each node points to the next node in the sequence. This allows for efficient insertion and deletion of elements at any position in the list, as only the affected nodes need to be updated, rather than the entire list.",
+     "ok": null
+    },
+    {
+     "question": "What is a compiler?",
+     "answer": "A compiler is a program that translates source code written in a high-level programming language into machine code that can be executed directly by the computer's processor. The compiler reads the source code, analyzes it, and generates the machine code, which is then loaded into memory and executed.",
+     "ok": null
+    },
+    {
+     "question": "What is a pointer?",
+     "answer": "A pointer is a variable that stores the memory address of another variable. It is a way to indirectly access a variable, allowing you to manipulate or access the variable without having to know its physical memory address. Pointers are commonly used in programming to pass variables to functions, return values from functions, and manage memory.",
+     "ok": null
+    }
+   ]
+  },
+  "summary": {
+   "input": 2392,
+   "output": 265,
+   "seconds": 27.147459999000002,
+   "dollars": 0.007434,
+   "right": 3,
+   "facts": 3,
+   "per_turn": [
+    135,
+    157,
+    243,
+    269,
+    332,
+    359,
+    426,
+    471
+   ],
+   "answers": [
+    {
+     "question": "What is my team number?",
+     "answer": "Your team number is 17.",
+     "ok": true
+    },
+    {
+     "question": "What is a deadlock?",
+     "answer": "A deadlock is a situation in a multithreaded program where two or more threads are blocked indefinitely, each waiting for the other to release a resource. This can occur when two threads are competing for the same resources, and each thread is waiting for the other thread to release a resource that is currently held by it, resulting in a permanent stalemate.",
+     "ok": null
+    },
+    {
+     "question": "What is our project?",
+     "answer": "Our project is a chess engine implemented in C++.",
+     "ok": true
+    },
+    {
+     "question": "What is a binary search?",
+     "answer": "A binary search is an efficient algorithm for finding an item from a sorted list of items. It works by repeatedly dividing in half the portion of the list that could contain the item, until you've narrowed down the possible locations to just one.",
+     "ok": null
+    },
+    {
+     "question": "When do we submit?",
+     "answer": "Our project is due for submission on 25 February.",
+     "ok": true
+    },
+    {
+     "question": "What is a linked list?",
+     "answer": "A linked list is a data structure in which elements are not stored in contiguous memory locations, but are instead linked together through pointers. Each element, called a node, contains a value and a reference (or \"link\") to the next node in the sequence.",
+     "ok": null
+    },
+    {
+     "question": "What is a compiler?",
+     "answer": "A compiler is a program that translates source code written in a high-level programming language into machine code that can be executed directly by the computer's processor.",
+     "ok": null
+    },
+    {
+     "question": "What is a pointer?",
+     "answer": "A pointer is a variable that stores the memory address of another variable, allowing the program to access and manipulate the data stored at that address.",
+     "ok": null
+    }
+   ]
+  }
+ }
+}

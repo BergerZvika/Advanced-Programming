@@ -1,0 +1,1000 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": {
+  "small": "llama3.2:3b",
+  "strong": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+  "priced_as": {
+   "small": "claude-haiku-5-5",
+   "strong": "claude-opus-5-6"
+  },
+  "limit": 700,
+  "effort": {
+   "low": "Give only the answer.",
+   "medium": "Write the calculation in one short line. Then write a last line: ANSWER: the number",
+   "high": "Think step by step, and check your result. Then write a last line: ANSWER: the number"
+  },
+  "schema": {
+   "type": "object",
+   "properties": {
+    "answer": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "answer"
+   ]
+  },
+  "tasks": [
+   {
+    "level": "easy",
+    "name": "Sort an email",
+    "text": "A student writes: 'Docker says permission denied when I run the setup script.' What is it about? 1 = more time, 2 = a grade, 3 = a technical problem, 4 = something else. Answer with the number.",
+    "truth": 3
+   },
+   {
+    "level": "easy",
+    "name": "Find the total",
+    "text": "Order 4471, 12 March: 3 boxes of paper, 2 pens, total 126 shekels, paid by card. How many shekels was the order?",
+    "truth": 126
+   },
+   {
+    "level": "easy",
+    "name": "Count tests",
+    "text": "A team has 4 students. Every student writes 3 tests. How many tests are there?",
+    "truth": 12
+   },
+   {
+    "level": "easy",
+    "name": "End of the exam",
+    "text": "An exam starts at 9:00 and takes 3 hours. At what hour does it end?",
+    "truth": 12
+   },
+   {
+    "level": "medium",
+    "name": "Before the discount",
+    "text": "After a discount of 20%, a shirt costs 80 shekels. How many shekels did it cost before the discount?",
+    "truth": 100
+   },
+   {
+    "level": "medium",
+    "name": "Late work",
+    "text": "Late work loses 5 points for every day. Ana's work is worth 88 points, and it is 3 days late. How many points does Ana get?",
+    "truth": 73
+   },
+   {
+    "level": "medium",
+    "name": "Printer",
+    "text": "A printer prints 3 pages in 12 seconds. How many pages does it print in 5 minutes?",
+    "truth": 75
+   },
+   {
+    "level": "medium",
+    "name": "Final grade",
+    "text": "The final grade is 20% labs, 25% midterm, 35% project and 20% exam. Dan got 100 in the labs, 80 in the midterm, 60 in the project and 50 in the exam. What is the final grade?",
+    "truth": 71
+   },
+   {
+    "level": "hard",
+    "name": "Two trains",
+    "text": "A train leaves at 14:50 and drives 2 hours and 35 minutes. Then you wait 20 minutes, and a second train drives 1 hour and 25 minutes. When do you arrive? Write the time as 4 digits without a colon, for example 0930.",
+    "truth": 1910
+   },
+   {
+    "level": "hard",
+    "name": "3 or 5, not both",
+    "text": "How many whole numbers from 1 to 100 can be divided by 3 or by 5, but not by both?",
+    "truth": 41
+   },
+   {
+    "level": "hard",
+    "name": "The snail",
+    "text": "A snail is at the bottom of a well of 10 meters. Every day it climbs 3 meters, and every night it slides back 2 meters. On which day does it get out?",
+    "truth": 8
+   },
+   {
+    "level": "hard",
+    "name": "Handshakes",
+    "text": "5 people are in a room, and everyone shakes hands once with everyone else. Then 2 more people come in. They shake hands with each other and with everyone in the room. How many handshakes were there in all?",
+    "truth": 21
+   }
+  ],
+  "runs": {
+   "small/low": [
+    {
+     "text": "{ \"answer\": 3 }",
+     "number": 3,
+     "ok": true,
+     "input": 82,
+     "output": 10,
+     "seconds": 3.47,
+     "dollars": 1.32e-05
+    },
+    {
+     "text": "{ \"answer\": 126}",
+     "number": 126,
+     "ok": true,
+     "input": 69,
+     "output": 9,
+     "seconds": 3.32,
+     "dollars": 1.1400000000000001e-05
+    },
+    {
+     "text": "{ \"answer\" : 12}",
+     "number": 12,
+     "ok": true,
+     "input": 50,
+     "output": 11,
+     "seconds": 3.3,
+     "dollars": 1.05e-05
+    },
+    {
+     "text": "{ \"answer\" : 12}",
+     "number": 12,
+     "ok": true,
+     "input": 51,
+     "output": 11,
+     "seconds": 2.65,
+     "dollars": 1.0600000000000002e-05
+    },
+    {
+     "text": "{ \"answer\" : 100}",
+     "number": 100,
+     "ok": true,
+     "input": 58,
+     "output": 11,
+     "seconds": 2.51,
+     "dollars": 1.13e-05
+    },
+    {
+     "text": "{ \"answer\" : 88 }",
+     "number": 88,
+     "ok": false,
+     "input": 64,
+     "output": 13,
+     "seconds": 3.72,
+     "dollars": 1.29e-05
+    },
+    {
+     "text": "{ \"answer\" : 45}",
+     "number": 45,
+     "ok": false,
+     "input": 52,
+     "output": 11,
+     "seconds": 3.27,
+     "dollars": 1.07e-05
+    },
+    {
+     "text": "{ \"answer\" : 76 }",
+     "number": 76,
+     "ok": false,
+     "input": 86,
+     "output": 11,
+     "seconds": 4.07,
+     "dollars": 1.4099999999999999e-05
+    },
+    {
+     "text": "{\n\n  \"answer\": 17\n\n}",
+     "number": 17,
+     "ok": false,
+     "input": 90,
+     "output": 10,
+     "seconds": 4.3,
+     "dollars": 1.4e-05
+    },
+    {
+     "text": "{ \"answer\" : 34}",
+     "number": 34,
+     "ok": false,
+     "input": 56,
+     "output": 11,
+     "seconds": 3.25,
+     "dollars": 1.1100000000000002e-05
+    },
+    {
+     "text": "{ \"answer\" : 10 }",
+     "number": 10,
+     "ok": false,
+     "input": 71,
+     "output": 11,
+     "seconds": 3.75,
+     "dollars": 1.2600000000000001e-05
+    },
+    {
+     "text": "{ \"answer\" : 19 }",
+     "number": 19,
+     "ok": false,
+     "input": 77,
+     "output": 11,
+     "seconds": 4.05,
+     "dollars": 1.3199999999999999e-05
+    }
+   ],
+   "small/medium": [
+    {
+     "text": "3\n\nThe calculation is: 1 + 2 + 3 = 6\n\nANSWER: 3",
+     "number": 3,
+     "ok": true,
+     "input": 96,
+     "output": 24,
+     "seconds": 5.06,
+     "dollars": 2.16e-05
+    },
+    {
+     "text": "3 boxes of paper x 42 shekels/box = 126 shekels\n\nANSWER: 126",
+     "number": 126,
+     "ok": true,
+     "input": 83,
+     "output": 25,
+     "seconds": 4.72,
+     "dollars": 2.08e-05
+    },
+    {
+     "text": "4 students x 3 tests/student = 12 tests\n\nANSWER: 12",
+     "number": 12,
+     "ok": true,
+     "input": 64,
+     "output": 18,
+     "seconds": 3.64,
+     "dollars": 1.54e-05
+    },
+    {
+     "text": "9:00 + 3 hours = 12:00\n\nANSWER: 12",
+     "number": 12,
+     "ok": true,
+     "input": 65,
+     "output": 19,
+     "seconds": 3.08,
+     "dollars": 1.6e-05
+    },
+    {
+     "text": "Original price = 80 / 0.8 = 100 shekels.\n\nANSWER: 100",
+     "number": 100,
+     "ok": true,
+     "input": 72,
+     "output": 23,
+     "seconds": 4.05,
+     "dollars": 1.87e-05
+    },
+    {
+     "text": "88 - (5 x 3) = 88 - 15 = 73\n\nANSWER: 73",
+     "number": 73,
+     "ok": true,
+     "input": 78,
+     "output": 24,
+     "seconds": 4.74,
+     "dollars": 1.98e-05
+    },
+    {
+     "text": "(3 pages / 12 seconds) * 300 seconds = 75 pages\n\nANSWER: 75",
+     "number": 75,
+     "ok": true,
+     "input": 66,
+     "output": 23,
+     "seconds": 5.52,
+     "dollars": 1.8100000000000003e-05
+    },
+    {
+     "text": "(100 + 80 + 60 + 50) / 100 * 100 = 90\n\nANSWER: 90",
+     "number": 90,
+     "ok": false,
+     "input": 100,
+     "output": 28,
+     "seconds": 6.3,
+     "dollars": 2.4e-05
+    },
+    {
+     "text": "First train leaves at 14:50, drives 2 hours 35 minutes, then waits 20 minutes, and second train drives 1 hour 25 minutes.\n\n14:50 + 2:35 + 0:20 + 1:25 = 18:50\n\nANSWER: 1850",
+     "number": 1850,
+     "ok": false,
+     "input": 104,
+     "output": 65,
+     "seconds": 12.44,
+     "dollars": 4.29e-05
+    },
+    {
+     "text": "(100/3) + (100/5) - 2*(100/15) = 33 + 20 - 6 = 47\n\nANSWER: 47",
+     "number": 47,
+     "ok": false,
+     "input": 70,
+     "output": 38,
+     "seconds": 7.62,
+     "dollars": 2.6e-05
+    },
+    {
+     "text": "Day 10: (10 + 3) / 2 = 8.5, so on the 10th day, it climbs 3 meters and exits the well.\n\nANSWER: 8.5",
+     "number": 8,
+     "ok": true,
+     "input": 85,
+     "output": 45,
+     "seconds": 8.5,
+     "dollars": 3.1e-05
+    },
+    {
+     "text": "(5 x 4) + (2 x 2) + (2 x 3) + (2 x 3) = 20 + 4 + 6 + 6 = 36\n\nANSWER: 36",
+     "number": 36,
+     "ok": false,
+     "input": 91,
+     "output": 49,
+     "seconds": 8.3,
+     "dollars": 3.3600000000000004e-05
+    }
+   ],
+   "small/high": [
+    {
+     "text": "3\n\nThis is a technical problem, as it involves a specific error message (\"permission denied\") related to Docker, which is a containerization platform. The student is likely experiencing an issue with the setup script, which is a technical problem that requires troubleshooting and possibly technical expertise to resolve.",
+     "number": null,
+     "ok": false,
+     "input": 98,
+     "output": 58,
+     "seconds": 9.31,
+     "dollars": 3.8799999999999994e-05
+    },
+    {
+     "text": "To find the total cost of the order, we need to calculate the cost of the boxes of paper and the pens separately, and then add them together.\n\nThe cost of 3 boxes of paper is not given, so let's call it x shekels. The cost of 2 pens is not given, so let's call it y shekels.\n\nWe know that the total cost is 126 shekels, so we can set up the equation:\n\nx + y = 126\n\nWe also know that the total number of items is 5 (3 boxes of paper and 2 pens), so we can set up another equation:\n\n3 + 2 = 5\n\nHowever, this equation doesn't give us any information about the cost of the items. We need to use the fact that the total cost is 126 shekels to find the cost of the boxes of paper and the pens.\n\nLet's try to find a possible solution by trial and error. We can start by guessing a value for x (the cost of the boxes of paper) and then calculating the value of y (the cost of the pens).\n\nFor example, let's say x = 40 shekels. Then, we can calculate y as follows:\n\ny = 126 - x\n= 126 - 40\n= 86\n\nSo, if the cost of the boxes of paper is 40 shekels, the cost of the pens would be 86 shekels.\n\nTo check our result, we can calculate the total cost as follows:\n\nTotal cost = Cost of boxes of paper + Cost of pens\n= 40 + 86\n= 126\n\nThis matches the given total cost, so our solution seems to be correct.\n\nANSWER: 126",
+     "number": 126,
+     "ok": true,
+     "input": 85,
+     "output": 360,
+     "seconds": 50.18,
+     "dollars": 0.0001885
+    },
+    {
+     "text": "To find the total number of tests, we need to multiply the number of students by the number of tests each student writes.\n\nNumber of students = 4\nNumber of tests per student = 3\n\nTotal number of tests = Number of students × Number of tests per student\n= 4 × 3\n= 12\n\nChecking the result: 4 students writing 3 tests each indeed results in 12 tests.\n\nANSWER: 12",
+     "number": 12,
+     "ok": true,
+     "input": 66,
+     "output": 92,
+     "seconds": 12.74,
+     "dollars": 5.2600000000000005e-05
+    },
+    {
+     "text": "To find the end time of the exam, we need to add 3 hours to the start time.\n\nStart time: 9:00\nAdd 3 hours: 9:00 + 3 hours = 12:00\n\nSo, the exam ends at 12:00.\n\nANSWER: 12",
+     "number": 12,
+     "ok": true,
+     "input": 67,
+     "output": 65,
+     "seconds": 11.34,
+     "dollars": 3.9200000000000004e-05
+    },
+    {
+     "text": "To find the original price of the shirt before the discount, we need to reverse the discount process. Since the shirt costs 80 shekels after a 20% discount, we can set up an equation to represent the situation:\n\nOriginal price - 20% of original price = 80 shekels\n\nLet's denote the original price as x. Then, 20% of the original price is 0.2x. So, the equation becomes:\n\nx - 0.2x = 80\n\nCombine like terms:\n\n0.8x = 80\n\nNow, divide both sides by 0.8:\n\nx = 80 / 0.8\nx = 100\n\nSo, the original price of the shirt before the discount was 100 shekels.\n\nANSWER: 100",
+     "number": 100,
+     "ok": true,
+     "input": 74,
+     "output": 167,
+     "seconds": 27.61,
+     "dollars": 9.09e-05
+    },
+    {
+     "text": "To find out how many points Ana gets, we need to calculate the total points lost due to the delay and subtract it from her original score.\n\nAna's work is worth 88 points, and it is 3 days late. Late work loses 5 points for every day.\n\nTotal points lost = 5 points/day * 3 days = 15 points\n\nPoints Ana gets = Original score - Points lost\n= 88 points - 15 points\n= 73 points\n\nSo, Ana gets 73 points.\n\nANSWER: 73",
+     "number": 73,
+     "ok": true,
+     "input": 80,
+     "output": 111,
+     "seconds": 17.63,
+     "dollars": 6.35e-05
+    },
+    {
+     "text": "To find out how many pages the printer prints in 5 minutes, we need to first convert 5 minutes to seconds, since we know the printer's rate of printing in seconds.\n\n1 minute = 60 seconds\n5 minutes = 5 x 60 = 300 seconds\n\nNow, we know the printer prints 3 pages in 12 seconds. To find out how many pages it prints in 300 seconds, we can set up a proportion:\n\n3 pages / 12 seconds = x pages / 300 seconds\n\nTo solve for x, we can multiply both sides by 300 seconds:\n\nx = (3 pages / 12 seconds) x 300 seconds\nx = 3 x 25\nx = 75 pages\n\nTherefore, the printer prints 75 pages in 5 minutes.\n\nANSWER: 75",
+     "number": 75,
+     "ok": true,
+     "input": 68,
+     "output": 169,
+     "seconds": 28.96,
+     "dollars": 9.13e-05
+    },
+    {
+     "text": "To find the final grade, we need to calculate the weighted sum of the grades.\n\nFirst, let's calculate the weighted sum of each component:\n\n- Labs: 20% of 100 = 0.20 x 100 = 20\n- Midterm: 25% of 80 = 0.25 x 80 = 20\n- Project: 35% of 60 = 0.35 x 60 = 21\n- Exam: 20% of 50 = 0.20 x 50 = 10\n\nNow, let's add up the weighted sums:\n\n20 + 20 + 21 + 10 = 71\n\nSince the total weight is 100%, we can convert the weighted sum to a percentage by dividing by 100:\n\n71 / 100 = 0.71\n\nTo convert this to a percentage, we multiply by 100:\n\n0.71 x 100 = 71%\n\nTherefore, Dan's final grade is 71%.",
+     "number": null,
+     "ok": false,
+     "input": 102,
+     "output": 205,
+     "seconds": 27.25,
+     "dollars": 0.0001127
+    },
+    {
+     "text": "To find the arrival time, we need to calculate the departure time of the second train.\n\nThe first train leaves at 14:50 and drives for 2 hours and 35 minutes. We need to add this time to the departure time:\n\n14:50 + 2 hours 35 minutes = 17:25\n\nWe wait for 20 minutes, so we add 20 minutes to the departure time of the first train:\n\n17:25 + 20 minutes = 17:45\n\nThe second train departs at 17:45 and drives for 1 hour and 25 minutes. We need to add this time to the departure time:\n\n17:45 + 1 hour 25 minutes = 19:10\n\nTherefore, the arrival time is 19:10.\n\nANSWER: 1910",
+     "number": 1910,
+     "ok": true,
+     "input": 106,
+     "output": 166,
+     "seconds": 22.11,
+     "dollars": 9.36e-05
+    },
+    {
+     "text": "To solve this problem, we can use the principle of inclusion-exclusion.\n\nFirst, let's count the number of whole numbers from 1 to 100 that can be divided by 3. The largest multiple of 3 less than or equal to 100 is 99, so there are 33 multiples of 3 (3, 6, 9, ..., 99).\n\nNext, let's count the number of whole numbers from 1 to 100 that can be divided by 5. The largest multiple of 5 less than or equal to 100 is 100, so there are 20 multiples of 5 (5, 10, 15, ..., 100).\n\nNow, we need to subtract the number of whole numbers that can be divided by both 3 and 5, which are the multiples of 15 (15, 30, 45, ..., 90). There are 6 multiples of 15.\n\nUsing the principle of inclusion-exclusion, we can calculate the total number of whole numbers from 1 to 100 that can be divided by 3 or by 5, but not by both:\n\nNumber of multiples of 3 or 5 = (Number of multiples of 3) + (Number of multiples of 5) - (Number of multiples of 15)\n= 33 + 20 - 6\n= 47\n\nTherefore, there are 47 whole numbers from 1 to 100 that can be divided by 3 or by 5, but not by both.\n\nANSWER: 47",
+     "number": 47,
+     "ok": false,
+     "input": 72,
+     "output": 320,
+     "seconds": 38.83,
+     "dollars": 0.0001672
+    },
+    {
+     "text": "To solve this problem, let's break it down step by step:\n\n1. The snail starts at the bottom of the well, which is 10 meters deep.\n2. On the first day, the snail climbs 3 meters, so it reaches 3 meters from the bottom. At night, it slides back 2 meters, so it's now at 1 meter from the bottom.\n3. On the second day, the snail climbs 3 meters again, so it reaches 4 meters from the bottom. At night, it slides back 2 meters, so it's now at 2 meters from the bottom.\n4. We can see a pattern emerging: every day, the snail climbs 3 meters and slides back 2 meters, so it effectively moves 1 meter up the well.\n5. Since the well is 10 meters deep, the snail needs to move 10 meters up to reach the top.\n6. To find out how many days it takes for the snail to reach the top, we can divide the total distance (10 meters) by the daily progress (1 meter): 10 / 1 = 10 days.\n7. However, we need to consider that on the 10th day, the snail will climb 3 meters and reach the top of the well, but it won't slide back because it's already out.\n\nANSWER: 10",
+     "number": 10,
+     "ok": false,
+     "input": 87,
+     "output": 289,
+     "seconds": 34.02,
+     "dollars": 0.00015319999999999998
+    },
+    {
+     "text": "To solve this problem, let's break it down into two parts: the initial 5 people and the additional 2 people.\n\nPart 1: The initial 5 people\n\nEach person shakes hands with the other 4 people, but we don't want to count each handshake twice (once for each person involved). So, we can calculate the number of handshakes as follows:\n\n5 people x 4 handshakes per person = 20 handshakes\n\nHowever, this counts each handshake twice, so we divide by 2:\n\n20 handshakes / 2 = 10 handshakes\n\nPart 2: The additional 2 people\n\nThe 2 new people shake hands with each other, which adds 1 handshake. They also shake hands with the initial 5 people, which adds 10 handshakes (2 people x 5 people). So, the total number of handshakes from this part is:\n\n1 handshake + 10 handshakes = 11 handshakes\n\nNow, let's add the handshakes from both parts:\n\n10 handshakes (initial 5 people) + 11 handshakes (additional 2 people) = 21 handshakes\n\nANSWER: 21",
+     "number": 21,
+     "ok": true,
+     "input": 93,
+     "output": 254,
+     "seconds": 30.91,
+     "dollars": 0.0001363
+    }
+   ],
+   "strong/low": [
+    {
+     "text": "{ \"answer\": 3 }",
+     "number": 3,
+     "ok": true,
+     "input": 65,
+     "output": 8,
+     "seconds": 7.66,
+     "dollars": 0.00042
+    },
+    {
+     "text": "{ \"answer\": 126 }",
+     "number": 126,
+     "ok": true,
+     "input": 57,
+     "output": 13,
+     "seconds": 8.36,
+     "dollars": 0.000488
+    },
+    {
+     "text": "{\"answer\": 12}",
+     "number": 12,
+     "ok": true,
+     "input": 33,
+     "output": 12,
+     "seconds": 5.63,
+     "dollars": 0.000372
+    },
+    {
+     "text": "{ \"answer\": 12 }",
+     "number": 12,
+     "ok": true,
+     "input": 35,
+     "output": 12,
+     "seconds": 7.3,
+     "dollars": 0.00038
+    },
+    {
+     "text": "{ \"answer\": 100 }",
+     "number": 100,
+     "ok": true,
+     "input": 43,
+     "output": 13,
+     "seconds": 5.46,
+     "dollars": 0.000432
+    },
+    {
+     "text": "{\"answer\": 73}",
+     "number": 73,
+     "ok": true,
+     "input": 48,
+     "output": 11,
+     "seconds": 5.61,
+     "dollars": 0.000412
+    },
+    {
+     "text": "{\"answer\": 75}",
+     "number": 75,
+     "ok": true,
+     "input": 36,
+     "output": 154,
+     "seconds": 25.12,
+     "dollars": 0.003224
+    },
+    {
+     "text": "{ \"answer\": 67 }",
+     "number": 67,
+     "ok": false,
+     "input": 78,
+     "output": 12,
+     "seconds": 7.11,
+     "dollars": 0.000552
+    },
+    {
+     "text": "{ \"answer\": 1910 }",
+     "number": 1910,
+     "ok": true,
+     "input": 80,
+     "output": 11,
+     "seconds": 6.13,
+     "dollars": 0.00054
+    },
+    {
+     "text": "{ \"answer\": 47 }",
+     "number": 47,
+     "ok": false,
+     "input": 41,
+     "output": 13,
+     "seconds": 5.5,
+     "dollars": 0.000424
+    },
+    {
+     "text": "{\"answer\": 8}",
+     "number": 8,
+     "ok": true,
+     "input": 55,
+     "output": 10,
+     "seconds": 5.14,
+     "dollars": 0.00042
+    },
+    {
+     "text": "{\"answer\": 21}",
+     "number": 21,
+     "ok": true,
+     "input": 60,
+     "output": 11,
+     "seconds": 5.11,
+     "dollars": 0.00046
+    }
+   ],
+   "strong/medium": [
+    {
+     "text": "3  \nANSWER: 3",
+     "number": 3,
+     "ok": true,
+     "input": 79,
+     "output": 8,
+     "seconds": 2.05,
+     "dollars": 0.000476
+    },
+    {
+     "text": "3×paper + 2×pen = 126 shekels  \nANSWER: 126",
+     "number": 126,
+     "ok": true,
+     "input": 71,
+     "output": 25,
+     "seconds": 3.49,
+     "dollars": 0.000784
+    },
+    {
+     "text": "4 students × 3 tests each = 12 tests  \nANSWER: 12",
+     "number": 12,
+     "ok": true,
+     "input": 47,
+     "output": 20,
+     "seconds": 3.48,
+     "dollars": 0.000588
+    },
+    {
+     "text": "9:00 + 3 hours = 12:00  \nANSWER: 12",
+     "number": 12,
+     "ok": true,
+     "input": 49,
+     "output": 23,
+     "seconds": 4.83,
+     "dollars": 0.000656
+    },
+    {
+     "text": "80 ÷ (1 - 0.20) = 100  \nANSWER: 100",
+     "number": 100,
+     "ok": true,
+     "input": 57,
+     "output": 27,
+     "seconds": 4.89,
+     "dollars": 0.000768
+    },
+    {
+     "text": "88 - (5 × 3) = 73  \nANSWER: 73",
+     "number": 73,
+     "ok": true,
+     "input": 62,
+     "output": 21,
+     "seconds": 4.55,
+     "dollars": 0.000668
+    },
+    {
+     "text": "3 pages / 12 seconds = 0.25 pages per second; 0.25 × 300 seconds = 75 pages  \nANSWER: 75",
+     "number": 75,
+     "ok": true,
+     "input": 50,
+     "output": 41,
+     "seconds": 8.94,
+     "dollars": 0.00102
+    },
+    {
+     "text": "(0.20 × 100) + (0.25 × 80) + (0.35 × 60) + (0.20 × 50) = 73\n\nANSWER: 73",
+     "number": 73,
+     "ok": false,
+     "input": 92,
+     "output": 56,
+     "seconds": 11.31,
+     "dollars": 0.001488
+    },
+    {
+     "text": "1450 + 2h35m + 20m + 1h25m = 1930  \nANSWER: 1930",
+     "number": 1930,
+     "ok": false,
+     "input": 94,
+     "output": 39,
+     "seconds": 5.55,
+     "dollars": 0.001156
+    },
+    {
+     "text": "(100//3 + 100//5 - 2*(100//15)) = 47  \nANSWER: 47",
+     "number": 47,
+     "ok": false,
+     "input": 55,
+     "output": 36,
+     "seconds": 5.22,
+     "dollars": 0.00094
+    },
+    {
+     "text": "(10 - 3) / (3 - 2) + 1 = 8\n\nANSWER: 8",
+     "number": 8,
+     "ok": true,
+     "input": 69,
+     "output": 27,
+     "seconds": 4.36,
+     "dollars": 0.000816
+    },
+    {
+     "text": "(5 × 4 ÷ 2) + (7 × 2) + (2 × 1 ÷ 2) = 10 + 14 + 1 = 25  \nANSWER: 25",
+     "number": 25,
+     "ok": false,
+     "input": 74,
+     "output": 51,
+     "seconds": 7.5,
+     "dollars": 0.001316
+    }
+   ],
+   "strong/high": [
+    {
+     "text": "Let's break this down step by step:\n\n1. The student is reporting an issue with Docker: \"permission denied when I run the setup script.\"\n2. This is a common error in computing environments, especially when running Docker commands.\n3. \"Permission denied\" typically indicates a lack of proper access rights to execute a file or interact with a system resource.\n4. In the context of Docker, this often happens when:\n   - The user is not in the `docker` group.\n   - The script lacks execute permissions.\n   - The user doesn't have sufficient privileges (e.g., running without sudo).\n5. This is not about time (1), nor is it about a grade (2), nor is it something vague or unrelated (4).\n6. It is clearly a technical issue related to system permissions and software execution.\n\nTherefore, the correct answer is: 3 = a technical problem.\n\nANSWER: 3",
+     "number": 3,
+     "ok": true,
+     "input": 81,
+     "output": 188,
+     "seconds": 34.84,
+     "dollars": 0.004084
+    },
+    {
+     "text": "Let's solve this step by step.\n\nWe are given:\n\n- Order number: 4471, 12 March\n- Items: 3 boxes of paper, 2 pens\n- Total cost: 126 shekels\n- Paid by card\n\nThe question is: **How many shekels was the order?**\n\nThis seems straightforward — the total cost is already given as **126 shekels**.\n\nBut let's verify if there's any trick or missing information.\n\nWe are told:\n- 3 boxes of paper\n- 2 pens\n- Total: 126 shekels\n\nWe are not given the individual prices, but we don’t need them — the total is explicitly stated.\n\nSo, regardless of the breakdown, the total amount of the order is **126 shekels**.\n\nNow, let's double-check:\n- Is there any indication that the 126 shekels is not the total? No.\n- Is there any mention of tax, discount, or additional fees? No.\n- Is the payment method (card) relevant? Only to confirm it was paid, not to change the amount.\n\nTherefore, the order amount is simply **126 shekels**.\n\nANSWER: 126",
+     "number": 126,
+     "ok": true,
+     "input": 73,
+     "output": 267,
+     "seconds": 42.1,
+     "dollars": 0.005632
+    },
+    {
+     "text": "Let's solve this step by step:\n\n1. We have a team of 4 students.\n2. Each student writes 3 tests.\n3. To find the total number of tests, we multiply the number of students by the number of tests each student writes.\n\nSo:  \n4 students × 3 tests per student = 12 tests.\n\nNow, let's check:  \nIf each of the 4 students takes 3 tests, then:\n- Student 1: 3 tests\n- Student 2: 3 tests\n- Student 3: 3 tests\n- Student 4: 3 tests\n\nAdding them: 3 + 3 + 3 + 3 = 12 tests.\n\nThis confirms our calculation.\n\nANSWER: 12",
+     "number": 12,
+     "ok": true,
+     "input": 49,
+     "output": 159,
+     "seconds": 19.79,
+     "dollars": 0.003376
+    },
+    {
+     "text": "Step 1: The exam starts at 9:00.\n\nStep 2: The exam lasts for 3 hours.\n\nStep 3: Add 3 hours to 9:00:\n9:00 + 3 hours = 12:00.\n\nStep 4: Check: 9:00 + 1 hour = 10:00  \n10:00 + 1 hour = 11:00  \n11:00 + 1 hour = 12:00 → Correct.\n\nSo, the exam ends at 12:00.\n\nANSWER: 12",
+     "number": 12,
+     "ok": true,
+     "input": 51,
+     "output": 136,
+     "seconds": 18.42,
+     "dollars": 0.002924
+    },
+    {
+     "text": "Let's solve this step by step.\n\nWe are told that after a 20% discount, the shirt costs 80 shekels.\n\nThat means the 80 shekels is 80% of the original price (since 100% - 20% = 80%).\n\nLet the original price be **x** shekels.\n\nThen:\n> 80% of x = 80  \n> 0.8 × x = 80\n\nNow solve for x:\n> x = 80 ÷ 0.8  \n> x = 100\n\nSo, the original price was 100 shekels.\n\nLet’s check:\n- 20% of 100 = 20\n- 100 - 20 = 80 → matches the discounted price.\n\n✅ Correct.\n\nANSWER: 100",
+     "number": 100,
+     "ok": true,
+     "input": 59,
+     "output": 192,
+     "seconds": 21.36,
+     "dollars": 0.004076
+    },
+    {
+     "text": "Step 1: Understand the penalty system.  \n- For every day late, 5 points are deducted.\n\nStep 2: Determine how many days late Ana's work is.  \n- Ana's work is 3 days late.\n\nStep 3: Calculate total points lost.  \n- 3 days × 5 points per day = 15 points lost.\n\nStep 4: Subtract the lost points from the original score.  \n- Original score: 88 points  \n- Points lost: 15  \n- Final score: 88 - 15 = 73 points.\n\nStep 5: Verify the calculation.  \n- 3 × 5 = 15 ✔️  \n- 88 - 15 = 73 ✔️\n\nThe result is correct.\n\nANSWER: 73",
+     "number": 73,
+     "ok": true,
+     "input": 64,
+     "output": 171,
+     "seconds": 18.02,
+     "dollars": 0.003676
+    },
+    {
+     "text": "Let's solve this step by step.\n\nStep 1: Find the printing rate in pages per second.\n\nThe printer prints 3 pages in 12 seconds.\n\nSo, pages per second =  \n3 pages ÷ 12 seconds = 0.25 pages per second.\n\nStep 2: Convert 5 minutes into seconds.\n\n5 minutes = 5 × 60 = 300 seconds.\n\nStep 3: Calculate how many pages are printed in 300 seconds.\n\nPages = rate × time  \n= 0.25 pages/second × 300 seconds  \n= 75 pages.\n\nStep 4: Check the result.\n\nIf 3 pages take 12 seconds, then how many 12-second intervals are in 300 seconds?\n\n300 ÷ 12 = 25 intervals.\n\nEach interval prints 3 pages, so total pages = 25 × 3 = 75 pages.\n\n✅ Matches our earlier result.\n\nANSWER: 75",
+     "number": 75,
+     "ok": true,
+     "input": 52,
+     "output": 214,
+     "seconds": 25.1,
+     "dollars": 0.004488
+    },
+    {
+     "text": "Let's calculate Dan's final grade step by step using the weighted average formula:\n\nThe weights are:\n- Labs: 20% → 0.20\n- Midterm: 25% → 0.25\n- Project: 35% → 0.35\n- Exam: 20% → 0.20\n\nDan's scores:\n- Labs: 100\n- Midterm: 80\n- Project: 60\n- Exam: 50\n\nNow compute the weighted contribution of each component:\n\n1. Labs:  \n   100 × 0.20 = 20\n\n2. Midterm:  \n   80 × 0.25 = 20\n\n3. Project:  \n   60 × 0.35 = 21\n\n4. Exam:  \n   50 × 0.20 = 10\n\nNow add them up:\n\n20 (labs) + 20 (midterm) + 21 (project) + 10 (exam) = 71\n\nSo, Dan's final grade is 71.\n\nLet’s double-check:\n- 0.20 × 100 = 20 ✅\n- 0.25 × 80 = 20 ✅\n- 0.35 × 60 = 21 ✅\n- 0.20 × 50 = 10 ✅\n- Total: 20 + 20 + 21 + 10 = 71 ✅\n\nAll calculations are correct.\n\nANSWER: 71",
+     "number": 71,
+     "ok": true,
+     "input": 94,
+     "output": 361,
+     "seconds": 96.27,
+     "dollars": 0.007596
+    },
+    {
+     "text": "Let's break this down step by step:\n\n1. **First train departs at 14:50**  \n   It drives for **2 hours and 35 minutes**.\n\n   Add 2 hours to 14:50 → 16:50  \n   Add 35 minutes to 16:50 → 17:25  \n   So, first train arrives at **17:25**\n\n2. **Wait for 20 minutes**  \n   Add 20 minutes to 17:25 → 17:45\n\n3. **Second train departs at 17:45**  \n   It drives for **1 hour and 25 minutes**\n\n   Add 1 hour → 18:45  \n   Add 25 minutes → 19:10\n\nSo, final arrival time is **19:10**\n\nNow, write it as 4 digits without a colon: **1910**\n\nLet’s double-check:\n\n- 14:50 + 2h 35m = 17:25 ✅  \n- Wait 20 min → 17:45 ✅  \n- 17:45 + 1h 25m = 19:10 ✅\n\nAll steps correct.\n\nANSWER: 1910",
+     "number": 1910,
+     "ok": true,
+     "input": 96,
+     "output": 297,
+     "seconds": 56.33,
+     "dollars": 0.006324
+    },
+    {
+     "text": "We are asked to find **how many whole numbers from 1 to 100 can be divided by 3 or by 5, but not by both**.\n\nLet’s solve this step by step.\n\n---\n\n### Step 1: Count numbers divisible by 3\n\nWe want numbers from 1 to 100 divisible by 3.\n\n$$\n\\left\\lfloor \\frac{100}{3} \\right\\rfloor = 33\n$$\n\nSo, 33 numbers between 1 and 100 are divisible by 3.\n\n---\n\n### Step 2: Count numbers divisible by 5\n\n$$\n\\left\\lfloor \\frac{100}{5} \\right\\rfloor = 20\n$$\n\nSo, 20 numbers are divisible by 5.\n\n---\n\n### Step 3: Count numbers divisible by both 3 and 5 (i.e., by 15)\n\nBecause LCM(3,5) = 15.\n\n$$\n\\left\\lfloor \\frac{100}{15} \\right\\rfloor = 6\n$$\n\nSo, 6 numbers are divisible by both 3 and 5.\n\n---\n\n### Step 4: Use inclusion-exclusion for \"divisible by 3 or 5\"\n\n$$\n|A \\cup B| = |A| + |B| - |A \\cap B| = 33 + 20 - 6 = 47\n$$\n\nSo, 47 numbers are divisible by 3 or 5.\n\nBut we want **only those divisible by 3 or 5, but not both**.\n\nThat means we **exclude** the numbers divisible by both.\n\nSo:\n\n$$\n\\text{Only 3 or only 5} = (33 - 6) + (20 - 6) = 27 + 14 = 41\n$$\n\nAlternatively:\n\n$$\n|A \\cup B| - |A \\cap B| = 47 - 6 = 41\n$$\n\nSame result.\n\n---\n\n### Step 5: Verify with an example\n\nLet’s list a few:\n\n- Divisible by 3: 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, ...\n- Divisible by 5: 5, 10, 15, 20, 25, 30, 35, ...\n- Divisible by both (15): 15, 30, 45, 60, 75, 90 → 6 numbers\n\nNow, numbers divisible by 3 but not 5: remove 15, 30, 45, 60, 75, 90 from the 33 → 33 - 6 = 27\n\nNumbers divisible by 5 but not 3: remove the same 6 from 20 → 20 - 6 = 14\n\nTotal: 27 + 14 = 41\n\n---\n\n### Final Answer:\n\nANSWER: 41",
+     "number": 41,
+     "ok": true,
+     "input": 57,
+     "output": 686,
+     "seconds": 102.92,
+     "dollars": 0.013948
+    },
+    {
+     "text": "Let's solve this step by step.\n\nWe are told:\n\n- The well is 10 meters deep.\n- Each day, the snail climbs **3 meters**.\n- Each night, it slides back **2 meters**.\n- So, **net progress per full day (day + night)** is:  \n  3 - 2 = **1 meter per day**.\n\nBut here's the key: **once the snail reaches or exceeds 10 meters during the day, it gets out and doesn't slide back.**\n\nSo we need to track day by day.\n\n---\n\n**Day 1:**\n- Climbs 3 meters → 0 + 3 = 3 meters.\n- Slides back 2 meters at night → 3 - 2 = 1 meter.\n\n**Day 2:**\n- Climbs 3 meters → 1 + 3 = 4 meters.\n- Slides back → 4 - 2 = 2 meters.\n\n**Day 3:**\n- Climbs to 2 + 3 = 5 meters.\n- Slides back → 5 - 2 = 3 meters.\n\n**Day 4:**\n- Climbs to 3 + 3 = 6 meters.\n- Slides back → 6 - 2 = 4 meters.\n\n**Day 5:**\n- Climbs to 4 + 3 = 7 meters.\n- Slides back → 7 - 2 = 5 meters.\n\n**Day 6:**\n- Climbs to 5 + 3 = 8 meters.\n- Slides back → 8 - 2 = 6 meters.\n\n**Day 7:**\n- Climbs to 6 + 3 = 9 meters.\n- Slides back → 9 - 2 = 7 meters.\n\n**Day 8:**\n- Climbs to 7 + 3 = 10 meters.\n\nNow, **on day 8**, during the day, the snail climbs 3 meters from 7 to 10 meters.\n\nSince 10 meters is the top of the well, it **gets out** during the day and **does not slide back**.\n\nSo, it gets out on **day 8**.\n\nLet’s double-check:\n\n- At the start of day 8, it is at 7 meters.\n- Climbs 3 meters → reaches 10 meters → gets out.\n- No night slide because it's already out.\n\nYes, correct.\n\nANSWER: 8",
+     "number": 8,
+     "ok": true,
+     "input": 71,
+     "output": 522,
+     "seconds": 59.76,
+     "dollars": 0.010724
+    },
+    {
+     "text": "Let's solve this step by step.\n\n---\n\n### Step 1: Initial 5 people shaking hands\n\nThere are 5 people, and each person shakes hands with every other person **once**.\n\nThe number of handshakes among 5 people is given by the combination formula:\n\n$$\n\\binom{n}{2} = \\frac{n(n-1)}{2}\n$$\n\nSo for 5 people:\n\n$$\n\\binom{5}{2} = \\frac{5 \\times 4}{2} = 10 \\text{ handshakes}\n$$\n\n✅ So far: 10 handshakes.\n\n---\n\n### Step 2: 2 more people come in\n\nNow there are 5 + 2 = 7 people in the room.\n\nBut the new people don't just shake hands with each other — they also shake hands with **everyone already in the room**.\n\nLet’s break this down:\n\n#### a) Handshakes between the 2 new people\n\nThey shake hands with each other:\n\n$$\n\\binom{2}{2} = 1 \\text{ handshake}\n$$\n\n#### b) Handshakes between each new person and the original 5\n\nEach of the 2 new people shakes hands with each of the 5 original people.\n\nSo:\n\n$$\n2 \\times 5 = 10 \\text{ handshakes}\n$$\n\nNote: We don’t double-count because these are between two distinct groups.\n\n---\n\n### Step 3: Total handshakes\n\nAdd them all:\n\n- Initial handshakes (among first 5): 10\n- Handshakes between the 2 new people: 1\n- Handshakes between new people and original 5: 10\n\n$$\n10 + 1 + 10 = 21\n$$\n\n---\n\n### Double-check: Total handshakes among 7 people?\n\nIf all 7 people shook hands with each other once, total would be:\n\n$$\n\\binom{7}{2} = \\frac{7 \\times 6}{2} = 21\n$$\n\nThat matches exactly!\n\nSo our step-by-step breakdown is correct: the total number of handshakes is 21.\n\n---\n\n### Final Answer:\n\nANSWER: 21",
+     "number": 21,
+     "ok": true,
+     "input": 76,
+     "output": 477,
+     "seconds": 52.47,
+     "dollars": 0.009844
+    }
+   ]
+  },
+  "ways": [
+   {
+    "name": "small/low",
+    "solved": 5,
+    "calls": 12,
+    "input": 806,
+    "output": 130,
+    "seconds": 41.7,
+    "dollars": 0.00014560000000000002,
+    "per_solved": 2.9120000000000002e-05
+   },
+   {
+    "name": "small/medium",
+    "solved": 8,
+    "calls": 12,
+    "input": 974,
+    "output": 381,
+    "seconds": 74.0,
+    "dollars": 0.00028790000000000006,
+    "per_solved": 3.598750000000001e-05
+   },
+   {
+    "name": "small/high",
+    "solved": 8,
+    "calls": 12,
+    "input": 998,
+    "output": 2256,
+    "seconds": 310.9,
+    "dollars": 0.0012278,
+    "per_solved": 0.000153475
+   },
+   {
+    "name": "strong/low",
+    "solved": 10,
+    "calls": 12,
+    "input": 631,
+    "output": 280,
+    "seconds": 94.1,
+    "dollars": 0.008124000000000001,
+    "per_solved": 0.0008124000000000001
+   },
+   {
+    "name": "strong/medium",
+    "solved": 8,
+    "calls": 12,
+    "input": 799,
+    "output": 374,
+    "seconds": 66.2,
+    "dollars": 0.010676,
+    "per_solved": 0.0013345
+   },
+   {
+    "name": "strong/high",
+    "solved": 12,
+    "calls": 12,
+    "input": 823,
+    "output": 3670,
+    "seconds": 547.4,
+    "dollars": 0.076692,
+    "per_solved": 0.006391
+   }
+  ],
+  "policies": [
+   {
+    "name": "small/low > strong/low",
+    "solved": 10,
+    "calls": 19,
+    "input": 1204,
+    "output": 352,
+    "seconds": 101.4,
+    "dollars": 0.0061776,
+    "per_solved": 0.00061776,
+    "first": "small/low",
+    "then": "strong/low",
+    "again": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   {
+    "name": "small/low > strong/medium",
+    "solved": 8,
+    "calls": 19,
+    "input": 1302,
+    "output": 401,
+    "seconds": 89.1,
+    "dollars": 0.0075496,
+    "per_solved": 0.0009437,
+    "first": "small/low",
+    "then": "strong/medium",
+    "again": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   {
+    "name": "small/low > strong/high",
+    "solved": 12,
+    "calls": 19,
+    "input": 1316,
+    "output": 2858,
+    "seconds": 452.5,
+    "dollars": 0.05674559999999999,
+    "per_solved": 0.004728799999999999,
+    "first": "small/low",
+    "then": "strong/high",
+    "again": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   {
+    "name": "small/medium > strong/low",
+    "solved": 10,
+    "calls": 16,
+    "input": 1233,
+    "output": 428,
+    "seconds": 97.8,
+    "dollars": 0.0022638999999999997,
+    "per_solved": 0.00022638999999999998,
+    "first": "small/medium",
+    "then": "strong/low",
+    "again": [
+     7,
+     8,
+     9,
+     11
+    ]
+   },
+   {
+    "name": "small/medium > strong/medium",
+    "solved": 8,
+    "calls": 16,
+    "input": 1289,
+    "output": 563,
+    "seconds": 103.5,
+    "dollars": 0.0051879,
+    "per_solved": 0.0006484875,
+    "first": "small/medium",
+    "then": "strong/medium",
+    "again": [
+     7,
+     8,
+     9,
+     11
+    ]
+   },
+   {
+    "name": "small/medium > strong/high",
+    "solved": 12,
+    "calls": 16,
+    "input": 1297,
+    "output": 2202,
+    "seconds": 382.0,
+    "dollars": 0.0379999,
+    "per_solved": 0.0031666583333333337,
+    "first": "small/medium",
+    "then": "strong/high",
+    "again": [
+     7,
+     8,
+     9,
+     11
+    ]
+   },
+   {
+    "name": "small/high > strong/low",
+    "solved": 10,
+    "calls": 16,
+    "input": 1237,
+    "output": 2299,
+    "seconds": 336.3,
+    "dollars": 0.0030438,
+    "per_solved": 0.00030438000000000004,
+    "first": "small/high",
+    "then": "strong/low",
+    "again": [
+     0,
+     7,
+     9,
+     10
+    ]
+   },
+   {
+    "name": "small/high > strong/medium",
+    "solved": 10,
+    "calls": 16,
+    "input": 1293,
+    "output": 2383,
+    "seconds": 333.8,
+    "dollars": 0.0049478,
+    "per_solved": 0.00049478,
+    "first": "small/high",
+    "then": "strong/medium",
+    "again": [
+     0,
+     7,
+     9,
+     10
+    ]
+   },
+   {
+    "name": "small/high > strong/high",
+    "solved": 12,
+    "calls": 16,
+    "input": 1301,
+    "output": 4013,
+    "seconds": 604.7,
+    "dollars": 0.0375798,
+    "per_solved": 0.0031316499999999997,
+    "first": "small/high",
+    "then": "strong/high",
+    "again": [
+     0,
+     7,
+     9,
+     10
+    ]
+   }
+  ]
+ }
+}

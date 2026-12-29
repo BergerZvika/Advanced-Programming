@@ -1,0 +1,19 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+ Grades table
+   JSON, pretty (indent=4)                1569 chars    516 tokens     100% of the first
+   JSON, compact                           848 chars    300 tokens      58% of the first
+   YAML-like                               858 chars    391 tokens      76% of the first
+   Markdown table                          548 chars    235 tokens      46% of the first
+   CSV                                     370 chars    155 tokens      30% of the first
+   -> JSON repeats every key in every row; CSV names the columns once. Indentation is paid for too.
+
+ Web page
+   Raw HTML (as downloaded)               2389 chars    705 tokens     100% of the first
+   HTML without script, style, nav         555 chars    170 tokens      24% of the first
+   Markdown                                312 chars     78 tokens      11% of the first
+   Plain text                              286 chars     66 tokens       9% of the first
+   -> An agent that reads web pages pays for scripts, CSS classes and menus. Convert to Markdown or text first.
+
+   A tool that returns this data is paid on every call, and again on every later turn (step 3).
+   Shape the data in code before the model sees it: it is free there.

@@ -1,0 +1,58 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+A question asked before: Hello!!! 👋😊 How many points do I lose if I submit late? Thank you so much!!! 🙏
+   without the agent   3246 tokens   93.1 s   (No answer. The model asked for the tool get_submission_status.)
+      answer_cache   found: How many points do I lose per late day? (0.84)
+   with the agent         0 tokens    0.0 s   You lose 5 points for every late day.
+
+A handbook question: Hi! 😊 Where is the Moed B exam? Thanks! 🙏
+   without the agent   3269 tokens   84.0 s   (No answer. The model asked for the tool get_room.)
+      answer_cache   no saved answer
+      rag            2 passages
+      tools          no tool is needed
+      compact        wrote a summary of 6 turns
+      convert        smaller text
+      prefix         the clock moved to the end
+   with the agent       299 tokens    6.3 s   The Moed B exam is in the Kaplan building, hall 105.
+
+A question for a tool: Hello! What grade did student 3007 get on the exam? 🤞
+   without the agent   3302 tokens   79.8 s   The exam grade of student 3007 is 67.
+      answer_cache   no saved answer
+      rag            2 passages
+      tools          get_exam_grade, get_lab_grades, get_room
+      compact        1 new turns
+      convert        smaller text
+      prefix         the clock moved to the end
+   with the agent       597 tokens   12.7 s   The exam grade of student 3007 is 67.
+
+With JSON data: Hey 👋 What is the status of order 5012? 📦 Thank you!
+   without the agent   4456 tokens  120.1 s   {"name":"get_order_status","parameters":{"order_id":"5012"}}
+      answer_cache   no saved answer
+      rag            the data came with the message, so no search
+      tools          no tool is needed
+      compact        2 new turns
+      convert        smaller text
+      prefix         the clock moved to the end
+   with the agent       585 tokens   11.9 s   The status of order 5012 is shipped.
+
+With a web page: Hi there! 📚 Please, when is the library open on Friday? 😊
+   without the agent   3705 tokens   91.9 s   (No answer. The model asked for the tool get_room.)
+      answer_cache   no saved answer
+      rag            the data came with the message, so no search
+      tools          no tool is needed
+      compact        3 new turns
+      convert        smaller text
+      prefix         the clock moved to the end
+   with the agent       313 tokens    7.4 s   The library is open on Friday from 08:30 to 13:00.
+
+About our chat: Thanks! 🙏 And what is my team number? 😅
+   without the agent   3398 tokens   82.1 s   (No answer. The model asked for the tool get_team.)
+      answer_cache   no saved answer
+      rag            the question is about you, so the answer is in the conversation
+      tools          no tool is needed
+      compact        4 new turns
+      convert        smaller text
+      prefix         the clock moved to the end
+   with the agent       311 tokens    6.3 s   Your team number is 17.
+
+All the 6 messages: 21,376 tokens without the agent, 2,105 with it, and 583 for the summary.

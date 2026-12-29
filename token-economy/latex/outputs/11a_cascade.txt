@@ -1,0 +1,20 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+   rule extension    ok     I was sick all week, can I get two more days for lab 4?   (1844 microseconds)
+   rule grade        ok     My exam grade on the portal says 48 but I think question 3 was   (60 microseconds)
+   rule technical    ok     Docker says 'permission denied' when I run the lab setup scrip   (149 microseconds)
+   model other       ok     Is there a lecture on the 25th? It's a holiday.
+   model extension   ok     Could I submit the midterm project on Sunday instead of Thursd
+   model other       WRONG  Why did I get 70 on lab 2? The CI was green.
+   rule technical    ok     git push is rejected with 'non-fast-forward', what do I do?   (57 microseconds)
+   model other       ok     Where can I find the slides of last week?
+   rule extension    ok     I need an extension for lab 5, I have reserve duty (miluim).   (65 microseconds)
+   rule technical    ok     The autograder crashes with a segmentation fault on my code bu   (118 microseconds)
+   rule grade        ok     Can you check my appeal? I asked about my grade two weeks ago.   (61 microseconds)
+   model other       ok     Thanks for the great course!
+
+   model only  10/12 right   model calls 12   input  1270  output  114    31.9s  $0.00368
+   cascade     11/12 right   model calls  5   input   518  output   50    12.3s  $0.001536
+
+   Rules are free and fast but brittle: keep them for the cases they are SURE about, measure them
+   on labelled data, and send everything else up the cascade.

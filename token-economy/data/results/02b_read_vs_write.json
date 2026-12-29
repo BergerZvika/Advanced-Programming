@@ -1,0 +1,223 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": {
+  "rows": [
+   {
+    "tokens": 50,
+    "read_tokens": 57,
+    "write_s": 5.117786,
+    "read_s": 1.497914
+   },
+   {
+    "tokens": 100,
+    "read_tokens": 107,
+    "write_s": 9.459787,
+    "read_s": 2.514249
+   },
+   {
+    "tokens": 200,
+    "read_tokens": 207,
+    "write_s": 24.786002,
+    "read_s": 5.570973
+   },
+   {
+    "tokens": 400,
+    "read_tokens": 407,
+    "write_s": 48.168542,
+    "read_s": 10.603143
+   }
+  ],
+  "live": {
+   "question": "What is a hash table? Answer in one sentence.",
+   "pieces": [
+    [
+     "A",
+     0.359
+    ],
+    [
+     " hash",
+     0.492
+    ],
+    [
+     " table",
+     0.663
+    ],
+    [
+     " is",
+     0.82
+    ],
+    [
+     " a",
+     1.0
+    ],
+    [
+     " data",
+     1.16
+    ],
+    [
+     " structure",
+     1.313
+    ],
+    [
+     " that",
+     1.485
+    ],
+    [
+     " stores",
+     1.667
+    ],
+    [
+     " key",
+     1.835
+    ],
+    [
+     "-value",
+     1.987
+    ],
+    [
+     " pairs",
+     2.123
+    ],
+    [
+     " in",
+     2.294
+    ],
+    [
+     " an",
+     2.473
+    ],
+    [
+     " array",
+     2.646
+    ],
+    [
+     " using",
+     2.792
+    ],
+    [
+     " a",
+     2.958
+    ],
+    [
+     " hash",
+     3.131
+    ],
+    [
+     " function",
+     3.268
+    ],
+    [
+     " to",
+     3.412
+    ],
+    [
+     " map",
+     3.548
+    ],
+    [
+     " unique",
+     3.7
+    ],
+    [
+     " keys",
+     3.833
+    ],
+    [
+     " to",
+     3.981
+    ],
+    [
+     " specific",
+     4.094
+    ],
+    [
+     " indices",
+     4.241
+    ],
+    [
+     ",",
+     4.402
+    ],
+    [
+     " allowing",
+     4.602
+    ],
+    [
+     " for",
+     4.762
+    ],
+    [
+     " efficient",
+     4.924
+    ],
+    [
+     " lookup",
+     5.035
+    ],
+    [
+     ",",
+     5.153
+    ],
+    [
+     " insertion",
+     5.289
+    ],
+    [
+     ",",
+     5.417
+    ],
+    [
+     " and",
+     5.57
+    ],
+    [
+     " deletion",
+     5.717
+    ],
+    [
+     " of",
+     5.845
+    ],
+    [
+     " elements",
+     5.98
+    ],
+    [
+     ".",
+     6.111
+    ]
+   ],
+   "input": 36,
+   "output": 40,
+   "read_s": 0.165335,
+   "write_s": 5.918697
+  },
+  "tree": {
+   "start": "My favorite animal is the",
+   "options": [
+    {
+     "token": " oct",
+     "percent": 12.5,
+     "rest": "opus. I love how intelligent and adaptable they are. They have eight"
+    },
+    {
+     "token": " elephant",
+     "percent": 8.4,
+     "rest": ". Elephants are known for their large ears, which help them to"
+    },
+    {
+     "token": " dolphin",
+     "percent": 7.9,
+     "rest": ". I love how intelligent and social they are. They are known for"
+    },
+    {
+     "token": " slo",
+     "percent": 5.4,
+     "rest": "th. I love how slow and relaxed they are. They seem to"
+    }
+   ]
+  },
+  "model_bytes": 2019393189
+ }
+}

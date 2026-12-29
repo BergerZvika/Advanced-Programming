@@ -1,0 +1,25 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+   default          75 output tokens    13.8s   'The late submission policy works as follows:\n\n- For every day a submiss
+ion is late, up to '
+   one sentence     51 output tokens     9.3s   'Late work loses 5 points for every day it is late, up to a maximum of 3 d
+ays, after which '
+   max_tokens=20    20 output tokens     3.7s   'The late submission policy works as follows:\n\n- For every day a submiss
+ion is late, up to '
+   JSON schema      20 output tokens     3.9s   '{\n  "points_per_day": 5,\n  "max_days": 3\n}'
+
+   fix, whole file       353 output tokens    68.4s
+   fix, only the change  100 output tokens    18.3s
+
+   the bill:
+   request                              input  output  local s  claude-sonnet-5-6
+   default                                251      75     20.6          $0.001252
+   one sentence                           256      51     10.2          $0.001022
+   max_tokens=20                          251      20      4.2          $0.000702
+   JSON schema                            255      20      4.6           $0.00071
+   fix: whole file                        240     353     74.8           $0.00401
+   fix: only the change                   257     100     19.5          $0.001514
+   TOTAL                                 1510     619    133.8           $0.00921
+
+   Ask for the length you need, ask for a structure your code reads, ask for a diff, not a file.
+   max_tokens is a safety limit, not a style: a cut answer is a wasted answer.

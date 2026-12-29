@@ -1,0 +1,88 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": [
+  {
+   "strategy": "full",
+   "input": 2065,
+   "output": 267,
+   "seconds": 52.159577999999996,
+   "calls": 8,
+   "dollars": 0.0068000000000000005,
+   "correct": true,
+   "final": "17",
+   "per_call": [
+    56,
+    116,
+    171,
+    227,
+    287,
+    345,
+    404,
+    459
+   ]
+  },
+  {
+   "strategy": "window",
+   "input": 1066,
+   "output": 272,
+   "seconds": 66.78206300000001,
+   "calls": 8,
+   "dollars": 0.004851999999999999,
+   "correct": false,
+   "final": "Not available",
+   "per_call": [
+    56,
+    116,
+    148,
+    144,
+    149,
+    152,
+    151,
+    150
+   ]
+  },
+  {
+   "strategy": "summary",
+   "input": 1711,
+   "output": 359,
+   "seconds": 83.539606999,
+   "calls": 10,
+   "dollars": 0.007012,
+   "correct": false,
+   "final": "Not available",
+   "per_call": [
+    56,
+    116,
+    171,
+    177,
+    144,
+    195,
+    254,
+    247,
+    149,
+    202
+   ]
+  },
+  {
+   "strategy": "pinned",
+   "input": 1233,
+   "output": 259,
+   "seconds": 61.2369,
+   "calls": 8,
+   "dollars": 0.005056000000000001,
+   "correct": true,
+   "final": "17",
+   "per_call": [
+    80,
+    137,
+    168,
+    167,
+    166,
+    169,
+    175,
+    171
+   ]
+  }
+ ]
+}

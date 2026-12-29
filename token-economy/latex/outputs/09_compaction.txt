@@ -1,0 +1,10 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+   full      8 calls  input  2065  output  267    52.2s     $0.0068   last answer: '17' RIGHT
+   window    8 calls  input  1066  output  272    66.8s   $0.004852   last answer: 'Not available' FORGOT
+   summary  10 calls  input  1711  output  359    83.5s   $0.007012   last answer: 'Not available' FORGOT
+   pinned    8 calls  input  1233  output  259    61.2s   $0.005056   last answer: '17' RIGHT
+
+   With 8 turns the savings are small; with 100 turns 'full' grows like a triangle and the
+   others stay flat. 'summary' costs extra calls and may drop a detail; 'pinned' is cheap and
+   exact, but the app must know what to keep. Real agents combine them (and save files: memory).

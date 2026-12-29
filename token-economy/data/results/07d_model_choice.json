@@ -1,0 +1,230 @@
+{
+ "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "online": true,
+ "data": {
+  "small": "llama3.2:3b",
+  "strong": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+  "priced_as": {
+   "small": "claude-haiku-5-5",
+   "strong": "claude-opus-5-6"
+  },
+  "think": "First write the calculation in one line, with the numbers from the sources. Then write the answer.",
+  "messages": [
+   {
+    "id": "moed",
+    "name": "A handbook question",
+    "question": "Hi! 😊 Where is the Moed B exam? Thanks! 🙏",
+    "data": "",
+    "pick": "small",
+    "small": {
+     "answer": "The Moed B exam is held in the Kaplan building, hall 105.",
+     "call": null,
+     "input": 653,
+     "output": 17,
+     "seconds": 2.074926,
+     "dollars": 7.379999999999999e-05
+    },
+    "strong": {
+     "answer": "The Moed B exam is in the Kaplan building, hall 105.",
+     "call": null,
+     "input": 662,
+     "output": 18,
+     "seconds": 9.650437,
+     "dollars": 0.003008
+    }
+   },
+   {
+    "id": "grade",
+    "name": "A question for a tool",
+    "question": "Hello! What grade did student 3007 get on the exam? 🤞",
+    "data": "",
+    "pick": "small",
+    "small": {
+     "answer": "The exam grade of student 3007 is 67.",
+     "call": {
+      "index": 0,
+      "name": "get_exam_grade",
+      "arguments": {
+       "student_id": 3007
+      }
+     },
+     "input": 918,
+     "output": 16,
+     "seconds": 5.803866999999999,
+     "dollars": 9.980000000000001e-05
+    },
+    "strong": {
+     "answer": "The exam grade of student 3007 is 67.",
+     "call": {
+      "index": 0,
+      "name": "get_exam_grade",
+      "arguments": {
+       "student_id": 3007
+      }
+     },
+     "input": 969,
+     "output": 25,
+     "seconds": 3.18798,
+     "dollars": 0.004376
+    }
+   },
+   {
+    "id": "order",
+    "name": "With JSON data",
+    "question": "Hey 👋 What is the status of order 5012? 📦 Thank you!",
+    "data": "[\n  {\n    \"order_id\": 5001,\n    \"customer\": \"Dana\",\n    \"city\": \"Acre\",\n    \"status\": \"delivered\",\n    \"total\": 306\n  },\n  {\n    \"order_id\": 5002,\n    \"customer\": \"Maya\",\n    \"city\": \"Acre\",\n    \"status\": \"waiting\",\n    \"total\": 221\n  },\n  {\n    \"order_id\": 5003,\n    \"customer\": \"Omar\",\n    \"city\": \"Acre\",\n    \"status\": \"delivered\",\n    \"total\": 225\n  },\n  {\n    \"order_id\": 5004,\n    \"customer\": \"Dana\",\n    \"city\": \"Eilat\",\n    \"status\": \"shipped\",\n    \"total\": 126\n  },\n  {\n    \"order_id\": 5005,\n    \"customer\": \"Tal\",\n    \"city\": \"Eilat\",\n    \"status\": \"shipped\",\n    \"total\": 194\n  },\n  {\n    \"order_id\": 5006,\n    \"customer\": \"Dana\",\n    \"city\": \"Haifa\",\n    \"status\": \"shipped\",\n    \"total\": 310\n  },\n  {\n    \"order_id\": 5007,\n    \"customer\": \"Noa\",\n    \"city\": \"Haifa\",\n    \"status\": \"waiting\",\n    \"total\": 334\n  },\n  {\n    \"order_id\": 5008,\n    \"customer\": \"Dana\",\n    \"city\": \"Haifa\",\n    \"status\": \"shipped\",\n    \"total\": 334\n  },\n  {\n    \"order_id\": 5009,\n    \"customer\": \"Maya\",\n    \"city\": \"Eilat\",\n    \"status\": \"delivered\",\n    \"total\": 149\n  },\n  {\n    \"order_id\": 5010,\n    \"customer\": \"Amir\",\n    \"city\": \"Jaffa\",\n    \"status\": \"waiting\",\n    \"total\": 82\n  },\n  {\n    \"order_id\": 5011,\n    \"customer\": \"Omar\",\n    \"city\": \"Acre\",\n    \"status\": \"waiting\",\n    \"total\": 265\n  },\n  {\n    \"order_id\": 5012,\n    \"customer\": \"Tal\",\n    \"city\": \"Jaffa\",\n    \"status\": \"shipped\",\n    \"total\": 93\n  },\n  {\n    \"order_id\": 5013,\n    \"customer\": \"Omar\",\n    \"city\": \"Jaffa\",\n    \"status\": \"delivered\",\n    \"total\": 155\n  },\n  {\n    \"order_id\": 5014,\n    \"customer\": \"Tal\",\n    \"city\": \"Eilat\",\n    \"status\": \"delivered\",\n    \"total\": 31\n  },\n  {\n    \"order_id\": 5015,\n    \"customer\": \"Yossi\",\n    \"city\": \"Jaffa\",\n    \"status\": \"shipped\",\n    \"total\": 373\n  },\n  {\n    \"order_id\": 5016,\n    \"customer\": \"Dana\",\n    \"city\": \"Jaffa\",\n    \"status\": \"delivered\",\n    \"total\": 66\n  },\n  {\n    \"order_id\": 5017,\n    \"customer\": \"Lina\",\n    \"city\": \"Jaffa\",\n    \"status\": \"shipped\",\n    \"total\": 202\n  },\n  {\n    \"order_id\": 5018,\n    \"customer\": \"Yossi\",\n    \"city\": \"Jaffa\",\n    \"status\": \"delivered\",\n    \"total\": 134\n  },\n  {\n    \"order_id\": 5019,\n    \"customer\": \"Yossi\",\n    \"city\": \"Eilat\",\n    \"status\": \"waiting\",\n    \"total\": 398\n  },\n  {\n    \"order_id\": 5020,\n    \"customer\": \"Yossi\",\n    \"city\": \"Eilat\",\n    \"status\": \"delivered\",\n    \"total\": 272\n  },\n  {\n    \"order_id\": 5021,\n    \"customer\": \"Amir\",\n    \"city\": \"Haifa\",\n    \"status\": \"shipped\",\n    \"total\": 163\n  },\n  {\n    \"order_id\": 5022,\n    \"customer\": \"Tal\",\n    \"city\": \"Jaffa\",\n    \"status\": \"shipped\",\n    \"total\": 374\n  },\n  {\n    \"order_id\": 5023,\n    \"customer\": \"Amir\",\n    \"city\": \"Acre\",\n    \"status\": \"delivered\",\n    \"total\": 198\n  },\n  {\n    \"order_id\": 5024,\n    \"customer\": \"Amir\",\n    \"city\": \"Haifa\",\n    \"status\": \"shipped\",\n    \"total\": 72\n  },\n  {\n    \"order_id\": 5025,\n    \"customer\": \"Yossi\",\n    \"city\": \"Acre\",\n    \"status\": \"shipped\",\n    \"total\": 192\n  }\n]",
+    "pick": "small",
+    "small": {
+     "answer": "According to the data, the status of order 5012 is \"shipped\".",
+     "call": null,
+     "input": 872,
+     "output": 18,
+     "seconds": 9.659242,
+     "dollars": 9.620000000000001e-05
+    },
+    "strong": {
+     "answer": "The status of order 5012 is shipped.",
+     "call": null,
+     "input": 964,
+     "output": 13,
+     "seconds": 21.153566,
+     "dollars": 0.004116
+    }
+   },
+   {
+    "id": "library",
+    "name": "With a web page",
+    "question": "Hi there! 📚 Please, when is the library open on Friday? 😊",
+    "data": "<!DOCTYPE html>\n<html><head><title>Library</title><link rel=\"stylesheet\" href=\"/css/site.a81f.css\"><script>window.track=function(e){navigator.sendBeacon('/t',e)}</script></head>\n<body class=\"page theme-light\"><nav class=\"navbar\"><ul class=\"nav\"><li class=\"nav-item\"><a class=\"nav-link\" href=\"/\">Home</a></li><li class=\"nav-item\"><a class=\"nav-link\" href=\"/map\">Map</a></li><li class=\"nav-item\"><a class=\"nav-link\" href=\"/news\">News</a></li></ul></nav>\n<main class=\"container mt-4\"><h1 class=\"display-5 fw-bold\">Library hours</h1>\n<ul class=\"list-group list-group-flush\">\n<li class=\"list-group-item d-flex justify-content-between\"><span class=\"day\">Sunday to Thursday</span> <span class=\"hours badge\">08:00 to 22:00</span></li>\n<li class=\"list-group-item d-flex justify-content-between\"><span class=\"day\">Friday</span> <span class=\"hours badge\">08:30 to 13:00</span></li>\n<li class=\"list-group-item d-flex justify-content-between\"><span class=\"day\">Saturday</span> <span class=\"hours badge\">closed</span></li>\n</ul><button class=\"btn btn-primary\" onclick=\"track('save')\">Save</button></main>\n<footer class=\"footer py-3\"><span class=\"text-muted\">Campus library, 2027</span></footer></body></html>",
+    "pick": "small",
+    "small": {
+     "answer": "According to the data, the library is open on Friday from 08:30 to 13:00. Since the current time is 09:41:07, which is after 13:00, the library is currently closed.",
+     "call": null,
+     "input": 570,
+     "output": 49,
+     "seconds": 6.7970820000000005,
+     "dollars": 8.15e-05
+    },
+    "strong": {
+     "answer": "The library is open on Friday from 08:30 to 13:00.",
+     "call": null,
+     "input": 573,
+     "output": 22,
+     "seconds": 5.726001,
+     "dollars": 0.002732
+    }
+   },
+   {
+    "id": "team",
+    "name": "About our chat",
+    "question": "Thanks! 🙏 And what is my team number? 😅",
+    "data": "",
+    "pick": "small",
+    "small": {
+     "answer": "Your team number is 17.",
+     "call": null,
+     "input": 533,
+     "output": 8,
+     "seconds": 1.4338389999999999,
+     "dollars": 5.7300000000000004e-05
+    },
+    "strong": {
+     "answer": "Your team number is 17.",
+     "call": null,
+     "input": 528,
+     "output": 9,
+     "seconds": 2.620676,
+     "dollars": 0.002292
+    }
+   },
+   {
+    "id": "points",
+    "name": "A question to calculate",
+    "question": "Hi! 😊 A midterm project is worth 88 points, and it is 2 days late. How many points will the student get? Thanks! 🙏",
+    "data": "",
+    "pick": "strong",
+    "small": {
+     "answer": "(No answer. The model asked for the tool get_exam_grade.)",
+     "call": {
+      "index": 0,
+      "name": "get_exam_grade",
+      "arguments": {
+       "student_id": "88-5*2"
+      }
+     },
+     "input": 925,
+     "output": 19,
+     "seconds": 6.845013000000001,
+     "dollars": 0.000102
+    },
+    "strong": {
+     "answer": "88 - (5 points/day * 2 days) = 78 points.  \nThe student will get 78 points.",
+     "call": null,
+     "input": 967,
+     "output": 29,
+     "seconds": 6.043539,
+     "dollars": 0.004448
+    }
+   },
+   {
+    "id": "weights",
+    "name": "A question to compare",
+    "question": "Hello! Compare the final grade parts: is the final project worth more than the midterm project and the final exam together? 🙏",
+    "data": "",
+    "pick": "strong",
+    "small": {
+     "answer": "(No answer. The model asked for the tool get_exam_grade.)",
+     "call": {
+      "index": 0,
+      "name": "get_exam_grade",
+      "arguments": {
+       "student_id": "None"
+      }
+     },
+     "input": 953,
+     "output": 15,
+     "seconds": 7.3993329999999995,
+     "dollars": 0.0001028
+    },
+    "strong": {
+     "answer": "Final project (35%) vs. midterm project (25%) + final exam (20%): 35 > 25 + 20 → 35 > 45? No.  \nNo, the final project is not worth more than the midterm project and the final exam together.",
+     "call": null,
+     "input": 1008,
+     "output": 65,
+     "seconds": 10.999162,
+     "dollars": 0.005332
+    }
+   }
+  ],
+  "counts": {
+   "98:929581051": 20,
+   "43:3337581822": 17,
+   "25:3484576271": 8,
+   "57:3842094584": 18,
+   "52:1659935101": 17,
+   "54:748622116": 19,
+   "44:1446648651": 14,
+   "37:1738885280": 15,
+   "54:376788334": 21,
+   "33:2565443949": 12,
+   "61:730577407": 19,
+   "36:702232969": 12,
+   "59:4097127705": 18,
+   "35:2680744081": 8,
+   "164:3281839845": 57,
+   "50:3279293544": 21,
+   "41:3970925994": 14,
+   "27:1671013828": 7,
+   "23:2577551347": 8,
+   "116:3262113488": 35,
+   "197:498262980": 46,
+   "98:1634138359": 26,
+   "57:1602952168": 14,
+   "75:1617184151": 28,
+   "126:25405798": 27,
+   "215:1443032864": 42,
+   "116:3955931931": 22,
+   "189:1437425958": 64
+  }
+ }
+}

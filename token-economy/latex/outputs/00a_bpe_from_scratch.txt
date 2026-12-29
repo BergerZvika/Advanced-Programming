@@ -1,0 +1,47 @@
+   Training text: the course handbook, 5,118 characters, 5,118 bytes.
+   Start: 256 byte tokens. Learning 400 merges ...
+
+   The first 20 merges (most frequent pair first):
+      1.        ' ' + 't'        -> ' t'           seen   91 times
+      2.        'i' + 'n'        -> 'in'           seen   85 times
+      3.        ' ' + 'a'        -> ' a'           seen   79 times
+      4.        'h' + 'e'        -> 'he'           seen   63 times
+      5.       '\n' + '\n'       -> '\n\n'         seen   56 times
+      6.        'o' + 'n'        -> 'on'           seen   54 times
+      7.        'e' + 'r'        -> 'er'           seen   53 times
+      8.        's' + 't'        -> 'st'           seen   46 times
+      9.       ' t' + 'he'       -> ' the'         seen   44 times
+     10.        'a' + 'l'        -> 'al'           seen   41 times
+     11.        'd' + 'e'        -> 'de'           seen   41 times
+     12.        'r' + 'e'        -> 're'           seen   39 times
+     13.        'i' + 't'        -> 'it'           seen   37 times
+     14.        ' ' + 'c'        -> ' c'           seen   35 times
+     15.        'o' + 'u'        -> 'ou'           seen   34 times
+     16.        'o' + 'r'        -> 'or'           seen   32 times
+     17.        'n' + 't'        -> 'nt'           seen   31 times
+     18.        ' ' + 'f'        -> ' f'           seen   31 times
+     19.        ' ' + 'p'        -> ' p'           seen   30 times
+     20.        ' ' + 'e'        -> ' e'           seen   29 times
+
+   Replaying the merges on ' points', one step at a time:
+   after    0 merges:   | p | o | i | n | t | s
+   after    2 merges:   | p | o | in | t | s
+   after   19 merges:  p | o | in | t | s
+   after  165 merges:  p | o | int | s
+   after  194 merges:  p | oint | s
+   after  247 merges:  point | s
+   after  248 merges:  points
+
+   The handbook: 5,118 tokens with bytes only -> 1,895 tokens after 400 merges (2.7x shorter).
+
+   Our tiny tokenizer on new text:
+   English, from the handbook    37 bytes ->  12 tokens: L | ate |  work |  l | os | es |  points |  for |  every |  d | a
+y | .
+   English, new words            54 bytes ->  33 tokens: P | h | ot | os | y | nt | he | s | is |  con | ver | t | s |  s 
+| u | n | l | i | gh | t |  in | t | o |  che | m | ic | al |  e | n | er | g | y | .
+   Hebrew                        61 bytes ->  61 tokens: <d7> | <a2> | <d7> | <91> | <d7> | <95> | <d7> | <93> | <d7> | <9
+4> |   | <d7> | <a9> | <d7> | <9e> | <d7> | <95> | <d7> | <92> | <d7> | <a9> | <d7> |
+   A number                      21 bytes ->  14 tokens: R | o | om |  202 | 4 | , |  ex | t | . |  3 | 1 | 4 | 1 | 5
+
+   Words the training text used a lot became whole tokens. New English words split into familiar
+   pieces. Hebrew never appeared in the training text, so it stays raw bytes: 2 tokens per letter.

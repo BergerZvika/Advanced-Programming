@@ -1,0 +1,18 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+   What grade did student 3007 get on the exam?
+      24 tools        input  1510 tokens  read  45.7s  -> get_exam_grade
+      3 routed tools  input   280 tokens  read   5.8s  -> get_exam_grade
+      no tools        input    37 tokens  read   0.7s  -> (no tool call)
+      the router kept: get_exam_grade, get_lab_grades, get_room
+
+   When is office hours with the TA this week?
+      24 tools        input  1508 tokens  read   1.5s  -> list_office_hours
+      3 routed tools  input   301 tokens  read   5.4s  -> list_office_hours
+      no tools        input    35 tokens  read   0.8s  -> (no tool call)
+      the router kept: book_office_hours, list_office_hours, search_handbook
+
+   About 61 tokens per tool definition, on every request.
+   An agent loop of 20 turns with 24 tools pays 29,460 tokens just to describe tools.
+   Fixes: fewer tools, shorter descriptions, a router (or 'tool search') that loads only what the
+   question needs, and keep the tool list identical between calls so it stays in the prefix cache.

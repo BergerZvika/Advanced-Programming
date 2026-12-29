@@ -1,0 +1,60 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": [
+  {
+   "name": "English sentence",
+   "text": "Late work loses 5 points for every day it is late, up to a maximum of 3 days.",
+   "chars": 77,
+   "tokens": 22
+  },
+  {
+   "name": "Same, in Hebrew",
+   "text": "עבודה שמוגשת באיחור מאבדת 5 נקודות על כל יום איחור, עד 3 ימים לכל היותר.",
+   "chars": 72,
+   "tokens": 68
+  },
+  {
+   "name": "Python code",
+   "text": "def late_penalty(days: int) -> int:\n    return min(days, 3) * 5",
+   "chars": 63,
+   "tokens": 21
+  },
+  {
+   "name": "Pretty JSON",
+   "text": "{\n    \"late_penalty\": {\n        \"points_per_day\": 5,\n        \"max_days\": 3\n    }\n}",
+   "chars": 82,
+   "tokens": 27
+  },
+  {
+   "name": "Compact JSON",
+   "text": "{\"late_penalty\":{\"points_per_day\":5,\"max_days\":3}}",
+   "chars": 50,
+   "tokens": 15
+  },
+  {
+   "name": "A long number",
+   "text": "3.14159265358979323846264338327950288419716939937510",
+   "chars": 52,
+   "tokens": 19
+  },
+  {
+   "name": "A UUID",
+   "text": "7f3e9c2a-41b8-4d6e-9a0f-5c2b8e1d7a34",
+   "chars": 36,
+   "tokens": 34
+  },
+  {
+   "name": "Emoji",
+   "text": "🎉🎉🎉 great job 👍",
+   "chars": 15,
+   "tokens": 13
+  },
+  {
+   "name": "16 spaces of indentation",
+   "text": "                return x",
+   "chars": 24,
+   "tokens": 3
+  }
+ ]
+}

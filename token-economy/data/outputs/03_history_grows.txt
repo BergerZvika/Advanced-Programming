@@ -1,0 +1,21 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+   turn  messages   input  total input  read s  cache could reuse
+      1         1      47           47    1.14                  0
+      2         3     110          157    1.01                 87
+      3         5     172          329    0.91                153
+      4         7     229          558    1.06                210
+      5         9     293          851    0.98                273
+      6        11     356         1207    1.00                338
+      7        13     416         1623    1.05                397
+      8        15     483         2106    1.13                465
+
+   The input per turn grows by about one question and one answer each time. The total is a triangle.
+    10 turns: about      3,273 input tokens in total  (    327 per turn on average)
+    50 turns: about     78,650 input tokens in total  (  1,573 per turn on average)
+   100 turns: about    313,014 input tokens in total  (  3,130 per turn on average)
+
+   The same 8 turns on claude-sonnet-5-6: $0.007812 without caching, $0.007812 with prompt caching
+   (The cloud caches only prompts of at least 512 tokens: short turns pay full price.)
+   Projected to 50 turns: $0.177258 without caching, $0.039323 with it (4.5x cheaper).
+   Locally the cache shows up as time: the read seconds stay small although the input keeps growing.

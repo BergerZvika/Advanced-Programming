@@ -1,0 +1,28 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+   The code's own count (the truth):
+      count  service  level  error
+          9  payments ERROR TimeoutError
+          5  cart ERROR KeyError
+          3  auth ERROR InvalidSignature
+
+   full      150 lines   3206 tokens   110.6s  RIGHT  The "TimeoutError: bank-gateway did not answer in 5s" error appears 
+mo
+   tail       40 lines    874 tokens    24.3s  wrong  The most frequent error in the log is "query took" errors, which app
+ea
+   grep       17 lines    477 tokens    12.3s  RIGHT  The "TimeoutError: bank-gateway did not answer in 5s" error appears 
+mo
+   summary     4 lines     84 tokens     2.0s  RIGHT  The "TimeoutError" appears most often in the "payments" service, wit
+h 
+
+   the bill:
+   request                              input  output  local s  claude-sonnet-5-6
+   full                                  3206      36    122.5          $0.006772
+   tail                                   874      39     32.5          $0.002138
+   grep                                   477      36     19.1          $0.001314
+   summary                                 84      23      5.5          $0.000398
+   TOTAL                                 4641     134    179.7          $0.010622
+
+   'tail' is cheap and wrong: the errors were earlier. 'summary' is cheapest AND reliable:
+   counting is a job for code, not for a language model. Let tools filter, count and cut,
+   return a few lines plus how many were left out, and let the model ask for more.

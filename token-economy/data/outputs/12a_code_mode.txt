@@ -1,0 +1,90 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+   Which team repositories have a failing CI run, and which test failed in each? Answer with one line per failing repo: 'repo: test'.
+   One CI result is 403 tokens; the answer needs list_repos() and 12 x get_ci().
+
+   1) tool calls, one per model turn
+      turn  1: input   278  output   16   10.5s  list_repos()
+      turn  2: input   181  output   22    7.7s  get_ci(team-01)
+      turn  3: input   612  output   22   16.8s  get_ci(team-02)
+      turn  4: input  1042  output   22   19.0s  get_ci(team-03)
+      turn  5: input  1474  output   22   20.3s  get_ci(team-04)
+      turn  6: input  1900  output   22   22.0s  get_ci(team-05)
+      turn  7: input  2333  output   22   21.1s  get_ci(team-06)
+      turn  8: input  2767  output   22   22.3s  get_ci(team-07)
+      turn  9: input  3207  output   22   23.5s  get_ci(team-08)
+      turn 10: input  3639  output   22   23.5s  get_ci(team-09)
+      turn 11: input  4080  output   22   21.7s  get_ci(team-10)
+      turn 12: input  4520  output   22   28.3s  get_ci(team-11)
+      turn 13: input  4957  output   22   30.0s  get_ci(team-12)
+      turn 14: input  5390  output   94   78.3s  answer
+      -> 4/4 failing repos, 2/4 with the right test, 3 wrong repos
+      Here is the list of failing repositories with the failed test for each:
+      
+      * team-03: test_parser.py::test_basic
+      * team-07: test_parser.py::test_basic
+      * team-08: test_graph.py::test_eviction_order
+      * team-09: No failed tests
+      * team-10: No failed tests
+      * team-11: test_graph.py::test_shortest_path_cycle
+      * team-12: No failed tests
+
+   2) code mode: one script makes the calls
+      round 1: input   226  output   88   26.6s   script ran in  670 ms, printed 31 tokens
+      round 2: input   404  output  123   25.5s   script ran in  585 ms, printed 34 tokens
+      round 3: input   620  output   55   14.3s   answered
+      -> 4/4 failing repos, 4/4 with the right test, 0 wrong repos
+      The script now correctly prints the test name that failed in each repository.
+      
+      Here is the final answer:
+      
+      team-03: test_empty_file
+      team-07: test_transfer_negative
+      team-08: test_eviction_order
+      team-11: test_shortest_path_cycle
+
+   Script 1 (the model wrote it):
+      import re
+      
+      def find_failing_repos():
+          for repo in list_repos():
+              ci = get_ci(repo)
+              if ci['status'] == 'failed':
+                  for line in ci['log']:
+                      match = re.search(r'tests/(.*)::(.*) FAILED', line)
+                      if match:
+                          print(f'{repo}: {match.group(1)}')
+      
+      find_failing_repos()
+   ...it printed (31 tokens; the 12 CI logs it read never entered the context):
+      team-03: test_parser.py
+      team-07: test_bank.py
+      team-08: test_cache.py
+      team-11: test_graph.py
+
+   Script 2 (the model wrote it):
+      import re
+      
+      def find_failing_repos():
+          for repo in list_repos():
+              ci = get_ci(repo)
+              if ci['status'] == 'failed':
+                  for line in ci['log']:
+                      match = re.search(r'tests/(.*)::(.*) FAILED', line)
+                      if match:
+                          print(f'{repo}: {match.group(2)}')
+      
+      find_failing_repos()
+   ...it printed (34 tokens; the 12 CI logs it read never entered the context):
+      team-03: test_empty_file
+      team-07: test_transfer_negative
+      team-08: test_eviction_order
+      team-11: test_shortest_path_cycle
+
+                              model calls   input  output  local s  claude-sonnet-5-6  right
+   tool calls                          14   36380     374    344.9            $0.0765  repos 4/4, tests 2/4, 3 wrong
+   code mode                            3    1250     266     66.4           $0.00516  repos 4/4, tests 4/4
+
+   code mode: 29.1x fewer input tokens (14 model calls with tools, 3 in code mode).
+   In the loop, every CI log is read by the model and then sent AGAIN on every later turn.
+   In code mode the logs stay in the script; only the lines the model needs come back.

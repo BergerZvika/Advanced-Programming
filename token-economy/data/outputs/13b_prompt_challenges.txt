@@ -1,0 +1,111 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+== The late project: A student submitted the midterm project 2 days late. How many points do they lose?
+   wasteful  0-0-0    in  1375  out  385   85.9s     $0.0066  quality 100%
+   best      1-1-1    in    93  out   15    3.3s   $0.000336  quality 100%
+             0-0-1    in  1364  out  231   72.4s   $0.005038  quality  50%
+             0-0-2    in  1359  out  137   53.8s   $0.004088  quality  50%
+             0-1-0    in   191  out  333   39.4s   $0.003712  quality  50%
+             0-1-1    in   180  out  295   37.1s    $0.00331  quality 100%
+             0-1-2    in   175  out  246   31.7s    $0.00281  quality 100%
+             1-0-0    in  1288  out  235   65.5s   $0.004926  quality 100%
+             1-0-1    in  1277  out   20   32.7s   $0.002754  quality 100%
+             1-0-2    in  1272  out    2   30.2s   $0.002564  quality  50%
+             1-1-0    in   104  out  334   36.4s   $0.003548  quality 100%
+             1-1-2    in    88  out    2    1.7s   $0.000196  quality   0%
+   -> 19.6x cheaper, 7 of 12 ways are right
+
+== An email from a student: Get 3 values from an email: the lab number, how many extra days, and the date it was sent.
+   wasteful  0-0      in   896  out  207   45.6s   $0.003862  quality  67%
+   best      2-1      in   179  out   21    5.5s   $0.000568  quality 100%
+             0-1      in   409  out  500   65.1s   $0.005818  quality  33%
+             0-2      in   382  out  167   25.7s   $0.002434  quality  67%
+             1-0      in   734  out  212   41.0s   $0.003588  quality 100%
+             1-1      in   247  out  196   25.4s   $0.002454  quality 100%
+             1-2      in   220  out  189   24.3s    $0.00233  quality  67%
+             2-0      in   666  out   20   16.8s   $0.001532  quality   0%
+             2-2      in   152  out   15    4.2s   $0.000454  quality   0%
+   -> 6.8x cheaper, 3 of 9 ways are right
+
+== Sort 8 forum messages: Give each of 8 forum messages one label: grades, deadline, bug, setup or material.
+   wasteful  0-0-0    in  1062  out  500   90.7s   $0.007124  quality  38%
+   best      1-1-2    in   210  out   64   10.4s    $0.00106  quality 100%
+             0-0-1    in   625  out  500   72.4s    $0.00625  quality  62%
+             0-0-2    in   339  out  500   62.7s   $0.005678  quality  38%
+             0-0-3    in   245  out  500   58.9s    $0.00549  quality  12%
+             0-1-0    in  1020  out  161   47.0s    $0.00365  quality   0%
+             0-1-1    in   583  out  268   47.4s   $0.003846  quality   0%
+             0-1-2    in   297  out  251   44.2s   $0.003104  quality   0%
+             0-1-3    in   203  out  500   78.8s   $0.005406  quality  12%
+             1-0-0    in   975  out  500   89.3s    $0.00695  quality  62%
+             1-0-1    in   538  out  500   70.0s   $0.006076  quality  38%
+             1-0-2    in   252  out  500   58.9s   $0.005504  quality  62%
+             1-0-3    in   158  out  500   55.4s   $0.005316  quality  25%
+             1-1-0    in   933  out   20   23.3s   $0.002066  quality   0%
+             1-1-1    in   496  out   41   14.9s   $0.001402  quality   0%
+             1-1-3    in   116  out   64    8.1s   $0.000872  quality  62%
+   -> 6.7x cheaper, 1 of 16 ways are right
+
+== The failing endpoint: A server log has 64 requests. Which endpoint failed most often (HTTP 500)?
+   wasteful  0-0      in  1595  out  165   62.3s    $0.00484  quality   0%
+   best      2-1      in    62  out    3    1.2s   $0.000154  quality 100%
+             0-1      in  1572  out    3   37.8s   $0.003174  quality   0%
+             1-0      in   358  out  130   21.1s   $0.002016  quality 100%
+             1-1      in   335  out    3    7.3s     $0.0007  quality 100%
+             2-0      in    85  out   82    9.8s    $0.00099  quality 100%
+             3-0      in   541  out  132   27.1s   $0.002402  quality   0%
+             3-1      in   518  out    3   11.6s   $0.001066  quality   0%
+   -> 31.4x cheaper, 4 of 8 ways are right
+
+== Fix the average: report() prints wrong averages. Find the bug in stats.py.
+   wasteful  0-0      in   215  out  500   57.6s    $0.00543  quality 100%
+   best      1-1      in    78  out   29    4.6s   $0.000446  quality 100%
+             0-1      in   102  out  500   53.0s   $0.005204  quality 100%
+             0-2      in   133  out  500   55.7s   $0.005266  quality   0%
+             1-0      in   191  out   29    7.4s   $0.000672  quality 100%
+             1-2      in   109  out   47    7.4s   $0.000688  quality   0%
+   -> 12.2x cheaper, 4 of 6 ways are right
+
+== The first message of a long chat: After a long chat the student asks something. The answer was in the first message.
+   wasteful  0-0      in   445  out  373   51.4s    $0.00462  quality 100%
+   best      1-1      in    89  out    2    1.7s   $0.000198  quality 100%
+             0-1      in   432  out    2    9.5s   $0.000884  quality 100%
+             1-0      in   102  out  167   18.8s   $0.001874  quality 100%
+             2-0      in   176  out  176   21.6s   $0.002112  quality   0%
+             2-1      in   163  out    2    3.2s   $0.000346  quality   0%
+   -> 23.3x cheaper, 4 of 6 ways are right
+
+== The assistant with 24 tools: A user asks for the exam grade of student 3007. The model must call the right tool.
+   wasteful  0-0-0    in  1965  out   16   52.7s    $0.00409  quality 100%
+   best      1-1-1    in   280  out   16    7.4s    $0.00072  quality 100%
+             0-0-1    in  1928  out   16   49.8s   $0.004016  quality 100%
+             0-1-0    in  1547  out   16   39.6s   $0.003254  quality 100%
+             0-1-1    in  1510  out   16   38.5s    $0.00318  quality 100%
+             1-0-0    in   735  out   16   18.1s    $0.00163  quality 100%
+             1-0-1    in   698  out   16   17.6s   $0.001556  quality 100%
+             1-1-0    in   317  out   16    8.0s   $0.000794  quality 100%
+             2-0-0    in   492  out   23   13.0s   $0.001214  quality   0%
+             2-0-1    in   455  out   20   11.9s    $0.00111  quality   0%
+             2-1-0    in    74  out  119   12.8s   $0.001338  quality   0%
+             2-1-1    in    37  out   62    6.2s   $0.000694  quality   0%
+   -> 5.7x cheaper, 8 of 12 ways are right
+
+== Four questions, one handbook: Students ask 4 questions about the exam, one after the other. The third one is the first one in other words.
+   wasteful  0-0-0    in  5114  out 2000  398.1s   $0.032785  quality 100%
+   best      1-1-1    in  3827  out   41   37.0s   $0.004088  quality 100%
+             0-0-1    in  5102  out   53  126.2s   $0.013285  quality 100%
+             0-1-0    in  3836  out 1500  298.9s    $0.02459  quality 100%
+             0-1-1    in  3827  out   41   94.5s   $0.009978  quality 100%
+             0-2-0    in  2560  out 1000  199.7s     $0.0164  quality  75%
+             0-2-1    in  2554  out   33   63.8s   $0.006715  quality  75%
+             1-0-0    in  5114  out 1647  264.2s   $0.020421  quality 100%
+             1-0-1    in  5102  out   53   39.7s   $0.004451  quality 100%
+             1-1-0    in  3836  out 1147  193.7s    $0.01517  quality 100%
+             1-2-0    in  2560  out  755  138.9s   $0.011005  quality  75%
+             1-2-1    in  2554  out   33   35.0s    $0.00377  quality  75%
+   -> 8.0x cheaper, 8 of 12 ways are right
+
+== Three tasks, two models: An easy, a medium and a hard task. Choose a model and an effort for each one.
+   wasteful  0-0-0    in   194  out 1124  163.0s   $0.023256  quality 100%
+   best      5-4-0    in   204  out  719  111.0s   $0.013979  quality 100%
+   -> 1.7x cheaper, 30 of 216 ways are right

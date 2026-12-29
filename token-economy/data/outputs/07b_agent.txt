@@ -1,0 +1,70 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+ANSWER INSTEAD OF THE LLM
+
+   Answer cache: How many points do I lose if I submit late?   (right: 5)
+      just call the LLM   1271 tokens in   26.4 s  right  You lose 5 points for every day your submission is late, up to a maximum of 3 days.
+      agent                  0 tokens in    0.0 s  right  You lose 5 points for every late day.
+      the agent: Compares the question with 3 saved ones. The closest: "How many points do I lose per late day?", similarity 0.84. The meaning is the same, so it returns the saved answer. The LLM is not called.
+
+   Look in a table: What is the grade of student 3007?   (right: 67)
+      just call the LLM    253 tokens in    4.9 s  right  The grade of student 3007 is 67.
+      agent                  0 tokens in    0.0 s  right  The grade of student 3007 is 67.
+      the agent: Finds the number 3007 in the question. Looks it up in the table. The answer is there, so the model is not called.
+
+SEND ONLY WHAT IS NEEDED
+
+   Search (RAG): Where is the Moed A exam?   (right: 201)
+      just call the LLM   1268 tokens in   28.0 s  right  The Moed A exam is held on 10 March 2027, 09:00, in the Kaplan building, hall 201.
+      agent                164 tokens in    3.3 s  right  The Moed A exam is held in the Kaplan building, hall 201.
+      the agent: Cuts the handbook into 24 short passages. Searches them, and keeps the best 2: exams.md#0, exams.md#2.
+
+   Filter a log: Why was the file not saved?   (right: disk, full)
+      just call the LLM   1217 tokens in   25.8 s  right  The file was not saved because the disk was 100 percent full, preventing write operations.
+      agent                 96 tokens in    2.2 s  right  The file was not saved because the disk was 100% full.
+      the agent: Reads all the 60 lines of the log. Keeps only WARN and ERROR: 3 lines.
+
+   Compute on a table: What is the average grade, and how many students are below 60?   (right: 68.3, 15)
+      just call the LLM    258 tokens in    6.3 s  WRONG  The average grade is 71.4, and 14 students have grades below 60.
+      agent                 89 tokens in    3.3 s  right  There are 40 students with an average grade of 68.3, and 15 students have a grade below 60.
+      the agent: Reads the table, and computes the numbers in code. 40 rows become 4 short lines.
+
+   Only the change: What changed in the new file?   (right: late, 3, 7)
+      just call the LLM    504 tokens in   10.7 s  right  The maximum number of late days was increased from 3 to 7.
+      agent                 73 tokens in    1.9 s  right  The maximum number of late days was increased from 3 to 7.
+      the agent: Compares the two files, 29 lines each. Keeps only the change: 4 lines.
+
+   Fewer tool definitions: What grade did student 3007 get on the exam?   (right: get_exam_grade, 3007)
+      just call the LLM   1510 tokens in   32.3 s  right  get_exam_grade({"student_id": 3007})
+      agent                280 tokens in    5.9 s  right  get_exam_grade({"student_id": 3007})
+      the agent: Compares the question with the 24 tool descriptions. Sends only the best 3: get_exam_grade, get_lab_grades, get_room.
+
+MAKE THE TEXT SMALLER
+
+   JSON to CSV: What is the status of order 5012, and in which city is it?   (right: shipped, jaffa)
+      just call the LLM   1172 tokens in   25.3 s  right  The status of order 5012 is "shipped" and it is located in the city of "Jaffa".
+      agent                390 tokens in    8.8 s  right  The status of order 5012 is "shipped" and it is located in the city of Jaffa.
+      the agent: Reads the JSON: 25 orders, and the same 5 names in each one. Writes a CSV: the names appear once, in the first line.
+
+   HTML to Markdown: Where and when is Moed B?   (right: 105, april)
+      just call the LLM    556 tokens in   12.3 s  right  Moed B is scheduled for 7 April 2027, 09:00, in hall 105.
+      agent                120 tokens in    3.4 s  right  Moed B is on 7 April 2027 at 09:00 in hall 105.
+      the agent: Removes the menu, the scripts, the styles and all the tags. Keeps the text as Markdown: 1,646 characters become 197.
+
+   Repeated lines: Which error happened the most, and how many times?   (right: refused, 37)
+      just call the LLM    779 tokens in   15.4 s  WRONG  The "connection refused" error occurred 24 times.
+      agent                131 tokens in    3.2 s  right  The "connection refused" error happened 37 times, which is the most frequent error.
+      the agent: Reads all the 60 lines, and compares them without the time. Writes every different line once, with a count: 3 lines.
+
+   Emojis, hello, please: Hello!!! 👋😊 I hope you are having a wonderful day! ☀️🌸 Thank you so much for your help yesterday!!! 🙏🎉 I was wondering if you could please, please explain one small thing 😅: what is the difference between a stack and a queue? 🤔 Thank you very much in advance!!! 💖✨   (right: stack, queue)
+      just call the LLM    109 tokens in    5.1 s  right  The primary difference between a stack and a queue is that a stack follows the Last-In-First-Out (LIFO) princi
+      agent                 47 tokens in    4.6 s  right  A stack follows the Last-In-First-Out (LIFO) principle, where the most recently added element is removed first
+      the agent: Removes 10 emojis. Removes hello, I hope you, please and thank you. The question stays.
+
+SHORTEN THE CONVERSATION
+
+   Compact the context window: What is our project, and when do we submit it?   (right: chess, 25)
+      just call the LLM    857 tokens in   18.0 s  right  Your project is a chess engine in C++, and you submit it on 25 February.
+      agent                133 tokens in    3.6 s  right  Our project is a chess engine in C++, and it is to be submitted on 25 February.
+      the agent: Asked the model once for a summary: 874 tokens in, 83 out. From now on it sends only the summary.
+

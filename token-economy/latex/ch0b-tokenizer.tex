@@ -1,0 +1,80 @@
+% ============================================================== Chapter 0b
+\section{איך עובד \en{tokenizer}}
+
+\subsection{שלב 0: המודל לא רואה אותיות}
+מודל שפה מקבל רשימה של מספרים, לא טקסט. ה־\en{tokenizer} הוא החלק שהופך טקסט לרשימה הזאת: הוא חותך את הטקסט לחתיכות מתוך אוצר מילים קבוע, ולכל חתיכה יש מספר (\en{token id}).
+כל מחיר, כל מגבלת הקשר וכל שנייה נספרים באורך של הרשימה הזאת. לכן כדאי לדעת איך היא נוצרת.
+\screenshot{0.95\textwidth}{tzPipeline}
+ארבעה שלבים, מלמעלה למטה:
+\begin{enumerate}
+  \item \textbf{תווים}: מה שאנחנו רואים.
+  \item \textbf{בתים של \en{UTF-8}}: מכאן כל \en{tokenizer} מתחיל. יש רק 256 בתים אפשריים, ולכן שום טקסט אינו ״לא מוכר״. אות באנגלית היא בית אחד, אות בעברית שניים, ואימוג׳י ארבעה.
+  \item \textbf{חלוקה מוקדמת}: ביטוי רגולרי חותך את הטקסט לחתיכות. מילה לוקחת איתה את הרווח \textbf{שלפניה}, מספרים נחתכים לקבוצות של עד 3 ספרות, וסימני פיסוק עומדים לבד. איחוד אף פעם לא חוצה חתיכה.
+  \item \textbf{איחודים}: זוגות של שכנים מודבקים לטוקן אחד, לפי רשימה קבועה שנלמדה מראש.
+\end{enumerate}
+
+\subsection{\en{Byte Pair Encoding}: האלגוריתם}
+כל ה־\en{tokenizers} של מודלי השפה המודרניים (\en{GPT}, \en{Claude}, \en{Llama}, \en{Gemini}) נבנים באותה דרך פשוטה:
+\begin{enumerate}
+  \item מתחילים מ־256 הבתים.
+  \item סופרים כל זוג של טוקנים שכנים בטקסט אימון גדול.
+  \item \textbf{מאחדים} את הזוג השכיח ביותר לטוקן חדש (\code{t} + \code{h} $\rightarrow$ \code{th}), ורושמים את האיחוד.
+  \item חוזרים על זה עשרות אלפי פעמים.
+\end{enumerate}
+כך נראה האימון ב־\en{Python} רגיל, בלי ספריות:
+\pyfile[firstline=58,lastline=73]{../step0_tokenizer/00a_bpe_from_scratch.py}
+כדי לחתוך טקסט חדש, \textbf{משחזרים את האיחודים לפי הסדר שבו נלמדו}: בכל צעד מאחדים את הזוג שנלמד הכי מוקדם.
+\pyfile[firstline=76,lastline=88]{../step0_tokenizer/00a_bpe_from_scratch.py}
+
+\subsection{מאמנים \en{tokenizer} קטן}
+אימנו 400 איחודים על מדריך הקורס (5 קילובייט באנגלית). האיחוד הראשון הוא רווח ואחריו \code{t}, כי כמעט כל מילה מתחילה ברווח:
+\begin{center}
+\includegraphics[width=0.48\textwidth]{img/tzMergeTable}\hfill
+\includegraphics[width=0.48\textwidth]{img/tzCurve}
+\end{center}
+המילה \code{" points"} מתחילה כ־7 בתים, ואחרי 248 איחודים היא טוקן אחד. המדריך כולו התקצר מ־5{,}118 טוקנים (בתים) ל־1{,}895: פי 2.7.
+\outfile[basicstyle=\ttfamily\tiny\color{white}]{00a_bpe_from_scratch}
+\begin{keyidea}[{מה ששכיח באימון, זול; מה שנדיר, יקר}]
+מילים שהופיעו הרבה בטקסט האימון הפכו לטוקן אחד. מילים חדשות באנגלית נחתכו לחתיכות מוכרות.
+עברית לא הופיעה במדריך בכלל, ולכן היא נשארה בתים גולמיים: 61 בתים, 61 טוקנים.
+\textbf{זאת הסיבה שעברית יקרה יותר בכל מודל}: בטקסט שעליו אימנו את ה־\en{tokenizer} היה מעט ממנה.
+\end{keyidea}
+
+\subsection{הדבר האמיתי: ה־\en{tokenizer} של \en{llama3.2}}
+\en{Ollama} שומר את ה־\en{tokenizer} בתוך קובץ המודל: 128{,}256 טוקנים ו־280{,}147 איחודים, לפי הסדר. הנקודה \code{/api/show} (או \code{ollama show --verbose}) מחזירה אותם,
+ואז אפשר להריץ \textbf{את אותו אלגוריתם} עם האיחודים האמיתיים:
+\pyfile[firstline=61,lastline=72]{../step0_tokenizer/00b_real_tokenizer.py}
+שני דברים נוספים יש ב־\en{tokenizer} אמיתי: ביטוי רגולרי מדויק לחלוקה המוקדמת, וטריק של \en{GPT-2} שכותב כל בית כתו שאפשר להדפיס (רווח הוא \code{Ġ}, שורה חדשה \code{Ċ}).
+בדקנו את הספירה שלנו מול הספירה של המודל עצמו על 7 טקסטים: \textbf{כולם זהים}.
+\outfile[lastline=22,basicstyle=\ttfamily\tiny\color{white}]{00b_real_tokenizer}
+\screenshot{0.95\textwidth}{tzRealHe}
+\begin{measured}[{מה מצאנו באוצר המילים}]
+\begin{itemize}
+  \item 71{,}202 טוקנים עשויים מאותיות באנגלית. רק \textbf{20} טוקנים מכילים אות עברית.
+  \item לכן משפט עברי של 45 תווים הוא 43 טוקנים, כמעט טוקן לכל תו. המשפט האנגלי המקביל, 50 תווים, הוא 13 טוקנים.
+  \item אות עברית היא 2 בתים, שמתחילים כמעט תמיד ב־\code{d7}. לכן יש טוקנים כמו \code{<d7><95><d7>}: סוף של אות אחת ותחילת האות הבאה.
+\end{itemize}
+\end{measured}
+\screenshot{0.95\textwidth}{tzRealNum}
+\screenshot{0.95\textwidth}{tzRealCase}
+
+\subsection{מה זה אומר כשעובדים עם מודל}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.44\textwidth}p{0.48\textwidth}@{}}
+\toprule
+\textbf{מה ה־\en{tokenizer} עושה} & \textbf{מה רואים} \\
+\midrule
+מילה נפוצה באנגלית היא טוקן אחד, עם הרווח שלפניה & \code{" late"}, \code{"late"}, \code{" Late"} ו־\code{"LATE"} הם ארבעה טוקנים שונים \\
+לשפות אחרות נלמדו מעט איחודים & עברית עולה פי 3 טוקנים על אותה משמעות (שלב 1) \\
+מספרים נחתכים לקבוצות של עד 3 ספרות & מודלים גרועים בחשבון, במספרים ארוכים ובמזהים: תנו לקוד לעשות את זה (שלב 12) \\
+המודל רואה את \code{strawberry} כמה חתיכות, לא עשר אותיות & לספור אותיות או להפוך מילה קשה למודל, קל לקוד \\
+מילה נדירה, שגיאת כתיב, \en{UUID} ואימוג׳י מתפרקים להרבה חתיכות & מזהה אחד יכול לעלות יותר ממשפט \\
+לכל משפחת מודלים אוצר מילים משלה & אותו טקסט נספר אחרת ב־\en{Claude}, \en{GPT} ו־\en{Llama}: סופרים עם המונה של ה־\en{API} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{exercise}
+הריצו את \code{00b\_real\_tokenizer.py} עם הטקסט שלכם, למשל \code{python3 step0\_tokenizer/00b\_real\_tokenizer.py "strawberry Strawberry STRAWBERRY"}. כמה טוקנים בכל אחת? ולמה?
+ואחר כך: אמנו את ה־\en{tokenizer} של \code{00a} על טקסט עברי (שנו את \code{corpus}). כמה טוקנים יהיו עכשיו למשפט העברי?
+\end{exercise}

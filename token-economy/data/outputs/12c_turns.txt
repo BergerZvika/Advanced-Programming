@@ -1,0 +1,37 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+   Summarize 5 files
+      without code  6 turns, context window 184 -> 421 -> 653 -> 887 -> 1122 -> 1370
+                    read 4637, wrote 227 tokens, right
+      with code     2 turns, context window 222 -> 475
+                    read 697, wrote 171 tokens, right
+
+   Find errors in 6 logs
+      without code  7 turns, context window 182 -> 524 -> 863 -> 1211 -> 1558 -> 1903 -> 2272
+                    read 8513, wrote 262 tokens, WRONG
+      with code     2 turns, context window 220 -> 399
+                    read 619, wrote 136 tokens, right
+
+   Add up 4 tables
+      without code  5 turns, context window 152 -> 283 -> 417 -> 554 -> 718
+                    read 2124, wrote 107 tokens, WRONG
+      with code     3 turns, context window 191 -> 334 -> 487
+                    read 1012, wrote 237 tokens, right
+
+   Change 4 files
+      without code  9 turns, context window 241 -> 319 -> 369 -> 447 -> 497 -> 575 -> 625 -> 703 -> 777
+                    read 4553, wrote 270 tokens, right
+      with code     2 turns, context window 218 -> 579
+                    read 797, wrote 107 tokens, right
+
+   5 stories, every word matters
+      without code  6 turns, context window 146 -> 236 -> 326 -> 412 -> 500 -> 609
+                    read 2229, wrote 236 tokens, right
+      with code     2 turns, context window 196 -> 613
+                    read 809, wrote 223 tokens, WRONG
+
+   One short file
+      without code  2 turns, context window 129 -> 206
+                    read 335, wrote 48 tokens, right
+      with code     2 turns, context window 179 -> 282
+                    read 461, wrote 67 tokens, right

@@ -1,0 +1,27 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434]
+small  = llama3.2:3b, priced as claude-haiku-5-5
+strong = qwen3:30b-a3b-instruct-2507-q4_K_M, priced as claude-opus-5-6
+
+   small/low      ok ok ok ok ok -- -- -- -- -- -- --    5/12
+   small/medium   ok ok ok ok ok ok ok -- -- -- ok --    8/12
+   small/high     -- ok ok ok ok ok ok -- ok -- -- ok    8/12
+   strong/low     ok ok ok ok ok ok ok -- ok -- ok ok   10/12
+   strong/medium  ok ok ok ok ok ok ok -- -- -- ok --    8/12
+   strong/high    ok ok ok ok ok ok ok ok ok ok ok ok   12/12
+
+   way                             solved  tokens out  seconds    all runs  per solved task
+   small/low                         5/12         130     41.7   $0.000146        $0.000029
+   small/medium                      8/12         381     74.0   $0.000288        $0.000036
+   small/high                        8/12        2256    310.9   $0.001228        $0.000153
+   strong/low                       10/12         280     94.1   $0.008124        $0.000812
+   strong/medium                     8/12         374     66.2   $0.010676        $0.001334
+   strong/high                      12/12        3670    547.4   $0.076692        $0.006391
+   small/low > strong/low           10/12         352    101.4   $0.006178        $0.000618
+   small/low > strong/medium         8/12         401     89.1    $0.00755        $0.000944
+   small/low > strong/high          12/12        2858    452.5   $0.056746        $0.004729
+   small/medium > strong/low        10/12         428     97.8   $0.002264        $0.000226
+   small/medium > strong/medium      8/12         563    103.5   $0.005188        $0.000648
+   small/medium > strong/high       12/12        2202    382.0      $0.038        $0.003167
+   small/high > strong/low          10/12        2299    336.3   $0.003044        $0.000304
+   small/high > strong/medium       10/12        2383    333.8   $0.004948        $0.000495
+   small/high > strong/high         12/12        4013    604.7    $0.03758        $0.003132

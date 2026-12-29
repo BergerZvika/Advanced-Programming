@@ -1,0 +1,9 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+                          requests  input output  local s  right  claude-sonnet-5-6
+   one email per request        12   1270    114     29.0  10/12           $0.00368
+   all in one request            1    300     44     12.6   9/12           $0.00104
+     ...through Batch API        1    300     44                           $0.00052
+
+   Same work, the instructions paid once. Check the 'right' column: batching is only a saving
+   while the quality holds.

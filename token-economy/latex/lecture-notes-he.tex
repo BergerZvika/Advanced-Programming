@@ -1,0 +1,60 @@
+% Lecture notes (Hebrew): Token Economy. Build with:  bash latex/build.sh
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\input{common.tex}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\small\foreignlanguage{hebrew}{\LR{Token Economy} \textemdash\ מחברת הרצאה}}
+\fancyhead[L]{\small\LR{\thepage}}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{4em}
+\setlength{\headheight}{14pt}
+\lstset{aboveskip=6pt,belowskip=6pt}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries\color{accent} כלכלת טוקנים\par}
+\vspace{0.6cm}
+{\Large איך משתמשים במודל שפה בחוכמה: פחות טוקנים, אותה איכות\par}
+\vspace{0.4cm}
+{\large \LR{Ollama \,\textbullet\, llama3.2:3b \,\textbullet\, Claude API prices \,\textbullet\, Python}\par}
+\vspace{1.5cm}
+\begin{diagram}
+\begin{tikzpicture}[node distance=7mm and 9mm]
+\node[box] (q) {Question};
+\node[rag, right=of q] (p) {Prompt:\\system, tools,\\history, documents};
+\node[llm, right=of p] (m) {Model};
+\node[mcp, right=of m] (a) {Answer};
+\node[svc, below=9mm of m] (b) {The bill:\\input + output tokens};
+\draw[arr] (q) -- (p); \draw[arr] (p) -- node[lbl,above]{input} (m); \draw[arr] (m) -- node[lbl,above]{output} (a);
+\draw[arr, dashed] (m) -- (b);
+\end{tikzpicture}
+\end{diagram}
+\vspace{1.5cm}
+{\large מחברת הרצאה: הסברים, קוד, מדידות אמיתיות ותרגילים\par}
+\vspace{0.3cm}
+{\normalsize קורס תכנות מתקדם \textbullet\ \en{Advanced Programming}\par}
+\vfill
+{\small כל הקוד נמצא בתיקייה \code{token-economy}. כל מספר במחברת נמדד בהרצה אמיתית של המודל \code{llama3.2:3b} דרך \en{Ollama}, על מעבד רגיל בלי כרטיס גרפי.
+המחירים בדולרים מחושבים מאותם מספרי טוקנים לפי המחירון של \en{Claude API} מדצמבר 2026.\par}
+\end{titlepage}
+
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\newpage
+
+\input{ch0-intro}
+\input{ch0b-tokenizer}
+\input{ch1-measure}
+\input{ch2-context}
+\input{ch3-input}
+\input{ch4-output}
+\input{ch5-skip}
+\input{ch5b-code}
+\input{ch6-challenge}
+
+\end{document}

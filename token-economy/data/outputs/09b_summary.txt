@@ -1,0 +1,28 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+   The conversation: 10 turns. The summary request read 970 tokens and wrote 81.
+
+   Here is the summary:
+   
+   **Facts about you and your project:**
+   
+   * Team number: 17
+   * Project: a chess engine in C++
+   * Submission date: 25 February
+   
+   **Topics discussed:**
+   
+   We discussed various programming concepts, including unit testing, Git rebase, Docker images, race conditions, hash maps, Continuous Integration, memory leaks, design patterns, and REST APIs.
+
+   turn  whole history  summary   question
+     11            933      135   What is my team number?
+     12            955      157   What is a deadlock?
+     13           1041      245   What is our project?
+     14           1068      271   What is a binary search?
+     15           1152      334   When do we submit?
+     16           1188      361   What is a linked list?
+     17           1266      433   What is a compiler?
+     18           1336      478   What is a pointer?
+
+   input of the 8 new turns: whole history 8939, summary 2414 (with the summary request 3384): 2.6x fewer
+   facts right: whole history 3/3, summary 3/3

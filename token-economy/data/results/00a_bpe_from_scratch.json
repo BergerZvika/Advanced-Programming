@@ -1,0 +1,593 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": {
+  "corpus_chars": 5118,
+  "corpus_bytes": 5118,
+  "merges": [
+   {
+    "a": " ",
+    "b": "t",
+    "count": 91
+   },
+   {
+    "a": "i",
+    "b": "n",
+    "count": 85
+   },
+   {
+    "a": " ",
+    "b": "a",
+    "count": 79
+   },
+   {
+    "a": "h",
+    "b": "e",
+    "count": 63
+   },
+   {
+    "a": "\n",
+    "b": "\n",
+    "count": 56
+   },
+   {
+    "a": "o",
+    "b": "n",
+    "count": 54
+   },
+   {
+    "a": "e",
+    "b": "r",
+    "count": 53
+   },
+   {
+    "a": "s",
+    "b": "t",
+    "count": 46
+   },
+   {
+    "a": " t",
+    "b": "he",
+    "count": 44
+   },
+   {
+    "a": "a",
+    "b": "l",
+    "count": 41
+   },
+   {
+    "a": "d",
+    "b": "e",
+    "count": 41
+   },
+   {
+    "a": "r",
+    "b": "e",
+    "count": 39
+   },
+   {
+    "a": "i",
+    "b": "t",
+    "count": 37
+   },
+   {
+    "a": " ",
+    "b": "c",
+    "count": 35
+   },
+   {
+    "a": "o",
+    "b": "u",
+    "count": 34
+   },
+   {
+    "a": "o",
+    "b": "r",
+    "count": 32
+   },
+   {
+    "a": "n",
+    "b": "t",
+    "count": 31
+   },
+   {
+    "a": " ",
+    "b": "f",
+    "count": 31
+   },
+   {
+    "a": " ",
+    "b": "p",
+    "count": 30
+   },
+   {
+    "a": " ",
+    "b": "e",
+    "count": 29
+   },
+   {
+    "a": "a",
+    "b": "t",
+    "count": 28
+   },
+   {
+    "a": " ",
+    "b": "l",
+    "count": 28
+   },
+   {
+    "a": "r",
+    "b": "o",
+    "count": 27
+   },
+   {
+    "a": " ",
+    "b": "s",
+    "count": 24
+   },
+   {
+    "a": "e",
+    "b": "d",
+    "count": 23
+   },
+   {
+    "a": " ",
+    "b": "b",
+    "count": 23
+   },
+   {
+    "a": " t",
+    "b": "o",
+    "count": 22
+   },
+   {
+    "a": "c",
+    "b": "t",
+    "count": 22
+   },
+   {
+    "a": "in",
+    "b": "g",
+    "count": 22
+   },
+   {
+    "a": "ou",
+    "b": "r",
+    "count": 21
+   },
+   {
+    "a": "#",
+    "b": "#",
+    "count": 21
+   },
+   {
+    "a": " ",
+    "b": "w",
+    "count": 21
+   },
+   {
+    "a": " a",
+    "b": "n",
+    "count": 20
+   },
+   {
+    "a": "a",
+    "b": "m",
+    "count": 20
+   },
+   {
+    "a": "v",
+    "b": "er",
+    "count": 19
+   },
+   {
+    "a": "r",
+    "b": "a",
+    "count": 19
+   },
+   {
+    "a": " ",
+    "b": "re",
+    "count": 18
+   },
+   {
+    "a": " ",
+    "b": "2",
+    "count": 18
+   },
+   {
+    "a": "e",
+    "b": "ct",
+    "count": 18
+   },
+   {
+    "a": " ",
+    "b": "in",
+    "count": 18
+   }
+  ],
+  "n_merges": 400,
+  "curve": [
+   {
+    "merges": 0,
+    "tokens": 5118
+   },
+   {
+    "merges": 10,
+    "tokens": 4506
+   },
+   {
+    "merges": 20,
+    "tokens": 4167
+   },
+   {
+    "merges": 30,
+    "tokens": 3927
+   },
+   {
+    "merges": 40,
+    "tokens": 3735
+   },
+   {
+    "merges": 50,
+    "tokens": 3571
+   },
+   {
+    "merges": 60,
+    "tokens": 3426
+   },
+   {
+    "merges": 70,
+    "tokens": 3301
+   },
+   {
+    "merges": 80,
+    "tokens": 3195
+   },
+   {
+    "merges": 90,
+    "tokens": 3097
+   },
+   {
+    "merges": 100,
+    "tokens": 3007
+   },
+   {
+    "merges": 110,
+    "tokens": 2925
+   },
+   {
+    "merges": 120,
+    "tokens": 2847
+   },
+   {
+    "merges": 130,
+    "tokens": 2778
+   },
+   {
+    "merges": 140,
+    "tokens": 2718
+   },
+   {
+    "merges": 150,
+    "tokens": 2658
+   },
+   {
+    "merges": 160,
+    "tokens": 2607
+   },
+   {
+    "merges": 170,
+    "tokens": 2557
+   },
+   {
+    "merges": 180,
+    "tokens": 2507
+   },
+   {
+    "merges": 190,
+    "tokens": 2463
+   },
+   {
+    "merges": 200,
+    "tokens": 2423
+   },
+   {
+    "merges": 210,
+    "tokens": 2383
+   },
+   {
+    "merges": 220,
+    "tokens": 2343
+   },
+   {
+    "merges": 230,
+    "tokens": 2312
+   },
+   {
+    "merges": 240,
+    "tokens": 2282
+   },
+   {
+    "merges": 250,
+    "tokens": 2252
+   },
+   {
+    "merges": 260,
+    "tokens": 2222
+   },
+   {
+    "merges": 270,
+    "tokens": 2192
+   },
+   {
+    "merges": 280,
+    "tokens": 2162
+   },
+   {
+    "merges": 290,
+    "tokens": 2132
+   },
+   {
+    "merges": 300,
+    "tokens": 2102
+   },
+   {
+    "merges": 310,
+    "tokens": 2075
+   },
+   {
+    "merges": 320,
+    "tokens": 2055
+   },
+   {
+    "merges": 330,
+    "tokens": 2035
+   },
+   {
+    "merges": 340,
+    "tokens": 2015
+   },
+   {
+    "merges": 350,
+    "tokens": 1995
+   },
+   {
+    "merges": 360,
+    "tokens": 1975
+   },
+   {
+    "merges": 370,
+    "tokens": 1955
+   },
+   {
+    "merges": 380,
+    "tokens": 1935
+   },
+   {
+    "merges": 390,
+    "tokens": 1915
+   },
+   {
+    "merges": 400,
+    "tokens": 1895
+   }
+  ],
+  "steps": [
+   {
+    "merges": 0,
+    "pieces": [
+     " ",
+     "p",
+     "o",
+     "i",
+     "n",
+     "t",
+     "s"
+    ]
+   },
+   {
+    "merges": 2,
+    "pieces": [
+     " ",
+     "p",
+     "o",
+     "in",
+     "t",
+     "s"
+    ]
+   },
+   {
+    "merges": 19,
+    "pieces": [
+     " p",
+     "o",
+     "in",
+     "t",
+     "s"
+    ]
+   },
+   {
+    "merges": 165,
+    "pieces": [
+     " p",
+     "o",
+     "int",
+     "s"
+    ]
+   },
+   {
+    "merges": 194,
+    "pieces": [
+     " p",
+     "oint",
+     "s"
+    ]
+   },
+   {
+    "merges": 247,
+    "pieces": [
+     " point",
+     "s"
+    ]
+   },
+   {
+    "merges": 248,
+    "pieces": [
+     " points"
+    ]
+   }
+  ],
+  "word": " points",
+  "samples": [
+   {
+    "name": "English, from the handbook",
+    "text": "Late work loses points for every day.",
+    "bytes": 37,
+    "pieces": [
+     "L",
+     "ate",
+     " work",
+     " l",
+     "os",
+     "es",
+     " points",
+     " for",
+     " every",
+     " d",
+     "ay",
+     "."
+    ]
+   },
+   {
+    "name": "English, new words",
+    "text": "Photosynthesis converts sunlight into chemical energy.",
+    "bytes": 54,
+    "pieces": [
+     "P",
+     "h",
+     "ot",
+     "os",
+     "y",
+     "nt",
+     "he",
+     "s",
+     "is",
+     " con",
+     "ver",
+     "t",
+     "s",
+     " s",
+     "u",
+     "n",
+     "l",
+     "i",
+     "gh",
+     "t",
+     " in",
+     "t",
+     "o",
+     " che",
+     "m",
+     "ic",
+     "al",
+     " e",
+     "n",
+     "er",
+     "g",
+     "y",
+     "."
+    ]
+   },
+   {
+    "name": "Hebrew",
+    "text": "עבודה שמוגשת באיחור מאבדת נקודות.",
+    "bytes": 61,
+    "pieces": [
+     "<d7>",
+     "<a2>",
+     "<d7>",
+     "<91>",
+     "<d7>",
+     "<95>",
+     "<d7>",
+     "<93>",
+     "<d7>",
+     "<94>",
+     " ",
+     "<d7>",
+     "<a9>",
+     "<d7>",
+     "<9e>",
+     "<d7>",
+     "<95>",
+     "<d7>",
+     "<92>",
+     "<d7>",
+     "<a9>",
+     "<d7>",
+     "<aa>",
+     " ",
+     "<d7>",
+     "<91>",
+     "<d7>",
+     "<90>",
+     "<d7>",
+     "<99>",
+     "<d7>",
+     "<97>",
+     "<d7>",
+     "<95>",
+     "<d7>",
+     "<a8>",
+     " ",
+     "<d7>",
+     "<9e>",
+     "<d7>",
+     "<90>",
+     "<d7>",
+     "<91>",
+     "<d7>",
+     "<93>",
+     "<d7>",
+     "<aa>",
+     " ",
+     "<d7>",
+     "<a0>",
+     "<d7>",
+     "<a7>",
+     "<d7>",
+     "<95>",
+     "<d7>",
+     "<93>",
+     "<d7>",
+     "<95>",
+     "<d7>",
+     "<aa>",
+     "."
+    ]
+   },
+   {
+    "name": "A number",
+    "text": "Room 2024, ext. 31415",
+    "bytes": 21,
+    "pieces": [
+     "R",
+     "o",
+     "om",
+     " 202",
+     "4",
+     ",",
+     " ex",
+     "t",
+     ".",
+     " 3",
+     "1",
+     "4",
+     "1",
+     "5"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,522 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": {
+  "vocab": 128256,
+  "merges": 280147,
+  "latin_tokens": 71202,
+  "hebrew_tokens": 20,
+  "samples": [
+   {
+    "name": "English",
+    "text": "Late work loses 5 points for every day it is late.",
+    "chars": 50,
+    "bytes": 50,
+    "tokens": 13,
+    "model_count": 13,
+    "pieces": [
+     {
+      "id": 62557,
+      "text": "Late"
+     },
+     {
+      "id": 990,
+      "text": " work"
+     },
+     {
+      "id": 33291,
+      "text": " loses"
+     },
+     {
+      "id": 220,
+      "text": " "
+     },
+     {
+      "id": 20,
+      "text": "5"
+     },
+     {
+      "id": 3585,
+      "text": " points"
+     },
+     {
+      "id": 369,
+      "text": " for"
+     },
+     {
+      "id": 1475,
+      "text": " every"
+     },
+     {
+      "id": 1938,
+      "text": " day"
+     },
+     {
+      "id": 433,
+      "text": " it"
+     },
+     {
+      "id": 374,
+      "text": " is"
+     },
+     {
+      "id": 3389,
+      "text": " late"
+     },
+     {
+      "id": 13,
+      "text": "."
+     }
+    ]
+   },
+   {
+    "name": "Hebrew",
+    "text": "עבודה שמוגשת באיחור מאבדת 5 נקודות על כל יום.",
+    "chars": 45,
+    "bytes": 80,
+    "tokens": 43,
+    "model_count": 43,
+    "pieces": [
+     {
+      "id": 87171,
+      "text": "ע"
+     },
+     {
+      "id": 76625,
+      "text": "ב"
+     },
+     {
+      "id": 37769,
+      "text": "<d7><95><d7>"
+     },
+     {
+      "id": 241,
+      "text": "<93>"
+     },
+     {
+      "id": 47071,
+      "text": "ה"
+     },
+     {
+      "id": 88898,
+      "text": " ש"
+     },
+     {
+      "id": 68406,
+      "text": "מ"
+     },
+     {
+      "id": 37769,
+      "text": "<d7><95><d7>"
+     },
+     {
+      "id": 240,
+      "text": "<92>"
+     },
+     {
+      "id": 59511,
+      "text": "ש"
+     },
+     {
+      "id": 55614,
+      "text": "ת"
+     },
+     {
+      "id": 89631,
+      "text": " ב"
+     },
+     {
+      "id": 59610,
+      "text": "א"
+     },
+     {
+      "id": 43336,
+      "text": "<d7><99><d7>"
+     },
+     {
+      "id": 245,
+      "text": "<97>"
+     },
+     {
+      "id": 37769,
+      "text": "<d7><95><d7>"
+     },
+     {
+      "id": 101,
+      "text": "<a8>"
+     },
+     {
+      "id": 92611,
+      "text": " מ"
+     },
+     {
+      "id": 59610,
+      "text": "א"
+     },
+     {
+      "id": 76625,
+      "text": "ב"
+     },
+     {
+      "id": 86884,
+      "text": "ד"
+     },
+     {
+      "id": 55614,
+      "text": "ת"
+     },
+     {
+      "id": 220,
+      "text": " "
+     },
+     {
+      "id": 20,
+      "text": "5"
+     },
+     {
+      "id": 17732,
+      "text": " <d7>"
+     },
+     {
+      "id": 254,
+      "text": "<a0>"
+     },
+     {
+      "id": 147,
+      "text": "<d7>"
+     },
+     {
+      "id": 100,
+      "text": "<a7>"
+     },
+     {
+      "id": 37769,
+      "text": "<d7><95><d7>"
+     },
+     {
+      "id": 241,
+      "text": "<93>"
+     },
+     {
+      "id": 37769,
+      "text": "<d7><95><d7>"
+     },
+     {
+      "id": 103,
+      "text": "<aa>"
+     },
+     {
+      "id": 17732,
+      "text": " <d7>"
+     },
+     {
+      "id": 95,
+      "text": "<a2>"
+     },
+     {
+      "id": 50391,
+      "text": "ל"
+     },
+     {
+      "id": 17732,
+      "text": " <d7>"
+     },
+     {
+      "id": 249,
+      "text": "<9b>"
+     },
+     {
+      "id": 50391,
+      "text": "ל"
+     },
+     {
+      "id": 17732,
+      "text": " <d7>"
+     },
+     {
+      "id": 247,
+      "text": "<99>"
+     },
+     {
+      "id": 37769,
+      "text": "<d7><95><d7>"
+     },
+     {
+      "id": 251,
+      "text": "<9d>"
+     },
+     {
+      "id": 13,
+      "text": "."
+     }
+    ]
+   },
+   {
+    "name": "Spaces and case",
+    "text": "late Late LATE  late",
+    "chars": 20,
+    "bytes": 20,
+    "tokens": 6,
+    "model_count": 6,
+    "pieces": [
+     {
+      "id": 5185,
+      "text": "late"
+     },
+     {
+      "id": 36931,
+      "text": " Late"
+     },
+     {
+      "id": 445,
+      "text": " L"
+     },
+     {
+      "id": 2390,
+      "text": "ATE"
+     },
+     {
+      "id": 220,
+      "text": " "
+     },
+     {
+      "id": 3389,
+      "text": " late"
+     }
+    ]
+   },
+   {
+    "name": "Numbers",
+    "text": "1234567 + 3.14159 = 1234570.14159",
+    "chars": 33,
+    "bytes": 33,
+    "tokens": 17,
+    "model_count": 17,
+    "pieces": [
+     {
+      "id": 4513,
+      "text": "123"
+     },
+     {
+      "id": 10961,
+      "text": "456"
+     },
+     {
+      "id": 22,
+      "text": "7"
+     },
+     {
+      "id": 489,
+      "text": " +"
+     },
+     {
+      "id": 220,
+      "text": " "
+     },
+     {
+      "id": 18,
+      "text": "3"
+     },
+     {
+      "id": 13,
+      "text": "."
+     },
+     {
+      "id": 9335,
+      "text": "141"
+     },
+     {
+      "id": 2946,
+      "text": "59"
+     },
+     {
+      "id": 284,
+      "text": " ="
+     },
+     {
+      "id": 220,
+      "text": " "
+     },
+     {
+      "id": 4513,
+      "text": "123"
+     },
+     {
+      "id": 21675,
+      "text": "457"
+     },
+     {
+      "id": 15,
+      "text": "0"
+     },
+     {
+      "id": 13,
+      "text": "."
+     },
+     {
+      "id": 9335,
+      "text": "141"
+     },
+     {
+      "id": 2946,
+      "text": "59"
+     }
+    ]
+   },
+   {
+    "name": "Code",
+    "text": "def late_penalty(days):\n    return min(days, 3) * 5",
+    "chars": 51,
+    "bytes": 51,
+    "tokens": 16,
+    "model_count": 16,
+    "pieces": [
+     {
+      "id": 755,
+      "text": "def"
+     },
+     {
+      "id": 3389,
+      "text": " late"
+     },
+     {
+      "id": 83386,
+      "text": "_penalty"
+     },
+     {
+      "id": 43695,
+      "text": "(days"
+     },
+     {
+      "id": 997,
+      "text": "):\n"
+     },
+     {
+      "id": 262,
+      "text": "   "
+     },
+     {
+      "id": 471,
+      "text": " return"
+     },
+     {
+      "id": 1332,
+      "text": " min"
+     },
+     {
+      "id": 43695,
+      "text": "(days"
+     },
+     {
+      "id": 11,
+      "text": ","
+     },
+     {
+      "id": 220,
+      "text": " "
+     },
+     {
+      "id": 18,
+      "text": "3"
+     },
+     {
+      "id": 8,
+      "text": ")"
+     },
+     {
+      "id": 353,
+      "text": " *"
+     },
+     {
+      "id": 220,
+      "text": " "
+     },
+     {
+      "id": 20,
+      "text": "5"
+     }
+    ]
+   },
+   {
+    "name": "Emoji",
+    "text": "great job 🎉👍",
+    "chars": 12,
+    "bytes": 18,
+    "tokens": 8,
+    "model_count": 8,
+    "pieces": [
+     {
+      "id": 47991,
+      "text": "great"
+     },
+     {
+      "id": 2683,
+      "text": " job"
+     },
+     {
+      "id": 11410,
+      "text": " <f0><9f>"
+     },
+     {
+      "id": 236,
+      "text": "<8e>"
+     },
+     {
+      "id": 231,
+      "text": "<89>"
+     },
+     {
+      "id": 9468,
+      "text": "<f0><9f>"
+     },
+     {
+      "id": 239,
+      "text": "<91>"
+     },
+     {
+      "id": 235,
+      "text": "<8d>"
+     }
+    ]
+   },
+   {
+    "name": "A rare word",
+    "text": "Pneumonoultramicroscopic",
+    "chars": 24,
+    "bytes": 24,
+    "tokens": 7,
+    "model_count": 7,
+    "pieces": [
+     {
+      "id": 47,
+      "text": "P"
+     },
+     {
+      "id": 126261,
+      "text": "neum"
+     },
+     {
+      "id": 263,
+      "text": "on"
+     },
+     {
+      "id": 11206,
+      "text": "oul"
+     },
+     {
+      "id": 99040,
+      "text": "tram"
+     },
+     {
+      "id": 2823,
+      "text": "icro"
+     },
+     {
+      "id": 58510,
+      "text": "scopic"
+     }
+    ]
+   }
+  ]
+ }
+}

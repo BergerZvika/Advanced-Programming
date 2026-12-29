@@ -1,0 +1,559 @@
+{
+ "model": "llama3.2:3b",
+ "data": {
+  "rows": [
+   {
+    "cache": "no cache",
+    "calls": 12,
+    "wrong": 0,
+    "input": 1866,
+    "output": 254,
+    "seconds": 43.871064,
+    "dollars": 0.006272,
+    "log": [
+     [
+      "How many points do I lose per late day?",
+      "model",
+      ""
+     ],
+     [
+      "Where is the Moed A exam?",
+      "model",
+      ""
+     ],
+     [
+      "how many points do i lose per late day",
+      "model",
+      ""
+     ],
+     [
+      "What is the penalty for each day I am late?",
+      "model",
+      ""
+     ],
+     [
+      "Where is the Moed B exam?",
+      "model",
+      ""
+     ],
+     [
+      "Where is Moed A?",
+      "model",
+      ""
+     ],
+     [
+      "Can I bring a calculator to the exam?",
+      "model",
+      ""
+     ],
+     [
+      "Are calculators allowed in the exam?",
+      "model",
+      ""
+     ],
+     [
+      "How many points do I lose per late day?",
+      "model",
+      ""
+     ],
+     [
+      "When is Moed B?",
+      "model",
+      ""
+     ],
+     [
+      "When is Moed A?",
+      "model",
+      ""
+     ],
+     [
+      "can I bring a calculator to the exam",
+      "model",
+      ""
+     ]
+    ]
+   },
+   {
+    "cache": "exact",
+    "calls": 9,
+    "wrong": 0,
+    "input": 1384,
+    "output": 196,
+    "seconds": 33.670395,
+    "dollars": 0.004728,
+    "log": [
+     [
+      "How many points do I lose per late day?",
+      "model",
+      ""
+     ],
+     [
+      "Where is the Moed A exam?",
+      "model",
+      ""
+     ],
+     [
+      "how many points do i lose per late day",
+      "HIT ok",
+      "How many points do I lose per late day?"
+     ],
+     [
+      "What is the penalty for each day I am late?",
+      "model",
+      ""
+     ],
+     [
+      "Where is the Moed B exam?",
+      "model",
+      ""
+     ],
+     [
+      "Where is Moed A?",
+      "model",
+      ""
+     ],
+     [
+      "Can I bring a calculator to the exam?",
+      "model",
+      ""
+     ],
+     [
+      "Are calculators allowed in the exam?",
+      "model",
+      ""
+     ],
+     [
+      "How many points do I lose per late day?",
+      "HIT ok",
+      "How many points do I lose per late day?"
+     ],
+     [
+      "When is Moed B?",
+      "model",
+      ""
+     ],
+     [
+      "When is Moed A?",
+      "model",
+      ""
+     ],
+     [
+      "can I bring a calculator to the exam",
+      "HIT ok",
+      "Can I bring a calculator to the exam?"
+     ]
+    ]
+   },
+   {
+    "cache": "semantic >= 0.95",
+    "calls": 9,
+    "wrong": 0,
+    "input": 1384,
+    "output": 196,
+    "seconds": 33.670395,
+    "dollars": 0.004728,
+    "log": [
+     [
+      "How many points do I lose per late day?",
+      "model",
+      ""
+     ],
+     [
+      "Where is the Moed A exam?",
+      "model",
+      ""
+     ],
+     [
+      "how many points do i lose per late day",
+      "HIT ok",
+      "How many points do I lose per late day?"
+     ],
+     [
+      "What is the penalty for each day I am late?",
+      "model",
+      ""
+     ],
+     [
+      "Where is the Moed B exam?",
+      "model",
+      ""
+     ],
+     [
+      "Where is Moed A?",
+      "model",
+      ""
+     ],
+     [
+      "Can I bring a calculator to the exam?",
+      "model",
+      ""
+     ],
+     [
+      "Are calculators allowed in the exam?",
+      "model",
+      ""
+     ],
+     [
+      "How many points do I lose per late day?",
+      "HIT ok",
+      "How many points do I lose per late day?"
+     ],
+     [
+      "When is Moed B?",
+      "model",
+      ""
+     ],
+     [
+      "When is Moed A?",
+      "model",
+      ""
+     ],
+     [
+      "can I bring a calculator to the exam",
+      "HIT ok",
+      "Can I bring a calculator to the exam?"
+     ]
+    ]
+   },
+   {
+    "cache": "semantic >= 0.85",
+    "calls": 5,
+    "wrong": 2,
+    "input": 800,
+    "output": 109,
+    "seconds": 21.100659,
+    "dollars": 0.00269,
+    "log": [
+     [
+      "How many points do I lose per late day?",
+      "model",
+      ""
+     ],
+     [
+      "Where is the Moed A exam?",
+      "model",
+      ""
+     ],
+     [
+      "how many points do i lose per late day",
+      "HIT ok",
+      "How many points do I lose per late day?"
+     ],
+     [
+      "What is the penalty for each day I am late?",
+      "model",
+      ""
+     ],
+     [
+      "Where is the Moed B exam?",
+      "HIT WRONG",
+      "Where is the Moed A exam?"
+     ],
+     [
+      "Where is Moed A?",
+      "HIT ok",
+      "Where is the Moed A exam?"
+     ],
+     [
+      "Can I bring a calculator to the exam?",
+      "model",
+      ""
+     ],
+     [
+      "Are calculators allowed in the exam?",
+      "HIT ok",
+      "Can I bring a calculator to the exam?"
+     ],
+     [
+      "How many points do I lose per late day?",
+      "HIT ok",
+      "How many points do I lose per late day?"
+     ],
+     [
+      "When is Moed B?",
+      "model",
+      ""
+     ],
+     [
+      "When is Moed A?",
+      "HIT WRONG",
+      "When is Moed B?"
+     ],
+     [
+      "can I bring a calculator to the exam",
+      "HIT ok",
+      "Can I bring a calculator to the exam?"
+     ]
+    ]
+   }
+  ],
+  "stream": [
+   {
+    "q": "How many points do I lose per late day?",
+    "label": "late",
+    "input": 174,
+    "output": 23,
+    "seconds": 4.4904910000000005,
+    "answer": "You lose 5 points for every day your work is late, up to a maximum of 3 days."
+   },
+   {
+    "q": "Where is the Moed A exam?",
+    "label": "roomA",
+    "input": 177,
+    "output": 33,
+    "seconds": 6.071452000000001,
+    "answer": "The Moed A exam is scheduled to take place on 10 March 2027, 09:00, in the Kaplan building, hall 201."
+   },
+   {
+    "q": "how many points do i lose per late day",
+    "label": "late",
+    "input": 173,
+    "output": 23,
+    "seconds": 3.7109989999999997,
+    "answer": "You lose 5 points for every day your work is late, up to a maximum of 3 days."
+   },
+   {
+    "q": "What is the penalty for each day I am late?",
+    "label": "late",
+    "input": 177,
+    "output": 14,
+    "seconds": 3.440563,
+    "answer": "The penalty for each day you are late is 5 points."
+   },
+   {
+    "q": "Where is the Moed B exam?",
+    "label": "roomB",
+    "input": 177,
+    "output": 33,
+    "seconds": 4.6858010000000005,
+    "answer": "The Moed B exam is scheduled to take place on 7 April 2027, 09:00, in the Kaplan building, hall 105."
+   },
+   {
+    "q": "Where is Moed A?",
+    "label": "roomA",
+    "input": 136,
+    "output": 15,
+    "seconds": 2.309216,
+    "answer": "Moed A is located in the Kaplan building, hall 201."
+   },
+   {
+    "q": "Can I bring a calculator to the exam?",
+    "label": "calc",
+    "input": 136,
+    "output": 12,
+    "seconds": 3.154917,
+    "answer": "No, you cannot bring a calculator to the exam."
+   },
+   {
+    "q": "Are calculators allowed in the exam?",
+    "label": "calc",
+    "input": 135,
+    "output": 12,
+    "seconds": 1.941546,
+    "answer": "No, calculators are not allowed in the exam."
+   },
+   {
+    "q": "How many points do I lose per late day?",
+    "label": "late",
+    "input": 174,
+    "output": 23,
+    "seconds": 4.4904910000000005,
+    "answer": "You lose 5 points for every day your work is late, up to a maximum of 3 days."
+   },
+   {
+    "q": "When is Moed B?",
+    "label": "dateB",
+    "input": 136,
+    "output": 27,
+    "seconds": 3.9432359999999997,
+    "answer": "Moed B is on 7 April 2027, 09:00, in the Kaplan building, hall 105."
+   },
+   {
+    "q": "When is Moed A?",
+    "label": "dateA",
+    "input": 136,
+    "output": 27,
+    "seconds": 3.6331729999999998,
+    "answer": "Moed A is on 10 March 2027, 09:00, in the Kaplan building, hall 201."
+   },
+   {
+    "q": "can I bring a calculator to the exam",
+    "label": "calc",
+    "input": 135,
+    "output": 12,
+    "seconds": 1.999179,
+    "answer": "No, you cannot bring a calculator to the exam."
+   }
+  ],
+  "sims": [
+   [
+    1.0,
+    0.3377,
+    0.9968,
+    0.7185,
+    0.3478,
+    0.3359,
+    0.3923,
+    0.4115,
+    1.0,
+    0.3865,
+    0.3838,
+    0.3966
+   ],
+   [
+    0.3377,
+    1.0,
+    0.3318,
+    0.3661,
+    0.9325,
+    0.8852,
+    0.5201,
+    0.5503,
+    0.3377,
+    0.7858,
+    0.8497,
+    0.5155
+   ],
+   [
+    0.9968,
+    0.3318,
+    1.0,
+    0.7173,
+    0.343,
+    0.3292,
+    0.3892,
+    0.4077,
+    0.9968,
+    0.3816,
+    0.3771,
+    0.3964
+   ],
+   [
+    0.7185,
+    0.3661,
+    0.7173,
+    1.0,
+    0.3697,
+    0.3676,
+    0.4099,
+    0.4292,
+    0.7185,
+    0.4292,
+    0.4263,
+    0.4121
+   ],
+   [
+    0.3478,
+    0.9325,
+    0.343,
+    0.3697,
+    1.0,
+    0.8211,
+    0.5096,
+    0.545,
+    0.3478,
+    0.8605,
+    0.7792,
+    0.5045
+   ],
+   [
+    0.3359,
+    0.8852,
+    0.3292,
+    0.3676,
+    0.8211,
+    1.0,
+    0.3298,
+    0.3758,
+    0.3359,
+    0.847,
+    0.9348,
+    0.3303
+   ],
+   [
+    0.3923,
+    0.5201,
+    0.3892,
+    0.4099,
+    0.5096,
+    0.3298,
+    1.0,
+    0.8967,
+    0.3923,
+    0.357,
+    0.3735,
+    0.9966
+   ],
+   [
+    0.4115,
+    0.5503,
+    0.4077,
+    0.4292,
+    0.545,
+    0.3758,
+    0.8967,
+    1.0,
+    0.4115,
+    0.4192,
+    0.4292,
+    0.8969
+   ],
+   [
+    1.0,
+    0.3377,
+    0.9968,
+    0.7185,
+    0.3478,
+    0.3359,
+    0.3923,
+    0.4115,
+    1.0,
+    0.3865,
+    0.3838,
+    0.3966
+   ],
+   [
+    0.3865,
+    0.7858,
+    0.3816,
+    0.4292,
+    0.8605,
+    0.847,
+    0.357,
+    0.4192,
+    0.3865,
+    1.0,
+    0.8947,
+    0.3606
+   ],
+   [
+    0.3838,
+    0.8497,
+    0.3771,
+    0.4263,
+    0.7792,
+    0.9348,
+    0.3735,
+    0.4292,
+    0.3838,
+    0.8947,
+    1.0,
+    0.3769
+   ],
+   [
+    0.3966,
+    0.5155,
+    0.3964,
+    0.4121,
+    0.5045,
+    0.3303,
+    0.9966,
+    0.8969,
+    0.3966,
+    0.3606,
+    0.3769,
+    1.0
+   ]
+  ]
+ }
+}

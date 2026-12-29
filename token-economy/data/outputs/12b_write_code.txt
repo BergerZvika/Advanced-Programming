@@ -1,0 +1,38 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://172.20.16.1:11434] 
+
+   120 students as CSV: 2068 tokens.   The right answers (plain code): {'passed': 74, 'top_student': 'Michal Mizrahi', 'average_final': 67.1}
+
+   do the job:  input  2188  output   30   101.9s   0/3 right   {'passed': 234, 'top_student': 'Noa Levi', 'average_final': 73.4}
+   write code, try 1:  input   261  output  203    70.6s   ran in   163 ms   -> {'passed': 74, 'top_student': 'Michal Mizrahi', 'average_final': 67.1}
+   write code:  3/3 right
+
+   The script the model wrote:
+      def solve(rows):
+          passed = 0
+          top_student = None
+          top_grade = 0
+          total_grade = 0
+          for row in rows:
+              exam_grade = round(0.7 * row['exam'] + 0.3 * (row['lab1'] + row['lab2'] + row['lab3'] + row['lab4']) / 4, 1)
+              if row['exam'] >= 55 and row['lab1'] + row['lab2'] + row['lab3'] + row['lab4'] >= 60 * 4:
+                  passed += 1
+                  if exam_grade > top_grade:
+                      top_grade = exam_grade
+                      top_student = row['name']
+              total_grade += exam_grade
+          average_final = round(total_grade / len(rows), 1)
+          return {'passed': passed, 'top_student': top_student, 'average_final': average_final}
+
+   The same script on 12,000 other students: 417 ms, 2/3 right, 0 tokens.
+   'do the job' pays about 17.2 tokens per student: 12,000 students would be about 206,920 input tokens,
+   more than the model's context window (8,192 here). 'write code' paid 464 tokens once.
+
+   the bill:
+   request                              input  output  local s  claude-sonnet-5-6
+   do the job                            2188      30    101.9          $0.004676
+   write code, try 1                      261     203     70.6          $0.002552
+   TOTAL                                 2449     233    172.6          $0.007228
+
+   Models are good at writing code and bad at arithmetic over many rows. Let them write the program,
+   let the computer run it, and read only the result. That is what Claude Code does with grep, find,
+   scripts and tests, and what the code execution tool does in the Claude API (in a sandbox).

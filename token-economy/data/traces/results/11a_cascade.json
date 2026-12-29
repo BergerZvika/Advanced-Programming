@@ -1,0 +1,107 @@
+{
+ "model": "llama3.2:3b",
+ "data": {
+  "rows": [
+   {
+    "email": "I was sick all week, can I get two more days for lab 4?",
+    "truth": "extension",
+    "rule": "extension",
+    "model": "extension",
+    "cascade": "extension"
+   },
+   {
+    "email": "My exam grade on the portal says 48 but I think question 3 was graded wrong.",
+    "truth": "grade",
+    "rule": "grade",
+    "model": "grade",
+    "cascade": "grade"
+   },
+   {
+    "email": "Docker says 'permission denied' when I run the lab setup script.",
+    "truth": "technical",
+    "rule": "technical",
+    "model": "technical",
+    "cascade": "technical"
+   },
+   {
+    "email": "Is there a lecture on the 25th? It's a holiday.",
+    "truth": "other",
+    "rule": null,
+    "model": "other",
+    "cascade": "other"
+   },
+   {
+    "email": "Could I submit the midterm project on Sunday instead of Thursday? My laptop died.",
+    "truth": "extension",
+    "rule": null,
+    "model": "extension",
+    "cascade": "extension"
+   },
+   {
+    "email": "Why did I get 70 on lab 2? The CI was green.",
+    "truth": "grade",
+    "rule": null,
+    "model": "other",
+    "cascade": "other"
+   },
+   {
+    "email": "git push is rejected with 'non-fast-forward', what do I do?",
+    "truth": "technical",
+    "rule": "technical",
+    "model": "technical",
+    "cascade": "technical"
+   },
+   {
+    "email": "Where can I find the slides of last week?",
+    "truth": "other",
+    "rule": null,
+    "model": "other",
+    "cascade": "other"
+   },
+   {
+    "email": "I need an extension for lab 5, I have reserve duty (miluim).",
+    "truth": "extension",
+    "rule": "extension",
+    "model": "extension",
+    "cascade": "extension"
+   },
+   {
+    "email": "The autograder crashes with a segmentation fault on my code but it works locally.",
+    "truth": "technical",
+    "rule": "technical",
+    "model": "technical",
+    "cascade": "technical"
+   },
+   {
+    "email": "Can you check my appeal? I asked about my grade two weeks ago.",
+    "truth": "grade",
+    "rule": "grade",
+    "model": "grade",
+    "cascade": "grade"
+   },
+   {
+    "email": "Thanks for the great course!",
+    "truth": "other",
+    "rule": null,
+    "model": "other",
+    "cascade": "other"
+   }
+  ],
+  "totals": {
+   "model only": {
+    "right": 11,
+    "input": 1270,
+    "output": 114,
+    "seconds": 25.626974,
+    "calls": 12
+   },
+   "cascade": {
+    "right": 11,
+    "input": 518,
+    "output": 50,
+    "seconds": 9.963695,
+    "calls": 5
+   }
+  }
+ }
+}

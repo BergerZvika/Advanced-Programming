@@ -1,0 +1,32 @@
+{
+ "model": "llama3.2:3b",
+ "data": {
+  "singles": {
+   "input": 1270,
+   "output": 114,
+   "seconds": 23.221217000000003,
+   "right": 11
+  },
+  "batch": {
+   "input": 300,
+   "output": 44,
+   "seconds": 12.625221,
+   "right": 9
+  },
+  "n": 12,
+  "labels": [
+   "extension",
+   "grade",
+   "technical",
+   "other",
+   "other",
+   "other",
+   "technical",
+   "other",
+   "other",
+   "technical",
+   "grade",
+   "other"
+  ]
+ }
+}

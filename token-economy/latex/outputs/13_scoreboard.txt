@@ -1,0 +1,40 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+   wasteful
+      ok    in  1405 out   43   48.8s  How many points do I lose per late day?  -> 'According to the course handbook, you 
+lose 5 point'
+      ok    in  1466 out   31   52.9s  What is the minimum exam grade to pass?  -> 'To pass the course, you need a final g
+rade of at l'
+      ok    in  1514 out   35   55.9s  Where is the Moed A exam?                -> 'The Moed A exam is scheduled to take p
+lace on Marc'
+      ok    in  1564 out   35   55.3s  When is Moed B?                          -> 'The Moed B exam is scheduled to take p
+lace on Apri'
+      ok    in  1617 out   12   53.3s  Can I bring a calculator to the exam?    -> 'No, you cannot bring a calculator to t
+he exam.'
+      ok    in  1648 out   21   54.4s  How many students are in a final project -> 'According to the course handbook, a fi
+nal project '
+      ok    in  1685 out   31   58.1s  What is on the cafeteria menu?           -> "I don't have information about the caf
+eteria menu."
+      ok    in  1735 out   29   60.5s  How many points do I lose per late day?  -> 'According to the course handbook, you 
+lose 5 point'
+
+   lean
+      ok    in   174 out   24    3.5s  How many points do I lose per late day?  -> 'You lose 5 points for every day your l
+ate work is '
+      ok    in   197 out   11    3.5s  What is the minimum exam grade to pass?  -> 'The minimum exam grade to pass is 55.'
+      ok    in   177 out   33    8.0s  Where is the Moed A exam?                -> 'The Moed A exam is scheduled to take p
+lace on 10 M'
+      ok    in   136 out   27    3.9s  When is Moed B?                          -> 'Moed B is on 7 April 2027, 09:00, in t
+he Kaplan bu'
+      ok    in   136 out   12    2.9s  Can I bring a calculator to the exam?    -> 'No, you cannot bring a calculator to t
+he exam.'
+      ok    in   204 out   15    3.2s  How many students are in a final project -> 'There are 2 or 3 students in a final p
+roject team.'
+      ok    in    59 out    6    1.0s  What is on the cafeteria menu?           -> "I don't know."
+      ok    in     0 out    0    0.0s  How many points do I lose per late day?  -> 'You lose 5 points for every day your l
+ate work is '
+
+   assistant   right   input  output  local s   per 1M questions
+   wasteful     8/8   12634     237    439.3          $3,454.75
+   lean         8/8    1083     128     25.9            $430.75
+   lean: 8.0x cheaper than wasteful, +0 correct answers  -> GOAL REACHED

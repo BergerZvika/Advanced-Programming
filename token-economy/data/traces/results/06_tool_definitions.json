@@ -1,0 +1,261 @@
+{
+ "model": "llama3.2:3b",
+ "data": {
+  "per_tool": 61.375,
+  "rows": [
+   {
+    "question": "What grade did student 3007 get on the exam?",
+    "setup": "24 tools",
+    "tools": 24,
+    "input": 1510,
+    "read_s": 33.917888,
+    "picked": "get_exam_grade"
+   },
+   {
+    "question": "What grade did student 3007 get on the exam?",
+    "setup": "3 routed tools",
+    "tools": 3,
+    "input": 280,
+    "read_s": 7.716266,
+    "picked": "get_exam_grade"
+   },
+   {
+    "question": "What grade did student 3007 get on the exam?",
+    "setup": "no tools",
+    "tools": 0,
+    "input": 37,
+    "read_s": 0.80276,
+    "picked": "(no tool call)"
+   },
+   {
+    "question": "When is office hours with the TA this week?",
+    "setup": "24 tools",
+    "tools": 24,
+    "input": 1508,
+    "read_s": 46.937044,
+    "picked": "list_office_hours"
+   },
+   {
+    "question": "When is office hours with the TA this week?",
+    "setup": "3 routed tools",
+    "tools": 3,
+    "input": 301,
+    "read_s": 5.79347,
+    "picked": "list_office_hours"
+   },
+   {
+    "question": "When is office hours with the TA this week?",
+    "setup": "no tools",
+    "tools": 0,
+    "input": 35,
+    "read_s": 0.764073,
+    "picked": "(no tool call)"
+   }
+  ],
+  "tools": [
+   {
+    "name": "search_handbook",
+    "description": "Search the APS-404 course handbook for rules, dates and policies.",
+    "params": [
+     "query"
+    ],
+    "tokens": 73
+   },
+   {
+    "name": "get_exam_grade",
+    "description": "Get the exam grade of one student.",
+    "params": [
+     "student_id"
+    ],
+    "tokens": 70
+   },
+   {
+    "name": "get_lab_grades",
+    "description": "Get all lab grades of one student.",
+    "params": [
+     "student_id"
+    ],
+    "tokens": 71
+   },
+   {
+    "name": "list_deadlines",
+    "description": "List the upcoming deadlines of the course.",
+    "params": [
+     "course"
+    ],
+    "tokens": 72
+   },
+   {
+    "name": "submit_assignment",
+    "description": "Submit an assignment for a student.",
+    "params": [
+     "student_id",
+     "lab"
+    ],
+    "tokens": 86
+   },
+   {
+    "name": "get_submission_status",
+    "description": "Check if a lab was submitted and if its CI pipeline is green.",
+    "params": [
+     "student_id",
+     "lab"
+    ],
+    "tokens": 94
+   },
+   {
+    "name": "request_extension",
+    "description": "Ask the staff for a deadline extension.",
+    "params": [
+     "student_id",
+     "reason",
+     "days"
+    ],
+    "tokens": 110
+   },
+   {
+    "name": "book_office_hours",
+    "description": "Book a slot in a TA's office hours.",
+    "params": [
+     "ta_name",
+     "time"
+    ],
+    "tokens": 91
+   },
+   {
+    "name": "list_office_hours",
+    "description": "List the office hours of all TAs this week.",
+    "params": [
+     "week"
+    ],
+    "tokens": 76
+   },
+   {
+    "name": "get_room",
+    "description": "Find the building and room of a lecture or exam.",
+    "params": [
+     "event"
+    ],
+    "tokens": 70
+   },
+   {
+    "name": "send_email",
+    "description": "Send an email to a staff member.",
+    "params": [
+     "to",
+     "subject",
+     "body"
+    ],
+    "tokens": 100
+   },
+   {
+    "name": "create_team",
+    "description": "Create a final-project team.",
+    "params": [
+     "name",
+     "members"
+    ],
+    "tokens": 84
+   },
+   {
+    "name": "get_team",
+    "description": "Get the members of a final-project team.",
+    "params": [
+     "team_number"
+    ],
+    "tokens": 68
+   },
+   {
+    "name": "report_integrity_issue",
+    "description": "Report a suspected academic integrity problem.",
+    "params": [
+     "details"
+    ],
+    "tokens": 65
+   },
+   {
+    "name": "get_attendance",
+    "description": "Get the attendance record of a student.",
+    "params": [
+     "student_id"
+    ],
+    "tokens": 69
+   },
+   {
+    "name": "grade_distribution",
+    "description": "Statistics of the grades of an assignment.",
+    "params": [
+     "assignment"
+    ],
+    "tokens": 64
+   },
+   {
+    "name": "get_syllabus",
+    "description": "Get the weekly topics of the course.",
+    "params": [
+     "course"
+    ],
+    "tokens": 66
+   },
+   {
+    "name": "search_forum",
+    "description": "Search the course forum for questions and answers.",
+    "params": [
+     "query"
+    ],
+    "tokens": 67
+   },
+   {
+    "name": "post_forum",
+    "description": "Post a new question to the course forum.",
+    "params": [
+     "title",
+     "body"
+    ],
+    "tokens": 82
+   },
+   {
+    "name": "get_lab_setup",
+    "description": "Instructions to install the lab environment.",
+    "params": [
+     "os"
+    ],
+    "tokens": 64
+   },
+   {
+    "name": "run_autograder",
+    "description": "Run the autograder on a student's latest commit.",
+    "params": [
+     "student_id",
+     "lab"
+    ],
+    "tokens": 93
+   },
+   {
+    "name": "get_appeal_status",
+    "description": "Status of a grade appeal.",
+    "params": [
+     "student_id"
+    ],
+    "tokens": 69
+   },
+   {
+    "name": "file_appeal",
+    "description": "File an appeal against a grade.",
+    "params": [
+     "student_id",
+     "reason"
+    ],
+    "tokens": 87
+   },
+   {
+    "name": "get_calendar",
+    "description": "Course calendar: lectures, holidays and exams.",
+    "params": [
+     "month"
+    ],
+    "tokens": 73
+   }
+  ]
+ }
+}

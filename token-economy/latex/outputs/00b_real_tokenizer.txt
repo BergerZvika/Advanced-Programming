@@ -1,0 +1,43 @@
+[mode: ONLINE - local model llama3.2:3b via Ollama at http://localhost:11434] 
+
+   llama3.2:3b: 128,256 tokens (256 special), 280,147 merges.
+   Tokens made of English letters: 71,202.  Tokens with a Hebrew letter: 20.
+   The first merges:  '  ', '    ', '    ', '    ', 'in', ' t', '        ', '        '
+   (runs of spaces came first: the training text had a lot of indented code)
+
+   English: 50 characters, 50 bytes -> 13 tokens  = the model's own count
+      Late |  work |  loses |   | 5 |  points |  for |  every |  day |  it |  is |  late | .
+      ids: 62557 990 33291 220 20 3585 369 1475 1938 433 374 3389 13
+
+   Hebrew: 45 characters, 80 bytes -> 43 tokens  = the model's own count
+      ע | ב | <d7><95><d7> | <93> | ה |  ש | מ | <d7><95><d7> | <92> | ש | ת |  ב | א | <d7><99><d7> | <97> | <d7
+><95><d7> | <a8> |  מ | א | ב | ד | ת |   | 5 |  <d7> | <a0> | <d7> | <a7> | <d7><95><d7> | <93> | <d7><95><d7> | <aa
+> |  <d7> | <a2> | ל |  <d7> | <9b> | ל |  <d7> | <99> | <d7><95><d7> | <9d> | .
+      ids: 87171 76625 37769 241 47071 88898 68406 37769 240 59511 55614 89631 59610 43336 245 37769 101 92611 59610 7662
+
+   Spaces and case: 20 characters, 20 bytes -> 6 tokens  = the model's own count
+      late |  Late |  L | ATE |   |  late
+      ids: 5185 36931 445 2390 220 3389
+
+   Numbers: 33 characters, 33 bytes -> 17 tokens  = the model's own count
+      123 | 456 | 7 |  + |   | 3 | . | 141 | 59 |  = |   | 123 | 457 | 0 | . | 141 | 59
+      ids: 4513 10961 22 489 220 18 13 9335 2946 284 220 4513 21675 15 13 9335 2946
+
+   Code: 51 characters, 51 bytes -> 16 tokens  = the model's own count
+      def |  late | _penalty | (days | ):\n |     |  return |  min | (days | , |   | 3 | ) |  * |   | 5
+      ids: 755 3389 83386 43695 997 262 471 1332 43695 11 220 18 8 353 220 20
+
+   Emoji: 12 characters, 18 bytes -> 8 tokens  = the model's own count
+      great |  job |  <f0><9f> | <8e> | <89> | <f0><9f> | <91> | <8d>
+      ids: 47991 2683 11410 236 231 9468 239 235
+
+   A rare word: 24 characters, 24 bytes -> 7 tokens  = the model's own count
+      P | neum | on | oul | tram | icro | scopic
+      ids: 47 126261 263 11206 99040 2823 58510
+
+   What to notice:
+   - The space belongs to the NEXT word: ' late' is one token, 'late' is another, 'Late' and 'LATE' others.
+   - Numbers are cut into groups of up to 3 digits (and a digit never takes the space before it),
+     so the model never sees 1234567 as one number - one reason LLMs are bad at arithmetic.
+   - Hebrew words are cut into short pieces: fewer Hebrew tokens were learned, so more pieces per word.
+   - The model only ever sees the ids. Everything you pay for is the length of that list.

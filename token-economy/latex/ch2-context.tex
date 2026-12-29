@@ -1,0 +1,52 @@
+% ============================================================== Chapter 2
+\section{ההקשר: היסטוריה ומטמון}
+
+\subsection{שלב 3: שיחה שולחת הכול שוב}
+למודל אין זיכרון בין בקשות. אפליקציית צ׳אט, וכל לולאה של סוכן, שולחת בכל תור את כל ההיסטוריה: בתור 1 הודעה אחת, בתור 10 עשר שאלות ותשע תשובות.
+\pyfile[firstline=43,lastline=52]{../step3_history/03_history_grows.py}
+\outfile[basicstyle=\ttfamily\tiny\color{white}]{03_history_grows}
+\screenshot{0.82\textwidth}{hisIn}
+\begin{itemize}
+  \item הקלט בכל תור גדל בקו ישר: עוד שאלה ועוד תשובה. אבל \textbf{הסכום} הוא $1+2+3+\dots+n$, משולש. שיחה כפולה באורכה עולה בערך פי ארבעה.
+  \item 50 תורות: כ־78{,}000 טוקנים בסך הכול, כשבתור הממוצע יש 1{,}573.
+  \item ומה שמפתיע: זמן הקריאה נשאר כשנייה, למרות שהקלט גדל פי 10. זה המטמון.
+\end{itemize}
+
+\subsection{מטמון תחילית (\en{prefix cache})}
+תור $n$ מתחיל בדיוק בטקסט של תור $n-1$. מודל שכבר קרא את התחילית הזאת יכול לשמור את מה שחישב (ה־\en{KV cache}) ולקרוא רק את החלק החדש.
+\en{Ollama} עושה את זה מעצמה בזיכרון. בענן זה נקרא \en{prompt caching}: קריאה מהמטמון זולה פי 20 ממחיר הקלט ב־\en{Claude} (\en{Sonnet}: \$0.10 במקום \$2 למיליון), וכתיבה למטמון יקרה ב־25\%.
+\begin{diagram}
+\begin{tikzpicture}[node distance=0mm, every node/.append style={font=\footnotesize, minimum height=7mm}]
+\node[good, minimum width=55mm] (a) {system + tools + documents};
+\node[good, right=of a, minimum width=30mm] (b) {old turns};
+\node[bad, right=of b, minimum width=22mm] (c) {new question};
+\node[lbl, above=1mm of a.north east, anchor=south] {from the cache: 0.05x price, almost no time};
+\node[lbl, above=1mm of c] {read now};
+\end{tikzpicture}
+\end{diagram}
+\begin{warn}[{מטמון רק מתחילית}]
+המטמון משתמש רק ב\textbf{התחלה המשותפת הארוכה ביותר} של שתי בקשות. תו אחד שהשתנה בהתחלה, וכל מה שאחריו נקרא מחדש.
+ובענן יש מינימום: פרומפט קצר מ־512 טוקנים לא נשמר בכלל. לכן בשמונה התורות הקצרות שלנו החשבון יצא זהה עם מטמון ובלי, וב־50 תורות המטמון חוסך פי 4.5.
+\end{warn}
+
+\subsection{שלב 4: איפה שמים את השעה}
+אותו מדריך קורס (1{,}239 טוקנים) בהוראות, אותן שלוש שאלות, שני סידורים. ההבדל היחיד: איפה כתובה השעה הנוכחית.
+\pyfile[firstline=32,lastline=39]{../step4_prefix_cache/04_stable_prefix.py}
+\outfile[basicstyle=\ttfamily\tiny\color{white}]{04_stable_prefix}
+\screenshot{0.8\textwidth}{pcChart}
+\begin{itemize}
+  \item מספר הטוקנים \textbf{זהה} בשני הסידורים. המונה מדווח על כל טוקן ששלחנו, גם אם הוא הגיע מהמטמון. רק השעון מראה את ההבדל.
+  \item בסידור הרע כל בקשה נקראה מההתחלה: כ־40 שניות. בסידור הטוב כל בקשה נקראה בפחות משתי שניות, כי התחילית כבר הייתה במטמון. שתי הבקשות האחרונות: 78 שניות מול 2.7, פי 29.
+  \item בענן, 1{,}000 שאלות ביום: \$2.76 מול \$0.41. פי 6.7 זול יותר, על ידי הזזה של שורה אחת.
+\end{itemize}
+\begin{keyidea}[{מהיציב אל המשתנה}]
+מסדרים כל פרומפט מהחלק שלעולם לא משתנה אל החלק שמשתנה בכל בקשה:\\
+\textbf{כלים $\leftarrow$ הוראות מערכת $\leftarrow$ מסמכים $\leftarrow$ היסטוריה ישנה $\leftarrow$ השאלה החדשה}\\
+\small(משמאל לימין בבקשה עצמה.) שעה, מזהה בקשה, שם המשתמש ומספר אקראי הולכים לסוף.
+\end{keyidea}
+\begin{teacher}
+הניסוי הזה הוא הרגע הכי חזק בהרצאה. בדף המעבדה יש כפתור \en{Try it live} שמריץ אותו מול ה־\en{Ollama} של הכיתה. כדאי להריץ את הסידור הרע קודם, ולתת לכיתה לחכות 40 שניות.
+\end{teacher}
+\begin{exercise}
+ב־\code{bad()} יש חותמת זמן עם אלפיות שנייה. מה יקרה אם נעגל אותה לדקה? כמה בקשות בדקה ייהנו מהמטמון? ומה יקרה אם במקום שעה נכתוב בהתחלה את שם הסטודנט?
+\end{exercise}

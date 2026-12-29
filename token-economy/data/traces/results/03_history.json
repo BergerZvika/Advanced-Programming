@@ -1,0 +1,85 @@
+{
+ "model": "llama3.2:3b",
+ "data": [
+  {
+   "turn": 1,
+   "messages": 2,
+   "input": 47,
+   "output": 40,
+   "read_s": 0.273548,
+   "write_s": 2.740704,
+   "total_input": 47,
+   "reusable": 0
+  },
+  {
+   "turn": 2,
+   "messages": 4,
+   "input": 110,
+   "output": 44,
+   "read_s": 0.694291,
+   "write_s": 4.359398,
+   "total_input": 157,
+   "reusable": 87
+  },
+  {
+   "turn": 3,
+   "messages": 6,
+   "input": 173,
+   "output": 37,
+   "read_s": 0.640524,
+   "write_s": 3.456916,
+   "total_input": 330,
+   "reusable": 154
+  },
+  {
+   "turn": 4,
+   "messages": 8,
+   "input": 229,
+   "output": 39,
+   "read_s": 0.630705,
+   "write_s": 3.542442,
+   "total_input": 559,
+   "reusable": 210
+  },
+  {
+   "turn": 5,
+   "messages": 10,
+   "input": 288,
+   "output": 40,
+   "read_s": 0.64139,
+   "write_s": 3.902254,
+   "total_input": 847,
+   "reusable": 268
+  },
+  {
+   "turn": 6,
+   "messages": 12,
+   "input": 346,
+   "output": 34,
+   "read_s": 0.683809,
+   "write_s": 3.159027,
+   "total_input": 1193,
+   "reusable": 328
+  },
+  {
+   "turn": 7,
+   "messages": 14,
+   "input": 399,
+   "output": 48,
+   "read_s": 0.648332,
+   "write_s": 4.877676,
+   "total_input": 1592,
+   "reusable": 380
+  },
+  {
+   "turn": 8,
+   "messages": 16,
+   "input": 465,
+   "output": 48,
+   "read_s": 0.692394,
+   "write_s": 4.598665,
+   "total_input": 2057,
+   "reusable": 447
+  }
+ ]
+}

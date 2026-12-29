@@ -1,0 +1,339 @@
+{
+ "model": "llama3.2:3b",
+ "online": true,
+ "data": {
+  "system": "You are the assistant of the programming course APS-404.\n- Answer in one short sentence, in simple English.\n- The answer is in the conversation, in the sources or in the data.\n- Never invent dates, grades or names.",
+  "time": "The time now is 09:41:07.",
+  "ask": "Write a summary of this conversation, so we can continue from it. First list the facts about me and my project: copy every name, number and date exactly. Then write one line about the topics we discussed.",
+  "limit": 0.75,
+  "after": 6,
+  "saved": [
+   [
+    "How many points do I lose per late day?",
+    "You lose 5 points for every late day."
+   ],
+   [
+    "How long is the exam?",
+    "The exam lasts 3 hours."
+   ],
+   [
+    "How many students are in a team?",
+    "A team has 2 or 3 students."
+   ]
+  ],
+  "turns": [
+   [
+    "Hi! My team number is 17, our project is a chess engine in C++, and we submit it on 25 February.",
+    "That's a challenging project! To ensure you're on track, I recommend reviewing the project requirements and timeline, and checking in with your team regularly to discuss progress and address any issues that may arise. Additionally, consider using online resources, such as the official FIDE (Fédération Internationale des Échecs) chess engine guidelines, to help you implement the necessary algorithms and techniques."
+   ],
+   [
+    "What is a unit test?",
+    "A unit test is a small test case that verifies the correctness of a single unit of code, such as a function or method, by checking its output or behavior under different inputs and scenarios. Unit tests help ensure that individual components of a program work as expected and are reusable, making it easier to maintain and debug the codebase."
+   ],
+   [
+    "What does git rebase do?",
+    "`git rebase` is a command that replays your local commits on top of the latest version of the remote repository, effectively rewriting the commit history. This can be useful for maintaining a clean and linear commit history, but it can also cause problems if not used carefully, especially when working with others who may have already pulled the changes."
+   ],
+   [
+    "What is a Docker image?",
+    "A Docker image is a lightweight, packaged representation of an application or service, including its code, dependencies, and configuration, that can be used to create a containerized environment for deployment. Docker images are essentially a blueprint for creating containers, and they can be easily shared, versioned, and managed."
+   ],
+   [
+    "What is a race condition?",
+    "A race condition is a situation in which the behavior of a program or system depends on the relative timing of events, and can result in unpredictable or incorrect behavior when multiple threads or processes access shared resources simultaneously. This can occur when multiple threads try to access or modify shared data at the same time, leading to unexpected results or errors."
+   ]
+  ],
+  "messages": [
+   {
+    "id": "late",
+    "name": "A question asked before",
+    "question": "Hello!!! 👋😊 How many points do I lose if I submit late? Thank you so much!!! 🙏",
+    "data": "",
+    "similar": [
+     0.842,
+     0.492,
+     0.438
+    ],
+    "plain": {
+     "answer": "(No answer. The model asked for the tool get_submission_status.)",
+     "call": {
+      "index": 0,
+      "name": "get_submission_status",
+      "arguments": {
+       "lab": "late submission",
+       "student_id": null
+      }
+     },
+     "input": 3246,
+     "output": 20,
+     "seconds": 93.11524899999999
+    },
+    "agent": {
+     "answer": "You lose 5 points for every late day.",
+     "call": null,
+     "input": 0,
+     "output": 0,
+     "seconds": 0
+    }
+   },
+   {
+    "id": "moed",
+    "name": "A handbook question",
+    "question": "Hi! 😊 Where is the Moed B exam? Thanks! 🙏",
+    "data": "",
+    "similar": [
+     0.348,
+     0.572,
+     0.387
+    ],
+    "plain": {
+     "answer": "(No answer. The model asked for the tool get_room.)",
+     "call": {
+      "index": 0,
+      "name": "get_room",
+      "arguments": {
+       "event": "Moed B"
+      }
+     },
+     "input": 3269,
+     "output": 15,
+     "seconds": 84.04248000000001
+    },
+    "agent": {
+     "answer": "The Moed B exam is in the Kaplan building, hall 105.",
+     "call": null,
+     "input": 299,
+     "output": 16,
+     "seconds": 6.34007
+    }
+   },
+   {
+    "id": "grade",
+    "name": "A question for a tool",
+    "question": "Hello! What grade did student 3007 get on the exam? 🤞",
+    "data": "",
+    "similar": [
+     0.434,
+     0.579,
+     0.57
+    ],
+    "plain": {
+     "answer": "The exam grade of student 3007 is 67.",
+     "call": {
+      "index": 0,
+      "name": "get_exam_grade",
+      "arguments": {
+       "student_id": 3007
+      }
+     },
+     "input": 3302,
+     "output": 16,
+     "seconds": 79.77613199999999
+    },
+    "agent": {
+     "answer": "The exam grade of student 3007 is 67.",
+     "call": {
+      "index": 0,
+      "name": "get_exam_grade",
+      "arguments": {
+       "student_id": 3007
+      }
+     },
+     "input": 597,
+     "output": 16,
+     "seconds": 12.661308
+    }
+   },
+   {
+    "id": "order",
+    "name": "With JSON data",
+    "question": "Hey 👋 What is the status of order 5012? 📦 Thank you!",
+    "data": "[\n  {\n    \"order_id\": 5001,\n    \"customer\": \"Dana\",\n    \"city\": \"Acre\",\n    \"status\": \"delivered\",\n    \"total\": 306\n  },\n  {\n    \"order_id\": 5002,\n    \"customer\": \"Maya\",\n    \"city\": \"Acre\",\n    \"status\": \"waiting\",\n    \"total\": 221\n  },\n  {\n    \"order_id\": 5003,\n    \"customer\": \"Omar\",\n    \"city\": \"Acre\",\n    \"status\": \"delivered\",\n    \"total\": 225\n  },\n  {\n    \"order_id\": 5004,\n    \"customer\": \"Dana\",\n    \"city\": \"Eilat\",\n    \"status\": \"shipped\",\n    \"total\": 126\n  },\n  {\n    \"order_id\": 5005,\n    \"customer\": \"Tal\",\n    \"city\": \"Eilat\",\n    \"status\": \"shipped\",\n    \"total\": 194\n  },\n  {\n    \"order_id\": 5006,\n    \"customer\": \"Dana\",\n    \"city\": \"Haifa\",\n    \"status\": \"shipped\",\n    \"total\": 310\n  },\n  {\n    \"order_id\": 5007,\n    \"customer\": \"Noa\",\n    \"city\": \"Haifa\",\n    \"status\": \"waiting\",\n    \"total\": 334\n  },\n  {\n    \"order_id\": 5008,\n    \"customer\": \"Dana\",\n    \"city\": \"Haifa\",\n    \"status\": \"shipped\",\n    \"total\": 334\n  },\n  {\n    \"order_id\": 5009,\n    \"customer\": \"Maya\",\n    \"city\": \"Eilat\",\n    \"status\": \"delivered\",\n    \"total\": 149\n  },\n  {\n    \"order_id\": 5010,\n    \"customer\": \"Amir\",\n    \"city\": \"Jaffa\",\n    \"status\": \"waiting\",\n    \"total\": 82\n  },\n  {\n    \"order_id\": 5011,\n    \"customer\": \"Omar\",\n    \"city\": \"Acre\",\n    \"status\": \"waiting\",\n    \"total\": 265\n  },\n  {\n    \"order_id\": 5012,\n    \"customer\": \"Tal\",\n    \"city\": \"Jaffa\",\n    \"status\": \"shipped\",\n    \"total\": 93\n  },\n  {\n    \"order_id\": 5013,\n    \"customer\": \"Omar\",\n    \"city\": \"Jaffa\",\n    \"status\": \"delivered\",\n    \"total\": 155\n  },\n  {\n    \"order_id\": 5014,\n    \"customer\": \"Tal\",\n    \"city\": \"Eilat\",\n    \"status\": \"delivered\",\n    \"total\": 31\n  },\n  {\n    \"order_id\": 5015,\n    \"customer\": \"Yossi\",\n    \"city\": \"Jaffa\",\n    \"status\": \"shipped\",\n    \"total\": 373\n  },\n  {\n    \"order_id\": 5016,\n    \"customer\": \"Dana\",\n    \"city\": \"Jaffa\",\n    \"status\": \"delivered\",\n    \"total\": 66\n  },\n  {\n    \"order_id\": 5017,\n    \"customer\": \"Lina\",\n    \"city\": \"Jaffa\",\n    \"status\": \"shipped\",\n    \"total\": 202\n  },\n  {\n    \"order_id\": 5018,\n    \"customer\": \"Yossi\",\n    \"city\": \"Jaffa\",\n    \"status\": \"delivered\",\n    \"total\": 134\n  },\n  {\n    \"order_id\": 5019,\n    \"customer\": \"Yossi\",\n    \"city\": \"Eilat\",\n    \"status\": \"waiting\",\n    \"total\": 398\n  },\n  {\n    \"order_id\": 5020,\n    \"customer\": \"Yossi\",\n    \"city\": \"Eilat\",\n    \"status\": \"delivered\",\n    \"total\": 272\n  },\n  {\n    \"order_id\": 5021,\n    \"customer\": \"Amir\",\n    \"city\": \"Haifa\",\n    \"status\": \"shipped\",\n    \"total\": 163\n  },\n  {\n    \"order_id\": 5022,\n    \"customer\": \"Tal\",\n    \"city\": \"Jaffa\",\n    \"status\": \"shipped\",\n    \"total\": 374\n  },\n  {\n    \"order_id\": 5023,\n    \"customer\": \"Amir\",\n    \"city\": \"Acre\",\n    \"status\": \"delivered\",\n    \"total\": 198\n  },\n  {\n    \"order_id\": 5024,\n    \"customer\": \"Amir\",\n    \"city\": \"Haifa\",\n    \"status\": \"shipped\",\n    \"total\": 72\n  },\n  {\n    \"order_id\": 5025,\n    \"customer\": \"Yossi\",\n    \"city\": \"Acre\",\n    \"status\": \"shipped\",\n    \"total\": 192\n  }\n]",
+    "similar": [
+     0.323,
+     0.42,
+     0.366
+    ],
+    "plain": {
+     "answer": "{\"name\":\"get_order_status\",\"parameters\":{\"order_id\":\"5012\"}}",
+     "call": null,
+     "input": 4456,
+     "output": 16,
+     "seconds": 120.11948699999999
+    },
+    "agent": {
+     "answer": "The status of order 5012 is shipped.",
+     "call": null,
+     "input": 585,
+     "output": 11,
+     "seconds": 11.903969
+    }
+   },
+   {
+    "id": "library",
+    "name": "With a web page",
+    "question": "Hi there! 📚 Please, when is the library open on Friday? 😊",
+    "data": "<!DOCTYPE html>\n<html><head><title>Library</title><link rel=\"stylesheet\" href=\"/css/site.a81f.css\"><script>window.track=function(e){navigator.sendBeacon('/t',e)}</script></head>\n<body class=\"page theme-light\"><nav class=\"navbar\"><ul class=\"nav\"><li class=\"nav-item\"><a class=\"nav-link\" href=\"/\">Home</a></li><li class=\"nav-item\"><a class=\"nav-link\" href=\"/map\">Map</a></li><li class=\"nav-item\"><a class=\"nav-link\" href=\"/news\">News</a></li></ul></nav>\n<main class=\"container mt-4\"><h1 class=\"display-5 fw-bold\">Library hours</h1>\n<ul class=\"list-group list-group-flush\">\n<li class=\"list-group-item d-flex justify-content-between\"><span class=\"day\">Sunday to Thursday</span> <span class=\"hours badge\">08:00 to 22:00</span></li>\n<li class=\"list-group-item d-flex justify-content-between\"><span class=\"day\">Friday</span> <span class=\"hours badge\">08:30 to 13:00</span></li>\n<li class=\"list-group-item d-flex justify-content-between\"><span class=\"day\">Saturday</span> <span class=\"hours badge\">closed</span></li>\n</ul><button class=\"btn btn-primary\" onclick=\"track('save')\">Save</button></main>\n<footer class=\"footer py-3\"><span class=\"text-muted\">Campus library, 2027</span></footer></body></html>",
+    "similar": [
+     0.344,
+     0.413,
+     0.342
+    ],
+    "plain": {
+     "answer": "(No answer. The model asked for the tool get_room.)",
+     "call": {
+      "index": 0,
+      "name": "get_room",
+      "arguments": {
+       "event": "Friday"
+      }
+     },
+     "input": 3705,
+     "output": 13,
+     "seconds": 91.880074
+    },
+    "agent": {
+     "answer": "The library is open on Friday from 08:30 to 13:00.",
+     "call": null,
+     "input": 313,
+     "output": 18,
+     "seconds": 7.389994000000001
+    }
+   },
+   {
+    "id": "team",
+    "name": "About our chat",
+    "question": "Thanks! 🙏 And what is my team number? 😅",
+    "data": "",
+    "similar": [
+     0.432,
+     0.382,
+     0.66
+    ],
+    "plain": {
+     "answer": "(No answer. The model asked for the tool get_team.)",
+     "call": {
+      "index": 0,
+      "name": "get_team",
+      "arguments": {
+       "team_number": 17
+      }
+     },
+     "input": 3398,
+     "output": 14,
+     "seconds": 82.09014
+    },
+    "agent": {
+     "answer": "Your team number is 17.",
+     "call": null,
+     "input": 311,
+     "output": 8,
+     "seconds": 6.314736
+    }
+   }
+  ],
+  "summary": {
+   "text": "Here is the summary of our conversation:\n\n**Facts about you and your project:**\n\n* Team number: 17\n* Project: a chess engine in C++\n* Submission date: 25 February\n\n**Topics discussed:**\n\nWe discussed various topics related to software development, including unit testing, Git rebase, Docker images, race conditions, and the consequences of submitting a project late.",
+   "cost": [
+    503,
+    80
+   ]
+  },
+  "total": [
+   21376,
+   2105,
+   583
+  ],
+  "counts": {
+   "214:512064484": 48,
+   "25:1283842835": 11,
+   "81:3656897719": 25,
+   "43:4179126080": 11,
+   "37:2818974344": 10,
+   "64:2453267402": 14,
+   "0:0": 0,
+   "43:3337581822": 17,
+   "25:3484576271": 8,
+   "52:1659935101": 15,
+   "51:2671033484": 13,
+   "54:748622116": 17,
+   "44:1446648651": 12,
+   "37:1738885280": 12,
+   "54:376788334": 19,
+   "33:2565443949": 10,
+   "36:702232969": 10,
+   "60:1746677573": 15,
+   "2959:3194246069": 1116,
+   "742:4190138623": 333,
+   "59:4097127705": 18,
+   "35:2680744081": 8,
+   "50:3279293544": 17,
+   "1194:358037648": 336,
+   "93:715511234": 33,
+   "41:3970925994": 14,
+   "27:1671013828": 7,
+   "23:2577551347": 7,
+   "51:2718639502": 13,
+   "96:1380757506": 27,
+   "417:2748097794": 78,
+   "20:1416467306": 6,
+   "342:1621196439": 66,
+   "24:230349009": 7,
+   "355:3374966323": 68,
+   "23:459373163": 6,
+   "332:3398993735": 60,
+   "25:4008281018": 6,
+   "379:230624038": 66,
+   "267:2975980589": 56,
+   "251:3156616059": 53,
+   "251:2084248233": 54,
+   "252:3918036041": 55,
+   "303:3440092551": 63,
+   "333:2377031212": 71,
+   "395:1070878999": 81,
+   "299:3788789046": 68,
+   "246:1550753633": 59,
+   "245:2361525028": 53,
+   "333:4131922088": 71,
+   "297:595615578": 61,
+   "245:3927578368": 51,
+   "254:2192539042": 48,
+   "249:4097317429": 52,
+   "254:2995160615": 47,
+   "230:248895296": 49,
+   "249:807820178": 50,
+   "277:2599209754": 59,
+   "236:1041114681": 47,
+   "313:3605294009": 70,
+   "238:2768865580": 52,
+   "294:1739848095": 64,
+   "246:2647012659": 56,
+   "5118:116100982": 1221,
+   "121:3037743177": 29,
+   "229:1815039330": 66,
+   "186:3673450315": 58,
+   "284:484645564": 74,
+   "231:2697896086": 78,
+   "147:1228847851": 36,
+   "165:1070465830": 39,
+   "195:1815970459": 45,
+   "289:4281599406": 77,
+   "233:3980876893": 59,
+   "161:1595564347": 38,
+   "241:1612185196": 55,
+   "176:2424023579": 42,
+   "144:159970433": 28,
+   "158:948329112": 49,
+   "194:3088677363": 45,
+   "214:1489310621": 49,
+   "173:3132618531": 47,
+   "186:4212150037": 67,
+   "195:3582470075": 40,
+   "204:3870479207": 47,
+   "462:70201092": 102,
+   "102:2939136846": 26,
+   "159:513857309": 39,
+   "366:3999911182": 79
+  }
+ }
+}
