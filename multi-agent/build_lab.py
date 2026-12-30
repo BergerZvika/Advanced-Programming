@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-paths = sorted(ROOT.glob("step*/*.py"), key=lambda p: (int(p.parent.name.split("_")[0][4:]), p.name)) + sorted(ROOT.glob("lib/*.py"))
+paths = sorted(ROOT.glob("step*/*.py"), key=lambda p: (not p.name[0].isdigit(), p.name)) + sorted(ROOT.glob("lib/*.py"))   # 05b comes after 05
 data = {"files": [{"step": p.parent.name, "path": p.relative_to(ROOT).as_posix(), "code": p.read_text(encoding="utf-8")} for p in paths],
         "outputs": {p.stem: p.read_text(encoding="utf-8") for p in sorted((ROOT / "data/outputs").glob("*.txt"))},
         "results": {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "data/results").glob("*.json"))}}

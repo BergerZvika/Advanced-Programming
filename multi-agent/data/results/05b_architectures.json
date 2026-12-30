@@ -1,0 +1,1065 @@
+{
+ "rooms": {
+  "single": {
+   "name": "single",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "solo",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "think",
+     "a": "solo",
+     "t": "filing: 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "solo",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "think",
+     "a": "solo",
+     "t": "all three agree",
+     "bad": false
+    }
+   ],
+   "steps": 4,
+   "answer": "25%",
+   "wrong": false,
+   "calls": 4,
+   "messages": 0,
+   "depth": 4
+  },
+  "independent": {
+   "name": "independent",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "A",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 0,
+     "k": "think",
+     "a": "B",
+     "t": "filing: 25%",
+     "bad": false
+    },
+    {
+     "s": 0,
+     "k": "think",
+     "a": "C",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "A",
+     "b": "agg",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "B",
+     "b": "agg",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "C",
+     "b": "agg",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "agg",
+     "t": "puts the answers together, compares nothing",
+     "bad": false
+    }
+   ],
+   "steps": 3,
+   "answer": "25% / 25% / 25%",
+   "wrong": false,
+   "calls": 4,
+   "messages": 3,
+   "depth": 2
+  },
+  "centralized": {
+   "name": "centralized",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "orch",
+     "t": "plan: one source for each agent",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "A",
+     "t": "read the news",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "B",
+     "t": "read the filing",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "C",
+     "t": "read the report",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "A",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "B",
+     "t": "filing: 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "C",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "A",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "B",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "C",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 4,
+     "k": "think",
+     "a": "orch",
+     "t": "all three agree",
+     "bad": false
+    }
+   ],
+   "steps": 5,
+   "answer": "25%",
+   "wrong": false,
+   "calls": 5,
+   "messages": 6,
+   "depth": 3
+  },
+  "decentralized": {
+   "name": "decentralized",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "A",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 0,
+     "k": "think",
+     "a": "B",
+     "t": "filing: 25%",
+     "bad": false
+    },
+    {
+     "s": 0,
+     "k": "think",
+     "a": "C",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "A",
+     "b": "B",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "A",
+     "b": "C",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "B",
+     "b": "A",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "B",
+     "b": "C",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "C",
+     "b": "A",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "C",
+     "b": "B",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "A",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "B",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "C",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "A",
+     "b": "vote",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "B",
+     "b": "vote",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "C",
+     "b": "vote",
+     "t": "25%",
+     "bad": false
+    }
+   ],
+   "steps": 4,
+   "answer": "25%",
+   "wrong": false,
+   "calls": 6,
+   "messages": 9,
+   "depth": 2
+  },
+  "hybrid": {
+   "name": "hybrid",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "orch",
+     "t": "plan: one source for each agent",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "A",
+     "t": "read the news",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "B",
+     "t": "read the filing",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "C",
+     "t": "read the report",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "A",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "B",
+     "t": "filing: 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "C",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "A",
+     "b": "B",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "B",
+     "b": "A",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "C",
+     "b": "B",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "B",
+     "b": "C",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 4,
+     "k": "think",
+     "a": "A",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 4,
+     "k": "think",
+     "a": "B",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 4,
+     "k": "think",
+     "a": "C",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 5,
+     "k": "msg",
+     "a": "A",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 5,
+     "k": "msg",
+     "a": "B",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 5,
+     "k": "msg",
+     "a": "C",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 6,
+     "k": "think",
+     "a": "orch",
+     "t": "all three agree",
+     "bad": false
+    }
+   ],
+   "steps": 7,
+   "answer": "25%",
+   "wrong": false,
+   "calls": 8,
+   "messages": 10,
+   "depth": 4
+  },
+  "single_slip": {
+   "name": "single",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "solo",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "think",
+     "a": "solo",
+     "t": "filing: 45%",
+     "bad": true
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "solo",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "think",
+     "a": "solo",
+     "t": "filing does not fit, read it again: 25%",
+     "bad": false
+    }
+   ],
+   "steps": 4,
+   "answer": "25%",
+   "wrong": false,
+   "calls": 4,
+   "messages": 0,
+   "depth": 4
+  },
+  "independent_slip": {
+   "name": "independent",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "A",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 0,
+     "k": "think",
+     "a": "B",
+     "t": "filing: 45%",
+     "bad": true
+    },
+    {
+     "s": 0,
+     "k": "think",
+     "a": "C",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "A",
+     "b": "agg",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "B",
+     "b": "agg",
+     "t": "45%",
+     "bad": true
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "C",
+     "b": "agg",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "agg",
+     "t": "puts the answers together, compares nothing",
+     "bad": true
+    }
+   ],
+   "steps": 3,
+   "answer": "25% / 45% / 25%",
+   "wrong": true,
+   "calls": 4,
+   "messages": 3,
+   "depth": 2
+  },
+  "centralized_slip": {
+   "name": "centralized",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "orch",
+     "t": "plan: one source for each agent",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "A",
+     "t": "read the news",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "B",
+     "t": "read the filing",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "C",
+     "t": "read the report",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "A",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "B",
+     "t": "filing: 45%",
+     "bad": true
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "C",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "A",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "B",
+     "b": "orch",
+     "t": "45%",
+     "bad": true
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "C",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 4,
+     "k": "think",
+     "a": "orch",
+     "t": "B does not fit A and C",
+     "bad": false
+    },
+    {
+     "s": 5,
+     "k": "msg",
+     "a": "orch",
+     "b": "B",
+     "t": "check the filing again",
+     "bad": false
+    },
+    {
+     "s": 6,
+     "k": "think",
+     "a": "B",
+     "t": "filing: 25%, I misread it",
+     "bad": false
+    },
+    {
+     "s": 7,
+     "k": "msg",
+     "a": "B",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 8,
+     "k": "think",
+     "a": "orch",
+     "t": "now all three agree",
+     "bad": false
+    }
+   ],
+   "steps": 9,
+   "answer": "25%",
+   "wrong": false,
+   "calls": 7,
+   "messages": 8,
+   "depth": 5
+  },
+  "decentralized_slip": {
+   "name": "decentralized",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "A",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 0,
+     "k": "think",
+     "a": "B",
+     "t": "filing: 45%",
+     "bad": true
+    },
+    {
+     "s": 0,
+     "k": "think",
+     "a": "C",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "A",
+     "b": "B",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "A",
+     "b": "C",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "B",
+     "b": "A",
+     "t": "I have 45%",
+     "bad": true
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "B",
+     "b": "C",
+     "t": "I have 45%",
+     "bad": true
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "C",
+     "b": "A",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "C",
+     "b": "B",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "A",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "B",
+     "t": "I am alone with 45%, read again: 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "C",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "A",
+     "b": "vote",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "B",
+     "b": "vote",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "C",
+     "b": "vote",
+     "t": "25%",
+     "bad": false
+    }
+   ],
+   "steps": 4,
+   "answer": "25%",
+   "wrong": false,
+   "calls": 6,
+   "messages": 9,
+   "depth": 2
+  },
+  "hybrid_slip": {
+   "name": "hybrid",
+   "events": [
+    {
+     "s": 0,
+     "k": "think",
+     "a": "orch",
+     "t": "plan: one source for each agent",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "A",
+     "t": "read the news",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "B",
+     "t": "read the filing",
+     "bad": false
+    },
+    {
+     "s": 1,
+     "k": "msg",
+     "a": "orch",
+     "b": "C",
+     "t": "read the report",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "A",
+     "t": "news: 25%",
+     "bad": false
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "B",
+     "t": "filing: 45%",
+     "bad": true
+    },
+    {
+     "s": 2,
+     "k": "think",
+     "a": "C",
+     "t": "report: 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "A",
+     "b": "B",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "B",
+     "b": "A",
+     "t": "I have 45%",
+     "bad": true
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "C",
+     "b": "B",
+     "t": "I have 25%",
+     "bad": false
+    },
+    {
+     "s": 3,
+     "k": "msg",
+     "a": "B",
+     "b": "C",
+     "t": "I have 45%",
+     "bad": true
+    },
+    {
+     "s": 4,
+     "k": "think",
+     "a": "A",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 4,
+     "k": "think",
+     "a": "B",
+     "t": "I misread it: 25%",
+     "bad": false
+    },
+    {
+     "s": 4,
+     "k": "think",
+     "a": "C",
+     "t": "I stay with 25%",
+     "bad": false
+    },
+    {
+     "s": 5,
+     "k": "msg",
+     "a": "A",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 5,
+     "k": "msg",
+     "a": "B",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 5,
+     "k": "msg",
+     "a": "C",
+     "b": "orch",
+     "t": "25%",
+     "bad": false
+    },
+    {
+     "s": 6,
+     "k": "think",
+     "a": "orch",
+     "t": "all three agree",
+     "bad": false
+    }
+   ],
+   "steps": 7,
+   "answer": "25%",
+   "wrong": false,
+   "calls": 8,
+   "messages": 10,
+   "depth": 4
+  }
+ },
+ "paper": {
+  "metrics": {
+   "single": {
+    "success": 0.466,
+    "turns": 7.2,
+    "overhead": 0,
+    "error": 1.0,
+    "per1k": 67.7
+   },
+   "independent": {
+    "success": 0.37,
+    "turns": 11.4,
+    "overhead": 58,
+    "error": 17.2,
+    "per1k": 42.4
+   },
+   "centralized": {
+    "success": 0.463,
+    "turns": 27.7,
+    "overhead": 285,
+    "error": 4.4,
+    "per1k": 21.5
+   },
+   "decentralized": {
+    "success": 0.477,
+    "turns": 26.1,
+    "overhead": 263,
+    "error": 7.8,
+    "per1k": 23.9
+   },
+   "hybrid": {
+    "success": 0.452,
+    "turns": 44.3,
+    "overhead": 515,
+    "error": 5.1,
+    "per1k": 13.6
+   }
+  },
+  "benchmarks": [
+   {
+    "name": "Finance Agent",
+    "what": "financial analysis",
+    "single": 0.349,
+    "independent": 57,
+    "centralized": 81,
+    "decentralized": 75,
+    "hybrid": 73
+   },
+   {
+    "name": "BrowseComp-Plus",
+    "what": "searching the web",
+    "single": 0.318,
+    "independent": -35,
+    "centralized": 0,
+    "decentralized": 9,
+    "hybrid": 6
+   },
+   {
+    "name": "Workbench",
+    "what": "office work with 16 tools",
+    "single": 0.629,
+    "independent": -11,
+    "centralized": -1,
+    "decentralized": 6,
+    "hybrid": -1
+   },
+   {
+    "name": "Terminal-Bench",
+    "what": "command line tasks",
+    "single": 0.344,
+    "independent": 2,
+    "centralized": -19,
+    "decentralized": -6,
+    "hybrid": -15
+   },
+   {
+    "name": "SWE-bench Verified",
+    "what": "fixing GitHub issues",
+    "single": 0.522,
+    "independent": -15,
+    "centralized": -3,
+    "decentralized": -5,
+    "hybrid": -2
+   },
+   {
+    "name": "PlanCraft",
+    "what": "step by step planning",
+    "single": 0.568,
+    "independent": -70,
+    "centralized": -50,
+    "decentralized": -41,
+    "hybrid": -39
+   }
+  ]
+ }
+}

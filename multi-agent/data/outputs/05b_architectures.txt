@@ -1,0 +1,37 @@
+nobody makes a mistake
+  team           model calls  messages  waiting steps   answer
+  single                   4         0              4   25%
+  independent              4         3              2   25% / 25% / 25%
+  centralized              5         6              3   25%
+  decentralized            6         9              2   25%
+  hybrid                   8        10              4   25%
+
+B misreads its source
+  team           model calls  messages  waiting steps   answer
+  single                   4         0              4   25%
+  independent              4         3              2   25% / 45% / 25%   <- the mistake got out
+  centralized              7         8              5   25%
+  decentralized            6         9              2   25%
+  hybrid                   8        10              4   25%
+
+Table 2 of the paper with 3 agents, 4 steps each, 2 rounds, 1 peer round with 2 requests
+  single         model calls ~  4   messages ~ 0
+  independent    model calls ~ 13   messages ~ 1
+  centralized    model calls ~ 26   messages ~ 6
+  decentralized  model calls ~ 25   messages ~ 6
+  hybrid         model calls ~ 27   messages ~ 8
+
+Measured in the paper, 260 configurations (average success, extra turns, how much errors grow)
+  single         success 0.466   overhead   0%   errors x1.0
+  independent    success 0.370   overhead  58%   errors x17.2
+  centralized    success 0.463   overhead 285%   errors x4.4
+  decentralized  success 0.477   overhead 263%   errors x7.8
+  hybrid         success 0.452   overhead 515%   errors x5.1
+
+Change against one agent, by kind of work
+  Finance Agent       one agent 35%   best team: centralized +81%
+  BrowseComp-Plus     one agent 32%   best team: decentralized +9%
+  Workbench           one agent 63%   best team: decentralized +6%
+  Terminal-Bench      one agent 34%   best team: independent +2%
+  SWE-bench Verified  one agent 52%   best team: hybrid -2%   <- no team beats one agent
+  PlanCraft           one agent 57%   best team: hybrid -39%   <- no team beats one agent

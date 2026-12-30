@@ -19,18 +19,24 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 3 `two_agents` | writer and reviewer; an opinion against a real test |
 | 4 `patterns` | chain, router, parallel + merge |
 | 5 `orchestrator` | a model splits the job, code checks the plan |
+| 5b `architectures` | one agent, independent, centralized, decentralized, hybrid: who talks to whom, and where a mistake stops |
 | 6 `handoffs` | a worker knows only what you pass it |
 | 7 `shared_state` | transcript, board with owners, long-term notes |
 | 8 `planning` | dependencies, critical path, replanning |
 | 9 `concurrency` | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; advanced topics, tips, quiz |
+| 9b `real_teams` | 16 agents that wrote a C compiler without a boss; a research system with a lead |
 | 10 `failures` | loops, ping-pong, false "done", error spread |
 | 11 `control` | budget, permission, approval, idempotency |
 | 12 `trace_security` | one trace for all agents; an injection that travels between agents |
 | 13 `worth_it` | the bill: every setup, two models |
 | 14 `challenge` | repair a broken team, 6 points |
 
-Steps 7 to 11, 12a and 14 use scripted agents, so every failure happens on every run. The numbers of steps 1 to 6 and 12b come from
+Steps 5b, 7 to 11 (with 9b), 12a and 14 use scripted agents, so every failure happens on every run. The numbers of steps 1 to 6 and 12b come from
 eight small tasks and two models: they show what can happen, they do not prove what always happens.
+
+Sources of 5b and 9b: [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296) (the numbers marked "measured in the paper"),
+[Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/research/building-c-compiler) and
+[How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system). The animations are ours, not measurements.
 
 **Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
 sandbox against an attacker. For untrusted code use a container without network.

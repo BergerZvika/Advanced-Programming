@@ -1,0 +1,8 @@
+16 agents, 48 bugs, 24 units of time (simulated)
+
+situation          bugs fixed  thrown away  refused locks  all fixed at
+many small tests        48/48            0             16            19
+one giant task           5/48           57              0         never
+with an oracle          48/48            0             16            22
+
+The agents did not change. The WORK changed: parallel agents need work that can be split.

@@ -1,0 +1,298 @@
+{
+ "vague": {
+  "name": "vague",
+  "events": [
+   {
+    "s": 0,
+    "k": "msg",
+    "a": "user",
+    "b": "lead",
+    "t": "What happened with the semiconductor shortage?",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "think",
+    "a": "lead",
+    "t": "makes a plan",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "msg",
+    "a": "lead",
+    "b": "memory",
+    "t": "saves the plan: the context may be cut later",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "lead",
+    "b": "S1",
+    "t": "research the semiconductor shortage",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "lead",
+    "b": "S2",
+    "t": "research the semiconductor shortage",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "lead",
+    "b": "S3",
+    "t": "research the semiconductor shortage",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "S1",
+    "t": "searches: car chips in 2021",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "S2",
+    "t": "searches: supply chains in 2025",
+    "bad": true
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "S3",
+    "t": "searches: supply chains in 2025",
+    "bad": true
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "S1",
+    "b": "lead",
+    "t": "car chips in 2021",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "S2",
+    "b": "lead",
+    "t": "supply chains in 2025",
+    "bad": true
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "S3",
+    "b": "lead",
+    "t": "supply chains in 2025",
+    "bad": true
+   },
+   {
+    "s": 6,
+    "k": "think",
+    "a": "lead",
+    "t": "two answers are the same, forecasts are missing",
+    "bad": true
+   },
+   {
+    "s": 7,
+    "k": "msg",
+    "a": "lead",
+    "b": "S3",
+    "t": "forecasts after 2025; 5 facts with links",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "think",
+    "a": "S3",
+    "t": "searches: forecasts after 2025",
+    "bad": false
+   },
+   {
+    "s": 9,
+    "k": "msg",
+    "a": "S3",
+    "b": "lead",
+    "t": "forecasts after 2025",
+    "bad": false
+   },
+   {
+    "s": 10,
+    "k": "think",
+    "a": "lead",
+    "t": "enough to answer",
+    "bad": false
+   },
+   {
+    "s": 11,
+    "k": "msg",
+    "a": "lead",
+    "b": "cite",
+    "t": "report without sources",
+    "bad": false
+   },
+   {
+    "s": 12,
+    "k": "think",
+    "a": "cite",
+    "t": "finds the source of every sentence",
+    "bad": false
+   },
+   {
+    "s": 13,
+    "k": "msg",
+    "a": "cite",
+    "b": "user",
+    "t": "report with sources",
+    "bad": false
+   }
+  ],
+  "steps": 14,
+  "answer": "report with sources",
+  "wrong": false,
+  "calls": 8,
+  "messages": 12,
+  "depth": 6
+ },
+ "clear": {
+  "name": "clear",
+  "events": [
+   {
+    "s": 0,
+    "k": "msg",
+    "a": "user",
+    "b": "lead",
+    "t": "What happened with the semiconductor shortage?",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "think",
+    "a": "lead",
+    "t": "makes a plan",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "msg",
+    "a": "lead",
+    "b": "memory",
+    "t": "saves the plan: the context may be cut later",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "lead",
+    "b": "S1",
+    "t": "causes in 2021, cars only; 5 facts with links",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "lead",
+    "b": "S2",
+    "t": "supply chains in 2025; 5 facts with links",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "lead",
+    "b": "S3",
+    "t": "forecasts after 2025; 5 facts with links",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "S1",
+    "t": "searches: car chips in 2021",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "S2",
+    "t": "searches: supply chains in 2025",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "S3",
+    "t": "searches: forecasts after 2025",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "S1",
+    "b": "lead",
+    "t": "car chips in 2021",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "S2",
+    "b": "lead",
+    "t": "supply chains in 2025",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "S3",
+    "b": "lead",
+    "t": "forecasts after 2025",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "think",
+    "a": "lead",
+    "t": "enough to answer",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "msg",
+    "a": "lead",
+    "b": "cite",
+    "t": "report without sources",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "think",
+    "a": "cite",
+    "t": "finds the source of every sentence",
+    "bad": false
+   },
+   {
+    "s": 9,
+    "k": "msg",
+    "a": "cite",
+    "b": "user",
+    "t": "report with sources",
+    "bad": false
+   }
+  ],
+  "steps": 10,
+  "answer": "report with sources",
+  "wrong": false,
+  "calls": 6,
+  "messages": 10,
+  "depth": 4
+ }
+}
