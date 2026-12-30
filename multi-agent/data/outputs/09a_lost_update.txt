@@ -1,0 +1,10 @@
+8 agents, each adds one line; one model call takes 50 ms
+
+way            lines kept     time  model calls
+no_protection         1/8    75 ms            8
+big_lock              8/8   408 ms            8
+version_check         8/8   405 ms           36
+own_section           8/8    56 ms            8
+
+version_check is correct, but with many writers it pays for repeated model calls.
+Best of all: split the work so that no two agents write the same thing.

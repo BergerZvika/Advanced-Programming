@@ -1,0 +1,10 @@
+BUDGET: three agents share 10 steps and 5,000 tokens
+  used 10 steps and 4000 tokens, never more. Every agent was stopped: True
+
+PERMISSION, APPROVAL, IDEMPOTENCY
+  coder   write_file  ok: wrote parser.py
+  coder   send_email  REFUSED: not on this agent's list
+  lead    delete      REFUSED by a person
+  lead    send_email  ok: email 1 sent
+  lead    send_email  already done, same answer returned
+  the lead asked twice, emails really sent: 1

@@ -1,0 +1,49 @@
+[live: local Ollama; recorded answers are reused]
+
+one_call, llama3.2:3b
+  parse_duration   fail  3/7 tests  1 calls   251 tokens    12 s
+  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s
+  top_words        fail  2/5 tests  1 calls   165 tokens     5 s
+  format_money     fail  1/6 tests  1 calls   173 tokens     8 s
+  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s
+  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s
+  rotate           fail  5/6 tests  1 calls   163 tokens     4 s
+  version_key      fail  4/6 tests  1 calls   244 tokens    10 s
+
+agent_loop, llama3.2:3b
+  parse_duration   fail  3/7 tests  3 calls  1125 tokens    42 s
+  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s
+  top_words        fail  2/5 tests  1 calls   165 tokens     5 s
+  format_money     fail  1/6 tests  3 calls   735 tokens    22 s
+  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s
+  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s
+  rotate           fail  5/6 tests  1 calls   163 tokens     4 s
+  version_key      fail  4/6 tests  1 calls   244 tokens    10 s
+
+one_call, qwen3:30b-a3b-instruct-2507-q4_K_M
+  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s
+  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s
+  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s
+  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s
+  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s
+  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s
+  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s
+  version_key      fail  5/6 tests  1 calls   350 tokens    27 s
+
+agent_loop, qwen3:30b-a3b-instruct-2507-q4_K_M
+  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s
+  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s
+  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s
+  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s
+  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s
+  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s
+  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s
+  version_key      fail  5/6 tests  1 calls   350 tokens    27 s
+
+llama3.2:3b
+one_call         solved 1/8     8 calls    1673 tokens     69 s
+agent_loop       solved 1/8    12 calls    3109 tokens    114 s
+
+qwen3:30b-a3b-instruct-2507-q4_K_M
+one_call         solved 4/8     8 calls    2062 tokens    157 s
+agent_loop       solved 4/8     8 calls    2062 tokens    157 s

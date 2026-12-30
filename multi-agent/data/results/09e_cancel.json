@@ -1,0 +1,21 @@
+{
+ "winner": "medium: ok",
+ "race_ms": 102,
+ "race": [
+  "fast ran to the end",
+  "medium ran to the end",
+  "slow cancelled"
+ ],
+ "orphan": [
+  "B ran to the end"
+ ],
+ "kept": [
+  "A crashed",
+  "B: ok"
+ ],
+ "timeout": "stopped after 50 ms",
+ "queue": {
+  "no limit": 17,
+  "limit 3": 3
+ }
+}

@@ -1,0 +1,17 @@
+request 7f3a: build the expense report          3 ->  384 ms         
+  lead: plan                                    3 ->   91 ms    900  
+  worker parse_line                            91 ->  233 ms         
+    model call                                 91 ->  212 ms    600  
+    run tests                                 212 ->  233 ms         1 of 4 tests failed
+  worker total_by_category                     91 ->  173 ms         
+    model call                                 91 ->  152 ms    350  
+    run tests                                 152 ->  173 ms         
+  worker format_report                         92 ->  204 ms         
+    model call                                 92 ->  183 ms    500  
+    run tests                                 183 ->  204 ms         
+  worker parse_line (retry)                   233 ->  353 ms         
+    model call                                233 ->  333 ms    700  
+    run tests                                 333 ->  353 ms         
+  integration test                            354 ->  384 ms         
+
+3050 tokens, 384 ms. The slow part is the retry: it exists because of ONE failed test.

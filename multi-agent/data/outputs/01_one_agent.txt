@@ -1,0 +1,26 @@
+[live: local Ollama; recorded answers are reused]
+
+=== initials
+initials(name) returns the first letter of every word, upper case, each followed by a dot.
+1. writer  write  94 in + 33 out tokens
+2. tests   fail   initials('ada lovelace') -> got 'A.L', expected 'A.L.'
+3. writer  fix    161 in + 35 out tokens
+4. tests   pass   all visible tests pass
+   hidden tests: 1/1
+
+=== format_money
+format_money(cents) turns an int number of cents into dollars with thousands separators and two decimals: 123456 gives '$1,234.56'. A negative amount has the minus sign before the dollar sign.
+1. writer  write  122 in + 51 out tokens
+2. tests   fail   format_money(123456) -> got '$123456.00', expected '$1,234.56'
+format_money(5) -> got '$5.00', expected '$0.05'
+3. writer  fix    229 in + 52 out tokens
+4. tests   fail   format_money(123456) -> got '$123456.00', expected '$1,234.56'
+format_money(5) -> got '$5.00', expected '$0.05'
+5. writer  fix    229 in + 52 out tokens
+   hidden tests: 1/4   <- the agent does not know this
+
+=== top_words
+top_words(text, n) returns the n most common words as (word, count) tuples, most common first. Words are lower-cased runs of letters; everything else separates words. Ties are sorted alphabetically.
+1. writer  write  124 in + 41 out tokens
+2. tests   pass   all visible tests pass
+   hidden tests: 0/3   <- the agent does not know this

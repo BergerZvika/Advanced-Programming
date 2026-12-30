@@ -1,0 +1,46 @@
+{
+ "real": [
+  {
+   "n": 1,
+   "seconds": 3.7,
+   "tokens": 40
+  },
+  {
+   "n": 2,
+   "seconds": 7.0,
+   "tokens": 80
+  },
+  {
+   "n": 4,
+   "seconds": 12.7,
+   "tokens": 146
+  }
+ ],
+ "cloud": [
+  {
+   "cap": 1,
+   "ms": 2419,
+   "refused": 0
+  },
+  {
+   "cap": 3,
+   "ms": 807,
+   "refused": 0
+  },
+  {
+   "cap": 6,
+   "ms": 404,
+   "refused": 0
+  },
+  {
+   "cap": 12,
+   "ms": 875,
+   "refused": 19
+  },
+  {
+   "cap": 24,
+   "ms": 1004,
+   "refused": 49
+  }
+ ]
+}

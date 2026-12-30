@@ -1,0 +1,16 @@
+Tokens READ by a team, 3 rounds of work
+agents  transcript   board  ratio
+     2       4,500     360    12x
+     3      10,800   1,080    10x
+     5      31,500   1,800    18x
+     8      82,800   2,880    29x
+
+A board with owners
+  refused: coder may not write 'test_report' (owner: tester)
+  the coder reads: {'plan': 'parse_line first, then total_by_category', 'test_report': '2 of 4 tests fail: comments are not skipped'}
+
+What goes into long-term notes?
+  KEEP  Amounts are stored in cents, never floats      a decision every later agent needs
+  KEEP  Run the tests with: python3 -m unittest        short, stable, and expensive to rediscover
+  drop  I am now opening parse_line.py                 true for one minute
+  drop  Here is the full 400-line test log             store it in a file, note only its path

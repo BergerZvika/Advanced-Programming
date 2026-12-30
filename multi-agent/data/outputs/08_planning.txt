@@ -1,0 +1,17 @@
+total work 23 minutes; critical path 11 minutes: spec -> parser -> integrate -> verify
+
+1 worker(s): 23 minutes, 1.0x faster than one
+2 worker(s): 13 minutes, 1.8x faster than one
+3 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path
+4 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path
+8 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path
+
+'parser' fails:
+  still finished: ['spec', 'format', 'totals', 'tests', 'docs']
+  blocked:        ['integrate', 'verify']
+  replan, in this order:
+    1. retry once, with the error message in the prompt
+    2. split it: 'parse one line' + 'skip comments and blank lines'
+    3. give it to a stronger model
+    4. stop and ask a person. Keep the finished work.
+  with option 2 the plan has 10 tasks and takes 11 minutes, blocked: nothing

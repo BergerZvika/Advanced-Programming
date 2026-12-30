@@ -1,0 +1,10 @@
+look_then_take  12 tasks, executed 25 times, wasted 13
+atomic_claim    12 tasks, executed 12 times, wasted 0
+
+A lease and a fencing token (a clock we move by hand)
+  t= 0  A claims for 30 s, token 1. Then A hangs in a very long model call.
+  t=10  B asks: refused, the lease is still valid
+  t=31  the lease is over. B claims, token 2
+  t=40  B writes: accepted
+  t=45  A wakes up and writes with token 1: REFUSED, the token is old
+        final result: v2 by B

@@ -1,0 +1,150 @@
+[
+ {
+  "model": "llama3.2:3b",
+  "style": "vague",
+  "unit": {
+   "parse_line": {
+    "ok": false,
+    "failed": "parse_line('2026-01-05; food; 12.50') -> got ValueError: Invalid expense line format, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got ValueError: Invalid expense line format, expected None\nparse_line('# note') -> got ValueError: Invalid expense line format, expected None\nparse_line('2026-01-05;gas;0.29') -> got ValueError: Invalid expense line format, expected {'category': 'gas', 'cents': 29}"
+   },
+   "total_by_category": {
+    "ok": false,
+    "failed": "total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'Category', expected {'a': 3}"
+   },
+   "format_report": {
+    "ok": false,
+    "failed": "format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\\nfood: $1,250.00\\n', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'b: $5.00\\na: $5.00\\n', expected 'a: 0.05\\nb: 0.05\\nTOTAL: 0.10'"
+   }
+  },
+  "whole": false,
+  "whole_failed": "build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got ValueError: Invalid expense line format, expected 'food: 13.50\\ngas: 5.00\\nTOTAL: 18.50'",
+  "code": {
+   "parse_line": "def parse_line(line):\n    \"\"\"\n    Parse a single expense line into its components.\n\n    Args:\n        line (str): A single expense line in the format \"Date:YYYY-MM-DD,Category:Category,Amount:Amount\"\n\n    Returns:\n        dict: A dictionary containing the parsed expense line's date, category, and amount.\n    \"\"\"\n    parts = line.split(',')\n    if len(parts) != 3:\n        raise ValueError(\"Invalid expense line format\")\n\n    date, category, amount = parts\n    amount = amount.strip().replace('$', '').replace(',', '')\n    try:\n        amount = float(amount)\n    except ValueError:\n        raise ValueError(\"Invalid amount format\")\n\n    return {\n        'date': date.strip(),\n        'category': category.strip(),\n        'amount': amount\n    }\n",
+   "total_by_category": "def total_by_category(rows):\n    categories = {}\n    for row in rows:\n        category = row['Category']\n        amount = row['Amount']\n        if category in categories:\n            categories[category] += amount\n        else:\n            categories[category] = amount\n    return categories\n",
+   "format_report": "def format_report(totals):\n    report = \"\"\n    for category, total in totals.items():\n        report += f\"{category}: ${total:,.2f}\\n\"\n    return report\n",
+   "build_report": "def build_report(text):\n    lines = text.split('\\n')\n    parsed_lines = [parse_line(line) for line in lines]\n    total_by_category = total_by_category(parsed_lines)\n    formatted_report = format_report(total_by_category)\n    return formatted_report\n"
+  },
+  "handoffs": {
+   "parse_line": "Write the Python function parse_line(line) for our expense report program. It parses one expense line.",
+   "total_by_category": "Write the Python function total_by_category(rows) for our expense report program. It sums expenses per category.",
+   "format_report": "Write the Python function format_report(totals) for our expense report program. It formats the totals as text.",
+   "build_report": "Write the Python function build_report(text) for our expense report program. It uses parse_line, total_by_category and format_report."
+  },
+  "calls": 4,
+  "input": 282,
+  "output": 334,
+  "tokens": 616,
+  "seconds": 36.8
+ },
+ {
+  "model": "llama3.2:3b",
+  "style": "structured",
+  "unit": {
+   "parse_line": {
+    "ok": false,
+    "failed": "parse_line('2026-01-05; food; 12.50') -> got ValueError: invalid literal for int() with base 10: '12.', expected {'category': 'food', 'cents': 1250}\nparse_line('2026-01-05;gas;0.29') -> got ValueError: invalid literal for int() with base 10: '0.', expected {'category': 'gas', 'cents': 29}"
+   },
+   "total_by_category": {
+    "ok": true,
+    "failed": ""
+   },
+   "format_report": {
+    "ok": false,
+    "failed": "format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 17.50\\nfood: 12.50\\ngas: 5.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'TOTAL: 0.10\\na: 0.05\\nb: 0.05', expected 'a: 0.05\\nb: 0.05\\nTOTAL: 0.10'"
+   }
+  },
+  "whole": false,
+  "whole_failed": "build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got ValueError: invalid literal for int() with base 10: '12.', expected 'food: 13.50\\ngas: 5.00\\nTOTAL: 18.50'",
+  "code": {
+   "parse_line": "def parse_line(line):\n    if not line or line.startswith('#'):\n        return None\n    parts = line.split(';')\n    date = parts[0]\n    category = parts[1].strip()\n    amount = parts[2].strip()\n    cents = int(amount[:-2]) * 100 + int(amount[-2:])\n    return {'category': category, 'cents': cents}\n",
+   "total_by_category": "def total_by_category(rows):\n    result = {}\n    for row in rows:\n        if row is not None and 'category' in row and 'cents' in row:\n            category = row['category']\n            cents = row['cents']\n            if category in result:\n                result[category] += cents\n            else:\n                result[category] = cents\n    return result\n",
+   "format_report": "def format_report(totals):\n    sorted_totals = sorted(totals.items(), key=lambda x: (-x[1]/100, x[0]))\n    report = 'TOTAL: {:.2f}\\n'.format(sum(totals.values())/100)\n    for category, amount in sorted_totals:\n        report += '{}: {:.2f}\\n'.format(category, amount/100)\n    return report.strip()\n",
+   "build_report": "def build_report(text):\n    lines = text.split('\\n')\n    result = total_by_category([parse_line(line) for line in lines])\n    return format_report(result)\n"
+  },
+  "handoffs": {
+   "parse_line": "GOAL: write one function, parse_line, for an expense report program.\nSPEC: parse_line(line) parses '2026-01-05; food; 12.50' into {'category': 'food', 'cents': 1250}. Fields are separated by ';' with optional spaces. A blank line or a line starting with '#' returns None.\nCONSTRAINTS: standard library only. Do not write the other functions. Do not print.\nEXAMPLE: parse_line('2026-01-05; food; 12.50') == {'category': 'food', 'cents': 1250}\nDONE WHEN: every sentence of the spec holds.",
+   "total_by_category": "GOAL: write one function, total_by_category, for an expense report program.\nSPEC: total_by_category(rows) gets a list of dicts {'category': str, 'cents': int} that may also contain None. It skips None and returns a dict: category -> total cents.\nCONSTRAINTS: standard library only. Do not write the other functions. Do not print.\nEXAMPLE: total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) == {'a': 3}\nDONE WHEN: every sentence of the spec holds.",
+   "format_report": "GOAL: write one function, format_report, for an expense report program.\nSPEC: format_report(totals) gets a dict category -> cents and returns a string: one line per category like 'food: 12.50', biggest amount first, ties alphabetical. The last line is 'TOTAL: ' and the sum in the same format.\nCONSTRAINTS: standard library only. Do not write the other functions. Do not print.\nEXAMPLE: format_report({'gas': 500, 'food': 1250}) == 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nDONE WHEN: every sentence of the spec holds.",
+   "build_report": "GOAL: write one function, build_report, for an expense report program.\nSPEC: build_report(text) splits text into lines, calls parse_line on each, passes the list to total_by_category and returns format_report of the result. The three functions already exist in the same file: call them, do not rewrite them.\nCONSTRAINTS: standard library only. Do not write the other functions. Do not print.\nEXAMPLE: (tested together with the others)\nDONE WHEN: every sentence of the spec holds."
+  },
+  "calls": 4,
+  "input": 693,
+  "output": 297,
+  "tokens": 990,
+  "seconds": 40.1
+ },
+ {
+  "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+  "style": "vague",
+  "unit": {
+   "parse_line": {
+    "ok": false,
+    "failed": "parse_line('2026-01-05; food; 12.50') -> got ValueError: Each line must contain exactly two values: description, amount, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got ValueError: Each line must contain exactly two values: description, amount, expected None\nparse_line('# note') -> got ValueError: Each line must contain exactly two values: description, amount, expected None\nparse_line('2026-01-05;gas;0.29') -> got ValueError: Each line must contain exactly two values: description, amount, expected {'category': 'gas', 'cents': 29}"
+   },
+   "total_by_category": {
+    "ok": false,
+    "failed": "total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'amount', expected {'a': 3}"
+   },
+   "format_report": {
+    "ok": false,
+    "failed": "format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\\nfood: $1250.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'b: $5.00\\na: $5.00', expected 'a: 0.05\\nb: 0.05\\nTOTAL: 0.10'"
+   }
+  },
+  "whole": false,
+  "whole_failed": "build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got ValueError: Each line must contain exactly two values: description, amount, expected 'food: 13.50\\ngas: 5.00\\nTOTAL: 18.50'",
+  "code": {
+   "parse_line": "def parse_line(line):\n    parts = line.strip().split(',')\n    if len(parts) != 2:\n        raise ValueError(\"Each line must contain exactly two values: description, amount\")\n    description = parts[0].strip()\n    try:\n        amount = float(parts[1].strip())\n    except ValueError:\n        raise ValueError(\"Amount must be a valid number\")\n    return description, amount\n",
+   "total_by_category": "def total_by_category(rows):\n    totals = {}\n    for row in rows:\n        category = row['category']\n        amount = row['amount']\n        if category in totals:\n            totals[category] += amount\n        else:\n            totals[category] = amount\n    return totals\n",
+   "format_report": "def format_report(totals):\n    lines = []\n    for category, amount in totals.items():\n        lines.append(f\"{category}: ${amount:.2f}\")\n    return \"\\n\".join(lines)\n",
+   "build_report": "def build_report(text):\n    lines = text.strip().split('\\n')\n    parsed_lines = [parse_line(line) for line in lines]\n    totals = total_by_category(parsed_lines)\n    return format_report(totals)\n"
+  },
+  "handoffs": {
+   "parse_line": "Write the Python function parse_line(line) for our expense report program. It parses one expense line.",
+   "total_by_category": "Write the Python function total_by_category(rows) for our expense report program. It sums expenses per category.",
+   "format_report": "Write the Python function format_report(totals) for our expense report program. It formats the totals as text.",
+   "build_report": "Write the Python function build_report(text) for our expense report program. It uses parse_line, total_by_category and format_report."
+  },
+  "calls": 4,
+  "input": 234,
+  "output": 247,
+  "tokens": 481,
+  "seconds": 32.1
+ },
+ {
+  "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+  "style": "structured",
+  "unit": {
+   "parse_line": {
+    "ok": false,
+    "failed": "parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}"
+   },
+   "total_by_category": {
+    "ok": true,
+    "failed": ""
+   },
+   "format_report": {
+    "ok": true,
+    "failed": ""
+   }
+  },
+  "whole": true,
+  "whole_failed": "",
+  "code": {
+   "parse_line": "def parse_line(line):\n    line = line.strip()\n    if not line or line.startswith('#'):\n        return None\n    parts = [part.strip() for part in line.split(';')]\n    if len(parts) != 3:\n        return None\n    category = parts[1]\n    try:\n        cents = int(float(parts[2]) * 100)\n    except ValueError:\n        return None\n    return {'category': category, 'cents': cents}\n",
+   "total_by_category": "def total_by_category(rows):\n    result = {}\n    for row in rows:\n        if row is not None:\n            category = row['category']\n            cents = row['cents']\n            if category in result:\n                result[category] += cents\n            else:\n                result[category] = cents\n    return result\n",
+   "format_report": "def format_report(totals):\n    # Convert cents to dollars and sort by amount (descending), then by category (ascending) for ties\n    items = [(category, amount / 100) for category, amount in totals.items()]\n    sorted_items = sorted(items, key=lambda x: (-x[1], x[0]))\n    \n    # Format each line\n    lines = [f\"{category}: {amount:.2f}\" for category, amount in sorted_items]\n    \n    # Calculate total\n    total = sum(amount for _, amount in sorted_items)\n    lines.append(f\"TOTAL: {total:.2f}\")\n    \n    return '\\n'.join(lines)\n",
+   "build_report": "def build_report(text):\n    lines = text.splitlines()\n    parsed_lines = [parse_line(line) for line in lines]\n    categorized_totals = total_by_category(parsed_lines)\n    return format_report(categorized_totals)\n"
+  },
+  "handoffs": {
+   "parse_line": "GOAL: write one function, parse_line, for an expense report program.\nSPEC: parse_line(line) parses '2026-01-05; food; 12.50' into {'category': 'food', 'cents': 1250}. Fields are separated by ';' with optional spaces. A blank line or a line starting with '#' returns None.\nCONSTRAINTS: standard library only. Do not write the other functions. Do not print.\nEXAMPLE: parse_line('2026-01-05; food; 12.50') == {'category': 'food', 'cents': 1250}\nDONE WHEN: every sentence of the spec holds.",
+   "total_by_category": "GOAL: write one function, total_by_category, for an expense report program.\nSPEC: total_by_category(rows) gets a list of dicts {'category': str, 'cents': int} that may also contain None. It skips None and returns a dict: category -> total cents.\nCONSTRAINTS: standard library only. Do not write the other functions. Do not print.\nEXAMPLE: total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) == {'a': 3}\nDONE WHEN: every sentence of the spec holds.",
+   "format_report": "GOAL: write one function, format_report, for an expense report program.\nSPEC: format_report(totals) gets a dict category -> cents and returns a string: one line per category like 'food: 12.50', biggest amount first, ties alphabetical. The last line is 'TOTAL: ' and the sum in the same format.\nCONSTRAINTS: standard library only. Do not write the other functions. Do not print.\nEXAMPLE: format_report({'gas': 500, 'food': 1250}) == 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nDONE WHEN: every sentence of the spec holds.",
+   "build_report": "GOAL: write one function, build_report, for an expense report program.\nSPEC: build_report(text) splits text into lines, calls parse_line on each, passes the list to total_by_category and returns format_report of the result. The three functions already exist in the same file: call them, do not rewrite them.\nCONSTRAINTS: standard library only. Do not write the other functions. Do not print.\nEXAMPLE: (tested together with the others)\nDONE WHEN: every sentence of the spec holds."
+  },
+  "calls": 4,
+  "input": 672,
+  "output": 365,
+  "tokens": 1037,
+  "seconds": 77.8
+ }
+]

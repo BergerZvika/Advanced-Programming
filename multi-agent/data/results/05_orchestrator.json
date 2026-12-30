@@ -1,0 +1,250 @@
+[
+ {
+  "model": "llama3.2:3b",
+  "add_name": false,
+  "plan": {
+   "tasks": [
+    {
+     "function": "build_report",
+     "instructions": "Splits text into lines, calls parse_line on each, passes the list to total_by_category and returns format_report of the result.",
+     "depends_on": [
+      "parse_line",
+      "total_by_category",
+      "format_report"
+     ]
+    },
+    {
+     "function": "parse_line",
+     "instructions": "Parses '2026-01-05; food; 12.50' into {'category': 'food', 'cents': 1250}. Fields are separated by ';' with optional spaces. A blank line or a line starting with '#' returns None.",
+     "depends_on": []
+    },
+    {
+     "function": "total_by_category",
+     "instructions": "Gets a list of dicts {'category': str, 'cents': int} that may also contain None. It skips None and returns a dict: category -> total cents.",
+     "depends_on": [
+      "parse_line"
+     ]
+    },
+    {
+     "function": "format_report",
+     "instructions": "Gets a dict category -> cents and returns a string: one line per category like 'food: 12.50', biggest amount first, ties alphabetical. The last line is 'TOTAL: ' and the sum in the same format.",
+     "depends_on": [
+      "total_by_category"
+     ]
+    }
+   ]
+  },
+  "problems": [],
+  "unit": {
+   "parse_line": {
+    "ok": false,
+    "failed": "parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}"
+   },
+   "total_by_category": {
+    "ok": false,
+    "failed": "total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: name 'total_by_category' is not defined, expected {}"
+   },
+   "format_report": {
+    "ok": false,
+    "failed": "format_report({'gas': 500, 'food': 1250}) -> got SyntaxError: '(' was never closed (<string>, line 2), expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got SyntaxError: '(' was never closed (<string>, line 2), expected 'a: 0.05\\nb: 0.05\\nTOTAL: 0.10'"
+   }
+  },
+  "whole": false,
+  "whole_failed": "build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got SyntaxError: '(' was never closed (<string>, line 26), expected 'food: 13.50\\ngas: 5.00\\nTOTAL: 18.50'",
+  "code": {
+   "build_report": "def format_report(data):\n    return '\\n'.join(f\"{category}: {count}\" for category, count in data.items())\n",
+   "parse_line": "def parse_line(line):\n    if not line or line.startswith('#'):\n        return None\n    parts = line.split(';')\n    if len(parts) != 3:\n        return None\n    date, category, price = parts\n    try:\n        date = date.strip()\n        price = price.strip()\n        cents = int(price.replace('.', ''))\n        return {'category': category, 'cents': cents}\n    except ValueError:\n        return None\n",
+   "total_by_category": "def total_cents_by_category(lst):\n    result = {}\n    for item in lst:\n        if item['category'] is not None and item['cents'] is not None:\n            result[item['category']] = result.get(item['category'], 0) + item['cents']\n    return result\n",
+   "format_report": "def format_expenses(expenses):\n    sorted_expenses = sorted(expenses.items(), key=lambda x: (-float(x[1].split(':')[1].strip(' $'), x[0].lower()))\n    total = sum(float(expense.split(':')[1].strip(' $')) for expense in expenses.values())\n    result = 'TOTAL: {:.2f}\\n'.format(total)\n    for category, amount in sorted_expenses:\n        result += '{}: {:.2f}\\n'.format(category, float(amount.split(':')[1].strip(' $')))\n    return result.strip()\n"
+  },
+  "calls": 5,
+  "input": 635,
+  "output": 620,
+  "tokens": 1255,
+  "seconds": 80.6
+ },
+ {
+  "model": "llama3.2:3b",
+  "add_name": true,
+  "plan": {
+   "tasks": [
+    {
+     "function": "build_report",
+     "instructions": "Splits text into lines, calls parse_line on each, passes the list to total_by_category and returns format_report of the result.",
+     "depends_on": [
+      "parse_line",
+      "total_by_category",
+      "format_report"
+     ]
+    },
+    {
+     "function": "parse_line",
+     "instructions": "Parses '2026-01-05; food; 12.50' into {'category': 'food', 'cents': 1250}. Fields are separated by ';' with optional spaces. A blank line or a line starting with '#' returns None.",
+     "depends_on": []
+    },
+    {
+     "function": "total_by_category",
+     "instructions": "Gets a list of dicts {'category': str, 'cents': int} that may also contain None. It skips None and returns a dict: category -> total cents.",
+     "depends_on": [
+      "parse_line"
+     ]
+    },
+    {
+     "function": "format_report",
+     "instructions": "Gets a dict category -> cents and returns a string: one line per category like 'food: 12.50', biggest amount first, ties alphabetical. The last line is 'TOTAL: ' and the sum in the same format.",
+     "depends_on": [
+      "total_by_category"
+     ]
+    }
+   ]
+  },
+  "problems": [],
+  "unit": {
+   "parse_line": {
+    "ok": false,
+    "failed": "parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}"
+   },
+   "total_by_category": {
+    "ok": false,
+    "failed": "total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got TypeError: 'NoneType' object is not subscriptable, expected {'a': 3}"
+   },
+   "format_report": {
+    "ok": false,
+    "failed": "format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 1750.00\\nfood: 1250.00\\ngas: 500.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'TOTAL: 10.00\\na: 5.00\\nb: 5.00', expected 'a: 0.05\\nb: 0.05\\nTOTAL: 0.10'"
+   }
+  },
+  "whole": false,
+  "whole_failed": "build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got TypeError: 'NoneType' object is not subscriptable, expected 'food: 13.50\\ngas: 5.00\\nTOTAL: 18.50'",
+  "code": {
+   "build_report": "def build_report(text):\n    lines = text.split('\\n')\n    result = total_by_category([parse_line(line) for line in lines])\n    return format_report(result)\n",
+   "parse_line": "def parse_line(line):\n    if not line or line.startswith('#'):\n        return None\n    parts = line.split(';')\n    if len(parts) != 3:\n        return None\n    date, category, price = parts\n    try:\n        cents = int(price.strip().replace('.', ''))\n        return {'category': category, 'cents': cents}\n    except ValueError:\n        return None\n",
+   "total_by_category": "def total_by_category(data):\n    result = {}\n    for item in data:\n        if item['cents'] is not None:\n            result[item['category']] = result.get(item['category'], 0) + item['cents']\n    return result\n",
+   "format_report": "def format_report(reports):\n    sorted_reports = sorted(reports.items(), key=lambda x: (-x[1], x[0]))\n    total = sum(reports.values())\n    report = 'TOTAL: {:.2f}\\n'.format(total)\n    for category, cents in sorted_reports:\n        report += '{}: {:.2f}\\n'.format(category, cents)\n    return report.strip()\n"
+  },
+  "calls": 5,
+  "input": 664,
+  "output": 574,
+  "tokens": 1238,
+  "seconds": 71.7
+ },
+ {
+  "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+  "add_name": false,
+  "plan": {
+   "tasks": [
+    {
+     "depends_on": [],
+     "function": "parse_line",
+     "instructions": "Parse a single line of expense data. The line format is 'YYYY-MM-DD; category; amount' where fields are separated by semicolons and may have optional spaces. Return a dictionary {'category': 'food', 'cents': 1250} where cents is the amount in cents (e.g., 12.50 becomes 1250). Return None if the line is blank or starts with '#' (ignoring whitespace). Do not return any other values."
+    },
+    {
+     "depends_on": [],
+     "function": "total_by_category",
+     "instructions": "Given a list of dictionaries (each with 'category' and 'cents' keys) and possibly some None values, compute the total cents per category. Skip any None entries. Return a dictionary mapping each category to the total cents spent on it."
+    },
+    {
+     "depends_on": [],
+     "function": "format_report",
+     "instructions": "Given a dictionary of category -> total cents, return a formatted string report. Each line should be 'category: X.XX' where X.XX is the amount in dollars and cents. Sort categories by total cents descending; if tied, sort alphabetically by category name. The final line must be 'TOTAL: X.XX' where X.XX is the sum of all amounts. Format all amounts with exactly two decimal places."
+    },
+    {
+     "depends_on": [
+      "parse_line",
+      "total_by_category",
+      "format_report"
+     ],
+     "function": "build_report",
+     "instructions": "Split the input text into lines. For each line, call parse_line. Collect all non-None results into a list. Pass this list to total_by_category. Then pass the resulting totals dictionary to format_report. Return the formatted report string. Do not modify the input text or use any other functions."
+    }
+   ]
+  },
+  "problems": [],
+  "unit": {
+   "parse_line": {
+    "ok": false,
+    "failed": "parse_line('2026-01-05; food; 12.50') -> got NameError: name 'parse_line' is not defined, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got NameError: name 'parse_line' is not defined, expected None\nparse_line('# note') -> got NameError: name 'parse_line' is not defined, expected None\nparse_line('2026-01-05;gas;0.29') -> got NameError: name 'parse_line' is not defined, expected {'category': 'gas', 'cents': 29}"
+   },
+   "total_by_category": {
+    "ok": false,
+    "failed": "total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: name 'total_by_category' is not defined, expected {}"
+   },
+   "format_report": {
+    "ok": false,
+    "failed": "format_report({'gas': 500, 'food': 1250}) -> got NameError: name 'format_report' is not defined, expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got NameError: name 'format_report' is not defined, expected 'a: 0.05\\nb: 0.05\\nTOTAL: 0.10'"
+   }
+  },
+  "whole": false,
+  "whole_failed": "build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got NameError: name 'build_report' is not defined, expected 'food: 13.50\\ngas: 5.00\\nTOTAL: 18.50'",
+  "code": {
+   "parse_line": "def parse_expense_line(line):\n    if not line or line.strip().startswith('#'):\n        return None\n    parts = [part.strip() for part in line.split(';')]\n    if len(parts) != 3:\n        return None\n    date_str, category, amount_str = parts\n    try:\n        cents = int(float(amount_str) * 100)\n        return {'category': category, 'cents': cents}\n    except ValueError:\n        return None\n",
+   "total_by_category": "def total_cents_per_category(items):\n    result = {}\n    for item in items:\n        if item is None:\n            continue\n        category = item['category']\n        cents = item['cents']\n        if category in result:\n            result[category] += cents\n        else:\n            result[category] = cents\n    return result\n",
+   "format_report": "def generate_report(category_cents):\n    # Sort categories by total cents descending, then alphabetically by category name\n    sorted_items = sorted(category_cents.items(), key=lambda x: (-x[1], x[0]))\n    \n    # Calculate total\n    total_cents = sum(category_cents.values())\n    \n    # Format each line\n    lines = []\n    for category, cents in sorted_items:\n        dollars = cents / 100.0\n        lines.append(f\"{category}: {dollars:.2f}\")\n    \n    # Add total line\n    total_dollars = total_cents / 100.0\n    lines.append(f\"TOTAL: {total_dollars:.2f}\")\n    \n    return \"\\n\".join(lines)\n",
+   "build_report": "def process_text(text):\n    lines = text.splitlines()\n    results = []\n    for line in lines:\n        parsed = parse_line(line)\n        if parsed is not None:\n            results.append(parsed)\n    totals = total_by_category(results)\n    return format_report(totals)\n"
+  },
+  "calls": 5,
+  "input": 721,
+  "output": 824,
+  "tokens": 1545,
+  "seconds": 159.3
+ },
+ {
+  "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+  "add_name": true,
+  "plan": {
+   "tasks": [
+    {
+     "depends_on": [],
+     "function": "parse_line",
+     "instructions": "Parse a single line of expense data. The line format is 'YYYY-MM-DD; category; amount' where fields are separated by semicolons and may have optional spaces. Return a dictionary {'category': 'food', 'cents': 1250} where cents is the amount in cents (e.g., 12.50 becomes 1250). Return None if the line is blank or starts with '#' (ignoring whitespace). Do not return any other values."
+    },
+    {
+     "depends_on": [],
+     "function": "total_by_category",
+     "instructions": "Given a list of dictionaries (each with 'category' and 'cents' keys) and possibly some None values, compute the total cents per category. Skip any None entries. Return a dictionary mapping each category to the total cents spent on it."
+    },
+    {
+     "depends_on": [],
+     "function": "format_report",
+     "instructions": "Given a dictionary of category -> total cents, return a formatted string report. Each line should be 'category: X.XX' where X.XX is the amount in dollars and cents. Sort categories by total cents descending; if tied, sort alphabetically by category name. The final line must be 'TOTAL: X.XX' where X.XX is the sum of all amounts. Format all amounts with exactly two decimal places."
+    },
+    {
+     "depends_on": [
+      "parse_line",
+      "total_by_category",
+      "format_report"
+     ],
+     "function": "build_report",
+     "instructions": "Split the input text into lines. For each line, call parse_line. Collect all non-None results into a list. Pass this list to total_by_category. Then pass the resulting totals dictionary to format_report. Return the formatted report string. Do not modify the input text or use any other functions."
+    }
+   ]
+  },
+  "problems": [],
+  "unit": {
+   "parse_line": {
+    "ok": false,
+    "failed": "parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}"
+   },
+   "total_by_category": {
+    "ok": true,
+    "failed": ""
+   },
+   "format_report": {
+    "ok": true,
+    "failed": ""
+   }
+  },
+  "whole": true,
+  "whole_failed": "",
+  "code": {
+   "parse_line": "def parse_line(line):\n    line = line.strip()\n    if not line or line.startswith('#'):\n        return None\n    \n    parts = [part.strip() for part in line.split(';')]\n    if len(parts) != 3:\n        return None\n    \n    date_str, category, amount_str = parts\n    try:\n        cents = int(float(amount_str) * 100)\n        return {'category': category, 'cents': cents}\n    except ValueError:\n        return None\n",
+   "total_by_category": "def total_by_category(items):\n    result = {}\n    for item in items:\n        if item is None:\n            continue\n        category = item['category']\n        cents = item['cents']\n        if category in result:\n            result[category] += cents\n        else:\n            result[category] = cents\n    return result\n",
+   "format_report": "def format_report(category_totals):\n    # Sort categories by total cents descending, then alphabetically by category name\n    sorted_items = sorted(category_totals.items(), key=lambda x: (-x[1], x[0]))\n    \n    # Calculate total\n    total_cents = sum(category_totals.values())\n    \n    # Format each line\n    lines = []\n    for category, cents in sorted_items:\n        dollars = cents / 100.0\n        lines.append(f\"{category}: {dollars:.2f}\")\n    \n    # Add total line\n    total_dollars = total_cents / 100.0\n    lines.append(f\"TOTAL: {total_dollars:.2f}\")\n    \n    return \"\\n\".join(lines)\n",
+   "build_report": "def build_report(text):\n    lines = text.splitlines()\n    results = []\n    for line in lines:\n        parsed = parse_line(line)\n        if parsed is not None:\n            results.append(parsed)\n    totals = total_by_category(results)\n    return format_report(totals)\n"
+  },
+  "calls": 5,
+  "input": 750,
+  "output": 821,
+  "tokens": 1571,
+  "seconds": 166.5
+ }
+]

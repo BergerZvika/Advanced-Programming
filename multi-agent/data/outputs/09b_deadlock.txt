@@ -1,0 +1,17 @@
+each agent in its own order (a timeout breaks the deadlock)
+     2 ms  A holds parser.py
+     5 ms  A wants report.py
+     5 ms  B holds report.py
+     5 ms  B wants parser.py
+   306 ms  A gave up after 300 ms
+   306 ms  B gave up after 300 ms
+
+locks in one global order
+     0 ms  A holds both, works
+    21 ms  A done
+    21 ms  B holds both, works
+    41 ms  B done
+
+waiting for messages: frontend -> api, api -> database, database -> frontend, docs -> api
+  cycle: frontend -> api -> database -> frontend
+  fix: the lead writes the interface FIRST, then nobody has to wait for anybody

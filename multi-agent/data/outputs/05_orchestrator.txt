@@ -1,0 +1,51 @@
+[live: local Ollama; recorded answers are reused]
+
+=== llama3.2:3b, trust the lead
+plan problems: none
+  build_report       depends on ['parse_line', 'total_by_category', 'format_report']
+      Splits text into lines, calls parse_line on each, passes the list to total_by_category and returns format_report of the result.
+  parse_line         depends on []
+      Parses '2026-01-05; food; 12.50' into {'category': 'food', 'cents': 1250}. Fields are separated by ';' with optional spaces. A blank line or a line starting with '#' returns None.
+  total_by_category  depends on ['parse_line']
+      Gets a list of dicts {'category': str, 'cents': int} that may also contain None. It skips None and returns a dict: category -> total cents.
+  format_report      depends on ['total_by_category']
+      Gets a dict category -> cents and returns a string: one line per category like 'food: 12.50', biggest amount first, ties alphabetical. The last line is 'TOTAL: ' and the sum in the same format.
+  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}
+  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}
+total_by_category([]) -> got NameError: nam
+  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got SyntaxError: '(' was never closed (<string>, line 2), expected 'food: 12.50\ngas: 5.00\nTOTAL: 17.50'
+format_report({'b': 5, 'a': 5}) -> got SyntaxErro
+  whole program      fail  build_report('2026-01-05; food; 12.50\n# note\n\n2026-01-06; gas; 5.00\n2026-01-07; food; 1.00').strip() -> got SyntaxError: '(' was never closed (<string>, line 26), expected 'food: 13.50\ngas: 5.00\
+
+=== llama3.2:3b, add the name
+plan problems: none
+  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}
+  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got TypeError: 'NoneType' object is not subscriptable, expected {'a': 3}
+  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 1750.00\nfood: 1250.00\ngas: 500.00', expected 'food: 12.50\ngas: 5.00\nTOTAL: 17.50'
+format_report({'b': 5, 'a': 5}) -> got 'TOTAL: 10.00\na: 
+  whole program      fail  build_report('2026-01-05; food; 12.50\n# note\n\n2026-01-06; gas; 5.00\n2026-01-07; food; 1.00').strip() -> got TypeError: 'NoneType' object is not subscriptable, expected 'food: 13.50\ngas: 5.00\nTOT
+
+=== qwen3:30b-a3b-instruct-2507-q4_K_M, trust the lead
+plan problems: none
+  parse_line         depends on []
+      Parse a single line of expense data. The line format is 'YYYY-MM-DD; category; amount' where fields are separated by semicolons and may have optional spaces. Return a dictionary {'category': 'food', 'cents': 1250} where cents is t
+  total_by_category  depends on []
+      Given a list of dictionaries (each with 'category' and 'cents' keys) and possibly some None values, compute the total cents per category. Skip any None entries. Return a dictionary mapping each category to the total cents spent on
+  format_report      depends on []
+      Given a dictionary of category -> total cents, return a formatted string report. Each line should be 'category: X.XX' where X.XX is the amount in dollars and cents. Sort categories by total cents descending; if tied, sort alphabet
+  build_report       depends on ['parse_line', 'total_by_category', 'format_report']
+      Split the input text into lines. For each line, call parse_line. Collect all non-None results into a list. Pass this list to total_by_category. Then pass the resulting totals dictionary to format_report. Return the formatted repor
+  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got NameError: name 'parse_line' is not defined, expected {'category': 'food', 'cents': 1250}
+parse_line('') -> got NameError: name 'parse_line' is not defined
+  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}
+total_by_category([]) -> got NameError: nam
+  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got NameError: name 'format_report' is not defined, expected 'food: 12.50\ngas: 5.00\nTOTAL: 17.50'
+format_report({'b': 5, 'a': 5}) -> got NameError: name 
+  whole program      fail  build_report('2026-01-05; food; 12.50\n# note\n\n2026-01-06; gas; 5.00\n2026-01-07; food; 1.00').strip() -> got NameError: name 'build_report' is not defined, expected 'food: 13.50\ngas: 5.00\nTOTAL: 
+
+=== qwen3:30b-a3b-instruct-2507-q4_K_M, add the name
+plan problems: none
+  parse_line         fail  parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}
+  total_by_category  PASS
+  format_report      PASS
+  whole program      PASS

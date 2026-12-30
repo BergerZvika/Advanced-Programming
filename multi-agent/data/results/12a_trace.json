@@ -1,0 +1,113 @@
+[
+ {
+  "id": 1,
+  "parent": null,
+  "name": "request 7f3a: build the expense report",
+  "start": 3,
+  "end": 384
+ },
+ {
+  "id": 2,
+  "parent": 1,
+  "name": "lead: plan",
+  "start": 3,
+  "tokens": 900,
+  "end": 91
+ },
+ {
+  "id": 3,
+  "parent": 1,
+  "name": "worker parse_line",
+  "start": 91,
+  "end": 233
+ },
+ {
+  "id": 4,
+  "parent": 3,
+  "name": "model call",
+  "start": 91,
+  "tokens": 600,
+  "end": 212
+ },
+ {
+  "id": 5,
+  "parent": 1,
+  "name": "worker total_by_category",
+  "start": 91,
+  "end": 173
+ },
+ {
+  "id": 6,
+  "parent": 5,
+  "name": "model call",
+  "start": 91,
+  "tokens": 350,
+  "end": 152
+ },
+ {
+  "id": 7,
+  "parent": 1,
+  "name": "worker format_report",
+  "start": 92,
+  "end": 204
+ },
+ {
+  "id": 8,
+  "parent": 7,
+  "name": "model call",
+  "start": 92,
+  "tokens": 500,
+  "end": 183
+ },
+ {
+  "id": 9,
+  "parent": 5,
+  "name": "run tests",
+  "start": 152,
+  "end": 173
+ },
+ {
+  "id": 10,
+  "parent": 7,
+  "name": "run tests",
+  "start": 183,
+  "end": 204
+ },
+ {
+  "id": 11,
+  "parent": 3,
+  "name": "run tests",
+  "start": 212,
+  "error": "1 of 4 tests failed",
+  "end": 233
+ },
+ {
+  "id": 12,
+  "parent": 1,
+  "name": "worker parse_line (retry)",
+  "start": 233,
+  "end": 353
+ },
+ {
+  "id": 13,
+  "parent": 12,
+  "name": "model call",
+  "start": 233,
+  "tokens": 700,
+  "end": 333
+ },
+ {
+  "id": 14,
+  "parent": 12,
+  "name": "run tests",
+  "start": 333,
+  "end": 353
+ },
+ {
+  "id": 15,
+  "parent": 1,
+  "name": "integration test",
+  "start": 354,
+  "end": 384
+ }
+]

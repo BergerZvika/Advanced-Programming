@@ -1,0 +1,11 @@
+PART 1: llama3.2:3b on this computer, 40 output tokens per call (measured)
+  1 at once:   3.7 s in total, 10.8 tokens per second
+  2 at once:   7.0 s in total, 11.4 tokens per second
+  4 at once:  12.7 s in total, 11.5 tokens per second
+
+PART 2: 24 calls to a simulated cloud API, 100 ms each, limit 6 at once
+  cap  1:  2419 ms,   0 refused calls
+  cap  3:   807 ms,   0 refused calls
+  cap  6:   404 ms,   0 refused calls
+  cap 12:   875 ms,  19 refused calls
+  cap 24:  1004 ms,  49 refused calls

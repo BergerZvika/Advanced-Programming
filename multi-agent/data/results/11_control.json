@@ -1,0 +1,12 @@
+{
+ "steps": 10,
+ "tokens": 4000,
+ "log": [
+  "coder   write_file  ok: wrote parser.py",
+  "coder   send_email  REFUSED: not on this agent's list",
+  "lead    delete      REFUSED by a person",
+  "lead    send_email  ok: email 1 sent",
+  "lead    send_email  already done, same answer returned"
+ ],
+ "sent": 1
+}

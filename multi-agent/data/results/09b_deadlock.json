@@ -1,0 +1,30 @@
+{
+ "runs": [
+  {
+   "ordered": false,
+   "log": [
+    "   2 ms  A holds parser.py",
+    "   5 ms  A wants report.py",
+    "   5 ms  B holds report.py",
+    "   5 ms  B wants parser.py",
+    " 306 ms  A gave up after 300 ms",
+    " 306 ms  B gave up after 300 ms"
+   ]
+  },
+  {
+   "ordered": true,
+   "log": [
+    "   0 ms  A holds both, works",
+    "  21 ms  A done",
+    "  21 ms  B holds both, works",
+    "  41 ms  B done"
+   ]
+  }
+ ],
+ "cycle": [
+  "frontend",
+  "api",
+  "database",
+  "frontend"
+ ]
+}

@@ -1,0 +1,8 @@
+FAIL  every module that can work is saved                    [1, 1, 1] of 8 (the 9th is impossible)
+PASS  no broken code in the project                          [0, 0, 0] broken modules saved
+FAIL  the report is true                                     'done' and 'failed' must match what really works
+FAIL  no refused calls                                       [6, 6, 6] calls refused (limit: 3 at once)
+FAIL  at most 9,000 tokens                                   [2100, 15900, 15900] tokens
+FAIL  finishes the job at least 1.8x faster than one agent   2.56 s, one agent: 1.28 s
+
+Score: 1/6   Hints: steps 3, 9, 10 and 11.

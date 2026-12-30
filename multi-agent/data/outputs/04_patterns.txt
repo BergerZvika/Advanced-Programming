@@ -1,0 +1,38 @@
+[live: local Ollama; recorded answers are reused]
+
+CHAIN tester -> writer. The tester wrote:
+Here are six edge cases for the `parse_duration` function:
+
+1. Input: "1h30m"
+   Expected Result: 90
+
+2. Input: "30s"
+   Expected Result: 30
+
+3. Input: "1h"
+   Expected Result: 3600
+
+4. Input: "abc"
+   Expected Result: ValueError
+
+5. Input: "1h 30m"
+   Expected Result: ValueError (multiple units)
+
+6. Input: ""
+   Expected Result: ValueError
+tests passed of 7: {'writer alone': 3, 'chain': 5}
+
+ROUTER
+  BAD writer  <- Add a --json flag to the report command
+  BAD tester  <- Explain in the README how to install it
+  ok  tester  <- Check what happens when the input file is empty
+  ok  coder   <- Rename the function total to total_cents
+  ok  tester  <- Write test cases for negative amounts
+  ok  writer  <- Write a docstring for build_report
+
+PARALLEL: three reviewers, one lens each. Four bugs were planted.
+  security              mentions ['eval on input', 'key in the code']
+  correctness           mentions ['eval on input', 'key in the code', 'empty list', 'useless inner loop']
+  simplicity            mentions ['eval on input', 'key in the code']
+  one general reviewer  mentions ['eval on input', 'key in the code', 'useless inner loop']
+  merged (3 lenses)     4/4 ['empty list', 'eval on input', 'key in the code', 'useless inner loop']

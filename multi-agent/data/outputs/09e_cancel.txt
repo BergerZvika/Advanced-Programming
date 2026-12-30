@@ -1,0 +1,8 @@
+race: 'medium: ok' after 102 ms   ['fast ran to the end', 'medium ran to the end', 'slow cancelled']
+
+gather: we got 'A crashed' and lost sight of B... but later: ['B ran to the end']
+with return_exceptions=True we see everything: ['A crashed', 'B: ok']
+
+timeout: the stuck agent was stopped after 50 ms
+
+drafts waiting for the reviewer at the worst moment: {'no limit': 17, 'limit 3': 3}

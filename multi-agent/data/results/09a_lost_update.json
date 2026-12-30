@@ -1,0 +1,30 @@
+[
+ {
+  "way": "no_protection",
+  "kept": 1,
+  "of": 8,
+  "ms": 75,
+  "calls": 8
+ },
+ {
+  "way": "big_lock",
+  "kept": 8,
+  "of": 8,
+  "ms": 408,
+  "calls": 8
+ },
+ {
+  "way": "version_check",
+  "kept": 8,
+  "of": 8,
+  "ms": 405,
+  "calls": 36
+ },
+ {
+  "way": "own_section",
+  "kept": 8,
+  "of": 8,
+  "ms": 56,
+  "calls": 8
+ }
+]

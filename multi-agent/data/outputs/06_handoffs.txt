@@ -1,0 +1,27 @@
+[live: local Ollama; recorded answers are reused]
+
+llama3.2:3b  VAGUE handoff:  0/3 functions,  whole program fail
+  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: Invalid expense line format, expected {'category': 'food', 'cents': 1250}
+parse_line('') -> got ValueError: Inval
+  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'Category', expected {'a': 3}
+  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\nfood: $1,250.00\n', expected 'food: 12.50\ngas: 5.00\nTOTAL: 17.50'
+format_report({'b': 5, 'a': 5}) -> got
+
+llama3.2:3b  STRUCTURED handoff:  1/3 functions,  whole program fail
+  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: invalid literal for int() with base 10: '12.', expected {'category': 'food', 'cents': 1250}
+parse_line('2026-01-0
+  total_by_category  PASS
+  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 17.50\nfood: 12.50\ngas: 5.00', expected 'food: 12.50\ngas: 5.00\nTOTAL: 17.50'
+format_report({'b': 5, 'a': 5}) -
+
+qwen3:30b-a3b-instruct-2507-q4_K_M  VAGUE handoff:  0/3 functions,  whole program fail
+  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: Each line must contain exactly two values: description, amount, expected {'category': 'food', 'cents': 1250}
+pars
+  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'amount', expected {'a': 3}
+  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\nfood: $1250.00', expected 'food: 12.50\ngas: 5.00\nTOTAL: 17.50'
+format_report({'b': 5, 'a': 5}) -> got 'b
+
+qwen3:30b-a3b-instruct-2507-q4_K_M  STRUCTURED handoff:  2/3 functions,  whole program PASS
+  parse_line         fail  parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}
+  total_by_category  PASS
+  format_report      PASS

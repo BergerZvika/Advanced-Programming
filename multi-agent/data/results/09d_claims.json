@@ -1,0 +1,24 @@
+{
+ "rows": [
+  {
+   "way": "look_then_take",
+   "tasks": 12,
+   "executions": 25,
+   "wasted": 13
+  },
+  {
+   "way": "atomic_claim",
+   "tasks": 12,
+   "executions": 12,
+   "wasted": 0
+  }
+ ],
+ "log": [
+  "t= 0  A claims for 30 s, token 1. Then A hangs in a very long model call.",
+  "t=10  B asks: refused, the lease is still valid",
+  "t=31  the lease is over. B claims, token 2",
+  "t=40  B writes: accepted",
+  "t=45  A wakes up and writes with token 1: REFUSED, the token is old",
+  "      final result: v2 by B"
+ ]
+}

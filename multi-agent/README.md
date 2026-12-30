@@ -1,0 +1,41 @@
+# Multi-Agent Systems, step by step (with local models)
+
+From one agent to a team that plans, shares work, runs at the same time and can be controlled. No framework: plain Python,
+standard library only. Open `index.html` for the interactive lab.
+
+```bash
+bash run_all.sh                                  # every step (--no-pause to run straight through)
+python3 step14_challenge/14_scoreboard.py        # the challenge: fix step14_challenge/student_team.py
+```
+
+**No Ollama needed.** Every model answer was recorded on a real run (`data/recorded/answers.json`) and is replayed. If you change a
+prompt, that request is new and needs a model: `ollama pull llama3.2:3b`. Some steps also use a strong model, qwen3 30B (18 GB);
+set another one with `OLLAMA_STRONG`. Python 3.10+.
+
+| Step | You learn |
+|---|---|
+| 1 `one_agent` | a model, a tool, a loop, a way to stop |
+| 2 `baseline` | measure one agent with hidden tests before building a team |
+| 3 `two_agents` | writer and reviewer; an opinion against a real test |
+| 4 `patterns` | chain, router, parallel + merge |
+| 5 `orchestrator` | a model splits the job, code checks the plan |
+| 6 `handoffs` | a worker knows only what you pass it |
+| 7 `shared_state` | transcript, board with owners, long-term notes |
+| 8 `planning` | dependencies, critical path, replanning |
+| 9 `concurrency` | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; advanced topics, tips, quiz |
+| 10 `failures` | loops, ping-pong, false "done", error spread |
+| 11 `control` | budget, permission, approval, idempotency |
+| 12 `trace_security` | one trace for all agents; an injection that travels between agents |
+| 13 `worth_it` | the bill: every setup, two models |
+| 14 `challenge` | repair a broken team, 6 points |
+
+Steps 7 to 11, 12a and 14 use scripted agents, so every failure happens on every run. The numbers of steps 1 to 6 and 12b come from
+eight small tasks and two models: they show what can happen, they do not prove what always happens.
+
+**Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
+sandbox against an attacker. For untrusted code use a container without network.
+
+After changing or recording a step: `python3 data/record_outputs.py 09a && python3 build_lab.py`.
+
+`lecture-script-lab-he.pdf` is the Hebrew lecture script with screenshots (source: the `.md`, built with `build_script_pdf.py`). It is updated
+only on purpose, so it can be older than the lab.

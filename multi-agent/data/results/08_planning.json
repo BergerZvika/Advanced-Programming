@@ -1,0 +1,83 @@
+{
+ "plan": {
+  "spec": {
+   "min": 2,
+   "deps": []
+  },
+  "parser": {
+   "min": 4,
+   "deps": [
+    "spec"
+   ]
+  },
+  "totals": {
+   "min": 3,
+   "deps": [
+    "spec"
+   ]
+  },
+  "format": {
+   "min": 3,
+   "deps": [
+    "spec"
+   ]
+  },
+  "tests": {
+   "min": 4,
+   "deps": [
+    "spec"
+   ]
+  },
+  "docs": {
+   "min": 2,
+   "deps": [
+    "format"
+   ]
+  },
+  "integrate": {
+   "min": 3,
+   "deps": [
+    "parser",
+    "totals",
+    "format"
+   ]
+  },
+  "verify": {
+   "min": 2,
+   "deps": [
+    "integrate",
+    "tests"
+   ]
+  }
+ },
+ "work": 23,
+ "critical": 11,
+ "path": [
+  "spec",
+  "parser",
+  "integrate",
+  "verify"
+ ],
+ "runs": [
+  {
+   "workers": 1,
+   "minutes": 23
+  },
+  {
+   "workers": 2,
+   "minutes": 13
+  },
+  {
+   "workers": 3,
+   "minutes": 11
+  },
+  {
+   "workers": 4,
+   "minutes": 11
+  },
+  {
+   "workers": 8,
+   "minutes": 11
+  }
+ ]
+}

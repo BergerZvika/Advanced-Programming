@@ -1,0 +1,12 @@
+model        setup             solved  better  worse  tokens   cost     s
+llama3.2:3b  one_call             1/8      +0     -0    1673   1.0x    69
+llama3.2:3b  agent_loop           1/8      +0     -0    3109   1.9x   114
+llama3.2:3b  writer_reviewer      1/8      +0     -0   13611   8.1x   601
+llama3.2:3b  tested_review        1/8      +0     -0    6159   3.7x   270
+qwen3:30b-a3 one_call             4/8      +3     -0    2062   1.2x   157
+qwen3:30b-a3 agent_loop           4/8      +3     -0    2062   1.2x   157
+qwen3:30b-a3 writer_reviewer      5/8      +4     -0   10873   6.5x   732
+qwen3:30b-a3 tested_review        4/8      +3     -0    2062   1.2x   157
+
+'better' and 'worse' compare each task with the first line. Tokens of a big model cost more than tokens of a small one.
+Eight tasks is a demo, not a proof: see the LLM Evals lab.
