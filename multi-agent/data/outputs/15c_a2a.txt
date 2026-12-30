@@ -1,0 +1,41 @@
+
+step  1  task: -
+   user    -> client  book me a flight to Rome on Friday
+
+step  2  task: -
+   client  thinks     I cannot book flights. Who can?
+
+step  3  task: -
+   client  -> remote  GET agent-card.json
+
+step  4  task: -
+   remote  -> client  card: FlyAgent, skill book_flight
+
+step  5  task: submitted
+   client  -> remote  message: Rome, Friday, 1 person
+
+step  6  task: working
+   remote  thinks     plans the booking
+
+step  7  task: working
+   remote  -> tool    MCP: search_flights(Rome, Fri)
+
+step  8  task: working
+   tool    -> remote  07:10 and 18:40
+
+step  9  task: input-required
+   remote  -> client  question: 07:10 or 18:40?
+
+step 10  task: input-required
+   client  thinks     the user likes evenings: 18:40
+
+step 11  task: working
+   client  -> remote  message: 18:40
+
+step 12  task: completed
+   remote  -> client  artifact: ticket RM-1840
+
+step 13  task: completed
+   client  -> user    booked: Friday 18:40, RM-1840
+
+The client saw 1 card, 4 task states and 1 artifact. It never saw the remote agent's tool, prompt or memory.

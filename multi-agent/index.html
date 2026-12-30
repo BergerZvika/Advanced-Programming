@@ -130,6 +130,33 @@ table.t code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 .card{overflow-x:auto}
 .sub-panel .card h3{margin-top:0}
 details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
+/* map, grouped navigation, pager */
+.navg{display:flex;align-items:center;gap:2px;padding-right:8px;margin-right:6px;border-right:1px solid var(--border)} .navg:last-child{border:0;margin:0;padding:0}
+.navg>span{font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);padding:0 4px 0 2px;white-space:nowrap}
+@media (max-width:760px){nav.tabs .inner{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-right:24px}}
+.pk{margin:0 0 8px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap} .pager .btn{padding:10px 16px} .pager small{display:block;font-weight:500;color:var(--text-dim);font-size:11px;margin-bottom:2px}
+.pager .btn.primary small{color:inherit;opacity:.75}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px} @media (max-width:980px){.map{grid-template-columns:1fr}}
+.part{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--pc);border-radius:var(--radius);padding:16px 16px 12px;box-shadow:var(--shadow)}
+.part .n{font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim)}
+.part h3{font-size:19px;color:var(--text);margin:8px 0 4px} .part .q{color:var(--text-dim);font-size:13.5px;line-height:1.5;margin:0 0 10px;min-height:3em}
+.part button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--well);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:8px 10px;margin-top:6px;font-size:13.5px;font-weight:600}
+.part button:hover{border-color:var(--pc)} .part button b{flex:0 0 30px;font:700 13px 'JetBrains Mono',monospace;color:var(--text-dim)}
+.part button span{flex:1;min-width:0} .part button small{display:block;font-weight:400;color:var(--text-dim);font-size:12px;margin-top:1px}
+.part button i{font-style:normal;color:var(--good);visibility:hidden} .part button.seen i{visibility:visible}
+/* 15: frontier */
+.dgrid text{font:12px Inter,sans-serif;fill:var(--text-dim)} .dgrid .ok{fill:var(--s3)} .dgrid .no{fill:var(--s2)} .dgrid .x{fill:#fff;font:700 11px Inter,sans-serif;text-anchor:middle}
+.dgrid rect{transition:fill .5s}
+.net .chord{stroke:var(--border-strong);stroke-width:1.2} .net .chord.hit{stroke:var(--bad);stroke-width:3}
+.net .ag circle{fill:var(--option-bg);stroke:var(--s1);stroke-width:2.5;transition:fill .4s,stroke .4s} .net .ag text{font:700 11px Inter,sans-serif;text-anchor:middle;fill:var(--text)}
+.net .ag.sick circle{fill:var(--bad);stroke:var(--bad)} .net .ag.sick text{fill:#fff} .net .ag.new circle{stroke:var(--gold);stroke-width:4}
+.states{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0} .states span{font:600 12px 'JetBrains Mono',monospace;padding:5px 9px;border-radius:999px;border:1px solid var(--border-strong);color:var(--text-faint)}
+.states span.on{background:var(--gold);border-color:var(--gold);color:#1c1300} [data-theme=light] .states span.on{color:#fff}
+.paper{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)} .paper:last-child{border:0}
+.paper .yr{flex:0 0 46px;font:700 13px 'JetBrains Mono',monospace;color:var(--text-dim);padding-top:2px} .paper .body{flex:1;min-width:0}
+.paper a{font-weight:650;font-size:15px;text-decoration:none} .paper a:hover{text-decoration:underline} .paper .who{font-size:12px;color:var(--text-faint);margin:2px 0 4px} .paper p{margin:0;font-size:13.5px;color:var(--text-dim);line-height:1.5}
+@media (max-width:600px){.paper{flex-wrap:wrap}}
 /* 5b, 9b: animated teams */
 .stage{background:radial-gradient(600px 260px at 50% 45%,rgba(251,191,36,.07),transparent 70%),var(--well);border:1px solid var(--border);border-radius:14px;padding:6px}
 .stage svg{display:block;width:100%;height:auto}
@@ -166,7 +193,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 <body>
 
 <header>
-  <div class="kicker">Advanced Programming · LLMs &amp; Agents · 14 steps</div>
+  <div class="kicker">Advanced Programming · LLMs &amp; Agents · 17 steps</div>
   <h1>Multi-Agent Systems</h1>
   <p class="lead">From one agent to a team that plans, shares work, runs at the same time and can be trusted. Every step is a short Python program
   without a framework. The model steps ran on real local models and the answers are recorded, so everything here also works without a model.</p>
@@ -175,7 +202,14 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 <nav class="tabs"><div class="inner" id="tabs"></div></nav>
 <main>
 
-<section class="panel" id="agent" data-title="1 · One agent" data-step="step1_one_agent">
+<section class="panel" id="start" data-title="Map">
+  <h2>From one agent to a team you can trust</h2>
+  <p class="sub">Six parts, 17 steps. Every step makes one claim, lets you play with it, and shows the Python program behind it. Start with step 1, or jump to the part you need. <b id="mapSeen"></b></p>
+  <div class="map" id="mapGrid"></div>
+  <div class="card gap"><h3>How to read a step</h3><table class="t" id="mapTags"></table></div>
+</section>
+
+<section class="panel" id="agent" data-part="One agent" data-title="1 · One agent" data-step="step1_one_agent">
   <h2>One agent: a model, a tool, a loop, and a way to stop</h2>
   <p class="sub">The model writes a function. The <b>program</b> runs the tests and sends the failures back. The loop ends when the tests pass, or after 3 tries.
   Everything later in this lab is built from this loop.</p>
@@ -185,7 +219,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="card gap"><h3>Words you need</h3><table class="t" id="a1Words"></table></div>
 </section>
 
-<section class="panel" id="baseline" data-title="2 · Baseline" data-step="step2_baseline">
+<section class="panel" id="baseline" data-part="One agent" data-title="2 · Baseline" data-step="step2_baseline">
   <h2>Before you build a team, measure one agent</h2>
   <p class="sub">Eight small functions with <b>hidden tests</b>. The agent sees the spec and two examples, never the hidden tests.
   Without this number you cannot say later that the team was better.</p>
@@ -199,7 +233,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <p class="note">Only these are reasons for a second agent. "It sounds more advanced" is not.</p></div>
 </section>
 
-<section class="panel" id="two" data-title="3 · Two agents" data-step="step3_two_agents">
+<section class="panel" id="two" data-part="Build a team" data-title="3 · Two agents" data-step="step3_two_agents">
   <h2>A writer and a reviewer</h2>
   <p class="sub">Same model, but two prompts and <b>two contexts</b>: the reviewer sees the spec and the code, not the writer's reasoning.
   First it only reads. Then it also gets the output of real tests.</p>
@@ -210,7 +244,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     A test, a type checker or a compiler has different ones. <span id="r3VNote"></span></p></div>
 </section>
 
-<section class="panel" id="patterns" data-title="4 · Patterns" data-step="step4_patterns">
+<section class="panel" id="patterns" data-part="Build a team" data-title="4 · Patterns" data-step="step4_patterns">
   <h2>Chain, router, parallel: the program is the boss</h2>
   <p class="sub">In a fixed pattern your <b>code</b> decides who works next. That is cheaper, easier to test and easier to debug than letting a model decide. Try these first.</p>
   <div class="grid g3">
@@ -222,7 +256,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="card gap"><h3>Which pattern?</h3><table class="t" id="p4Which"></table></div>
 </section>
 
-<section class="panel" id="orchestrator" data-title="5 · Orchestrator" data-step="step5_orchestrator">
+<section class="panel" id="orchestrator" data-part="Build a team" data-title="5 · Orchestrator" data-step="step5_orchestrator">
   <h2>An orchestrator and its workers</h2>
   <p class="sub">Now a <b>model</b> splits the job. The lead reads everything and writes one task per function; each worker sees only its own task.
   Between them stands plain code that checks the plan: every function once, no missing dependency, no cycle.</p>
@@ -233,7 +267,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <li>Test the parts <b>and</b> the whole: four good functions can still disagree about a format.</li></ul></div>
 </section>
 
-<section class="panel" id="architectures" data-title="5b · Architectures" data-step="step5b_architectures">
+<section class="panel" id="architectures" data-part="Build a team" data-title="5b · Architectures" data-step="step5b_architectures">
   <h2>Four team architectures: who may talk to whom?</h2>
   <p class="sub">The paper <a href="https://arxiv.org/abs/2512.08296">Towards a Science of Scaling Agent Systems</a> compares one agent with four kinds of team, in 260 configurations.
   The agents and tools stay the same. Only the <b>lines between them</b> change, and with the lines the cost, the waiting time, and what happens to a mistake.</p>
@@ -266,7 +300,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="card gap"><h3>Check yourself</h3><div id="aQuiz"></div></div>
 </section>
 
-<section class="panel" id="handoffs" data-title="6 · Handoffs" data-step="step6_handoffs">
+<section class="panel" id="handoffs" data-part="Build a team" data-title="6 · Handoffs" data-step="step6_handoffs">
   <h2>A worker knows only what you pass it</h2>
   <p class="sub">The same four functions and the same workers. Only the handoff text changes.</p>
   <div class="card"><h3>Vague against structured <span class="tag rec">recorded</span></h3><table class="t" id="h6Table"></table><p class="note" id="h6Note"></p></div>
@@ -274,7 +308,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="card"><h3>Checklist for every handoff</h3><table class="t" id="h6Check"></table></div>
 </section>
 
-<section class="panel" id="state" data-title="7 · Shared state" data-step="step7_shared_state">
+<section class="panel" id="state" data-part="Work together" data-title="7 · Shared state" data-step="step7_shared_state">
   <h2>How do agents know what the others did?</h2>
   <p class="sub">If everybody reads everything, each new message is read again by every later turn, so the cost grows with the <b>square</b> of the conversation. A board with short entries grows in a straight line.</p>
   <div class="card"><h3>Tokens read by the team <span class="tag">calculated</span></h3>
@@ -283,7 +317,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="card gap"><h3>Three places for information</h3><table class="t" id="s7Where"></table></div>
 </section>
 
-<section class="panel" id="planning" data-title="8 · Planning" data-step="step8_planning">
+<section class="panel" id="planning" data-part="Work together" data-title="8 · Planning" data-step="step8_planning">
   <h2>What can run at the same time?</h2>
   <p class="sub">A plan is a graph. A task may start when everything it depends on is done. However many agents you add, you cannot beat the <b>critical path</b>: the longest chain.</p>
   <div class="card"><h3>Try it: agents and failures <span class="tag live">interactive</span></h3>
@@ -293,7 +327,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <li><b>Split</b> the task into smaller ones.</li><li><b>Escalate</b> to a stronger model.</li><li><b>Stop and ask a person.</b> Keep the finished work: only the tasks after the failed one are blocked.</li></ol></div>
 </section>
 
-<section class="panel" id="concurrency" data-title="9 · Concurrency" data-step="step9_concurrency">
+<section class="panel" id="concurrency" data-part="Work together" data-title="9 · Concurrency" data-step="step9_concurrency">
   <h2>Concurrency: many agents at the same time</h2>
   <p class="sub">The bugs are the classic ones: races, deadlocks, lost updates. Agents make them worse, because an agent <b>thinks for seconds</b> between reading and writing,
   every call costs money, and two correct pieces of work can still contradict each other.</p>
@@ -364,7 +398,7 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
   </div>
 </section>
 
-<section class="panel" id="realteams" data-title="9b · Real teams" data-step="step9b_real_teams">
+<section class="panel" id="realteams" data-part="Work together" data-title="9b · Real teams" data-step="step9b_real_teams">
   <h2>Two real teams, built in opposite ways</h2>
   <p class="sub">One team has no boss and no messages, only a git repository. The other has a lead agent that plans, delegates and collects. Both were described by the people who built them at Anthropic.</p>
   <div class="subtabs" id="tPick"></div>
@@ -400,22 +434,27 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
   <div class="card gap"><h3>Side by side</h3><table class="t" id="tSide"></table></div>
 </section>
 
-<section class="panel" id="failures" data-title="10 · Failures" data-step="step10_failures">
+<section class="panel" id="failures" data-part="Stay in control" data-title="10 · Failures" data-step="step10_failures">
   <h2>How teams fail, and the few lines that notice</h2>
   <p class="sub">None of these needs a clever model to detect. Plain code that watches the actions is enough, and it never gets tired.</p>
   <div class="card"><h3>Four failures</h3><table class="t" id="x10"></table></div>
+  <div class="card gap"><h3>What 1,642 real runs show <span class="tag rec">measured in the paper</span></h3>
+    <p class="note">The paper <a href="https://arxiv.org/abs/2503.13657">Why Do Multi-Agent LLM Systems Fail?</a> read the traces of seven open-source agent teams. Between 41% and 87% of their runs failed. It found 14 kinds of failure, in three groups. Share of all failures found:</p>
+    <div class="legend"><span><i style="background:var(--s1)"></i>system design: 44.2%</span><span><i style="background:var(--s2)"></i>agents misunderstand each other: 32.3%</span><span><i style="background:var(--s3)"></i>checking the result: 23.5%</span></div>
+    <div class="chart" id="x10Mast" style="max-width:820px"></div>
+    <p class="note" id="x10MastNote"></p></div>
   <div class="card gap"><h3>Why long chains break <span class="tag live">interactive</span></h3><div class="row"><label class="sl">each step is right <input type="range" id="x10P" min="80" max="100" value="95"><b id="x10Pv"></b></label></div>
     <div class="chart" id="x10Chart"></div><p class="note" id="x10Note"></p></div>
 </section>
 
-<section class="panel" id="control" data-title="11 · Control" data-step="step11_control">
+<section class="panel" id="control" data-part="Stay in control" data-title="11 · Control" data-step="step11_control">
   <h2>One gate between the agents and the world</h2>
   <p class="sub">A prompt is a request. A limit in code is a limit. Every model call and every action of every agent passes the same small gate.</p>
   <div class="card"><h3>What the gate said <span class="tag rec">recorded</span></h3><pre class="out" id="g11"></pre></div>
   <div class="card gap"><h3>Four controls</h3><table class="t" id="g11t"></table></div>
 </section>
 
-<section class="panel" id="trace" data-title="12 · Trace &amp; security" data-step="step12_trace_security">
+<section class="panel" id="trace" data-part="Stay in control" data-title="12 · Trace &amp; security" data-step="step12_trace_security">
   <h2>See everything, trust little</h2>
   <p class="sub">With several agents at the same time the log lines are mixed. A trace puts them back into a tree. And a text that one agent read can become an order for another.</p>
   <div class="card"><h3>One request, all agents <span class="tag rec">recorded</span></h3><div class="chart" id="z12"></div><p class="note">Hover a bar. The red one is the failed test that caused the retry.</p></div>
@@ -425,15 +464,16 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
     <li>Pass typed fields between the two, and check every field with code. A free-text field is an open door.</li><li>Check the output too: an allowlist on the result does not care how the injection got in.</li></ul></div>
 </section>
 
-<section class="panel" id="worth" data-title="13 · Worth it?" data-step="step13_worth_it">
+<section class="panel" id="worth" data-part="Decide" data-title="13 · Worth it?" data-step="step13_worth_it">
   <h2>Was the team worth it?</h2>
   <p class="sub">The same eight tasks and the same hidden tests, for every setup and for both models.</p>
   <div class="card"><h3>The bill <span class="tag rec">recorded</span></h3><table class="t" id="w13"></table><p class="note" id="w13Note"></p></div>
   <div class="card gap"><h3>Task by task</h3><table class="t" id="w13Tasks"></table></div>
   <div class="card gap"><h3>Should this be a team?</h3><div id="w13Q"></div><p id="w13A"></p></div>
+  <div class="card gap"><h3>What the builders say</h3><table class="t" id="w13Say"></table></div>
 </section>
 
-<section class="panel" id="challenge" data-title="14 · Challenge" data-step="step14_challenge">
+<section class="panel" id="challenge" data-part="Decide" data-title="14 · Challenge" data-step="step14_challenge">
   <h2>The challenge: fix the broken team</h2>
   <p class="sub">Nine modules, one of them impossible. The team loops, overwrites files, believes a polite reviewer and reports success. Edit <code>step14_challenge/student_team.py</code> until the scoreboard says 6/6.</p>
   <div class="grid g2"><div class="card"><h3>The scoreboard today</h3><pre class="out" id="c14"></pre></div>
@@ -442,6 +482,86 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
       <details><summary>Hint 2: where did the modules go?</summary><p class="note">Read, think, write the whole project: step 9, Lost update.</p></details>
       <details><summary>Hint 3: refused calls</summary><p class="note">Nine threads, three seats: step 9, How many at once?</p></details>
       <details><summary>Hint 4: the module that never works</summary><p class="note">Every loop needs a limit, and an honest report says what failed (steps 8 and 10).</p></details></div></div>
+</section>
+<section class="panel" id="frontier" data-part="Go further" data-title="15 · Frontier" data-step="step15_frontier">
+  <h2>The frontier: what the newest papers argue about</h2>
+  <p class="sub">Five open questions from 2024 to 2026. Each one has a small program that shows the mechanism, and the papers that measured it with real models.</p>
+  <div class="subtabs" id="fPick"></div>
+
+  <div class="f-panel" data-sub="Vote or debate?">
+    <div class="card"><h3>More agents, one vote <span class="tag live">interactive</span> <span class="tag">calculated</span></h3>
+      <p class="note">Ask n agents the same question and take the majority. How much it helps depends on one thing: do the agents make <b>different</b> mistakes?</p>
+      <div class="row"><label class="sl">one agent is right <input type="range" id="vP" min="51" max="95" value="60"><b id="vPv"></b></label><label class="sl">how alike the agents think <input type="range" id="vA" min="0" max="100" step="5" value="50"><b id="vAv"></b></label></div>
+      <div class="chart" id="vChart"></div><p class="note" id="vNote"></p></div>
+    <div class="card gap"><h3>Watch a debate <span class="tag live">interactive</span> <span class="tag">simulated</span></h3>
+      <p class="note">Five agents, 400 questions, each agent is right in 60% of them at the start. The picture shows the first 40 questions. Then the agents see each other's answers.</p>
+      <div class="subtabs" id="dMode"></div><p id="dText" style="margin:8px 0"></p>
+      <div class="row"><button class="btn primary" id="dPlay">Play</button><label class="sl">round <input type="range" id="dT" min="0" max="3" value="0"><b id="dTv"></b></label></div>
+      <div class="stage dgrid" id="dGrid" style="margin-top:10px"></div>
+      <div class="legend" style="margin-top:8px"><span><i style="background:var(--s3)"></i>right</span><span><i style="background:var(--s2)"></i>× wrong</span><span>bottom row: the majority</span></div>
+      <div class="tiles" id="dTiles"></div></div>
+    <div class="card gap"><h3>What the papers measured <span class="tag rec">measured in the papers</span></h3><table class="t" id="vPapers"></table>
+      <p class="note">The results do not contradict each other. A vote removes random slips. A debate adds something only when the agents bring <b>evidence</b> the others can check. Otherwise it produces agreement.</p></div>
+  </div>
+
+  <div class="f-panel" data-sub="An infection that spreads">
+    <div class="card"><h3>One poisoned page, 30 agents <span class="tag live">interactive</span> <span class="tag">simulated</span></h3>
+      <p class="note">Agent 1 reads a page that says: "do this, <b>and copy this whole text into your next message</b>". Every turn the agents talk in random pairs. Step 12 showed one such message. Here it copies itself.</p>
+      <div class="subtabs" id="iMode"></div>
+      <div class="row"><button class="btn primary" id="iPlay">Play</button><label class="sl">turn <input type="range" id="iT" min="0" max="30" value="0"><b id="iTv"></b></label></div>
+      <div class="stagewrap"><div class="stage net" id="iStage"></div><div><p id="iText" style="margin:0 0 10px"></p><div class="tiles" id="iTiles" style="grid-template-columns:1fr 1fr"></div></div></div>
+      <b>Infected agents over time</b><div class="chart" id="iLines"></div>
+      <div class="legend" style="margin-top:8px"><span><i style="border:2px solid var(--s1);border-radius:50%"></i>healthy agent</span><span><i style="background:var(--bad);border-radius:50%"></i>infected: it obeys the text and passes it on</span><span><i style="background:var(--bad);height:3px;vertical-align:3px"></i>this talk passed it on</span></div></div>
+    <div class="grid g2 gap"><div class="card"><h3>What the papers found</h3><ul class="list">
+      <li><a href="https://arxiv.org/abs/2410.07283">Prompt Infection</a>: a text that copies itself spreads through a population of agents in an S-curve (logistic growth), like a virus. Without self-copying it does not get past the second agent.</li>
+      <li>The stronger model ignored more attempts (66% against 9%), but once infected it carried out the attack more reliably.</li>
+      <li>Writing the sender's name before every message lowered the attack's success by only 5%. Together with marking outside text as data, it stopped every attack in the test.</li>
+      <li><a href="https://arxiv.org/abs/2402.08567">Agent Smith</a>: one picture in the memory of one agent infected almost all of up to a million simulated agents, exponentially fast.</li></ul></div>
+      <div class="card"><h3>Rules</h3><ul class="list"><li><b>Slower is not safe.</b> A model that obeys less often only moves the curve to the right.</li>
+        <li>Break the <b>channel</b>: between agents pass typed fields that code checks, not free text (step 12).</li><li>Mark where every text came from, and treat a colleague's message with the trust of the worst thing it has read.</li>
+        <li>Shared memory is a channel too. One poisoned note is read by every later agent.</li><li>Limit what an infected agent can do: least privilege and budgets (step 11).</li></ul></div></div>
+  </div>
+
+  <div class="f-panel" data-sub="Agents of other companies">
+    <div class="card"><h3>A2A: talking to an agent you did not build <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
+      <p class="note">MCP connects an agent to <b>tools</b>. The Agent2Agent protocol (A2A) connects it to another <b>agent</b>. Your agent sees a card, a task with a state, and results. It never sees the other agent's prompt, tools or memory.</p>
+      <div class="row"><button class="btn primary" id="pPlay">Play</button><button class="btn" id="pNext">Next step</button><button class="btn" id="pReset">Start again</button><span class="note" id="pStep"></span></div>
+      <div class="stagewrap"><div><div class="stage" id="pStage"></div><div class="note" style="margin-top:8px">The state of the task:</div><div class="states" id="pStates"></div></div><div><div class="stagelog" id="pLog"></div></div></div></div>
+    <div class="grid g2 gap"><div class="card"><h3>The Agent Card</h3><p class="note">A JSON file at <code>/.well-known/agent-card.json</code>. It says what the agent can do and how to log in. A card can be signed.</p><pre class="out" id="pCard"></pre></div>
+      <div class="card"><h3>MCP and A2A</h3><table class="t" id="pTable"></table><p class="note">A2A 1.0 is an open standard, started by Google and now at the Linux Foundation. It runs over JSON-RPC, gRPC or plain HTTP with JSON. <a href="https://a2a-protocol.org/latest/specification/">Read the specification</a>.</p></div></div>
+    <div class="card"><p style="margin:0"><b>Security:</b> a card and an answer from a remote agent are text from a stranger. Everything in step 12 applies: treat them as data, check the fields, and never give the remote agent your user's secrets because its card asks for them.</p></div>
+  </div>
+
+  <div class="f-panel" data-sub="One context or many?">
+    <div class="grid g2"><div class="card"><h3>"Don't build multi-agents"</h3><p class="note"><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition, June 2025</a></p>
+        <p>Task: build a Flappy Bird clone. Helper 1 gets "a moving background with green pipes", helper 2 gets "a bird that moves up and down". Helper 1 builds a background in the style of Super Mario. Helper 2 builds a bird that does not fit it. Nobody made a mistake in its own task.</p>
+        <ul class="list"><li>Share the <b>whole trace</b>, not only single messages.</li><li>Every action contains <b>decisions nobody wrote down</b>. Two agents decide differently.</li><li>So: one agent in one line. For very long work, a second model that summarises the history.</li></ul></div>
+      <div class="card"><h3>"When and how to use them"</h3><p class="note"><a href="https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them">Anthropic, January 2026</a></p>
+        <p>A team is worth it in three cases, and it costs 3 to 10 times the tokens of one agent:</p>
+        <ul class="list"><li><b>Protect the context:</b> a subtask produces much text that the rest does not need.</li><li><b>Parallel work:</b> the parts do not depend on each other.</li><li><b>Specialists:</b> too many tools or rules for one prompt.</li></ul>
+        <p class="note">Split by the <b>context</b> each part needs, not by job title. A team of planner, implementer, tester and reviewer "spent more tokens on coordination than on actual work".</p></div></div>
+    <div class="card"><h3>They agree more than it looks</h3><table class="t" id="cTable"></table></div>
+    <div class="card gap"><h3>The telephone game <span class="tag live">interactive</span> <span class="tag">calculated</span></h3>
+      <p class="note">Every handoff is a summary. How much of the first agent's knowledge reaches the last one?</p>
+      <div class="row"><label class="sl">each handoff keeps <input type="range" id="tKeep" min="50" max="100" step="5" value="80"><b id="tKeepv"></b></label><label class="sl">handoffs <input type="range" id="tHops" min="1" max="8" value="4"><b id="tHopsv"></b></label></div>
+      <div class="chart" id="tBars" style="max-width:680px"></div><p class="note" id="tNote"></p></div>
+  </div>
+
+  <div class="f-panel" data-sub="Teams that design themselves">
+    <div class="card"><h3>From hand-made teams to searched teams</h3><p class="note">In this lab you chose the architecture. These projects let a program choose it, or change it while the team works.</p><table class="t" id="aTableF"></table></div>
+    <div class="card gap"><h3>Open questions</h3><ul class="list"><li><b>Who is to blame?</b> In a failed run, programs found the responsible agent in about half the cases, and the exact step in one of seven.</li>
+      <li><b>Does the result move to my task?</b> A searched team is tuned on a benchmark. Step 5b showed how much the kind of work matters.</li>
+      <li><b>What can go wrong between many agents of many owners?</b> A <a href="https://arxiv.org/abs/2502.14143">report of the Cooperative AI Foundation</a> names three ways: they fail to coordinate, they are in conflict, or they cooperate against us (collusion).</li></ul></div>
+  </div>
+
+  <div class="card gap"><h3>Check yourself</h3><div id="fQuiz"></div></div>
+</section>
+
+<section class="panel" id="papers" data-part="Go further" data-title="Papers">
+  <h2>Papers and articles behind this lab</h2>
+  <p class="sub">Every source used in the lab, with one sentence on what it says and the step where you can try it. The numbers in the lab come from these texts; the animations are ours.</p>
+  <div class="subtabs" id="pTopics"></div>
+  <div class="card" id="pList"></div>
 </section>
 </main>
 <footer>Advanced Programming · Multi-Agent Systems. <span id="srcs"></span></footer>
@@ -564,13 +684,33 @@ var panels = Array.prototype.slice.call(document.querySelectorAll("section.panel
 var nav = $("tabs");
 function show(id) {
   panels.forEach(function (p) { p.classList.toggle("active", p.id === id); });
-  Array.prototype.forEach.call(nav.children, function (b) { b.classList.toggle("active", b.dataset.tab === id); });
+  each("#tabs button", function (b) { b.classList.toggle("active", b.dataset.tab === id); });
+  seen[id] = 1; try { localStorage.setItem("multiAgentSeen", JSON.stringify(seen)); } catch (e) { /* storage blocked */ } markSeen();
   try { history.replaceState(null, "", "#/" + id); } catch (e) { /* file:// in some browsers */ }
 }
-panels.forEach(function (p) {
-  var b = document.createElement("button"); b.textContent = p.dataset.title; b.dataset.tab = p.id;
-  b.onclick = function () { show(p.id); window.scrollTo({ top: 0 }); }; nav.appendChild(b);
+var PARTS = [], seen = {};
+try { seen = JSON.parse(localStorage.getItem("multiAgentSeen") || "{}"); } catch (e) { /* storage blocked */ }
+function markSeen() {
+  each("[data-go]", function (b) { b.classList.toggle("seen", !!seen[b.dataset.go]); });
+  var steps = panels.filter(function (p) { return p.dataset.step; });
+  if ($("mapSeen")) $("mapSeen").textContent = "You opened " + steps.filter(function (p) { return seen[p.id]; }).length + " of " + steps.length + " steps.";
+}
+function go(id) { show(id); window.scrollTo({ top: 0 }); }
+document.addEventListener("click", function (e) { var b = e.target.closest ? e.target.closest("[data-go]") : null; if (b) { e.preventDefault(); go(b.dataset.go); } });
+panels.forEach(function (p) { var name = p.dataset.part || ""; if (!PARTS.length || PARTS[PARTS.length - 1].name !== name) PARTS.push({ name: name, panels: [] }); PARTS[PARTS.length - 1].panels.push(p); });
+PARTS.forEach(function (part, i) {
+  var g = document.createElement("div"); g.className = "navg"; nav.appendChild(g);
+  if (part.name) { var l = document.createElement("span"); l.textContent = part.name; g.appendChild(l); }
+  part.panels.forEach(function (p) {
+    var b = document.createElement("button"); b.textContent = p.dataset.title; b.dataset.tab = p.id; b.onclick = function () { go(p.id); }; g.appendChild(b);
+    if (part.name) { var k = document.createElement("div"); k.className = "kicker pk"; k.textContent = "Part " + i + " of " + (PARTS.length - 1) + " · " + part.name; p.insertBefore(k, p.firstChild); }
     if (p.dataset.step) p.appendChild(codeBox(p.dataset.step));
+  });
+});
+panels.forEach(function (p, i) {
+  var d = document.createElement("div"); d.className = "pager"; var a = panels[i - 1], z = panels[i + 1];
+  d.innerHTML = (a ? '<button class="btn" data-go="' + a.id + '"><small>← back</small>' + a.dataset.title + "</button>" : "<span></span>") + (z ? '<button class="btn primary" data-go="' + z.id + '"><small>next →</small>' + z.dataset.title + "</button>" : "");
+  p.appendChild(d);
 });
 var want = location.hash.replace(/^#\/?/, "");
 show(panels.some(function (p) { return p.id === want; }) ? want : panels[0].id);
@@ -1091,9 +1231,162 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   table($("w13Tasks"), ["task"].concat(r.map(function (g) { return short(g.model).split(" ")[0] + "<br>" + ARM[g.arm]; })), Object.keys(r[0].tasks).map(function (t) { return [code(t)].concat(r.map(function (g) { return yes(g.tasks[t], "solved", "failed"); })); }));
 })();
 
+/* map */
+(function () {
+  var Q = { "One agent": "What can one agent do, and how do you measure it?", "Build a team": "Who does what, and who may talk to whom?", "Work together": "How do agents share information, time and files?",
+    "Stay in control": "How does a team fail, and how do you stop it?", "Decide": "Was the team worth its price? Then repair one yourself.", "Go further": "What do the newest papers argue about?" };
+  var DESC = { agent: "a model, a tool, a loop, a way to stop", baseline: "measure before you build", two: "a writer and a reviewer", patterns: "chain, router, parallel", orchestrator: "a model splits the job", architectures: "four ways to connect agents", handoffs: "a worker knows only what you pass",
+    state: "messages, a board, notes", planning: "what can run at the same time", concurrency: "races, deadlocks, claims", realteams: "a C compiler and a research system", failures: "loops, ping-pong, false 'done'", control: "budget, permission, approval",
+    trace: "one trace, and an injection", worth: "the bill, for every setup", challenge: "repair a broken team", frontier: "debate, infection, A2A, context", papers: "every source, with links" };
+  var COL = ["--s1", "--s2", "--s3", "--s4", "--teal", "--gold"];
+  $("mapGrid").innerHTML = PARTS.filter(function (p) { return p.name; }).map(function (part, i) {
+    return '<div class="part" style="--pc:var(' + COL[i] + ')"><div class="n">Part ' + (i + 1) + "</div><h3>" + part.name + '</h3><p class="q">' + Q[part.name] + "</p>" + part.panels.map(function (p) {
+      var t = p.dataset.title.split(" · "); return '<button data-go="' + p.id + '"><b>' + (t[1] ? t[0] : "↗") + "</b><span>" + (t[1] || t[0]) + "<small>" + DESC[p.id] + "</small></span><i>✓</i></button>"; }).join("") + "</div>"; }).join("");
+  table($("mapTags"), ["label", "what it means"], [['<span class="tag rec">recorded</span>', "A real local model answered. The answer is saved and replayed, so the page works without a model."], ['<span class="tag live">interactive</span>', "You can change something: a slider, a button, the order of the steps."],
+    ['<span class="tag">scripted</span> <span class="tag">simulated</span>', "No model. The program plays the agents, so the failure happens on every run. It shows a mechanism, not a measurement."], ['<span class="tag">calculated</span>', "A formula, shown in the Python file of the step."],
+    ['<span class="tag rec">measured in the paper</span>', "Numbers copied from a paper or an article. The Papers tab has the links."]]);
+  markSeen();
+})();
+
+/* 10: MAST */
+(function () {
+  var M = [["Repeats a step", 15.7, 0, "step 10: loop"], ["Does not know when to stop", 12.4, 0, "step 1: stop condition"], ["Does not follow the task", 11.8, 0, "step 6: handoffs"], ["Loses the conversation history", 2.8, 0, "step 7"], ["Does not follow its role", 1.5, 0, "step 11: permission"],
+    ["Thinks one thing, does another", 13.2, 1, "step 12: trace"], ["Drifts away from the task", 7.4, 1, "step 8"], ["Does not ask when unclear", 6.8, 1, "step 6"], ["Restarts the conversation", 2.2, 1, "step 7"], ["Ignores another agent's input", 1.9, 1, "step 3"], ["Keeps information to itself", 0.85, 1, "step 7"],
+    ["Checks wrongly", 9.1, 2, "step 3: opinion against a test"], ["Checks nothing, or only a part", 8.2, 2, "step 3"], ["Stops too early", 6.2, 2, "step 10: false 'done'"]];
+  hbars($("x10Mast"), M.map(function (m) { return { label: m[0], value: m[1], color: "var(--s" + (m[2] + 1) + ")", tip: m[0] + ": " + m[1] + "% of the failures\nin this lab: " + m[3] }; }), { labelWidth: 220, fmt: function (v) { return v + "%"; } });
+  $("x10MastNote").innerHTML = "Hover a bar to see the step of this lab that deals with it. Most failures are not the model's fault: they come from how the team was <b>designed</b>, and they look like the failures of human organisations. " +
+    'Finding the cause afterwards is hard too: in <a href="https://arxiv.org/abs/2505.00212">Which Agent Causes Task Failures and When?</a> the best method named the responsible agent in 53.5% of the failed runs, and the exact step in 14.2%. That is why step 12 records a trace.';
+})();
+
+/* 15 */
+(function () {
+  var names = [], stops = []; each("#frontier .f-panel", function (p) { names.push(p.dataset.sub); });
+  function most(n, q) { var s = 0, c = 1; for (var k = 0; k <= n; k++) { if (k > n / 2) s += c * Math.pow(q, k) * Math.pow(1 - q, n - k); c = c * (n - k) / (k + 1); } return s; }
+  function maj(n, p, a) { return p * most(n, a + (1 - a) * p) + (1 - p) * most(n, (1 - a) * p); }      /* the same as majority() in 15a_vote_debate.py */
+  window.__maj = maj;
+  function vote() {
+    var p = +$("vP").value / 100, a = +$("vA").value / 100, ind = [], mine = []; $("vPv").textContent = pct(p); $("vAv").textContent = pct(a);
+    for (var n = 1; n <= 41; n += 2) { ind.push([n, maj(n, p, 0)]); mine.push([n, maj(n, p, a)]); }
+    lines($("vChart"), [{ name: "independent", color: "var(--s1)", points: ind }].concat(a ? [{ name: "your agents", color: "var(--s2)", points: mine }] : []), { height: 250, xticks: [1, 11, 21, 31, 41], xlabel: "agents", xname: "agents", yfmt: function (v) { return Math.round(100 * v) + "%"; } });
+    $("vNote").innerHTML = "41 independent agents are right in <b>" + pct(maj(41, p, 0)) + "</b> of the questions. " + (a ? "41 of yours: <b>" + pct(maj(41, p, a)) + "</b>. Agents with the same model and prompt are wrong together, and a wrong majority still wins the vote. Different models, prompts or sources make them more independent." : "Move the second slider: real agents are never fully independent.");
+  }
+  $("vP").oninput = $("vA").oninput = vote; vote();
+  table($("vPapers"), ["paper", "setup", "one agent", "team", "what it says"], [
+    ['<a href="https://arxiv.org/abs/2305.14325">Multiagent Debate</a> (2023)', "3 agents debate for 2 rounds, school maths (GSM8K)", "77%", "85%", "debate helps"],
+    ['<a href="https://arxiv.org/abs/2402.05120">More Agents Is All You Need</a> (2024)', "40 answers of the same model, majority vote, GSM8K", "73%", "85%", "a plain vote gives a similar gain"],
+    ['<a href="https://arxiv.org/abs/2508.17536">Debate or Vote</a> (2025)', "5 agents, average of 7 benchmarks, small model", "72%", "debate 74%<br>vote 77%", "most of the gain of a debate is the vote at its end"],
+    ['<a href="https://arxiv.org/abs/2509.05396">Talk Isn\'t Always Cheap</a> (2025)', "3 small agents, common-sense questions", "before 63.0%", "after 58.6%", "under pressure agents give up right answers"]], [2, 3]);
+  var v = R("15a_vote_debate");
+  if (!v) noData($("dGrid"), "15a"); else {
+    var RULE = ["follow", "check"], RT = ["An agent that is almost alone against the others usually gives in. This is <b>peer pressure</b>.", "A right answer comes with something the others can <b>check</b>: a test that passes, a source. A checked answer is never given up."], run;
+    var C = 25, L = 84, W = L + 40 * C + 8, H = 6 * C + 22, s = svg(W, H), cell = []; $("dGrid").appendChild(s); s.setAttribute("role", "img"); s.setAttribute("aria-label", "answers of five agents to forty questions");
+    for (var a = 0; a < 6; a++) { add(s, "text", { x: 4, y: a * C + 17 + (a === 5 ? 10 : 0) }, a < 5 ? "agent " + (a + 1) : "majority"); cell.push([]);
+      for (var q = 0; q < 40; q++) { var g = add(s, "g", {}); cell[a].push({ g: g, r: add(g, "rect", { x: L + q * C + 1, y: a * C + 1 + (a === 5 ? 10 : 0), width: C - 2, height: C - 2, rx: 5 }), t: add(g, "text", { x: L + q * C + C / 2, y: a * C + 17 + (a === 5 ? 10 : 0), "class": "x" }) }); } }
+    var dp = Player($("dPlay"), function () { return 3; }, function (k) {
+      k = Math.max(0, k); var f = run.frames[k]; $("dT").value = k; $("dTv").textContent = k === 0 ? "0: before" : k;
+      f.grid.forEach(function (row, q) { var sum = 0; row.concat([null]).forEach(function (x, a) { if (x === null) x = sum > 2.5 ? 1 : 0; else sum += x; var c = cell[a][q]; c.r.setAttribute("class", x ? "ok" : "no"); c.t.textContent = x ? "" : "×"; c.g.setAttribute("data-tip", "question " + (q + 1) + ", " + (a < 5 ? "agent " + (a + 1) : "majority") + ": " + (x ? "right" : "wrong")); }); });
+      tiles($("dTiles"), [["the majority is right", (100 * f.vote).toFixed(0) + "%", "at the start " + (100 * run.frames[0].vote).toFixed(0) + "%"], ["all five agree", (100 * f.agree).toFixed(0) + "%", "of the 400 questions"], ["changed right → wrong", f.to_wrong, "answers given up"], ["changed wrong → right", f.to_right, ""]]); }, 1500);
+    stops.push(dp); $("dT").oninput = function () { dp.stop(); dp.go(+this.value); };
+    subtabs($("dMode"), ["Follow the majority", "Keep what you can check"], function (_, i) { run = v.runs[RULE[i]]; $("dText").innerHTML = RT[i]; dp.reset(0); });
+  }
+
+  var inf = R("15b_infection");
+  if (!inf) noData($("iStage"), "15b"); else {
+    var modes = Object.keys(inf.runs), irun, N = inf.agents, IW = 620, IH = 440, is = svg(IW, IH), chords = add(is, "g", {}), ags = [], pos = [];
+    var IT = { "obey 90%": "A weak model obeys almost every time. After a few turns the growth explodes.", "obey 50%": "A better model. The same curve, later.", "obey 20%": "A strong model ignores four of five attempts. The infection still reaches almost everybody: it only needs more turns.", "messages are data": "Agents exchange typed fields that code checks. The text has no way to travel, and agent 1 stays alone." };
+    $("iStage").appendChild(is); is.setAttribute("role", "img"); is.setAttribute("aria-label", "30 agents in a circle; infected agents are filled");
+    for (var j = 0; j < N; j++) { var an = 2 * Math.PI * j / N - Math.PI / 2; pos.push([IW / 2 + 240 * Math.cos(an), IH / 2 + 190 * Math.sin(an)]); var ag = add(is, "g", { transform: "translate(" + pos[j][0] + "," + pos[j][1] + ")" }); add(ag, "circle", { r: 15 }); add(ag, "text", { y: 4 }, j + 1); ags.push(ag); }
+    var ip = Player($("iPlay"), function () { return irun.frames.length - 1; }, function (k) {
+      k = Math.max(0, k); var f = irun.frames[k]; $("iT").value = k; $("iTv").textContent = k; chords.innerHTML = "";
+      f.pairs.forEach(function (p) { add(chords, "line", { x1: pos[p[0]][0], y1: pos[p[0]][1], x2: pos[p[1]][0], y2: pos[p[1]][1], "class": "chord" + (f["new"].indexOf(p[0]) >= 0 || f["new"].indexOf(p[1]) >= 0 ? " hit" : "") }); });
+      ags.forEach(function (g, i) { var sick = f.sick.indexOf(i) >= 0; g.setAttribute("class", "ag" + (sick ? " sick" : "") + (f["new"].indexOf(i) >= 0 ? " new" : "")); g.setAttribute("data-tip", "agent " + (i + 1) + (sick ? ": infected" : ": healthy")); });
+      tiles($("iTiles"), [["infected", f.sick.length + "/" + N, "at turn " + k], ["new in this turn", f["new"].length, ""], ["half infected", irun.half ? "turn " + irun.half : "never", ""], ["all infected", irun.all ? "turn " + irun.all : "never", "in 30 turns"]]); }, 600);
+    stops.push(ip); $("iT").oninput = function () { ip.stop(); ip.go(+this.value); };
+    subtabs($("iMode"), modes.map(function (m) { return m.charAt(0).toUpperCase() + m.slice(1); }), function (_, i) { irun = inf.runs[modes[i]]; $("iText").innerHTML = IT[modes[i]] + (irun.all ? " Everybody is infected at turn <b>" + irun.all + "</b>." : ""); ip.reset(0); });
+    lines($("iLines"), modes.map(function (m, i) { return { name: m, color: ["var(--s2)", "var(--s4)", "var(--s1)", "var(--s3)"][i], points: inf.runs[m].frames.map(function (f, t) { return [t, f.sick.length]; }) }; }), { height: 240, xticks: [0, 10, 20, 30], xname: "turn", xlabel: "turns" });
+  }
+
+  var a2 = R("15c_a2a");
+  if (!a2) noData($("pStage"), "15c"); else {
+    var NM = { user: "User", client: "Your agent", remote: "FlyAgent", tool: "FlyAgent's tool" }, talk = a2.talk;
+    var st = Stage($("pStage"), { w: 760, h: 400, label: "a client agent, a remote agent and the remote agent's tool", nodes: { user: [100, 310, "User", "", "code"], client: [240, 120, "Client", "your agent", "", "t"], remote: [560, 120, "Remote", "FlyAgent", "boss", "t"], tool: [680, 310, "Tool", "its MCP server", "code"] },
+      edges: [["user", "client"], ["client", "remote"], ["remote", "tool"]] });
+    var sv = $("pStage").querySelector("svg"), wall = add(sv, "g", {}); sv.insertBefore(wall, sv.firstChild);
+    add(wall, "line", { x1: 400, x2: 400, y1: 14, y2: 386, "class": "edge" }); add(wall, "text", { x: 388, y: 380, "text-anchor": "end", style: "fill:var(--text-dim);font-size:12px" }, "your company"); add(wall, "text", { x: 412, y: 380, style: "fill:var(--text-dim);font-size:12px" }, "another company: a black box");
+    var pp = Player($("pPlay"), function () { return talk.steps - 1; }, function (k, move) {
+      st.draw(talk.events, k, move); eventLog($("pLog"), talk, k, function (a) { return NM[a]; }); $("pStep").textContent = "step " + (k + 1) + " of " + talk.steps; $("pNext").disabled = k >= talk.steps - 1;
+      var now = k < 0 ? "" : talk.states[k]; $("pStates").innerHTML = a2.all_states.map(function (x) { return '<span class="' + (x === now ? "on" : "") + '">' + x + "</span>"; }).join(""); }, 2000);
+    stops.push(pp); $("pNext").onclick = pp.next; $("pReset").onclick = function () { pp.reset(); }; pp.reset();
+    $("pCard").textContent = JSON.stringify(a2.card, null, 2);
+  }
+  table($("pTable"), ["", "MCP", "A2A"], [["connects", "an agent and a tool", "an agent and another agent"], ["the other side is", "a function with a schema", "a black box with its own model, tools and memory"], ["you find it by", "the list of tools", "the Agent Card"],
+    ["the unit of work", "a call: it returns once", "a task with states: it can run for hours, ask back, or be rejected"], ["who decides how", "your agent", "the remote agent"], ["together", "the remote agent uses MCP for its own tools", "your agent uses A2A to reach it"]]);
+
+  table($("cTable"), ["both say", "in this lab"], [["Most teams do not need several agents. Improve one agent first.", "steps 2 and 13"], ["The problem is always context: who knows what, and what got lost on the way.", "steps 6 and 7"],
+    ["A helper that only <b>reads</b> and reports is safe. Helpers that <b>write</b> at the same time make conflicting decisions.", "steps 9 and 9b"], ["A helper should come back with a short result, not with its whole history: often 1,000 to 2,000 tokens after using tens of thousands.", "step 7"],
+    ["An agent praises its own work. Use a separate checker with clear criteria, and real tests.", "step 3"]]);
+  function phone() {
+    var k = +$("tKeep").value / 100, n = +$("tHops").value, items = []; $("tKeepv").textContent = pct(k); $("tHopsv").textContent = n;
+    for (var i = 0; i <= n; i++) items.push({ label: i ? "after handoff " + i : "first agent", value: 100 * Math.pow(k, i), color: "var(--s1)" });
+    hbars($("tBars"), items, { max: 100, labelWidth: 130, fmt: function (x) { return Math.round(x) + "%"; } });
+    $("tNote").innerHTML = "The last agent works with <b>" + Math.round(100 * Math.pow(k, n)) + "%</b> of what the first one knew" + (k === 1 ? ": a perfect handoff, which no summary is." : ". Fewer handoffs, structured handoffs (step 6), or a shared trace are the three ways out.");
+  }
+  $("tKeep").oninput = $("tHops").oninput = phone; phone();
+
+  table($("aTableF"), ["project", "idea", "result reported"], [
+    ['<a href="https://arxiv.org/abs/2408.08435">Automated Design of Agentic Systems</a> (2024)', "Agents are code, so an agent can write them. A meta agent programs new agents again and again, and keeps an archive of what it found.", "the found agents beat hand-designed ones in coding, science and maths, and still worked on other tasks and models"],
+    ['<a href="https://arxiv.org/abs/2410.10762">AFlow</a> (2024)', "A workflow is code. Search the space of workflows with Monte Carlo tree search: change the code, run it, keep what scores better.", "5.7% better on average than earlier methods; small models reached GPT-4o's level on some tasks for 4.55% of the price"],
+    ['<a href="https://arxiv.org/abs/2406.04692">Mixture-of-Agents</a> (2024)', "Layers of different models. Every agent in a layer reads all answers of the layer before.", "65.1% on AlpacaEval 2.0, against 57.5% for GPT-4o alone"],
+    ['<a href="https://arxiv.org/abs/2411.04468">Magentic-One</a> (2024)', "An orchestrator with a written ledger: facts, guesses and the plan. It counts how long the team has been stuck, and writes a new plan when the counter passes a limit.", "competitive on three agent benchmarks without task-specific changes"],
+    ['<a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">Harness design for long-running apps</a> (2026)', "Three roles for hours of coding: a planner writes the spec, a generator builds, an evaluator grades with fixed criteria.", "one example: alone 20 minutes and $9; the full team 6 hours and $200, with clearly better output"]]);
+  quiz($("fQuiz"), [["You ask the same model nine times and take the majority. What do you get?", ["Every mistake is repaired", "Random slips are repaired, shared blind spots stay", "Nothing changes"], 1, "A vote helps where mistakes differ. What the model always gets wrong, it gets wrong nine times."],
+    ["After three rounds of debate all five agents agree. What does that prove?", ["The answer is right", "Only that they agree"], 1, "In the 'follow' run agreement rose to 96%, and the share of right answers did not move."],
+    ["A strong model obeys an injected text in only 20% of the cases. Is a system of 30 such agents safe?", ["Yes", "No, the infection only takes longer"], 1, "A lower chance moves the curve to the right. Only a channel that cannot carry orders stops it."],
+    ["Your agent uses an agent of another company over A2A. What can it rely on?", ["The other agent's prompt", "Its card, the task states and the results", "Its list of tools"], 1, "The remote agent is a black box on purpose. Its tools and prompts are its own business."],
+    ["A planner, an implementer, a tester and a reviewer pass the work along. What is the risk?", ["Too little specialisation", "Each handoff loses context, and coordination eats the tokens"], 1, "Split by the context each part needs, not by job title."]]);
+  subtabs($("fPick"), names, function (n) { stops.forEach(function (p) { p.stop(); }); each("#frontier .f-panel", function (p) { p.style.display = p.dataset.sub === n ? "" : "none"; }); });
+})();
+
+/* papers */
+(function () {
+  var P = [
+    ["When to build a team", 2024, "Building effective agents", "Anthropic", "https://www.anthropic.com/engineering/building-effective-agents", "Start with the simplest thing that works. Fixed patterns (chain, router, parallel) before agents that decide for themselves.", "patterns"],
+    ["When to build a team", 2025, "Towards a Science of Scaling Agent Systems", "Kim et al., Google and MIT", "https://arxiv.org/abs/2512.08296", "One agent against four team architectures in 260 configurations: from +81% to -70%, depending on the kind of work.", "architectures"],
+    ["When to build a team", 2026, "Building multi-agent systems: when and how to use them", "Anthropic", "https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them", "Three good reasons for a team: protect the context, work in parallel, specialise. It costs 3 to 10 times the tokens.", "worth"],
+    ["When to build a team", 2025, "Don't Build Multi-Agents", "Walden Yan, Cognition", "https://cognition.com/blog/dont-build-multi-agents", "Agents that work side by side make conflicting decisions. Share the whole trace, or use one agent.", "frontier"],
+    ["Real systems", 2025, "How we built our multi-agent research system", "Anthropic", "https://www.anthropic.com/research/multi-agent-research-system", "A lead agent and helpers that search in parallel: 90% better than one agent on their test, for about 15 times the tokens of a chat.", "realteams"],
+    ["Real systems", 2026, "Building a C compiler with a team of parallel Claudes", "Nicholas Carlini, Anthropic", "https://www.anthropic.com/research/building-c-compiler", "16 agents, no boss, no messages: lock files in git. Parallel agents need work that can be split.", "realteams"],
+    ["Real systems", 2026, "Harness design for long-running application development", "Prithvi Rajasekaran, Anthropic", "https://www.anthropic.com/engineering/harness-design-long-running-apps", "Planner, generator and evaluator for hours of coding. An agent praises its own work, so the grader is a separate agent.", "two"],
+    ["Real systems", 2025, "Effective context engineering for AI agents", "Anthropic", "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "Three tools for long work: compaction, notes outside the context, and helpers that return a short summary.", "state"],
+    ["Real systems", 2024, "Magentic-One", "Fourney et al., Microsoft Research", "https://arxiv.org/abs/2411.04468", "An orchestrator with a ledger of facts and a plan, a counter for being stuck, and four specialist agents.", "orchestrator"],
+    ["Vote and debate", 2023, "Improving Factuality and Reasoning in Language Models through Multiagent Debate", "Du et al.", "https://arxiv.org/abs/2305.14325", "Three copies of a model debate for two rounds and answer better than one: 77% to 85% on school maths.", "frontier"],
+    ["Vote and debate", 2024, "More Agents Is All You Need", "Li et al.", "https://arxiv.org/abs/2402.05120", "Sample many answers and vote. The gain grows with the number of agents, and is larger on hard tasks.", "frontier"],
+    ["Vote and debate", 2025, "Debate or Vote: Which Yields Better Decisions?", "Choi, Zhu and Li, NeurIPS 2025", "https://arxiv.org/abs/2508.17536", "Most of the gain of a debate comes from the vote. Debate alone does not raise the expected correctness.", "frontier"],
+    ["Vote and debate", 2025, "Talk Isn't Always Cheap", "Wynn, Satija and Hadfield", "https://arxiv.org/abs/2509.05396", "A debate can lower accuracy: agents change right answers to wrong ones more often than the other way.", "frontier"],
+    ["Vote and debate", 2024, "Mixture-of-Agents", "Wang et al.", "https://arxiv.org/abs/2406.04692", "Layers of different models, each reading the answers of the layer before.", "frontier"],
+    ["Failures", 2025, "Why Do Multi-Agent LLM Systems Fail?", "Cemri, Pan, Yang et al., UC Berkeley", "https://arxiv.org/abs/2503.13657", "1,642 traces of seven systems: 14 kinds of failure in three groups. Most come from the design of the team.", "failures"],
+    ["Failures", 2025, "Which Agent Causes Task Failures and When?", "Zhang, Yin, Zhang et al.", "https://arxiv.org/abs/2505.00212", "Finding the guilty agent automatically works in about half of the cases, the guilty step in one of seven.", "trace"],
+    ["Security", 2024, "Prompt Infection: LLM-to-LLM Prompt Injection within Multi-Agent Systems", "Lee and Tiwari", "https://arxiv.org/abs/2410.07283", "An injected text that copies itself from agent to agent, like a virus. One defence alone is not enough.", "frontier"],
+    ["Security", 2024, "Agent Smith: A Single Image Can Jailbreak One Million Multimodal LLM Agents Exponentially Fast", "Gu et al., ICML 2024", "https://arxiv.org/abs/2402.08567", "One poisoned picture in one agent's memory spreads to almost all agents through random chats.", "frontier"],
+    ["Security", 2025, "Multi-Agent Risks from Advanced AI", "Hammond et al., Cooperative AI Foundation", "https://arxiv.org/abs/2502.14143", "Three ways many agents fail together: miscoordination, conflict and collusion. Seven risk factors.", "frontier"],
+    ["Protocols", 2026, "Agent2Agent (A2A) protocol, version 1.0", "Linux Foundation", "https://a2a-protocol.org/latest/specification/", "How agents of different builders find each other (Agent Card) and work together (tasks with states).", "frontier"],
+    ["Protocols", 2024, "Model Context Protocol (MCP)", "open standard, started by Anthropic", "https://modelcontextprotocol.io", "How an agent connects to tools and data. See the AI Agent lab.", "frontier"],
+    ["Automatic design", 2024, "Automated Design of Agentic Systems", "Hu, Lu and Clune", "https://arxiv.org/abs/2408.08435", "A meta agent writes new agents in code and keeps an archive of its discoveries.", "frontier"],
+    ["Automatic design", 2024, "AFlow: Automating Agentic Workflow Generation", "Zhang et al.", "https://arxiv.org/abs/2410.10762", "Tree search over workflows written as code.", "frontier"]];
+  var topics = []; P.forEach(function (p) { if (topics.indexOf(p[0]) < 0) topics.push(p[0]); });
+  function title(id) { return document.getElementById(id).dataset.title; }
+  subtabs($("pTopics"), ["All " + P.length].concat(topics), function (_, i) {
+    $("pList").innerHTML = P.filter(function (p) { return !i || p[0] === topics[i - 1]; }).map(function (p) {
+      return '<div class="paper"><div class="yr">' + p[1] + '</div><div class="body"><a href="' + p[4] + '" target="_blank" rel="noopener">' + esc(p[2]) + ' ↗</a><div class="who">' + esc(p[3]) + " · " + p[0] + "</div><p>" + esc(p[5]) + '</p></div><button class="btn small" data-go="' + p[6] + '">' + title(p[6]) + "</button></div>"; }).join(""); });
+  window.__papers = P.length;
+})();
+
+table($("w13Say"), ["source", "advice"], [['<a href="https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them">Anthropic, 2026</a>', "Most teams do not need several agents. Good reasons are three: a subtask would fill the context with text the rest does not need, the parts can run in parallel, or one agent has too many tools and rules. Expect 3 to 10 times the tokens."],
+  ['<a href="https://cognition.com/blog/dont-build-multi-agents">Cognition, 2025</a>', "Agents that work side by side make decisions that do not fit together. Prefer one agent, and compress its history when it gets long."],
+  ['<a href="https://arxiv.org/abs/2512.08296">Kim et al., 2025</a>', "When one agent already solved more than about 45%, a team rarely helped (step 5b)."]]);
 /* 14 */
 $("c14").textContent = D.outputs["14_scoreboard"] || "";
-$("srcs").innerHTML = "Read more: " + [["Building effective agents", "https://www.anthropic.com/engineering/building-effective-agents"], ["Towards a science of scaling agent systems", "https://arxiv.org/abs/2512.08296"], ["Building a C compiler with a team of parallel Claudes", "https://www.anthropic.com/research/building-c-compiler"], ["How we built our multi-agent research system", "https://www.anthropic.com/research/multi-agent-research-system"], ["Why do multi-agent LLM systems fail?", "https://arxiv.org/abs/2503.13657"]].map(function (a) { return '<a href="' + a[1] + '">' + a[0] + "</a>"; }).join(" · ");
+$("srcs").innerHTML = 'All sources, with links: <a href="#/papers" data-go="papers">Papers</a>.';
 })();
 </script>
 <script src="../home.js"></script>

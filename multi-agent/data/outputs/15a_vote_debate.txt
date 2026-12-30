@@ -1,0 +1,16 @@
+one agent is right in 60% of the questions. Chance that the MAJORITY is right:
+  agents  independent  half alike
+       1        60.0%       60.0%
+       3        64.8%       62.4%
+       5        68.3%       63.0%
+       9        73.3%       62.8%
+      15        78.7%       61.7%
+      41        90.3%       60.1%
+  agents that think alike are wrong together: the vote stays near the accuracy of one agent
+
+5 agents, 400 questions, 3 rounds of debate
+  rule     vote before  vote after  all agree  right->wrong  wrong->right
+  follow         71.0%       71.0%      96.2%           190           387
+  check          71.0%       99.0%      79.0%             0           678
+
+follow: the debate made the agents AGREE, not right. check: evidence moves answers in one direction only.

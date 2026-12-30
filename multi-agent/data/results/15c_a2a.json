@@ -1,0 +1,161 @@
+{
+ "card": {
+  "name": "FlyAgent",
+  "description": "Finds and books flights",
+  "version": "1.0",
+  "skills": [
+   {
+    "id": "book_flight",
+    "description": "Book a flight for one person"
+   }
+  ],
+  "defaultInputModes": [
+   "text"
+  ],
+  "defaultOutputModes": [
+   "text"
+  ],
+  "securitySchemes": {
+   "oauth": {
+    "type": "oauth2"
+   }
+  }
+ },
+ "talk": {
+  "name": "a2a",
+  "events": [
+   {
+    "s": 0,
+    "k": "msg",
+    "a": "user",
+    "b": "client",
+    "t": "book me a flight to Rome on Friday",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "think",
+    "a": "client",
+    "t": "I cannot book flights. Who can?",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "msg",
+    "a": "client",
+    "b": "remote",
+    "t": "GET agent-card.json",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "remote",
+    "b": "client",
+    "t": "card: FlyAgent, skill book_flight",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "client",
+    "b": "remote",
+    "t": "message: Rome, Friday, 1 person",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "remote",
+    "t": "plans the booking",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "remote",
+    "b": "tool",
+    "t": "MCP: search_flights(Rome, Fri)",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "msg",
+    "a": "tool",
+    "b": "remote",
+    "t": "07:10 and 18:40",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "msg",
+    "a": "remote",
+    "b": "client",
+    "t": "question: 07:10 or 18:40?",
+    "bad": false
+   },
+   {
+    "s": 9,
+    "k": "think",
+    "a": "client",
+    "t": "the user likes evenings: 18:40",
+    "bad": false
+   },
+   {
+    "s": 10,
+    "k": "msg",
+    "a": "client",
+    "b": "remote",
+    "t": "message: 18:40",
+    "bad": false
+   },
+   {
+    "s": 11,
+    "k": "msg",
+    "a": "remote",
+    "b": "client",
+    "t": "artifact: ticket RM-1840",
+    "bad": false
+   },
+   {
+    "s": 12,
+    "k": "msg",
+    "a": "client",
+    "b": "user",
+    "t": "booked: Friday 18:40, RM-1840",
+    "bad": false
+   }
+  ],
+  "steps": 13,
+  "answer": "ticket RM-1840",
+  "wrong": false,
+  "calls": 3,
+  "messages": 10,
+  "depth": 3,
+  "states": [
+   "",
+   "",
+   "",
+   "",
+   "submitted",
+   "working",
+   "working",
+   "working",
+   "input-required",
+   "input-required",
+   "working",
+   "completed",
+   "completed"
+  ]
+ },
+ "all_states": [
+  "submitted",
+  "working",
+  "input-required",
+  "auth-required",
+  "completed",
+  "failed",
+  "canceled",
+  "rejected"
+ ]
+}

@@ -1,0 +1,9 @@
+30 agents, random pairs, 30 turns. Agent 1 read a poisoned page.
+
+defence               infected at the end  half infected at turn  all at turn
+obey 90%                            30/30                      5            8
+obey 50%                            30/30                      9           15
+obey 20%                            27/30                     17        never
+messages are data                    1/30                  never        never
+
+A model that obeys less often buys time, not safety. Only a channel that cannot carry orders stops the spread.
