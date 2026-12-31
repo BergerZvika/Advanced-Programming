@@ -45,7 +45,7 @@ The Papers tab lists every source (26 papers and articles) with links.
 **Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
 sandbox against an attacker. For untrusted code use a container without network.
 
-Steps 1 and 2 have no tab in the lab (step 3 and 13 use the numbers of step 2); step 2b is tab 1 and step 2c is tab 2.
+Steps 1, 2, 2c, 3 and 4 have no tab in the lab: run them in the terminal (step 13 uses the numbers of steps 2 and 3). Step 2b is tab 1.
 
 After changing or recording a step: `python3 data/record_outputs.py 09a && python3 build_lab.py`.
 
