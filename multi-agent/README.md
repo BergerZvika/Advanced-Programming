@@ -40,7 +40,7 @@ eight small tasks and two models: they show what can happen, they do not prove w
 Sources of 5b and 9b: [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296) (the numbers marked "measured in the paper"),
 [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/research/building-c-compiler) and
 [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system). The animations are ours, not measurements.
-The Papers tab lists every source (26 papers and articles) with links.
+The Papers tab lists every source (30 papers and articles) with links.
 
 **Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
 sandbox against an attacker. For untrusted code use a container without network.

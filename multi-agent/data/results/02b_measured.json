@@ -1,0 +1,108 @@
+{
+ "read": {
+  "Claude 3 Haiku": {
+   "one": [
+    8.0,
+    2.5
+   ],
+   "chain": [
+    18.31,
+    21.34
+   ]
+  },
+  "Claude 3 Sonnet": {
+   "one": [
+    5.58,
+    2.44
+   ],
+   "chain": [
+    16.63,
+    16.47
+   ]
+  },
+  "Claude 3 Opus": {
+   "one": [
+    7.23,
+    2.35
+   ],
+   "chain": [
+    24.38,
+    21.26
+   ]
+  }
+ },
+ "race": {
+  "Two searches (HotpotQA)": {
+   "serial": [
+    7.12,
+    62.47
+   ],
+   "together": [
+    3.95,
+    62.0
+   ]
+  },
+  "Eight searches (Movie Recommendation)": {
+   "serial": [
+    20.47,
+    72.47
+   ],
+   "together": [
+    5.47,
+    77.13
+   ]
+  },
+  "Mixed: some steps wait (ParallelQA)": {
+   "serial": [
+    35.9,
+    89.09
+   ],
+   "together": [
+    16.69,
+    89.38
+   ]
+  }
+ },
+ "check": {
+  "GPT-4": {
+   "School maths": [
+    95.5,
+    91.5,
+    89.0,
+    97.5
+   ],
+   "Common sense": [
+    82.0,
+    79.5,
+    80.0,
+    85.5
+   ],
+   "Two-step questions": [
+    49.0,
+    49.0,
+    43.0,
+    59.0
+   ]
+  },
+  "GPT-3.5": {
+   "School maths": [
+    75.9,
+    75.1,
+    74.7,
+    84.3
+   ],
+   "Common sense": [
+    75.8,
+    38.1,
+    41.8,
+    89.7
+   ],
+   "Two-step questions": [
+    26.0,
+    25.0,
+    25.0,
+    29.0
+   ]
+  }
+ }
+}
