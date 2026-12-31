@@ -17,7 +17,7 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 1 `one_agent` | a model, a tool, a loop, a way to stop |
 | 2 `baseline` | measure one agent with hidden tests before building a team |
 | 2b `limits` | where one agent stops: the window overflows, the middle is lost, one thing at a time, checking itself |
-| 2c `subagents` | an agent called like a tool: its own context, the task message, how to build one |
+| 2c `subagents` | an agent called like a tool: its own context, the task message, how to build one; subagents or a team that talks |
 | 3 `two_agents` | writer and reviewer; an opinion against a real test |
 | 4 `patterns` | chain, router, parallel + merge |
 | 5 `orchestrator` | a model splits the job, code checks the plan |

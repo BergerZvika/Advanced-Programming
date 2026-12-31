@@ -22,6 +22,11 @@ window.LAB_DATA = {
 "code": "\"\"\"\nStep 2c - Subagents: an agent that another agent calls like a tool.\n\nThe main agent writes a TASK MESSAGE. The subagent starts with an empty context of its own, does the noisy work there,\nand only its LAST MESSAGE comes back. The searches, files and logs in between never reach the main context.\n\n  1. the context    the same job, done in the main conversation and done by a subagent\n  2. the briefing   the subagent did not hear your conversation. What you do not write, it does not know\n\nAfter the Claude Code documentation (https://code.claude.com/docs/en/sub-agents). Token numbers are examples, and the\nbill ignores prompt caching, which makes repeated input cheaper.\n\nNo model needed. Run:  python3 step2c_subagents/02c_subagents.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nCHAT, FRESH, BRIEF, ANSWER = 30_000, 6_000, 400, 600               # chat so far, a subagent's start, task message, result\nJOBS = {\n    \"why does the login test fail?\": [(\"search 'session'\", 8_000), (\"read auth.py\", 6_000), (\"read session.py\", 7_000),\n                                      (\"read token.py\", 5_000), (\"test log\", 18_000), (\"test log, again\", 9_000)],\n    \"which port does the server use?\": [(\"read config.py\", 2_000)]}\n\n\ndef calls(start: int, steps: list) -> list:\n    \"\"\"Input of every model call: one call before each step, and one that writes the answer.\"\"\"\n    sizes, now = [start], start\n    for _, tokens in steps:\n        now += tokens\n        sizes.append(now)\n    return sizes\n\n\ndef alone(steps: list, later: int) -> dict:\n    sent = calls(CHAT, steps)\n    end = sent[-1] + ANSWER\n    return {\"main\": end, \"calls\": len(sent), \"paid\": sum(sent) + later * end}\n\n\ndef delegated(steps: list, later: int) -> dict:\n    sent = calls(FRESH + BRIEF, steps)\n    end = CHAT + BRIEF + ANSWER                                    # the main agent: one call to delegate, one to answer\n    return {\"main\": end, \"sub\": sent[-1] + ANSWER, \"calls\": len(sent) + 2, \"paid\": CHAT + sum(sent) + end + later * end}\n\n\n# what was said or seen in the main conversation, and what happens when the task message leaves it out\nFACTS = [\n    {\"id\": \"when\", \"say\": \"The test fails only after a logout.\", \"missing\": \"It tests the normal login, sees no error, and reports: cannot reproduce.\"},\n    {\"id\": \"read\", \"say\": \"auth.py was checked already and is fine.\", \"missing\": \"It reads auth.py again and spends 6,000 tokens on it.\"},\n    {\"id\": \"api\", \"say\": \"Do not change any file, only find the cause.\", \"missing\": \"It 'repairs' the test by deleting the assertion.\"},\n    {\"id\": \"form\", \"say\": \"Answer with file, line and cause, in 3 sentences.\", \"missing\": \"It returns a report of 4,000 tokens into the main context.\"}]\nAUTOMATIC = \"Run tests with: pnpm test   (from CLAUDE.md)\"\n\n\nif __name__ == \"__main__\":\n    table = []\n    for job, steps in JOBS.items():\n        print(f\"{job}\\n   {'who':14} {'main context after':>19} {'model calls':>12} {'input paid':>11} {'+20 messages later':>19}\")\n        for name, f in ((\"main agent\", alone), (\"subagent\", delegated)):\n            now, later = f(steps, 0), f(steps, 20)\n            table.append({\"job\": job, \"who\": name, **now, \"paid20\": later[\"paid\"]})\n            print(f\"   {name:14} {now['main']:>19,} {now['calls']:>12} {now['paid']:>11,} {later['paid']:>19,}\")\n    print(\"\\nThe big job: the subagent keeps 53,000 tokens of noise out of the main context, and every later message is cheaper.\")\n    print(\"The small job: two extra calls to save 2,000 tokens. Do it yourself.\\n\")\n    print(\"What the subagent does not know unless you write it:\")\n    for f in FACTS:\n        print(f\"   {f['say']:52} -> without it: {f['missing']}\")\n    print(f\"It gets this one without asking: {AUTOMATIC}\")\n    results.save(\"02c_subagents\", {\"chat\": CHAT, \"fresh\": FRESH, \"brief\": BRIEF, \"answer\": ANSWER, \"table\": table, \"facts\": FACTS, \"automatic\": AUTOMATIC,\n                                   \"jobs\": [{\"job\": j, \"steps\": [{\"name\": n, \"t\": t} for n, t in s]} for j, s in JOBS.items()]})\n"
 },
 {
+"step": "step2c_subagents",
+"path": "step2c_subagents/02d_sub_vs_team.py",
+"code": "\"\"\"\nStep 2d - Subagents or a team? The same two jobs, done both ways.\n\n\"Multi-agent system\" is the name for everything with more than one agent. Subagents are ONE kind of it:\n\n  subagents   one main agent calls helpers. A helper answers the main agent and nobody else\n  a team      the members also talk to each other, directly\n\n  job 1  summarise three reports     the parts do not need each other\n  job 2  show a price in a shop      the API, the page and the tests must agree on ONE field name\n\nJob 2 has a third way: subagents, but the main agent decides the field name BEFORE it calls them.\nThe agents are scripted: this shows the mechanism. No model needed.\nRun:  python3 step2c_subagents/02d_sub_vs_team.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\nfrom topology import Room  # noqa: E402\n\nTEAM = (\"A\", \"B\", \"C\")\n\n\ndef start(room: Room, plan: str, tasks: dict) -> None:\n    room.think(\"main\", plan)\n    room.then()\n    for a, text in tasks.items():\n        room.send(\"main\", a, text)\n    room.then()\n\n\ndef report(room: Room, texts: dict, bad: tuple = ()) -> None:\n    room.then()\n    for a, text in texts.items():\n        room.send(a, \"main\", text, bad=a in bad)\n    room.then()\n\n\ndef reports_sub() -> Room:\n    room = Room(\"reports_sub\")\n    start(room, \"one report for each helper\", {a: f\"summarise report {i}\" for i, a in enumerate(TEAM, 1)})\n    for i, a in enumerate(TEAM, 1):\n        room.think(a, f\"reads report {i}\")\n    report(room, {a: f\"summary {i}\" for i, a in enumerate(TEAM, 1)})\n    room.think(\"main\", \"writes the overview\")\n    return room.finish(\"the overview\")\n\n\ndef reports_team() -> Room:\n    room = Room(\"reports_team\")\n    start(room, \"one report for each member\", {a: f\"summarise report {i}\" for i, a in enumerate(TEAM, 1)})\n    for i, a in enumerate(TEAM, 1):\n        room.think(a, f\"reads report {i}\")\n    room.then()\n    for i, a in enumerate(TEAM, 1):\n        for b in TEAM:\n            if a != b:\n                room.send(a, b, f\"summary {i}\")\n    room.then()\n    for a in TEAM:\n        room.think(a, \"nothing to change\")                         # everybody read everything, for nothing\n    report(room, {a: f\"summary {i}\" for i, a in enumerate(TEAM, 1)})\n    room.think(\"main\", \"writes the overview\")\n    return room.finish(\"the overview\")\n\n\nPARTS = {\"A\": \"write the API\", \"B\": \"write the page\", \"C\": \"write the tests\"}\n\n\ndef shop_sub() -> Room:\n    room = Room(\"shop_sub\")\n    start(room, \"three parts, three helpers\", PARTS)\n    room.think(\"A\", \"I call the field price_cents\")\n    room.think(\"B\", \"I guess the field is price\", bad=True)        # B cannot ask A\n    room.think(\"C\", \"I guess the field is price\", bad=True)\n    report(room, {\"A\": \"API: price_cents\", \"B\": \"page: price\", \"C\": \"tests: price\"}, bad=(\"B\", \"C\"))\n    room.think(\"main\", \"the parts do not fit together\")\n    room.then()\n    for a in (\"B\", \"C\"):\n        room.send(\"main\", a, \"the field is price_cents\")\n    room.then()\n    for a in (\"B\", \"C\"):\n        room.think(a, \"changes it to price_cents\")\n    report(room, {\"B\": \"page: price_cents\", \"C\": \"tests: price_cents\"})\n    room.think(\"main\", \"now all parts fit\")\n    return room.finish(\"all parts fit, after a second round\")\n\n\ndef shop_first() -> Room:\n    room = Room(\"shop_first\")\n    start(room, \"I decide first: the field is price_cents\", {a: f\"{t}: price_cents\" for a, t in PARTS.items()})\n    for a in TEAM:\n        room.think(a, \"uses price_cents\")\n    report(room, {\"A\": \"API: price_cents\", \"B\": \"page: price_cents\", \"C\": \"tests: price_cents\"})\n    room.think(\"main\", \"all parts fit\")\n    return room.finish(\"all parts fit\")\n\n\ndef shop_team() -> Room:\n    room = Room(\"shop_team\")\n    start(room, \"three parts, three members\", PARTS)\n    room.think(\"A\", \"I call the field price_cents\")\n    room.then()\n    for b in (\"B\", \"C\"):\n        room.send(\"A\", b, \"the field is price_cents\")              # directly, without the main agent\n    room.then()\n    for b in (\"B\", \"C\"):\n        room.think(b, \"uses price_cents\")\n    report(room, {\"A\": \"API: price_cents\", \"B\": \"page: price_cents\", \"C\": \"tests: price_cents\"})\n    room.think(\"main\", \"all parts fit\")\n    return room.finish(\"all parts fit\")\n\n\nif __name__ == \"__main__\":\n    out = {}\n    for title, rooms in ((\"summarise three reports\", (reports_sub, reports_team)), (\"show a price in a shop\", (shop_sub, shop_first, shop_team))):\n        print(f\"\\n{title}\\n   {'way':14} {'model calls':>11} {'messages':>9} {'waiting steps':>14}   result\")\n        for make in rooms:\n            r = make().data()\n            out[r[\"name\"]] = r\n            print(f\"   {r['name']:14} {r['calls']:>11} {r['messages']:>9} {r['depth']:>14}   {r['answer']}\")\n    print(\"\\nParts that do not need each other: subagents. The team only reads more.\")\n    print(\"Parts that must agree: decide the interface first, and subagents are still the cheapest.\")\n    print(\"Only when the agreement grows DURING the work do the members have to talk to each other.\")\n    results.save(\"02d_sub_vs_team\", out)\n"
+},
+{
 "step": "step3_two_agents",
 "path": "step3_two_agents/03_writer_reviewer.py",
 "code": "\"\"\"\nStep 3 - Two agents: a writer and a reviewer, with separate prompts and separate contexts.\n\nFirst the reviewer only READS the code. Then the same reviewer also gets the output of real tests.\nSame models, same tasks, same hidden tests as step 2.\n\nRun:  python3 step3_two_agents/03_writer_reviewer.py\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport arms, llm, results  # noqa: E402,E401\nfrom tasks import TASKS  # noqa: E402\nfrom team import extract_code, passed, run_tests  # noqa: E402\n\n\ndef judge_reviewer(grade: dict) -> dict:\n    \"\"\"How good is the reviewer's opinion? Compare every verdict of the reading-only reviewer with the hidden tests.\"\"\"\n    seen = {\"approved good code\": 0, \"approved BAD code\": 0, \"rejected good code\": 0, \"rejected bad code\": 0}\n    for row, task in zip(grade[\"rows\"], TASKS):\n        code = \"\"\n        for e in row[\"events\"]:\n            if e[\"agent\"] == \"writer\":\n                code = extract_code(e[\"text\"])\n            elif e[\"agent\"] == \"reviewer\":\n                good = passed(run_tests(code, task[\"visible\"] + task[\"hidden\"]))\n                try:\n                    approve = json.loads(e[\"text\"])[\"approve\"]\n                except (ValueError, KeyError):\n                    continue                               # cut off: no verdict\n                seen[(\"approved \" if approve else \"rejected \") + (\"good code\" if good else \"BAD code\" if approve else \"bad code\")] += 1\n    return seen\n\n\nprint(llm.banner())\ngrades, verdicts = {}, {}\nfor model in (llm.SMALL, llm.STRONG):\n    grades[model] = []\n    for arm in (arms.writer_reviewer, arms.tested_review):\n        print(f\"\\n{arm.__name__}, {model}\")\n        grades[model].append(arms.grade(arm, TASKS, model))\n    verdicts[model] = judge_reviewer(grades[model][0])\nbefore = results.load(\"02_baseline\") or {}\nfor model, gs in grades.items():\n    print(f\"\\n{model}   reading-only reviewer: {verdicts[model]}\")\n    for g in before.get(model, []) + gs:\n        print(arms.summary(g))\nresults.save(\"03_writer_reviewer\", {\"grades\": grades, \"verdicts\": verdicts})\n"
@@ -187,6 +192,7 @@ window.LAB_DATA = {
 "02_baseline": "[live: local Ollama; recorded answers are reused]\n\none_call, llama3.2:3b\n  parse_duration   fail  3/7 tests  1 calls   251 tokens    12 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  1 calls   173 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\nagent_loop, llama3.2:3b\n  parse_duration   fail  3/7 tests  3 calls  1125 tokens    42 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  3 calls   735 tokens    22 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\none_call, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nagent_loop, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nllama3.2:3b\none_call         solved 1/8     8 calls    1673 tokens     69 s\nagent_loop       solved 1/8    12 calls    3109 tokens    114 s\n\nqwen3:30b-a3b-instruct-2507-q4_K_M\none_call         solved 4/8     8 calls    2062 tokens    157 s\nagent_loop       solved 4/8     8 calls    2062 tokens    157 s\n",
 "02b_limits": "1. too much to read: window 200,000, one document 15,000 tokens, so 13 documents fit\n\n   documents setup               facts in the answer  main window used  input tokens paid  rounds\n          10 one agent                         10/10              78%            875,000      10\n          10 lead + 4 helpers                  10/10               6%            336,000       5\n          10 lead + 6 helpers                  10/10               7%            279,000       4\n          30 one agent                         13/30             100%          4,830,000      30\n          30 lead + 4 helpers                  30/30               6%          2,086,000      10\n          30 lead + 6 helpers                  30/30               7%          1,519,000       7\n          60 one agent                         13/60             100%         10,830,000      60\n          60 lead + 4 helpers                  52/60               6%          7,336,000      17\n          60 lead + 6 helpers                  60/60               7%          5,269,000      12\n   60 documents and 4 helpers: 15 each, and a helper's window overflows too. The split must fit the windows.\n\n2. lost in the middle (GPT-3.5-Turbo (2023), 20 documents)\n   answer in document  1: 75.8%\n   answer in document  5: 57.2%\n   answer in document 10: 53.8%\n   answer in document 15: 55.4%\n   answer in document 20: 63.2%\n   no documents at all: 56.1%    only the right document: 88.3%\n\n3. one thing at a time: 8 parts of 3 minutes\n   2 helpers: 14 minutes, one agent 24 minutes\n   4 helpers: 8 minutes, one agent 24 minutes\n   8 helpers: 5 minutes, one agent 24 minutes\n\n4. checking itself: 5 planted bugs\n   self   finds 2/5   sees: the spec, my reading: amounts are dollars, my reading: dates are month/day, the code, my reasoning: it works\n   fresh  finds 4/5   sees: the spec, the code\n   test   finds 5/5   sees: the code, expected results for 40 inputs\n",
 "02c_subagents": "why does the login test fail?\n   who             main context after  model calls  input paid  +20 messages later\n   main agent                  83,600            7     376,000           2,048,000\n   subagent                    31,000            9     271,800             891,800\nwhich port does the server use?\n   who             main context after  model calls  input paid  +20 messages later\n   main agent                  32,600            2      62,000             714,000\n   subagent                    31,000            4      75,800             695,800\n\nThe big job: the subagent keeps 53,000 tokens of noise out of the main context, and every later message is cheaper.\nThe small job: two extra calls to save 2,000 tokens. Do it yourself.\n\nWhat the subagent does not know unless you write it:\n   The test fails only after a logout.                  -> without it: It tests the normal login, sees no error, and reports: cannot reproduce.\n   auth.py was checked already and is fine.             -> without it: It reads auth.py again and spends 6,000 tokens on it.\n   Do not change any file, only find the cause.         -> without it: It 'repairs' the test by deleting the assertion.\n   Answer with file, line and cause, in 3 sentences.    -> without it: It returns a report of 4,000 tokens into the main context.\nIt gets this one without asking: Run tests with: pnpm test   (from CLAUDE.md)\n",
+"02d_sub_vs_team": "\nsummarise three reports\n   way            model calls  messages  waiting steps   result\n   reports_sub              5         6              3   the overview\n   reports_team             8        12              4   the overview\n\nshow a price in a shop\n   way            model calls  messages  waiting steps   result\n   shop_sub                 8        10              5   all parts fit, after a second round\n   shop_first               5         6              3   all parts fit\n   shop_team                5         8              4   all parts fit\n\nParts that do not need each other: subagents. The team only reads more.\nParts that must agree: decide the interface first, and subagents are still the cheapest.\nOnly when the agreement grows DURING the work do the members have to talk to each other.\n",
 "03_writer_reviewer": "[live: local Ollama; recorded answers are reused]\n\nwriter_reviewer, llama3.2:3b\n  parse_duration   fail  3/7 tests  5 calls  2387 tokens    95 s\n  merge_intervals  fail  4/5 tests  5 calls  1665 tokens    59 s\n  top_words        fail  3/5 tests  5 calls  1228 tokens    36 s\n  format_money     fail  1/6 tests  5 calls  1600 tokens    73 s\n  balanced         PASS  7/7 tests  2 calls  1161 tokens    97 s\n  split_csv        fail  3/6 tests  5 calls  1852 tokens    70 s\n  rotate           fail  5/6 tests  5 calls  1699 tokens    74 s\n  version_key      fail  4/6 tests  5 calls  2019 tokens    97 s\n\ntested_review, llama3.2:3b\n  parse_duration   fail  3/7 tests  5 calls  3138 tokens   145 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  5 calls  1772 tokens    76 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\nwriter_reviewer, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   PASS  7/7 tests  5 calls  3684 tokens   278 s\n  merge_intervals  fail  4/5 tests  2 calls   543 tokens    28 s\n  top_words        PASS  5/5 tests  2 calls   461 tokens    23 s\n  format_money     PASS  6/6 tests  4 calls  1158 tokens    58 s\n  balanced         PASS  7/7 tests  2 calls   471 tokens    24 s\n  split_csv        fail  5/6 tests  2 calls   572 tokens    36 s\n  rotate           PASS  6/6 tests  2 calls   314 tokens    14 s\n  version_key      fail  5/6 tests  5 calls  3670 tokens   271 s\n\ntested_review, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nllama3.2:3b   reading-only reviewer: {'approved good code': 0, 'approved BAD code': 0, 'rejected good code': 0, 'rejected bad code': 14}\none_call         solved 1/8     8 calls    1673 tokens     69 s\nagent_loop       solved 1/8    12 calls    3109 tokens    114 s\nwriter_reviewer  solved 1/8    37 calls   13611 tokens    601 s\ntested_review    solved 1/8    16 calls    6159 tokens    270 s\n\nqwen3:30b-a3b-instruct-2507-q4_K_M   reading-only reviewer: {'approved good code': 4, 'approved BAD code': 2, 'rejected good code': 1, 'rejected bad code': 4}\none_call         solved 4/8     8 calls    2062 tokens    157 s\nagent_loop       solved 4/8     8 calls    2062 tokens    157 s\nwriter_reviewer  solved 5/8    24 calls   10873 tokens    732 s\ntested_review    solved 4/8     8 calls    2062 tokens    157 s\n",
 "04_patterns": "[live: local Ollama; recorded answers are reused]\n\nCHAIN tester -> writer. The tester wrote:\nHere are six edge cases for the `parse_duration` function:\n\n1. Input: \"1h30m\"\n   Expected Result: 90\n\n2. Input: \"30s\"\n   Expected Result: 30\n\n3. Input: \"1h\"\n   Expected Result: 3600\n\n4. Input: \"abc\"\n   Expected Result: ValueError\n\n5. Input: \"1h 30m\"\n   Expected Result: ValueError (multiple units)\n\n6. Input: \"\"\n   Expected Result: ValueError\ntests passed of 7: {'writer alone': 3, 'chain': 5}\n\nROUTER\n  BAD writer  <- Add a --json flag to the report command\n  BAD tester  <- Explain in the README how to install it\n  ok  tester  <- Check what happens when the input file is empty\n  ok  coder   <- Rename the function total to total_cents\n  ok  tester  <- Write test cases for negative amounts\n  ok  writer  <- Write a docstring for build_report\n\nPARALLEL: three reviewers, one lens each. Four bugs were planted.\n  security              mentions ['eval on input', 'key in the code']\n  correctness           mentions ['eval on input', 'key in the code', 'empty list', 'useless inner loop']\n  simplicity            mentions ['eval on input', 'key in the code']\n  one general reviewer  mentions ['eval on input', 'key in the code', 'useless inner loop']\n  merged (3 lenses)     4/4 ['empty list', 'eval on input', 'key in the code', 'useless inner loop']\n",
 "05_orchestrator": "[live: local Ollama; recorded answers are reused]\n\n=== llama3.2:3b, trust the lead\nplan problems: none\n  build_report       depends on ['parse_line', 'total_by_category', 'format_report']\n      Splits text into lines, calls parse_line on each, passes the list to total_by_category and returns format_report of the result.\n  parse_line         depends on []\n      Parses '2026-01-05; food; 12.50' into {'category': 'food', 'cents': 1250}. Fields are separated by ';' with optional spaces. A blank line or a line starting with '#' returns None.\n  total_by_category  depends on ['parse_line']\n      Gets a list of dicts {'category': str, 'cents': int} that may also contain None. It skips None and returns a dict: category -> total cents.\n  format_report      depends on ['total_by_category']\n      Gets a dict category -> cents and returns a string: one line per category like 'food: 12.50', biggest amount first, ties alphabetical. The last line is 'TOTAL: ' and the sum in the same format.\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: nam\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got SyntaxError: '(' was never closed (<string>, line 2), expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got SyntaxErro\n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got SyntaxError: '(' was never closed (<string>, line 26), expected 'food: 13.50\\ngas: 5.00\\\n\n=== llama3.2:3b, add the name\nplan problems: none\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got TypeError: 'NoneType' object is not subscriptable, expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 1750.00\\nfood: 1250.00\\ngas: 500.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'TOTAL: 10.00\\na: \n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got TypeError: 'NoneType' object is not subscriptable, expected 'food: 13.50\\ngas: 5.00\\nTOT\n\n=== qwen3:30b-a3b-instruct-2507-q4_K_M, trust the lead\nplan problems: none\n  parse_line         depends on []\n      Parse a single line of expense data. The line format is 'YYYY-MM-DD; category; amount' where fields are separated by semicolons and may have optional spaces. Return a dictionary {'category': 'food', 'cents': 1250} where cents is t\n  total_by_category  depends on []\n      Given a list of dictionaries (each with 'category' and 'cents' keys) and possibly some None values, compute the total cents per category. Skip any None entries. Return a dictionary mapping each category to the total cents spent on\n  format_report      depends on []\n      Given a dictionary of category -> total cents, return a formatted string report. Each line should be 'category: X.XX' where X.XX is the amount in dollars and cents. Sort categories by total cents descending; if tied, sort alphabet\n  build_report       depends on ['parse_line', 'total_by_category', 'format_report']\n      Split the input text into lines. For each line, call parse_line. Collect all non-None results into a list. Pass this list to total_by_category. Then pass the resulting totals dictionary to format_report. Return the formatted repor\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got NameError: name 'parse_line' is not defined, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got NameError: name 'parse_line' is not defined\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: nam\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got NameError: name 'format_report' is not defined, expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got NameError: name \n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got NameError: name 'build_report' is not defined, expected 'food: 13.50\\ngas: 5.00\\nTOTAL: \n\n=== qwen3:30b-a3b-instruct-2507-q4_K_M, add the name\nplan problems: none\n  parse_line         fail  parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}\n  total_by_category  PASS\n  format_report      PASS\n  whole program      PASS\n",
@@ -1588,6 +1594,616 @@ window.LAB_DATA = {
 ]
 }
 ]
+},
+"02d_sub_vs_team": {
+"reports_sub": {
+"name": "reports_sub",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "main",
+"t": "one report for each helper",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "A",
+"t": "summarise report 1",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "B",
+"t": "summarise report 2",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "C",
+"t": "summarise report 3",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "reads report 1",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "B",
+"t": "reads report 2",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "reads report 3",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "main",
+"t": "summary 1",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "main",
+"t": "summary 2",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "main",
+"t": "summary 3",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "main",
+"t": "writes the overview",
+"bad": false
+}
+],
+"steps": 5,
+"answer": "the overview",
+"wrong": false,
+"calls": 5,
+"messages": 6,
+"depth": 3
+},
+"reports_team": {
+"name": "reports_team",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "main",
+"t": "one report for each member",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "A",
+"t": "summarise report 1",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "B",
+"t": "summarise report 2",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "C",
+"t": "summarise report 3",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "reads report 1",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "B",
+"t": "reads report 2",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "reads report 3",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "summary 1",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "summary 1",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "summary 2",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "summary 2",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "summary 3",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "summary 3",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "A",
+"t": "nothing to change",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "B",
+"t": "nothing to change",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "C",
+"t": "nothing to change",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "main",
+"t": "summary 1",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "main",
+"t": "summary 2",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "main",
+"t": "summary 3",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "main",
+"t": "writes the overview",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "the overview",
+"wrong": false,
+"calls": 8,
+"messages": 12,
+"depth": 4
+},
+"shop_sub": {
+"name": "shop_sub",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "main",
+"t": "three parts, three helpers",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "A",
+"t": "write the API",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "B",
+"t": "write the page",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "C",
+"t": "write the tests",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "I call the field price_cents",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "B",
+"t": "I guess the field is price",
+"bad": true
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "I guess the field is price",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "main",
+"t": "API: price_cents",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "main",
+"t": "page: price",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "main",
+"t": "tests: price",
+"bad": true
+},
+{
+"s": 4,
+"k": "think",
+"a": "main",
+"t": "the parts do not fit together",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "main",
+"b": "B",
+"t": "the field is price_cents",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "main",
+"b": "C",
+"t": "the field is price_cents",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "B",
+"t": "changes it to price_cents",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "C",
+"t": "changes it to price_cents",
+"bad": false
+},
+{
+"s": 7,
+"k": "msg",
+"a": "B",
+"b": "main",
+"t": "page: price_cents",
+"bad": false
+},
+{
+"s": 7,
+"k": "msg",
+"a": "C",
+"b": "main",
+"t": "tests: price_cents",
+"bad": false
+},
+{
+"s": 8,
+"k": "think",
+"a": "main",
+"t": "now all parts fit",
+"bad": false
+}
+],
+"steps": 9,
+"answer": "all parts fit, after a second round",
+"wrong": false,
+"calls": 8,
+"messages": 10,
+"depth": 5
+},
+"shop_first": {
+"name": "shop_first",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "main",
+"t": "I decide first: the field is price_cents",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "A",
+"t": "write the API: price_cents",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "B",
+"t": "write the page: price_cents",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "C",
+"t": "write the tests: price_cents",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "uses price_cents",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "B",
+"t": "uses price_cents",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "uses price_cents",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "main",
+"t": "API: price_cents",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "main",
+"t": "page: price_cents",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "main",
+"t": "tests: price_cents",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "main",
+"t": "all parts fit",
+"bad": false
+}
+],
+"steps": 5,
+"answer": "all parts fit",
+"wrong": false,
+"calls": 5,
+"messages": 6,
+"depth": 3
+},
+"shop_team": {
+"name": "shop_team",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "main",
+"t": "three parts, three members",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "A",
+"t": "write the API",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "B",
+"t": "write the page",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "main",
+"b": "C",
+"t": "write the tests",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "I call the field price_cents",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "the field is price_cents",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "the field is price_cents",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "B",
+"t": "uses price_cents",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "C",
+"t": "uses price_cents",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "main",
+"t": "API: price_cents",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "main",
+"t": "page: price_cents",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "main",
+"t": "tests: price_cents",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "main",
+"t": "all parts fit",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "all parts fit",
+"wrong": false,
+"calls": 5,
+"messages": 8,
+"depth": 4
+}
 },
 "03_writer_reviewer": {
 "grades": {

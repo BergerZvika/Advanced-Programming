@@ -1,0 +1,610 @@
+{
+ "reports_sub": {
+  "name": "reports_sub",
+  "events": [
+   {
+    "s": 0,
+    "k": "think",
+    "a": "main",
+    "t": "one report for each helper",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "A",
+    "t": "summarise report 1",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "B",
+    "t": "summarise report 2",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "C",
+    "t": "summarise report 3",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "A",
+    "t": "reads report 1",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "B",
+    "t": "reads report 2",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "C",
+    "t": "reads report 3",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "A",
+    "b": "main",
+    "t": "summary 1",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "B",
+    "b": "main",
+    "t": "summary 2",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "C",
+    "b": "main",
+    "t": "summary 3",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "main",
+    "t": "writes the overview",
+    "bad": false
+   }
+  ],
+  "steps": 5,
+  "answer": "the overview",
+  "wrong": false,
+  "calls": 5,
+  "messages": 6,
+  "depth": 3
+ },
+ "reports_team": {
+  "name": "reports_team",
+  "events": [
+   {
+    "s": 0,
+    "k": "think",
+    "a": "main",
+    "t": "one report for each member",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "A",
+    "t": "summarise report 1",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "B",
+    "t": "summarise report 2",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "C",
+    "t": "summarise report 3",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "A",
+    "t": "reads report 1",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "B",
+    "t": "reads report 2",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "C",
+    "t": "reads report 3",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "A",
+    "b": "B",
+    "t": "summary 1",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "A",
+    "b": "C",
+    "t": "summary 1",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "B",
+    "b": "A",
+    "t": "summary 2",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "B",
+    "b": "C",
+    "t": "summary 2",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "C",
+    "b": "A",
+    "t": "summary 3",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "C",
+    "b": "B",
+    "t": "summary 3",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "A",
+    "t": "nothing to change",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "B",
+    "t": "nothing to change",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "C",
+    "t": "nothing to change",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "A",
+    "b": "main",
+    "t": "summary 1",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "B",
+    "b": "main",
+    "t": "summary 2",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "C",
+    "b": "main",
+    "t": "summary 3",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "think",
+    "a": "main",
+    "t": "writes the overview",
+    "bad": false
+   }
+  ],
+  "steps": 7,
+  "answer": "the overview",
+  "wrong": false,
+  "calls": 8,
+  "messages": 12,
+  "depth": 4
+ },
+ "shop_sub": {
+  "name": "shop_sub",
+  "events": [
+   {
+    "s": 0,
+    "k": "think",
+    "a": "main",
+    "t": "three parts, three helpers",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "A",
+    "t": "write the API",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "B",
+    "t": "write the page",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "C",
+    "t": "write the tests",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "A",
+    "t": "I call the field price_cents",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "B",
+    "t": "I guess the field is price",
+    "bad": true
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "C",
+    "t": "I guess the field is price",
+    "bad": true
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "A",
+    "b": "main",
+    "t": "API: price_cents",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "B",
+    "b": "main",
+    "t": "page: price",
+    "bad": true
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "C",
+    "b": "main",
+    "t": "tests: price",
+    "bad": true
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "main",
+    "t": "the parts do not fit together",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "main",
+    "b": "B",
+    "t": "the field is price_cents",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "main",
+    "b": "C",
+    "t": "the field is price_cents",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "think",
+    "a": "B",
+    "t": "changes it to price_cents",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "think",
+    "a": "C",
+    "t": "changes it to price_cents",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "msg",
+    "a": "B",
+    "b": "main",
+    "t": "page: price_cents",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "msg",
+    "a": "C",
+    "b": "main",
+    "t": "tests: price_cents",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "think",
+    "a": "main",
+    "t": "now all parts fit",
+    "bad": false
+   }
+  ],
+  "steps": 9,
+  "answer": "all parts fit, after a second round",
+  "wrong": false,
+  "calls": 8,
+  "messages": 10,
+  "depth": 5
+ },
+ "shop_first": {
+  "name": "shop_first",
+  "events": [
+   {
+    "s": 0,
+    "k": "think",
+    "a": "main",
+    "t": "I decide first: the field is price_cents",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "A",
+    "t": "write the API: price_cents",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "B",
+    "t": "write the page: price_cents",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "C",
+    "t": "write the tests: price_cents",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "A",
+    "t": "uses price_cents",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "B",
+    "t": "uses price_cents",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "C",
+    "t": "uses price_cents",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "A",
+    "b": "main",
+    "t": "API: price_cents",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "B",
+    "b": "main",
+    "t": "page: price_cents",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "C",
+    "b": "main",
+    "t": "tests: price_cents",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "main",
+    "t": "all parts fit",
+    "bad": false
+   }
+  ],
+  "steps": 5,
+  "answer": "all parts fit",
+  "wrong": false,
+  "calls": 5,
+  "messages": 6,
+  "depth": 3
+ },
+ "shop_team": {
+  "name": "shop_team",
+  "events": [
+   {
+    "s": 0,
+    "k": "think",
+    "a": "main",
+    "t": "three parts, three members",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "A",
+    "t": "write the API",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "B",
+    "t": "write the page",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "msg",
+    "a": "main",
+    "b": "C",
+    "t": "write the tests",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "think",
+    "a": "A",
+    "t": "I call the field price_cents",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "A",
+    "b": "B",
+    "t": "the field is price_cents",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "A",
+    "b": "C",
+    "t": "the field is price_cents",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "B",
+    "t": "uses price_cents",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "C",
+    "t": "uses price_cents",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "A",
+    "b": "main",
+    "t": "API: price_cents",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "B",
+    "b": "main",
+    "t": "page: price_cents",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "C",
+    "b": "main",
+    "t": "tests: price_cents",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "think",
+    "a": "main",
+    "t": "all parts fit",
+    "bad": false
+   }
+  ],
+  "steps": 7,
+  "answer": "all parts fit",
+  "wrong": false,
+  "calls": 5,
+  "messages": 8,
+  "depth": 4
+ }
+}

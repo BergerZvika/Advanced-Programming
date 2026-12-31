@@ -168,6 +168,10 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 .know{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13.5px;line-height:1.45} .know b{flex:0 0 22px}
 .warn{border-left:4px solid var(--warn);background:var(--well);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:13.5px;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.ctx .fresh rect{animation:none}}
+.fam{border:1.5px solid var(--border-strong);border-radius:14px;padding:14px;background:var(--well)} .fam>b{font-size:15px} .fam>.note{margin:2px 0 12px}
+.fam .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} @media (max-width:760px){.fam .in{grid-template-columns:1fr}}
+.fam .k{border:1px solid var(--border);border-top:4px solid var(--kc);border-radius:12px;padding:12px;background:var(--surface);font-size:13.5px;line-height:1.5} .fam .k b{display:block;font-size:15px;margin-bottom:4px} .fam .k svg{display:block;width:100%;max-width:190px;margin:4px auto 8px}
+.fam .k line{stroke:var(--border-strong);stroke-width:2} .fam .k circle{fill:var(--kc)} .fam .k .code{fill:none;stroke:var(--text-dim);stroke-width:2;stroke-dasharray:4 3} .fam .k line.peer{stroke:var(--kc);stroke-width:3}
 /* 5b, 9b: animated teams */
 .stage{background:radial-gradient(600px 260px at 50% 45%,rgba(251,191,36,.07),transparent 70%),var(--well);border:1px solid var(--border);border-radius:14px;padding:6px}
 .stage svg{display:block;width:100%;height:auto}
@@ -284,6 +288,25 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
       <div class="row"><label class="sl">messages after this question <input type="range" id="uL" min="0" max="40" value="20"><b id="uLv"></b></label></div>
       <div class="grid g2" style="margin:10px 0 0"><div><b>Main context after the answer</b><div class="chart" id="uCtx"></div></div><div><b>Input tokens paid in total</b><div class="chart" id="uPaid"></div></div></div>
       <p class="note" id="uNote"></p></div>
+  </div>
+
+  <div class="u-panel" data-sub="Subagents or multi-agent?">
+    <div class="card"><h3>Two words that get mixed up</h3>
+      <div class="fam"><b>Multi-agent system</b><p class="note">The big word: every system with more than one agent. The question is always the same: who decides what happens next, and who may talk to whom?</p>
+        <div class="in">
+          <div class="k" style="--kc:var(--s4)"><b>Fixed patterns</b><svg viewBox="0 0 190 64" aria-hidden="true"><line x1="30" y1="32" x2="160" y2="32"/><circle cx="30" cy="32" r="12"/><rect class="code" x="80" y="17" width="30" height="30" rx="5"/><circle cx="160" cy="32" r="12"/></svg>Your <b style="display:inline;font-size:inherit">code</b> decides who works next. The agents do not know each other.<br><button class="btn small" data-go="patterns" style="margin-top:8px">4 · Patterns</button></div>
+          <div class="k" style="--kc:var(--s1)"><b>Subagents</b><svg viewBox="0 0 190 64" aria-hidden="true"><line x1="95" y1="13" x2="30" y2="51"/><line x1="95" y1="13" x2="95" y2="51"/><line x1="95" y1="13" x2="160" y2="51"/><circle cx="95" cy="13" r="12"/><circle cx="30" cy="51" r="9"/><circle cx="95" cy="51" r="9"/><circle cx="160" cy="51" r="9"/></svg>One <b style="display:inline;font-size:inherit">main agent</b> decides. Helpers answer only to it, and are gone when the job is done.<br><span class="note">You are here. In step 5b this is "centralized".</span></div>
+          <div class="k" style="--kc:var(--s3)"><b>A team</b><svg viewBox="0 0 190 64" aria-hidden="true"><line class="peer" x1="95" y1="13" x2="30" y2="51"/><line class="peer" x1="95" y1="13" x2="160" y2="51"/><line class="peer" x1="30" y1="51" x2="160" y2="51"/><circle cx="95" cy="13" r="11"/><circle cx="30" cy="51" r="11"/><circle cx="160" cy="51" r="11"/></svg>The <b style="display:inline;font-size:inherit">members</b> talk to each other, and keep working side by side.<br><button class="btn small" data-go="architectures" style="margin-top:8px">5b · Architectures</button></div>
+        </div></div>
+      <p style="margin:14px 0 0">So subagents <b>are</b> a multi-agent system: the simplest kind. When people ask "subagents or multi-agent?", they usually mean: helpers that report to one boss, or a team that talks?</p></div>
+    <div class="card gap"><h3>The same job, both ways <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
+      <div class="subtabs" id="wJob"></div><p class="note" id="wJobNote"></p><div class="subtabs" id="wWay"></div>
+      <div class="row"><button class="btn primary" id="wPlay">Play</button><button class="btn" id="wNext">Next step</button><button class="btn" id="wReset">Start again</button><span class="note" id="wStep"></span></div>
+      <div class="stagewrap"><div class="stage" id="wStage"></div><div><p id="wText" style="margin:0 0 8px"></p><div class="tiles" id="wTiles" style="grid-template-columns:repeat(3,1fr)"></div><div class="stagelog" id="wLog"></div></div></div>
+      <table class="t" id="wTable" style="margin-top:14px"></table><p class="note" id="wNote"></p></div>
+    <div class="card gap"><h3>The differences</h3><table class="t" id="wDiff"></table>
+      <p class="note">The border is not sharp. In Claude Code, subagents that got a name can send messages to each other too. What matters is what your job needs, not the word.</p></div>
+    <div class="card gap"><h3>Which one do I need? <span class="tag live">interactive</span></h3><div id="wQ"></div><p id="wA" style="margin-bottom:0"></p></div>
   </div>
 
   <div class="u-panel" data-sub="What does it know?">
@@ -970,7 +993,7 @@ function taskTable(host, grades) {
 /* 2: subagents. The numbers follow 02c_subagents.py */
 (function () {
   var U = R("02c_subagents"); if (!U) return noData($("uStage"), "02c");
-  var names = [], mode = 0, job = U.jobs[0]; each("#subagents .u-panel", function (p) { names.push(p.dataset.sub); });
+  var names = [], mode = 0, job = U.jobs[0], vsStop = function () {}; each("#subagents .u-panel", function (p) { names.push(p.dataset.sub); });
   function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
   function calls(start, st) { var o = [start]; st.forEach(function (x) { o.push(o[o.length - 1] + x.t); }); return o; }
   function alone(st, later) { var c = calls(U.chat, st), end = c[c.length - 1] + U.answer; return { main: end, calls: c.length, paid: sum(c) + later * end }; }
@@ -1055,7 +1078,35 @@ function taskTable(host, grades) {
   table($("uTable"), ["", "main agent alone", "subagent", "fork", "agent team"], [["<b>starts with</b>", "your conversation", "only the task message and project files", "a copy of your conversation", "its own task and project files"], ["<b>talks to</b>", "you", "the agent that called it", "the agent that called it", "the other members, directly"],
     ["<b>comes back</b>", "everything stays in the context", "one answer", "one answer", "messages and a shared task list"], ["<b>good for</b>", "small changes, work with many questions back and forth", "a closed job with much noise", "trying several ideas from the same point", "long work where the members must discuss"],
     ["<b>price</b>", "the context fills up", "a good task message", "starts with a full context", "the highest: every member is a full agent"], ["<b>in this lab</b>", '<button class="btn small" data-go="limits">1 · Limits</button>', '<button class="btn small" data-go="handoffs">6 · Handoffs</button>', "this tab", '<button class="btn small" data-go="architectures">5b · Architectures</button>']]);
-  subtabs($("uPick"), names, function (n) { pl.stop(); each("#subagents .u-panel", function (p) { p.style.display = p.dataset.sub === n ? "" : "none"; }); });
+  /* subagents or a team */
+  (function () {
+    var V = R("02d_sub_vs_team"); if (!V) return noData($("wStage"), "02d");
+    var JOB = [{ n: "Summarise three reports", t: "The three parts do not need each other.", ways: ["reports_sub", "reports_team"], end: "Same overview, but the team made 3 more calls and twice the messages. Everybody read everything, for nothing. <b>Use subagents.</b>" },
+      { n: "Show a price in a shop", t: "The API, the page and the tests must agree on one field name: price or price_cents?", ways: ["shop_sub", "shop_first", "shop_team"], end: "Subagents that guess need a second round. The team agrees by itself. But the cheapest way is the second one: <b>the main agent writes the interface first</b>. You need a team only when nobody can know the agreement before the work starts." }];
+    var WN = { reports_sub: "Subagents", reports_team: "A team", shop_sub: "Subagents", shop_first: "Subagents, interface first", shop_team: "A team" };
+    var WT = { reports_sub: "Each helper reads one report and answers the main agent.", reports_team: "The members also send each other their summaries, as teams do. Nobody needed them.", shop_sub: "The helpers cannot ask each other. The page and the tests <b>guess</b> the name of the field, and the main agent notices it only at the end.",
+      shop_first: "The main agent decides the name before it calls anybody, and writes it into every task message.", shop_team: "The API agent tells the two others directly. The page and the tests wait for it, and then use the right name." };
+    var NM = { main: "Main", A: "A", B: "B", C: "C" }, ji = 0, way, stage;
+    var wp = Player($("wPlay"), function () { return V[way].steps - 1; }, function (k, move) { var r = V[way]; stage.draw(r.events, k, move); counters($("wTiles"), countTo(r, k)); eventLog($("wLog"), r, k, function (a) { return NM[a]; }); $("wStep").textContent = "step " + (k + 1) + " of " + r.steps; $("wNext").disabled = k >= r.steps - 1; }, 1900);
+    $("wNext").onclick = wp.next; $("wReset").onclick = function () { wp.reset(); }; vsStop = wp.stop;
+    subtabs($("wJob"), JOB.map(function (j) { return j.n; }), function (_, i) {
+      ji = i; var j = JOB[i], role = i ? ["the API", "the page", "the tests"] : ["report 1", "report 2", "report 3"]; $("wJobNote").textContent = j.t; $("wNote").innerHTML = j.end;
+      table($("wTable"), ["way", "model calls", "messages", "waiting steps", "result"], j.ways.map(function (w) { var r = V[w]; return ["<b>" + WN[w] + "</b>", r.calls, r.messages, r.depth, r.answer]; }), [1, 2, 3]);
+      subtabs($("wWay"), j.ways.map(function (w) { return WN[w]; }), function (_, q) {
+        way = j.ways[q]; if (stage) stage.stop(); $("wText").innerHTML = WT[way]; var team = way.indexOf("team") > 0;
+        stage = Stage($("wStage"), { w: 760, h: 420, label: "a main agent and three others", nodes: { main: [380, 55, "Main", "", "boss", "r"], A: [110, 185, "A", role[0]], B: [380, 345, "B", role[1]], C: [650, 185, "C", role[2]] },
+          edges: [["main", "A"], ["main", "B"], ["main", "C"]].concat(team ? [["A", "B", 44], ["B", "C", 44], ["A", "C", 44]] : []) }); wp.reset(); }); });
+    table($("wDiff"), ["", "subagents", "a team"], [["<b>who decides</b>", "the main agent", "the members, with a lead and a shared task list"], ["<b>who talks to whom</b>", "helper ↔ main agent only", "everybody with everybody"], ["<b>how long they live</b>", "one job, one answer", "many tasks, until the team is closed"],
+      ["<b>what one knows about the others</b>", "nothing", "what they write to each other"], ["<b>your main context</b>", "stays small: only answers arrive", "the lead also has to follow messages and tasks"], ["<b>tokens</b>", "lower", "higher: every member is a full agent, and every message is read"],
+      ["<b>typical failure</b>", "two helpers guess differently, or do the same work", "long talks, waiting, agreeing on something wrong (step 15)"], ["<b>finding a mistake</b>", "easy: look at one task and one answer", "hard: who told whom what, and when? (step 12)"]]);
+    var Q = ["The parts must agree on something (a name, a format, a decision)", "I cannot write that agreement down before the work starts", "The members will have to react to each other many times"];
+    $("wQ").innerHTML = Q.map(function (q) { return '<label class="chk"><input type="checkbox">' + q + "</label>"; }).join("");
+    function choose() { var on = Array.prototype.map.call($("wQ").querySelectorAll("input"), function (i) { return i.checked; });
+      $("wA").innerHTML = on[0] && on[1] && on[2] ? "<b>A team.</b> Start with 2 or 3 members, give each its own files, and set a limit for messages." : on[0] && on[1] ? "<b>Subagents, one after the other.</b> The first one makes the decision, and the main agent passes it on to the next ones."
+        : on[0] ? "<b>Subagents, interface first.</b> Write the agreement into every task message." : on[1] || on[2] ? "<b>Subagents.</b> If the parts do not have to agree on anything, there is nothing to talk about." : "<b>Subagents</b>, side by side. Or one agent, if the job is small."; }
+    $("wQ").onchange = choose; choose();
+  })();
+  subtabs($("uPick"), names, function (n) { pl.stop(); vsStop(); each("#subagents .u-panel", function (p) { p.style.display = p.dataset.sub === n ? "" : "none"; }); });
 })();
 
 /* 4 */

@@ -1,0 +1,15 @@
+
+summarise three reports
+   way            model calls  messages  waiting steps   result
+   reports_sub              5         6              3   the overview
+   reports_team             8        12              4   the overview
+
+show a price in a shop
+   way            model calls  messages  waiting steps   result
+   shop_sub                 8        10              5   all parts fit, after a second round
+   shop_first               5         6              3   all parts fit
+   shop_team                5         8              4   all parts fit
+
+Parts that do not need each other: subagents. The team only reads more.
+Parts that must agree: decide the interface first, and subagents are still the cheapest.
+Only when the agreement grows DURING the work do the members have to talk to each other.
