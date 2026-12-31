@@ -16,6 +16,7 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 |---|---|
 | 1 `one_agent` | a model, a tool, a loop, a way to stop |
 | 2 `baseline` | measure one agent with hidden tests before building a team |
+| 2b `limits` | where one agent stops: the window overflows, the middle is lost, one thing at a time, checking itself |
 | 3 `two_agents` | writer and reviewer; an opinion against a real test |
 | 4 `patterns` | chain, router, parallel + merge |
 | 5 `orchestrator` | a model splits the job, code checks the plan |
@@ -32,13 +33,13 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 14 `challenge` | repair a broken team, 6 points |
 | 15 `frontier` | vote or debate, an injection that copies itself, the A2A protocol, one context or many, teams that design themselves |
 
-Steps 5b, 7 to 11 (with 9b), 12a, 14 and 15 use scripted agents, so every failure happens on every run. The numbers of steps 1 to 6 and 12b come from
+Steps 2b, 5b, 7 to 11 (with 9b), 12a, 14 and 15 use scripted agents, so every failure happens on every run. The numbers of steps 1 to 6 and 12b come from
 eight small tasks and two models: they show what can happen, they do not prove what always happens.
 
 Sources of 5b and 9b: [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296) (the numbers marked "measured in the paper"),
 [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/research/building-c-compiler) and
 [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system). The animations are ours, not measurements.
-The page opens on a map of six parts; its Papers tab lists every source (23 papers and articles) with links.
+The Papers tab lists every source (25 papers and articles) with links.
 
 **Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
 sandbox against an attacker. For untrusted code use a container without network.

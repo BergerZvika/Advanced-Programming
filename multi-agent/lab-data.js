@@ -12,6 +12,11 @@ window.LAB_DATA = {
 "code": "\"\"\"\nStep 2 - The baseline. Before building a team, measure ONE agent on work you can check.\n\nEight small functions, graded with hidden tests: one call, against one agent that may run the visible tests.\nTwice: with a small model and with a strong one.\n\nRun:  python3 step2_baseline/02_baseline.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport arms, llm, results  # noqa: E402,E401\nfrom tasks import TASKS  # noqa: E402\n\nprint(llm.banner())\ngrades = {}\nfor model in (llm.SMALL, llm.STRONG):\n    grades[model] = []\n    for arm in (arms.one_call, arms.agent_loop):\n        print(f\"\\n{arm.__name__}, {model}\")\n        grades[model].append(arms.grade(arm, TASKS, model))\nfor model, gs in grades.items():\n    print(f\"\\n{model}\")\n    for g in gs:\n        print(arms.summary(g))\nresults.save(\"02_baseline\", grades)\n"
 },
 {
+"step": "step2b_limits",
+"path": "step2b_limits/02b_limits.py",
+"code": "\"\"\"\nStep 2b - Where one agent stops. Four limits, and what a team changes about each.\n\n  1. too much to read    30 contracts of 15,000 tokens do not fit into a window of 200,000. The oldest fall out.\n                         A team gives every helper its own window; the lead reads only short summaries.\n  2. lost in the middle  even when everything fits, a fact in the middle of a long context is used badly.\n                         Numbers from \"Lost in the Middle\" (Liu et al., 2023, https://arxiv.org/abs/2307.03172).\n  3. one thing at a time 8 independent parts, 3 minutes each: one agent needs 24 minutes, helpers work side by side.\n  4. checking itself     the context that produced a mistake also explains why it looked right.\n\nParts 1, 3 and 4 are calculated or scripted: they show the mechanism. Part 2 is measured in the paper.\nNo model needed. Run:  python3 step2b_limits/02b_limits.py\n\"\"\"\nimport sys\nfrom math import ceil\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nWINDOW, DOC, SUMMARY, TASK = 200_000, 15_000, 1_500, 5_000\nFIT = (WINDOW - TASK) // DOC                                       # documents that fit next to the task: 13\n\n\ndef billed(docs: int) -> int:\n    \"\"\"Input tokens paid by one agent that reads `docs` documents: every step sends the whole context again.\"\"\"\n    return sum(TASK + min(i, FIT) * DOC for i in range(1, docs + 1))\n\n\ndef alone(n: int) -> dict:\n    return {\"facts\": min(n, FIT), \"used\": TASK + min(n, FIT) * DOC, \"billed\": billed(n), \"rounds\": n}\n\n\ndef team(n: int, helpers: int) -> dict:\n    shares = [n // helpers + (j < n % helpers) for j in range(helpers)]\n    return {\"facts\": sum(min(m, FIT) for m in shares),                         # a helper can overflow too\n            \"used\": TASK + helpers * SUMMARY,                                  # the lead's window: task + summaries\n            \"billed\": TASK + TASK + helpers * SUMMARY + sum(billed(m) for m in shares),\n            \"rounds\": max(shares) + 2, \"shares\": shares}                       # plan, read side by side, merge\n\n\ndef race(parts: int, helpers: int, minutes: int = 3) -> dict:\n    return {\"alone\": parts * minutes, \"team\": 1 + ceil(parts / helpers) * minutes + 1}       # 1 to plan, 1 to merge\n\n\n# Table 1 and Table 6 of the paper: GPT-3.5-Turbo, 20 documents, the answer is in document number ...\nMIDDLE = {\"model\": \"GPT-3.5-Turbo (2023)\", \"docs\": 20, \"position\": [1, 5, 10, 15, 20], \"accuracy\": [75.8, 57.2, 53.8, 55.4, 63.2],\n          \"no_documents\": 56.1, \"only_the_right_one\": 88.3}\n\nBUGS = [(\"off-by-one in a loop\", \"slip\"), (\"a typo in a variable name\", \"slip\"),\n        (\"amounts treated as dollars; the spec says cents\", \"assumption\"),\n        (\"dates read as month/day; the spec says day/month\", \"assumption\"),\n        (\"0.29 becomes 28 cents: float rounding\", \"hidden\")]\nCHECKERS = {\n    \"self\": {\"sees\": [\"the spec\", \"my reading: amounts are dollars\", \"my reading: dates are month/day\", \"the code\", \"my reasoning: it works\"], \"finds\": [\"slip\"]},\n    \"fresh\": {\"sees\": [\"the spec\", \"the code\"], \"finds\": [\"slip\", \"assumption\"]},\n    \"test\": {\"sees\": [\"the code\", \"expected results for 40 inputs\"], \"finds\": [\"slip\", \"assumption\", \"hidden\"]}}\n\n\nif __name__ == \"__main__\":\n    print(f\"1. too much to read: window {WINDOW:,}, one document {DOC:,} tokens, so {FIT} documents fit\\n\")\n    print(f\"   {'documents':>9} {'setup':18} {'facts in the answer':>20} {'main window used':>17} {'input tokens paid':>18} {'rounds':>7}\")\n    table = []\n    for n in (10, 30, 60):\n        for name, r in ((\"one agent\", alone(n)), (\"lead + 4 helpers\", team(n, 4)), (\"lead + 6 helpers\", team(n, 6))):\n            table.append({\"n\": n, \"setup\": name, **r})\n            print(f\"   {n:>9} {name:18} {r['facts']:>17}/{n:<2} {r['used'] / WINDOW:>16.0%} {r['billed']:>18,} {r['rounds']:>7}\")\n    print(\"   60 documents and 4 helpers: 15 each, and a helper's window overflows too. The split must fit the windows.\")\n\n    print(f\"\\n2. lost in the middle ({MIDDLE['model']}, {MIDDLE['docs']} documents)\")\n    for p, a in zip(MIDDLE[\"position\"], MIDDLE[\"accuracy\"]):\n        print(f\"   answer in document {p:>2}: {a}%\")\n    print(f\"   no documents at all: {MIDDLE['no_documents']}%    only the right document: {MIDDLE['only_the_right_one']}%\")\n\n    print(\"\\n3. one thing at a time: 8 parts of 3 minutes\")\n    for h in (2, 4, 8):\n        r = race(8, h)\n        print(f\"   {h} helpers: {r['team']} minutes, one agent {r['alone']} minutes\")\n\n    print(\"\\n4. checking itself: 5 planted bugs\")\n    for name, c in CHECKERS.items():\n        print(f\"   {name:6} finds {sum(kind in c['finds'] for _, kind in BUGS)}/5   sees: {', '.join(c['sees'])}\")\n    results.save(\"02b_limits\", {\"window\": WINDOW, \"doc\": DOC, \"summary\": SUMMARY, \"task\": TASK, \"table\": table, \"middle\": MIDDLE,\n                                \"bugs\": [{\"text\": t, \"kind\": k} for t, k in BUGS], \"checkers\": CHECKERS})\n"
+},
+{
 "step": "step3_two_agents",
 "path": "step3_two_agents/03_writer_reviewer.py",
 "code": "\"\"\"\nStep 3 - Two agents: a writer and a reviewer, with separate prompts and separate contexts.\n\nFirst the reviewer only READS the code. Then the same reviewer also gets the output of real tests.\nSame models, same tasks, same hidden tests as step 2.\n\nRun:  python3 step3_two_agents/03_writer_reviewer.py\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport arms, llm, results  # noqa: E402,E401\nfrom tasks import TASKS  # noqa: E402\nfrom team import extract_code, passed, run_tests  # noqa: E402\n\n\ndef judge_reviewer(grade: dict) -> dict:\n    \"\"\"How good is the reviewer's opinion? Compare every verdict of the reading-only reviewer with the hidden tests.\"\"\"\n    seen = {\"approved good code\": 0, \"approved BAD code\": 0, \"rejected good code\": 0, \"rejected bad code\": 0}\n    for row, task in zip(grade[\"rows\"], TASKS):\n        code = \"\"\n        for e in row[\"events\"]:\n            if e[\"agent\"] == \"writer\":\n                code = extract_code(e[\"text\"])\n            elif e[\"agent\"] == \"reviewer\":\n                good = passed(run_tests(code, task[\"visible\"] + task[\"hidden\"]))\n                try:\n                    approve = json.loads(e[\"text\"])[\"approve\"]\n                except (ValueError, KeyError):\n                    continue                               # cut off: no verdict\n                seen[(\"approved \" if approve else \"rejected \") + (\"good code\" if good else \"BAD code\" if approve else \"bad code\")] += 1\n    return seen\n\n\nprint(llm.banner())\ngrades, verdicts = {}, {}\nfor model in (llm.SMALL, llm.STRONG):\n    grades[model] = []\n    for arm in (arms.writer_reviewer, arms.tested_review):\n        print(f\"\\n{arm.__name__}, {model}\")\n        grades[model].append(arms.grade(arm, TASKS, model))\n    verdicts[model] = judge_reviewer(grades[model][0])\nbefore = results.load(\"02_baseline\") or {}\nfor model, gs in grades.items():\n    print(f\"\\n{model}   reading-only reviewer: {verdicts[model]}\")\n    for g in before.get(model, []) + gs:\n        print(arms.summary(g))\nresults.save(\"03_writer_reviewer\", {\"grades\": grades, \"verdicts\": verdicts})\n"
@@ -175,6 +180,7 @@ window.LAB_DATA = {
 "outputs": {
 "01_one_agent": "[live: local Ollama; recorded answers are reused]\n\n=== initials\ninitials(name) returns the first letter of every word, upper case, each followed by a dot.\n1. writer  write  94 in + 33 out tokens\n2. tests   fail   initials('ada lovelace') -> got 'A.L', expected 'A.L.'\n3. writer  fix    161 in + 35 out tokens\n4. tests   pass   all visible tests pass\n   hidden tests: 1/1\n\n=== format_money\nformat_money(cents) turns an int number of cents into dollars with thousands separators and two decimals: 123456 gives '$1,234.56'. A negative amount has the minus sign before the dollar sign.\n1. writer  write  122 in + 51 out tokens\n2. tests   fail   format_money(123456) -> got '$123456.00', expected '$1,234.56'\nformat_money(5) -> got '$5.00', expected '$0.05'\n3. writer  fix    229 in + 52 out tokens\n4. tests   fail   format_money(123456) -> got '$123456.00', expected '$1,234.56'\nformat_money(5) -> got '$5.00', expected '$0.05'\n5. writer  fix    229 in + 52 out tokens\n   hidden tests: 1/4   <- the agent does not know this\n\n=== top_words\ntop_words(text, n) returns the n most common words as (word, count) tuples, most common first. Words are lower-cased runs of letters; everything else separates words. Ties are sorted alphabetically.\n1. writer  write  124 in + 41 out tokens\n2. tests   pass   all visible tests pass\n   hidden tests: 0/3   <- the agent does not know this\n",
 "02_baseline": "[live: local Ollama; recorded answers are reused]\n\none_call, llama3.2:3b\n  parse_duration   fail  3/7 tests  1 calls   251 tokens    12 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  1 calls   173 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\nagent_loop, llama3.2:3b\n  parse_duration   fail  3/7 tests  3 calls  1125 tokens    42 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  3 calls   735 tokens    22 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\none_call, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nagent_loop, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nllama3.2:3b\none_call         solved 1/8     8 calls    1673 tokens     69 s\nagent_loop       solved 1/8    12 calls    3109 tokens    114 s\n\nqwen3:30b-a3b-instruct-2507-q4_K_M\none_call         solved 4/8     8 calls    2062 tokens    157 s\nagent_loop       solved 4/8     8 calls    2062 tokens    157 s\n",
+"02b_limits": "1. too much to read: window 200,000, one document 15,000 tokens, so 13 documents fit\n\n   documents setup               facts in the answer  main window used  input tokens paid  rounds\n          10 one agent                         10/10              78%            875,000      10\n          10 lead + 4 helpers                  10/10               6%            336,000       5\n          10 lead + 6 helpers                  10/10               7%            279,000       4\n          30 one agent                         13/30             100%          4,830,000      30\n          30 lead + 4 helpers                  30/30               6%          2,086,000      10\n          30 lead + 6 helpers                  30/30               7%          1,519,000       7\n          60 one agent                         13/60             100%         10,830,000      60\n          60 lead + 4 helpers                  52/60               6%          7,336,000      17\n          60 lead + 6 helpers                  60/60               7%          5,269,000      12\n   60 documents and 4 helpers: 15 each, and a helper's window overflows too. The split must fit the windows.\n\n2. lost in the middle (GPT-3.5-Turbo (2023), 20 documents)\n   answer in document  1: 75.8%\n   answer in document  5: 57.2%\n   answer in document 10: 53.8%\n   answer in document 15: 55.4%\n   answer in document 20: 63.2%\n   no documents at all: 56.1%    only the right document: 88.3%\n\n3. one thing at a time: 8 parts of 3 minutes\n   2 helpers: 14 minutes, one agent 24 minutes\n   4 helpers: 8 minutes, one agent 24 minutes\n   8 helpers: 5 minutes, one agent 24 minutes\n\n4. checking itself: 5 planted bugs\n   self   finds 2/5   sees: the spec, my reading: amounts are dollars, my reading: dates are month/day, the code, my reasoning: it works\n   fresh  finds 4/5   sees: the spec, the code\n   test   finds 5/5   sees: the code, expected results for 40 inputs\n",
 "03_writer_reviewer": "[live: local Ollama; recorded answers are reused]\n\nwriter_reviewer, llama3.2:3b\n  parse_duration   fail  3/7 tests  5 calls  2387 tokens    95 s\n  merge_intervals  fail  4/5 tests  5 calls  1665 tokens    59 s\n  top_words        fail  3/5 tests  5 calls  1228 tokens    36 s\n  format_money     fail  1/6 tests  5 calls  1600 tokens    73 s\n  balanced         PASS  7/7 tests  2 calls  1161 tokens    97 s\n  split_csv        fail  3/6 tests  5 calls  1852 tokens    70 s\n  rotate           fail  5/6 tests  5 calls  1699 tokens    74 s\n  version_key      fail  4/6 tests  5 calls  2019 tokens    97 s\n\ntested_review, llama3.2:3b\n  parse_duration   fail  3/7 tests  5 calls  3138 tokens   145 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  5 calls  1772 tokens    76 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\nwriter_reviewer, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   PASS  7/7 tests  5 calls  3684 tokens   278 s\n  merge_intervals  fail  4/5 tests  2 calls   543 tokens    28 s\n  top_words        PASS  5/5 tests  2 calls   461 tokens    23 s\n  format_money     PASS  6/6 tests  4 calls  1158 tokens    58 s\n  balanced         PASS  7/7 tests  2 calls   471 tokens    24 s\n  split_csv        fail  5/6 tests  2 calls   572 tokens    36 s\n  rotate           PASS  6/6 tests  2 calls   314 tokens    14 s\n  version_key      fail  5/6 tests  5 calls  3670 tokens   271 s\n\ntested_review, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nllama3.2:3b   reading-only reviewer: {'approved good code': 0, 'approved BAD code': 0, 'rejected good code': 0, 'rejected bad code': 14}\none_call         solved 1/8     8 calls    1673 tokens     69 s\nagent_loop       solved 1/8    12 calls    3109 tokens    114 s\nwriter_reviewer  solved 1/8    37 calls   13611 tokens    601 s\ntested_review    solved 1/8    16 calls    6159 tokens    270 s\n\nqwen3:30b-a3b-instruct-2507-q4_K_M   reading-only reviewer: {'approved good code': 4, 'approved BAD code': 2, 'rejected good code': 1, 'rejected bad code': 4}\none_call         solved 4/8     8 calls    2062 tokens    157 s\nagent_loop       solved 4/8     8 calls    2062 tokens    157 s\nwriter_reviewer  solved 5/8    24 calls   10873 tokens    732 s\ntested_review    solved 4/8     8 calls    2062 tokens    157 s\n",
 "04_patterns": "[live: local Ollama; recorded answers are reused]\n\nCHAIN tester -> writer. The tester wrote:\nHere are six edge cases for the `parse_duration` function:\n\n1. Input: \"1h30m\"\n   Expected Result: 90\n\n2. Input: \"30s\"\n   Expected Result: 30\n\n3. Input: \"1h\"\n   Expected Result: 3600\n\n4. Input: \"abc\"\n   Expected Result: ValueError\n\n5. Input: \"1h 30m\"\n   Expected Result: ValueError (multiple units)\n\n6. Input: \"\"\n   Expected Result: ValueError\ntests passed of 7: {'writer alone': 3, 'chain': 5}\n\nROUTER\n  BAD writer  <- Add a --json flag to the report command\n  BAD tester  <- Explain in the README how to install it\n  ok  tester  <- Check what happens when the input file is empty\n  ok  coder   <- Rename the function total to total_cents\n  ok  tester  <- Write test cases for negative amounts\n  ok  writer  <- Write a docstring for build_report\n\nPARALLEL: three reviewers, one lens each. Four bugs were planted.\n  security              mentions ['eval on input', 'key in the code']\n  correctness           mentions ['eval on input', 'key in the code', 'empty list', 'useless inner loop']\n  simplicity            mentions ['eval on input', 'key in the code']\n  one general reviewer  mentions ['eval on input', 'key in the code', 'useless inner loop']\n  merged (3 lenses)     4/4 ['empty list', 'eval on input', 'key in the code', 'useless inner loop']\n",
 "05_orchestrator": "[live: local Ollama; recorded answers are reused]\n\n=== llama3.2:3b, trust the lead\nplan problems: none\n  build_report       depends on ['parse_line', 'total_by_category', 'format_report']\n      Splits text into lines, calls parse_line on each, passes the list to total_by_category and returns format_report of the result.\n  parse_line         depends on []\n      Parses '2026-01-05; food; 12.50' into {'category': 'food', 'cents': 1250}. Fields are separated by ';' with optional spaces. A blank line or a line starting with '#' returns None.\n  total_by_category  depends on ['parse_line']\n      Gets a list of dicts {'category': str, 'cents': int} that may also contain None. It skips None and returns a dict: category -> total cents.\n  format_report      depends on ['total_by_category']\n      Gets a dict category -> cents and returns a string: one line per category like 'food: 12.50', biggest amount first, ties alphabetical. The last line is 'TOTAL: ' and the sum in the same format.\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: nam\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got SyntaxError: '(' was never closed (<string>, line 2), expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got SyntaxErro\n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got SyntaxError: '(' was never closed (<string>, line 26), expected 'food: 13.50\\ngas: 5.00\\\n\n=== llama3.2:3b, add the name\nplan problems: none\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got TypeError: 'NoneType' object is not subscriptable, expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 1750.00\\nfood: 1250.00\\ngas: 500.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'TOTAL: 10.00\\na: \n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got TypeError: 'NoneType' object is not subscriptable, expected 'food: 13.50\\ngas: 5.00\\nTOT\n\n=== qwen3:30b-a3b-instruct-2507-q4_K_M, trust the lead\nplan problems: none\n  parse_line         depends on []\n      Parse a single line of expense data. The line format is 'YYYY-MM-DD; category; amount' where fields are separated by semicolons and may have optional spaces. Return a dictionary {'category': 'food', 'cents': 1250} where cents is t\n  total_by_category  depends on []\n      Given a list of dictionaries (each with 'category' and 'cents' keys) and possibly some None values, compute the total cents per category. Skip any None entries. Return a dictionary mapping each category to the total cents spent on\n  format_report      depends on []\n      Given a dictionary of category -> total cents, return a formatted string report. Each line should be 'category: X.XX' where X.XX is the amount in dollars and cents. Sort categories by total cents descending; if tied, sort alphabet\n  build_report       depends on ['parse_line', 'total_by_category', 'format_report']\n      Split the input text into lines. For each line, call parse_line. Collect all non-None results into a list. Pass this list to total_by_category. Then pass the resulting totals dictionary to format_report. Return the formatted repor\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got NameError: name 'parse_line' is not defined, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got NameError: name 'parse_line' is not defined\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: nam\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got NameError: name 'format_report' is not defined, expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got NameError: name \n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got NameError: name 'build_report' is not defined, expected 'food: 13.50\\ngas: 5.00\\nTOTAL: \n\n=== qwen3:30b-a3b-instruct-2507-q4_K_M, add the name\nplan problems: none\n  parse_line         fail  parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}\n  total_by_category  PASS\n  format_report      PASS\n  whole program      PASS\n",
@@ -1272,6 +1278,205 @@ window.LAB_DATA = {
 ]
 }
 ]
+},
+"02b_limits": {
+"window": 200000,
+"doc": 15000,
+"summary": 1500,
+"task": 5000,
+"table": [
+{
+"n": 10,
+"setup": "one agent",
+"facts": 10,
+"used": 155000,
+"billed": 875000,
+"rounds": 10
+},
+{
+"n": 10,
+"setup": "lead + 4 helpers",
+"facts": 10,
+"used": 11000,
+"billed": 336000,
+"rounds": 5,
+"shares": [
+3,
+3,
+2,
+2
+]
+},
+{
+"n": 10,
+"setup": "lead + 6 helpers",
+"facts": 10,
+"used": 14000,
+"billed": 279000,
+"rounds": 4,
+"shares": [
+2,
+2,
+2,
+2,
+1,
+1
+]
+},
+{
+"n": 30,
+"setup": "one agent",
+"facts": 13,
+"used": 200000,
+"billed": 4830000,
+"rounds": 30
+},
+{
+"n": 30,
+"setup": "lead + 4 helpers",
+"facts": 30,
+"used": 11000,
+"billed": 2086000,
+"rounds": 10,
+"shares": [
+8,
+8,
+7,
+7
+]
+},
+{
+"n": 30,
+"setup": "lead + 6 helpers",
+"facts": 30,
+"used": 14000,
+"billed": 1519000,
+"rounds": 7,
+"shares": [
+5,
+5,
+5,
+5,
+5,
+5
+]
+},
+{
+"n": 60,
+"setup": "one agent",
+"facts": 13,
+"used": 200000,
+"billed": 10830000,
+"rounds": 60
+},
+{
+"n": 60,
+"setup": "lead + 4 helpers",
+"facts": 52,
+"used": 11000,
+"billed": 7336000,
+"rounds": 17,
+"shares": [
+15,
+15,
+15,
+15
+]
+},
+{
+"n": 60,
+"setup": "lead + 6 helpers",
+"facts": 60,
+"used": 14000,
+"billed": 5269000,
+"rounds": 12,
+"shares": [
+10,
+10,
+10,
+10,
+10,
+10
+]
+}
+],
+"middle": {
+"model": "GPT-3.5-Turbo (2023)",
+"docs": 20,
+"position": [
+1,
+5,
+10,
+15,
+20
+],
+"accuracy": [
+75.8,
+57.2,
+53.8,
+55.4,
+63.2
+],
+"no_documents": 56.1,
+"only_the_right_one": 88.3
+},
+"bugs": [
+{
+"text": "off-by-one in a loop",
+"kind": "slip"
+},
+{
+"text": "a typo in a variable name",
+"kind": "slip"
+},
+{
+"text": "amounts treated as dollars; the spec says cents",
+"kind": "assumption"
+},
+{
+"text": "dates read as month/day; the spec says day/month",
+"kind": "assumption"
+},
+{
+"text": "0.29 becomes 28 cents: float rounding",
+"kind": "hidden"
+}
+],
+"checkers": {
+"self": {
+"sees": [
+"the spec",
+"my reading: amounts are dollars",
+"my reading: dates are month/day",
+"the code",
+"my reasoning: it works"
+],
+"finds": [
+"slip"
+]
+},
+"fresh": {
+"sees": [
+"the spec",
+"the code"
+],
+"finds": [
+"slip",
+"assumption"
+]
+},
+"test": {
+"sees": [
+"the code",
+"expected results for 40 inputs"
+],
+"finds": [
+"slip",
+"assumption",
+"hidden"
+]
+}
+}
 },
 "03_writer_reviewer": {
 "grades": {

@@ -1,0 +1,31 @@
+1. too much to read: window 200,000, one document 15,000 tokens, so 13 documents fit
+
+   documents setup               facts in the answer  main window used  input tokens paid  rounds
+          10 one agent                         10/10              78%            875,000      10
+          10 lead + 4 helpers                  10/10               6%            336,000       5
+          10 lead + 6 helpers                  10/10               7%            279,000       4
+          30 one agent                         13/30             100%          4,830,000      30
+          30 lead + 4 helpers                  30/30               6%          2,086,000      10
+          30 lead + 6 helpers                  30/30               7%          1,519,000       7
+          60 one agent                         13/60             100%         10,830,000      60
+          60 lead + 4 helpers                  52/60               6%          7,336,000      17
+          60 lead + 6 helpers                  60/60               7%          5,269,000      12
+   60 documents and 4 helpers: 15 each, and a helper's window overflows too. The split must fit the windows.
+
+2. lost in the middle (GPT-3.5-Turbo (2023), 20 documents)
+   answer in document  1: 75.8%
+   answer in document  5: 57.2%
+   answer in document 10: 53.8%
+   answer in document 15: 55.4%
+   answer in document 20: 63.2%
+   no documents at all: 56.1%    only the right document: 88.3%
+
+3. one thing at a time: 8 parts of 3 minutes
+   2 helpers: 14 minutes, one agent 24 minutes
+   4 helpers: 8 minutes, one agent 24 minutes
+   8 helpers: 5 minutes, one agent 24 minutes
+
+4. checking itself: 5 planted bugs
+   self   finds 2/5   sees: the spec, my reading: amounts are dollars, my reading: dates are month/day, the code, my reasoning: it works
+   fresh  finds 4/5   sees: the spec, the code
+   test   finds 5/5   sees: the code, expected results for 40 inputs

@@ -1,0 +1,199 @@
+{
+ "window": 200000,
+ "doc": 15000,
+ "summary": 1500,
+ "task": 5000,
+ "table": [
+  {
+   "n": 10,
+   "setup": "one agent",
+   "facts": 10,
+   "used": 155000,
+   "billed": 875000,
+   "rounds": 10
+  },
+  {
+   "n": 10,
+   "setup": "lead + 4 helpers",
+   "facts": 10,
+   "used": 11000,
+   "billed": 336000,
+   "rounds": 5,
+   "shares": [
+    3,
+    3,
+    2,
+    2
+   ]
+  },
+  {
+   "n": 10,
+   "setup": "lead + 6 helpers",
+   "facts": 10,
+   "used": 14000,
+   "billed": 279000,
+   "rounds": 4,
+   "shares": [
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "n": 30,
+   "setup": "one agent",
+   "facts": 13,
+   "used": 200000,
+   "billed": 4830000,
+   "rounds": 30
+  },
+  {
+   "n": 30,
+   "setup": "lead + 4 helpers",
+   "facts": 30,
+   "used": 11000,
+   "billed": 2086000,
+   "rounds": 10,
+   "shares": [
+    8,
+    8,
+    7,
+    7
+   ]
+  },
+  {
+   "n": 30,
+   "setup": "lead + 6 helpers",
+   "facts": 30,
+   "used": 14000,
+   "billed": 1519000,
+   "rounds": 7,
+   "shares": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ]
+  },
+  {
+   "n": 60,
+   "setup": "one agent",
+   "facts": 13,
+   "used": 200000,
+   "billed": 10830000,
+   "rounds": 60
+  },
+  {
+   "n": 60,
+   "setup": "lead + 4 helpers",
+   "facts": 52,
+   "used": 11000,
+   "billed": 7336000,
+   "rounds": 17,
+   "shares": [
+    15,
+    15,
+    15,
+    15
+   ]
+  },
+  {
+   "n": 60,
+   "setup": "lead + 6 helpers",
+   "facts": 60,
+   "used": 14000,
+   "billed": 5269000,
+   "rounds": 12,
+   "shares": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ]
+  }
+ ],
+ "middle": {
+  "model": "GPT-3.5-Turbo (2023)",
+  "docs": 20,
+  "position": [
+   1,
+   5,
+   10,
+   15,
+   20
+  ],
+  "accuracy": [
+   75.8,
+   57.2,
+   53.8,
+   55.4,
+   63.2
+  ],
+  "no_documents": 56.1,
+  "only_the_right_one": 88.3
+ },
+ "bugs": [
+  {
+   "text": "off-by-one in a loop",
+   "kind": "slip"
+  },
+  {
+   "text": "a typo in a variable name",
+   "kind": "slip"
+  },
+  {
+   "text": "amounts treated as dollars; the spec says cents",
+   "kind": "assumption"
+  },
+  {
+   "text": "dates read as month/day; the spec says day/month",
+   "kind": "assumption"
+  },
+  {
+   "text": "0.29 becomes 28 cents: float rounding",
+   "kind": "hidden"
+  }
+ ],
+ "checkers": {
+  "self": {
+   "sees": [
+    "the spec",
+    "my reading: amounts are dollars",
+    "my reading: dates are month/day",
+    "the code",
+    "my reasoning: it works"
+   ],
+   "finds": [
+    "slip"
+   ]
+  },
+  "fresh": {
+   "sees": [
+    "the spec",
+    "the code"
+   ],
+   "finds": [
+    "slip",
+    "assumption"
+   ]
+  },
+  "test": {
+   "sees": [
+    "the code",
+    "expected results for 40 inputs"
+   ],
+   "finds": [
+    "slip",
+    "assumption",
+    "hidden"
+   ]
+  }
+ }
+}
