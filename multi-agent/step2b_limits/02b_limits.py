@@ -43,8 +43,11 @@ def race(parts: int, helpers: int, minutes: int = 3) -> dict:
     return {"alone": parts * minutes, "team": 1 + ceil(parts / helpers) * minutes + 1}       # 1 to plan, 1 to merge
 
 
-# Table 1 and Table 6 of the paper: GPT-3.5-Turbo, 20 documents, the answer is in document number ...
-MIDDLE = {"model": "GPT-3.5-Turbo (2023)", "docs": 20, "position": [1, 5, 10, 15, 20], "accuracy": [75.8, 57.2, 53.8, 55.4, 63.2],
+# GPT-3.5-Turbo, 20 documents, the answer is in document 1, 2, 3 ... 20. Figure 1 of the paper; the values are read from
+# the curve in its PDF, and places 1, 5, 10, 15 and 20 agree with the numbers printed in Table 6. The rest: Table 1.
+MIDDLE = {"model": "GPT-3.5-Turbo (2023)", "docs": 20, "position": list(range(1, 21)),
+          "accuracy": [75.8, 66.4, 65.7, 60.7, 57.2, 56.5, 55.2, 54.4, 54.8, 53.8,
+                       54.3, 54.5, 55.0, 55.2, 55.4, 55.1, 56.7, 58.0, 59.4, 63.2],
           "no_documents": 56.1, "only_the_right_one": 88.3}
 
 BUGS = [("off-by-one in a loop", "slip"), ("a typo in a variable name", "slip"),
