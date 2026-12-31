@@ -1,0 +1,105 @@
+{
+ "chat": 30000,
+ "fresh": 6000,
+ "brief": 400,
+ "answer": 600,
+ "table": [
+  {
+   "job": "why does the login test fail?",
+   "who": "main agent",
+   "main": 83600,
+   "calls": 7,
+   "paid": 376000,
+   "paid20": 2048000
+  },
+  {
+   "job": "why does the login test fail?",
+   "who": "subagent",
+   "main": 31000,
+   "sub": 60000,
+   "calls": 9,
+   "paid": 271800,
+   "paid20": 891800
+  },
+  {
+   "job": "which port does the server use?",
+   "who": "main agent",
+   "main": 32600,
+   "calls": 2,
+   "paid": 62000,
+   "paid20": 714000
+  },
+  {
+   "job": "which port does the server use?",
+   "who": "subagent",
+   "main": 31000,
+   "sub": 9000,
+   "calls": 4,
+   "paid": 75800,
+   "paid20": 695800
+  }
+ ],
+ "facts": [
+  {
+   "id": "when",
+   "say": "The test fails only after a logout.",
+   "missing": "It tests the normal login, sees no error, and reports: cannot reproduce."
+  },
+  {
+   "id": "read",
+   "say": "auth.py was checked already and is fine.",
+   "missing": "It reads auth.py again and spends 6,000 tokens on it."
+  },
+  {
+   "id": "api",
+   "say": "Do not change any file, only find the cause.",
+   "missing": "It 'repairs' the test by deleting the assertion."
+  },
+  {
+   "id": "form",
+   "say": "Answer with file, line and cause, in 3 sentences.",
+   "missing": "It returns a report of 4,000 tokens into the main context."
+  }
+ ],
+ "automatic": "Run tests with: pnpm test   (from CLAUDE.md)",
+ "jobs": [
+  {
+   "job": "why does the login test fail?",
+   "steps": [
+    {
+     "name": "search 'session'",
+     "t": 8000
+    },
+    {
+     "name": "read auth.py",
+     "t": 6000
+    },
+    {
+     "name": "read session.py",
+     "t": 7000
+    },
+    {
+     "name": "read token.py",
+     "t": 5000
+    },
+    {
+     "name": "test log",
+     "t": 18000
+    },
+    {
+     "name": "test log, again",
+     "t": 9000
+    }
+   ]
+  },
+  {
+   "job": "which port does the server use?",
+   "steps": [
+    {
+     "name": "read config.py",
+     "t": 2000
+    }
+   ]
+  }
+ ]
+}

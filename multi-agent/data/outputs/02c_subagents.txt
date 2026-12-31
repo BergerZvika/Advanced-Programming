@@ -1,0 +1,18 @@
+why does the login test fail?
+   who             main context after  model calls  input paid  +20 messages later
+   main agent                  83,600            7     376,000           2,048,000
+   subagent                    31,000            9     271,800             891,800
+which port does the server use?
+   who             main context after  model calls  input paid  +20 messages later
+   main agent                  32,600            2      62,000             714,000
+   subagent                    31,000            4      75,800             695,800
+
+The big job: the subagent keeps 53,000 tokens of noise out of the main context, and every later message is cheaper.
+The small job: two extra calls to save 2,000 tokens. Do it yourself.
+
+What the subagent does not know unless you write it:
+   The test fails only after a logout.                  -> without it: It tests the normal login, sees no error, and reports: cannot reproduce.
+   auth.py was checked already and is fine.             -> without it: It reads auth.py again and spends 6,000 tokens on it.
+   Do not change any file, only find the cause.         -> without it: It 'repairs' the test by deleting the assertion.
+   Answer with file, line and cause, in 3 sentences.    -> without it: It returns a report of 4,000 tokens into the main context.
+It gets this one without asking: Run tests with: pnpm test   (from CLAUDE.md)
