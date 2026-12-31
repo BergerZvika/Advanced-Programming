@@ -1,0 +1,219 @@
+{
+ "read": "2026-12-31",
+ "doc": 15000,
+ "task": 5000,
+ "sources": {
+  "Claude": "https://platform.claude.com/docs/en/about-claude/models/overview",
+  "OpenAI": "https://developers.openai.com/api/docs/models",
+  "Gemini": "https://ai.google.dev/gemini-api/docs/models",
+  "Grok": "https://docs.x.ai/developers/models",
+  "DeepSeek": "https://api-docs.deepseek.com/quick_start/pricing",
+  "Kimi": "https://platform.kimi.ai/docs/models",
+  "Mistral": "https://docs.mistral.ai/getting-started/models/models_overview/",
+  "ChatGPT app": "https://chatgpt.com/pricing",
+  "Ollama": "https://ollama.com/library",
+  "Ollama default": "https://docs.ollama.com/context-length"
+ },
+ "rows": [
+  {
+   "where": "cloud",
+   "provider": "Claude",
+   "model": "Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5",
+   "window": 1000000,
+   "fits": 66,
+   "note": "the current models"
+  },
+  {
+   "where": "cloud",
+   "provider": "Claude",
+   "model": "Haiku 4.5, Opus 4.5",
+   "window": 200000,
+   "fits": 13,
+   "note": "older; the size used in the picture above"
+  },
+  {
+   "where": "cloud",
+   "provider": "OpenAI",
+   "model": "GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna",
+   "window": 1050000,
+   "fits": 69,
+   "note": "through the API; the ChatGPT app gives less"
+  },
+  {
+   "where": "cloud",
+   "provider": "Gemini",
+   "model": "Gemini 4 Carbon, Neon, Helium, Hydrogen",
+   "window": 1048576,
+   "fits": 69,
+   "note": "input and output together"
+  },
+  {
+   "where": "cloud",
+   "provider": "Gemini",
+   "model": "Gemini 3.8 Flash, 3.5 Flash-Lite, 3.1 Pro",
+   "window": 1048576,
+   "fits": 69,
+   "note": "input"
+  },
+  {
+   "where": "cloud",
+   "provider": "Grok",
+   "model": "Grok 4.7, 4.6, 4.5",
+   "window": 500000,
+   "fits": 33,
+   "note": "newer, but smaller than 4.3"
+  },
+  {
+   "where": "cloud",
+   "provider": "Grok",
+   "model": "Grok 4.3, 4.20",
+   "window": 1000000,
+   "fits": 66,
+   "note": ""
+  },
+  {
+   "where": "cloud",
+   "provider": "DeepSeek",
+   "model": "DeepSeek V4.1 Flash, V4 Pro",
+   "window": 1000000,
+   "fits": 66,
+   "note": ""
+  },
+  {
+   "where": "cloud",
+   "provider": "Kimi",
+   "model": "Kimi K3.1 Pro, K3.2 Flash, K3",
+   "window": 1000000,
+   "fits": 66,
+   "note": ""
+  },
+  {
+   "where": "cloud",
+   "provider": "Mistral",
+   "model": "Mistral Large 4",
+   "window": 1000000,
+   "fits": 66,
+   "note": ""
+  },
+  {
+   "where": "cloud",
+   "provider": "Mistral",
+   "model": "Mistral Small 4",
+   "window": 256000,
+   "fits": 16,
+   "note": ""
+  },
+  {
+   "where": "app",
+   "provider": "ChatGPT app",
+   "model": "Free: Instant",
+   "window": 27000,
+   "fits": 1,
+   "note": "the same company, a much smaller window"
+  },
+  {
+   "where": "app",
+   "provider": "ChatGPT app",
+   "model": "Go and Plus: Instant",
+   "window": 54000,
+   "fits": 3,
+   "note": ""
+  },
+  {
+   "where": "app",
+   "provider": "ChatGPT app",
+   "model": "Pro: Instant",
+   "window": 128000,
+   "fits": 8,
+   "note": ""
+  },
+  {
+   "where": "app",
+   "provider": "ChatGPT app",
+   "model": "Go and Plus: Reasoning",
+   "window": 256000,
+   "fits": 16,
+   "note": ""
+  },
+  {
+   "where": "app",
+   "provider": "ChatGPT app",
+   "model": "Pro: Reasoning",
+   "window": 400000,
+   "fits": 26,
+   "note": ""
+  },
+  {
+   "where": "local",
+   "provider": "Ollama default",
+   "model": "any model, graphics memory under 24 GB",
+   "window": 4000,
+   "fits": 0,
+   "note": "what you get if you change nothing"
+  },
+  {
+   "where": "local",
+   "provider": "Ollama default",
+   "model": "any model, graphics memory 24 to 48 GB",
+   "window": 32000,
+   "fits": 1,
+   "note": "set more with OLLAMA_CONTEXT_LENGTH"
+  },
+  {
+   "where": "local",
+   "provider": "Ollama",
+   "model": "phi4",
+   "window": 16000,
+   "fits": 0,
+   "note": ""
+  },
+  {
+   "where": "local",
+   "provider": "Ollama",
+   "model": "mistral (7B)",
+   "window": 32000,
+   "fits": 1,
+   "note": ""
+  },
+  {
+   "where": "local",
+   "provider": "Ollama",
+   "model": "qwen3:8b, qwen3:14b, qwen3:32b",
+   "window": 40000,
+   "fits": 2,
+   "note": ""
+  },
+  {
+   "where": "local",
+   "provider": "Ollama",
+   "model": "llama3.2, llama3.1, gpt-oss",
+   "window": 128000,
+   "fits": 8,
+   "note": "llama3.2 is the small model of this lab"
+  },
+  {
+   "where": "local",
+   "provider": "Ollama",
+   "model": "deepseek-r1:671b",
+   "window": 160000,
+   "fits": 10,
+   "note": "the smaller sizes: 128K"
+  },
+  {
+   "where": "local",
+   "provider": "Ollama",
+   "model": "qwen3:30b, qwen3.5, qwen3.6, qwen3.8",
+   "window": 256000,
+   "fits": 16,
+   "note": "qwen3:30b is the strong model of this lab"
+  },
+  {
+   "where": "local",
+   "provider": "Ollama",
+   "model": "llama4 (16x17b)",
+   "window": 10000000,
+   "fits": 666,
+   "note": "the biggest here; 67 GB to download"
+  }
+ ]
+}

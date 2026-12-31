@@ -1,0 +1,28 @@
+provider        model                                                           window  contracts that fit
+Claude          Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5                   1,000,000                  66
+Claude          Haiku 4.5, Opus 4.5                                            200,000                  13
+OpenAI          GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna        1,050,000                  69
+Gemini          Gemini 4 Carbon, Neon, Helium, Hydrogen                      1,048,576                  69
+Gemini          Gemini 3.8 Flash, 3.5 Flash-Lite, 3.1 Pro                    1,048,576                  69
+Grok            Grok 4.7, 4.6, 4.5                                             500,000                  33
+Grok            Grok 4.3, 4.20                                               1,000,000                  66
+DeepSeek        DeepSeek V4.1 Flash, V4 Pro                                  1,000,000                  66
+Kimi            Kimi K3.1 Pro, K3.2 Flash, K3                                1,000,000                  66
+Mistral         Mistral Large 4                                              1,000,000                  66
+Mistral         Mistral Small 4                                                256,000                  16
+ChatGPT app     Free: Instant                                                   27,000                   1
+ChatGPT app     Go and Plus: Instant                                            54,000                   3
+ChatGPT app     Pro: Instant                                                   128,000                   8
+ChatGPT app     Go and Plus: Reasoning                                         256,000                  16
+ChatGPT app     Pro: Reasoning                                                 400,000                  26
+Ollama default  any model, graphics memory under 24 GB                           4,000                   0
+Ollama default  any model, graphics memory 24 to 48 GB                          32,000                   1
+Ollama          phi4                                                            16,000                   0
+Ollama          mistral (7B)                                                    32,000                   1
+Ollama          qwen3:8b, qwen3:14b, qwen3:32b                                  40,000                   2
+Ollama          llama3.2, llama3.1, gpt-oss                                    128,000                   8
+Ollama          deepseek-r1:671b                                               160,000                  10
+Ollama          qwen3:30b, qwen3.5, qwen3.6, qwen3.8                           256,000                  16
+Ollama          llama4 (16x17b)                                             10,000,000                 666
+
+All of this is the MAXIMUM. The system prompt, the tools, the chat and the answer use the same window.

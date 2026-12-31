@@ -17,6 +17,11 @@ window.LAB_DATA = {
 "code": "\"\"\"\nStep 2b - Where one agent stops. Four limits, and what a team changes about each.\n\n  1. too much to read    30 contracts of 15,000 tokens do not fit into a window of 200,000. The oldest fall out.\n                         A team gives every helper its own window; the lead reads only short summaries.\n  2. lost in the middle  even when everything fits, a fact in the middle of a long context is used badly.\n                         Numbers from \"Lost in the Middle\" (Liu et al., 2023, https://arxiv.org/abs/2307.03172).\n  3. one thing at a time 8 independent parts, 3 minutes each: one agent needs 24 minutes, helpers work side by side.\n  4. checking itself     the context that produced a mistake also explains why it looked right.\n\nParts 1, 3 and 4 are calculated or scripted: they show the mechanism. Part 2 is measured in the paper.\nNo model needed. Run:  python3 step2b_limits/02b_limits.py\n\"\"\"\nimport sys\nfrom math import ceil\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nWINDOW, DOC, SUMMARY, TASK = 200_000, 15_000, 1_500, 5_000\nFIT = (WINDOW - TASK) // DOC                                       # documents that fit next to the task: 13\n\n\ndef billed(docs: int) -> int:\n    \"\"\"Input tokens paid by one agent that reads `docs` documents: every step sends the whole context again.\"\"\"\n    return sum(TASK + min(i, FIT) * DOC for i in range(1, docs + 1))\n\n\ndef alone(n: int) -> dict:\n    return {\"facts\": min(n, FIT), \"used\": TASK + min(n, FIT) * DOC, \"billed\": billed(n), \"rounds\": n}\n\n\ndef team(n: int, helpers: int) -> dict:\n    shares = [n // helpers + (j < n % helpers) for j in range(helpers)]\n    return {\"facts\": sum(min(m, FIT) for m in shares),                         # a helper can overflow too\n            \"used\": TASK + helpers * SUMMARY,                                  # the lead's window: task + summaries\n            \"billed\": TASK + TASK + helpers * SUMMARY + sum(billed(m) for m in shares),\n            \"rounds\": max(shares) + 2, \"shares\": shares}                       # plan, read side by side, merge\n\n\ndef race(parts: int, helpers: int, minutes: int = 3) -> dict:\n    return {\"alone\": parts * minutes, \"team\": 1 + ceil(parts / helpers) * minutes + 1}       # 1 to plan, 1 to merge\n\n\n# Table 1 and Table 6 of the paper: GPT-3.5-Turbo, 20 documents, the answer is in document number ...\nMIDDLE = {\"model\": \"GPT-3.5-Turbo (2023)\", \"docs\": 20, \"position\": [1, 5, 10, 15, 20], \"accuracy\": [75.8, 57.2, 53.8, 55.4, 63.2],\n          \"no_documents\": 56.1, \"only_the_right_one\": 88.3}\n\nBUGS = [(\"off-by-one in a loop\", \"slip\"), (\"a typo in a variable name\", \"slip\"),\n        (\"amounts treated as dollars; the spec says cents\", \"assumption\"),\n        (\"dates read as month/day; the spec says day/month\", \"assumption\"),\n        (\"0.29 becomes 28 cents: float rounding\", \"hidden\")]\nCHECKERS = {\n    \"self\": {\"sees\": [\"the spec\", \"my reading: amounts are dollars\", \"my reading: dates are month/day\", \"the code\", \"my reasoning: it works\"], \"finds\": [\"slip\"]},\n    \"fresh\": {\"sees\": [\"the spec\", \"the code\"], \"finds\": [\"slip\", \"assumption\"]},\n    \"test\": {\"sees\": [\"the code\", \"expected results for 40 inputs\"], \"finds\": [\"slip\", \"assumption\", \"hidden\"]}}\n\n\nif __name__ == \"__main__\":\n    print(f\"1. too much to read: window {WINDOW:,}, one document {DOC:,} tokens, so {FIT} documents fit\\n\")\n    print(f\"   {'documents':>9} {'setup':18} {'facts in the answer':>20} {'main window used':>17} {'input tokens paid':>18} {'rounds':>7}\")\n    table = []\n    for n in (10, 30, 60):\n        for name, r in ((\"one agent\", alone(n)), (\"lead + 4 helpers\", team(n, 4)), (\"lead + 6 helpers\", team(n, 6))):\n            table.append({\"n\": n, \"setup\": name, **r})\n            print(f\"   {n:>9} {name:18} {r['facts']:>17}/{n:<2} {r['used'] / WINDOW:>16.0%} {r['billed']:>18,} {r['rounds']:>7}\")\n    print(\"   60 documents and 4 helpers: 15 each, and a helper's window overflows too. The split must fit the windows.\")\n\n    print(f\"\\n2. lost in the middle ({MIDDLE['model']}, {MIDDLE['docs']} documents)\")\n    for p, a in zip(MIDDLE[\"position\"], MIDDLE[\"accuracy\"]):\n        print(f\"   answer in document {p:>2}: {a}%\")\n    print(f\"   no documents at all: {MIDDLE['no_documents']}%    only the right document: {MIDDLE['only_the_right_one']}%\")\n\n    print(\"\\n3. one thing at a time: 8 parts of 3 minutes\")\n    for h in (2, 4, 8):\n        r = race(8, h)\n        print(f\"   {h} helpers: {r['team']} minutes, one agent {r['alone']} minutes\")\n\n    print(\"\\n4. checking itself: 5 planted bugs\")\n    for name, c in CHECKERS.items():\n        print(f\"   {name:6} finds {sum(kind in c['finds'] for _, kind in BUGS)}/5   sees: {', '.join(c['sees'])}\")\n    results.save(\"02b_limits\", {\"window\": WINDOW, \"doc\": DOC, \"summary\": SUMMARY, \"task\": TASK, \"table\": table, \"middle\": MIDDLE,\n                                \"bugs\": [{\"text\": t, \"kind\": k} for t, k in BUGS], \"checkers\": CHECKERS})\n"
 },
 {
+"step": "step2b_limits",
+"path": "step2b_limits/02b_windows.py",
+"code": "\"\"\"\nStep 2b - How big is the context window of a real model? And how many contracts of 15,000 tokens fit into it?\n\nThe sizes are what each provider publishes for its own models, read on 31 December 2026. They change often: check the link.\nNo model needed. Run:  python3 step2b_limits/02b_windows.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nDOC, TASK, READ = 15_000, 5_000, \"2026-12-31\"\nSOURCES = {\n    \"Claude\": \"https://platform.claude.com/docs/en/about-claude/models/overview\", \"OpenAI\": \"https://developers.openai.com/api/docs/models\",\n    \"Gemini\": \"https://ai.google.dev/gemini-api/docs/models\", \"Grok\": \"https://docs.x.ai/developers/models\",\n    \"DeepSeek\": \"https://api-docs.deepseek.com/quick_start/pricing\", \"Kimi\": \"https://platform.kimi.ai/docs/models\",\n    \"Mistral\": \"https://docs.mistral.ai/getting-started/models/models_overview/\", \"ChatGPT app\": \"https://chatgpt.com/pricing\",\n    \"Ollama\": \"https://ollama.com/library\", \"Ollama default\": \"https://docs.ollama.com/context-length\"}\n# where it runs, provider, models, tokens, note\nWINDOWS = [\n    (\"cloud\", \"Claude\", \"Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5\", 1_000_000, \"the current models\"),\n    (\"cloud\", \"Claude\", \"Haiku 4.5, Opus 4.5\", 200_000, \"older; the size used in the picture above\"),\n    (\"cloud\", \"OpenAI\", \"GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna\", 1_050_000, \"through the API; the ChatGPT app gives less\"),\n    (\"cloud\", \"Gemini\", \"Gemini 4 Carbon, Neon, Helium, Hydrogen\", 1_048_576, \"input and output together\"),\n    (\"cloud\", \"Gemini\", \"Gemini 3.8 Flash, 3.5 Flash-Lite, 3.1 Pro\", 1_048_576, \"input\"),\n    (\"cloud\", \"Grok\", \"Grok 4.7, 4.6, 4.5\", 500_000, \"newer, but smaller than 4.3\"),\n    (\"cloud\", \"Grok\", \"Grok 4.3, 4.20\", 1_000_000, \"\"),\n    (\"cloud\", \"DeepSeek\", \"DeepSeek V4.1 Flash, V4 Pro\", 1_000_000, \"\"),\n    (\"cloud\", \"Kimi\", \"Kimi K3.1 Pro, K3.2 Flash, K3\", 1_000_000, \"\"),\n    (\"cloud\", \"Mistral\", \"Mistral Large 4\", 1_000_000, \"\"),\n    (\"cloud\", \"Mistral\", \"Mistral Small 4\", 256_000, \"\"),\n    (\"app\", \"ChatGPT app\", \"Free: Instant\", 27_000, \"the same company, a much smaller window\"),\n    (\"app\", \"ChatGPT app\", \"Go and Plus: Instant\", 54_000, \"\"),\n    (\"app\", \"ChatGPT app\", \"Pro: Instant\", 128_000, \"\"),\n    (\"app\", \"ChatGPT app\", \"Go and Plus: Reasoning\", 256_000, \"\"),\n    (\"app\", \"ChatGPT app\", \"Pro: Reasoning\", 400_000, \"\"),\n    (\"local\", \"Ollama default\", \"any model, graphics memory under 24 GB\", 4_000, \"what you get if you change nothing\"),\n    (\"local\", \"Ollama default\", \"any model, graphics memory 24 to 48 GB\", 32_000, \"set more with OLLAMA_CONTEXT_LENGTH\"),\n    (\"local\", \"Ollama\", \"phi4\", 16_000, \"\"),\n    (\"local\", \"Ollama\", \"mistral (7B)\", 32_000, \"\"),\n    (\"local\", \"Ollama\", \"qwen3:8b, qwen3:14b, qwen3:32b\", 40_000, \"\"),\n    (\"local\", \"Ollama\", \"llama3.2, llama3.1, gpt-oss\", 128_000, \"llama3.2 is the small model of this lab\"),\n    (\"local\", \"Ollama\", \"deepseek-r1:671b\", 160_000, \"the smaller sizes: 128K\"),\n    (\"local\", \"Ollama\", \"qwen3:30b, qwen3.5, qwen3.6, qwen3.8\", 256_000, \"qwen3:30b is the strong model of this lab\"),\n    (\"local\", \"Ollama\", \"llama4 (16x17b)\", 10_000_000, \"the biggest here; 67 GB to download\")]\n\n\ndef fits(window: int) -> int:\n    return max(0, (window - TASK) // DOC)\n\n\nif __name__ == \"__main__\":\n    print(f\"{'provider':15} {'model':58} {'window':>11} {'contracts that fit':>19}\")\n    for _, provider, model, window, _ in WINDOWS:\n        print(f\"{provider:15} {model:58} {window:>11,} {fits(window):>19}\")\n    print(\"\\nAll of this is the MAXIMUM. The system prompt, the tools, the chat and the answer use the same window.\")\n    results.save(\"02b_windows\", {\"read\": READ, \"doc\": DOC, \"task\": TASK, \"sources\": SOURCES,\n                                 \"rows\": [{\"where\": w, \"provider\": p, \"model\": m, \"window\": n, \"fits\": fits(n), \"note\": t} for w, p, m, n, t in WINDOWS]})\n"
+},
+{
 "step": "step2c_subagents",
 "path": "step2c_subagents/02c_subagents.py",
 "code": "\"\"\"\nStep 2c - Subagents: an agent that another agent calls like a tool.\n\nThe main agent writes a TASK MESSAGE. The subagent starts with an empty context of its own, does the noisy work there,\nand only its LAST MESSAGE comes back. The searches, files and logs in between never reach the main context.\n\n  1. the context    the same job, done in the main conversation and done by a subagent\n  2. the briefing   the subagent did not hear your conversation. What you do not write, it does not know\n\nAfter the Claude Code documentation (https://code.claude.com/docs/en/sub-agents). Token numbers are examples, and the\nbill ignores prompt caching, which makes repeated input cheaper.\n\nNo model needed. Run:  python3 step2c_subagents/02c_subagents.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nCHAT, FRESH, BRIEF, ANSWER = 30_000, 6_000, 400, 600               # chat so far, a subagent's start, task message, result\nJOBS = {\n    \"why does the login test fail?\": [(\"search 'session'\", 8_000), (\"read auth.py\", 6_000), (\"read session.py\", 7_000),\n                                      (\"read token.py\", 5_000), (\"test log\", 18_000), (\"test log, again\", 9_000)],\n    \"which port does the server use?\": [(\"read config.py\", 2_000)]}\n\n\ndef calls(start: int, steps: list) -> list:\n    \"\"\"Input of every model call: one call before each step, and one that writes the answer.\"\"\"\n    sizes, now = [start], start\n    for _, tokens in steps:\n        now += tokens\n        sizes.append(now)\n    return sizes\n\n\ndef alone(steps: list, later: int) -> dict:\n    sent = calls(CHAT, steps)\n    end = sent[-1] + ANSWER\n    return {\"main\": end, \"calls\": len(sent), \"paid\": sum(sent) + later * end}\n\n\ndef delegated(steps: list, later: int) -> dict:\n    sent = calls(FRESH + BRIEF, steps)\n    end = CHAT + BRIEF + ANSWER                                    # the main agent: one call to delegate, one to answer\n    return {\"main\": end, \"sub\": sent[-1] + ANSWER, \"calls\": len(sent) + 2, \"paid\": CHAT + sum(sent) + end + later * end}\n\n\n# what was said or seen in the main conversation, and what happens when the task message leaves it out\nFACTS = [\n    {\"id\": \"when\", \"say\": \"The test fails only after a logout.\", \"missing\": \"It tests the normal login, sees no error, and reports: cannot reproduce.\"},\n    {\"id\": \"read\", \"say\": \"auth.py was checked already and is fine.\", \"missing\": \"It reads auth.py again and spends 6,000 tokens on it.\"},\n    {\"id\": \"api\", \"say\": \"Do not change any file, only find the cause.\", \"missing\": \"It 'repairs' the test by deleting the assertion.\"},\n    {\"id\": \"form\", \"say\": \"Answer with file, line and cause, in 3 sentences.\", \"missing\": \"It returns a report of 4,000 tokens into the main context.\"}]\nAUTOMATIC = \"Run tests with: pnpm test   (from CLAUDE.md)\"\n\n\nif __name__ == \"__main__\":\n    table = []\n    for job, steps in JOBS.items():\n        print(f\"{job}\\n   {'who':14} {'main context after':>19} {'model calls':>12} {'input paid':>11} {'+20 messages later':>19}\")\n        for name, f in ((\"main agent\", alone), (\"subagent\", delegated)):\n            now, later = f(steps, 0), f(steps, 20)\n            table.append({\"job\": job, \"who\": name, **now, \"paid20\": later[\"paid\"]})\n            print(f\"   {name:14} {now['main']:>19,} {now['calls']:>12} {now['paid']:>11,} {later['paid']:>19,}\")\n    print(\"\\nThe big job: the subagent keeps 53,000 tokens of noise out of the main context, and every later message is cheaper.\")\n    print(\"The small job: two extra calls to save 2,000 tokens. Do it yourself.\\n\")\n    print(\"What the subagent does not know unless you write it:\")\n    for f in FACTS:\n        print(f\"   {f['say']:52} -> without it: {f['missing']}\")\n    print(f\"It gets this one without asking: {AUTOMATIC}\")\n    results.save(\"02c_subagents\", {\"chat\": CHAT, \"fresh\": FRESH, \"brief\": BRIEF, \"answer\": ANSWER, \"table\": table, \"facts\": FACTS, \"automatic\": AUTOMATIC,\n                                   \"jobs\": [{\"job\": j, \"steps\": [{\"name\": n, \"t\": t} for n, t in s]} for j, s in JOBS.items()]})\n"
@@ -191,6 +196,7 @@ window.LAB_DATA = {
 "01_one_agent": "[live: local Ollama; recorded answers are reused]\n\n=== initials\ninitials(name) returns the first letter of every word, upper case, each followed by a dot.\n1. writer  write  94 in + 33 out tokens\n2. tests   fail   initials('ada lovelace') -> got 'A.L', expected 'A.L.'\n3. writer  fix    161 in + 35 out tokens\n4. tests   pass   all visible tests pass\n   hidden tests: 1/1\n\n=== format_money\nformat_money(cents) turns an int number of cents into dollars with thousands separators and two decimals: 123456 gives '$1,234.56'. A negative amount has the minus sign before the dollar sign.\n1. writer  write  122 in + 51 out tokens\n2. tests   fail   format_money(123456) -> got '$123456.00', expected '$1,234.56'\nformat_money(5) -> got '$5.00', expected '$0.05'\n3. writer  fix    229 in + 52 out tokens\n4. tests   fail   format_money(123456) -> got '$123456.00', expected '$1,234.56'\nformat_money(5) -> got '$5.00', expected '$0.05'\n5. writer  fix    229 in + 52 out tokens\n   hidden tests: 1/4   <- the agent does not know this\n\n=== top_words\ntop_words(text, n) returns the n most common words as (word, count) tuples, most common first. Words are lower-cased runs of letters; everything else separates words. Ties are sorted alphabetically.\n1. writer  write  124 in + 41 out tokens\n2. tests   pass   all visible tests pass\n   hidden tests: 0/3   <- the agent does not know this\n",
 "02_baseline": "[live: local Ollama; recorded answers are reused]\n\none_call, llama3.2:3b\n  parse_duration   fail  3/7 tests  1 calls   251 tokens    12 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  1 calls   173 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\nagent_loop, llama3.2:3b\n  parse_duration   fail  3/7 tests  3 calls  1125 tokens    42 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  3 calls   735 tokens    22 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\none_call, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nagent_loop, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nllama3.2:3b\none_call         solved 1/8     8 calls    1673 tokens     69 s\nagent_loop       solved 1/8    12 calls    3109 tokens    114 s\n\nqwen3:30b-a3b-instruct-2507-q4_K_M\none_call         solved 4/8     8 calls    2062 tokens    157 s\nagent_loop       solved 4/8     8 calls    2062 tokens    157 s\n",
 "02b_limits": "1. too much to read: window 200,000, one document 15,000 tokens, so 13 documents fit\n\n   documents setup               facts in the answer  main window used  input tokens paid  rounds\n          10 one agent                         10/10              78%            875,000      10\n          10 lead + 4 helpers                  10/10               6%            336,000       5\n          10 lead + 6 helpers                  10/10               7%            279,000       4\n          30 one agent                         13/30             100%          4,830,000      30\n          30 lead + 4 helpers                  30/30               6%          2,086,000      10\n          30 lead + 6 helpers                  30/30               7%          1,519,000       7\n          60 one agent                         13/60             100%         10,830,000      60\n          60 lead + 4 helpers                  52/60               6%          7,336,000      17\n          60 lead + 6 helpers                  60/60               7%          5,269,000      12\n   60 documents and 4 helpers: 15 each, and a helper's window overflows too. The split must fit the windows.\n\n2. lost in the middle (GPT-3.5-Turbo (2023), 20 documents)\n   answer in document  1: 75.8%\n   answer in document  5: 57.2%\n   answer in document 10: 53.8%\n   answer in document 15: 55.4%\n   answer in document 20: 63.2%\n   no documents at all: 56.1%    only the right document: 88.3%\n\n3. one thing at a time: 8 parts of 3 minutes\n   2 helpers: 14 minutes, one agent 24 minutes\n   4 helpers: 8 minutes, one agent 24 minutes\n   8 helpers: 5 minutes, one agent 24 minutes\n\n4. checking itself: 5 planted bugs\n   self   finds 2/5   sees: the spec, my reading: amounts are dollars, my reading: dates are month/day, the code, my reasoning: it works\n   fresh  finds 4/5   sees: the spec, the code\n   test   finds 5/5   sees: the code, expected results for 40 inputs\n",
+"02b_windows": "provider        model                                                           window  contracts that fit\nClaude          Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5                   1,000,000                  66\nClaude          Haiku 4.5, Opus 4.5                                            200,000                  13\nOpenAI          GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna        1,050,000                  69\nGemini          Gemini 4 Carbon, Neon, Helium, Hydrogen                      1,048,576                  69\nGemini          Gemini 3.8 Flash, 3.5 Flash-Lite, 3.1 Pro                    1,048,576                  69\nGrok            Grok 4.7, 4.6, 4.5                                             500,000                  33\nGrok            Grok 4.3, 4.20                                               1,000,000                  66\nDeepSeek        DeepSeek V4.1 Flash, V4 Pro                                  1,000,000                  66\nKimi            Kimi K3.1 Pro, K3.2 Flash, K3                                1,000,000                  66\nMistral         Mistral Large 4                                              1,000,000                  66\nMistral         Mistral Small 4                                                256,000                  16\nChatGPT app     Free: Instant                                                   27,000                   1\nChatGPT app     Go and Plus: Instant                                            54,000                   3\nChatGPT app     Pro: Instant                                                   128,000                   8\nChatGPT app     Go and Plus: Reasoning                                         256,000                  16\nChatGPT app     Pro: Reasoning                                                 400,000                  26\nOllama default  any model, graphics memory under 24 GB                           4,000                   0\nOllama default  any model, graphics memory 24 to 48 GB                          32,000                   1\nOllama          phi4                                                            16,000                   0\nOllama          mistral (7B)                                                    32,000                   1\nOllama          qwen3:8b, qwen3:14b, qwen3:32b                                  40,000                   2\nOllama          llama3.2, llama3.1, gpt-oss                                    128,000                   8\nOllama          deepseek-r1:671b                                               160,000                  10\nOllama          qwen3:30b, qwen3.5, qwen3.6, qwen3.8                           256,000                  16\nOllama          llama4 (16x17b)                                             10,000,000                 666\n\nAll of this is the MAXIMUM. The system prompt, the tools, the chat and the answer use the same window.\n",
 "02c_subagents": "why does the login test fail?\n   who             main context after  model calls  input paid  +20 messages later\n   main agent                  83,600            7     376,000           2,048,000\n   subagent                    31,000            9     271,800             891,800\nwhich port does the server use?\n   who             main context after  model calls  input paid  +20 messages later\n   main agent                  32,600            2      62,000             714,000\n   subagent                    31,000            4      75,800             695,800\n\nThe big job: the subagent keeps 53,000 tokens of noise out of the main context, and every later message is cheaper.\nThe small job: two extra calls to save 2,000 tokens. Do it yourself.\n\nWhat the subagent does not know unless you write it:\n   The test fails only after a logout.                  -> without it: It tests the normal login, sees no error, and reports: cannot reproduce.\n   auth.py was checked already and is fine.             -> without it: It reads auth.py again and spends 6,000 tokens on it.\n   Do not change any file, only find the cause.         -> without it: It 'repairs' the test by deleting the assertion.\n   Answer with file, line and cause, in 3 sentences.    -> without it: It returns a report of 4,000 tokens into the main context.\nIt gets this one without asking: Run tests with: pnpm test   (from CLAUDE.md)\n",
 "02d_sub_vs_team": "\nsummarise three reports\n   way            model calls  messages  waiting steps   result\n   reports_sub              5         6              3   the overview\n   reports_team             8        12              4   the overview\n\nshow a price in a shop\n   way            model calls  messages  waiting steps   result\n   shop_sub                 8        10              5   all parts fit, after a second round\n   shop_first               5         6              3   all parts fit\n   shop_team                5         8              4   all parts fit\n\nParts that do not need each other: subagents. The team only reads more.\nParts that must agree: decide the interface first, and subagents are still the cheapest.\nOnly when the agreement grows DURING the work do the members have to talk to each other.\n",
 "03_writer_reviewer": "[live: local Ollama; recorded answers are reused]\n\nwriter_reviewer, llama3.2:3b\n  parse_duration   fail  3/7 tests  5 calls  2387 tokens    95 s\n  merge_intervals  fail  4/5 tests  5 calls  1665 tokens    59 s\n  top_words        fail  3/5 tests  5 calls  1228 tokens    36 s\n  format_money     fail  1/6 tests  5 calls  1600 tokens    73 s\n  balanced         PASS  7/7 tests  2 calls  1161 tokens    97 s\n  split_csv        fail  3/6 tests  5 calls  1852 tokens    70 s\n  rotate           fail  5/6 tests  5 calls  1699 tokens    74 s\n  version_key      fail  4/6 tests  5 calls  2019 tokens    97 s\n\ntested_review, llama3.2:3b\n  parse_duration   fail  3/7 tests  5 calls  3138 tokens   145 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  5 calls  1772 tokens    76 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\nwriter_reviewer, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   PASS  7/7 tests  5 calls  3684 tokens   278 s\n  merge_intervals  fail  4/5 tests  2 calls   543 tokens    28 s\n  top_words        PASS  5/5 tests  2 calls   461 tokens    23 s\n  format_money     PASS  6/6 tests  4 calls  1158 tokens    58 s\n  balanced         PASS  7/7 tests  2 calls   471 tokens    24 s\n  split_csv        fail  5/6 tests  2 calls   572 tokens    36 s\n  rotate           PASS  6/6 tests  2 calls   314 tokens    14 s\n  version_key      fail  5/6 tests  5 calls  3670 tokens   271 s\n\ntested_review, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nllama3.2:3b   reading-only reviewer: {'approved good code': 0, 'approved BAD code': 0, 'rejected good code': 0, 'rejected bad code': 14}\none_call         solved 1/8     8 calls    1673 tokens     69 s\nagent_loop       solved 1/8    12 calls    3109 tokens    114 s\nwriter_reviewer  solved 1/8    37 calls   13611 tokens    601 s\ntested_review    solved 1/8    16 calls    6159 tokens    270 s\n\nqwen3:30b-a3b-instruct-2507-q4_K_M   reading-only reviewer: {'approved good code': 4, 'approved BAD code': 2, 'rejected good code': 1, 'rejected bad code': 4}\none_call         solved 4/8     8 calls    2062 tokens    157 s\nagent_loop       solved 4/8     8 calls    2062 tokens    157 s\nwriter_reviewer  solved 5/8    24 calls   10873 tokens    732 s\ntested_review    solved 4/8     8 calls    2062 tokens    157 s\n",
@@ -1489,6 +1495,225 @@ window.LAB_DATA = {
 ]
 }
 }
+},
+"02b_windows": {
+"read": "2026-12-31",
+"doc": 15000,
+"task": 5000,
+"sources": {
+"Claude": "https://platform.claude.com/docs/en/about-claude/models/overview",
+"OpenAI": "https://developers.openai.com/api/docs/models",
+"Gemini": "https://ai.google.dev/gemini-api/docs/models",
+"Grok": "https://docs.x.ai/developers/models",
+"DeepSeek": "https://api-docs.deepseek.com/quick_start/pricing",
+"Kimi": "https://platform.kimi.ai/docs/models",
+"Mistral": "https://docs.mistral.ai/getting-started/models/models_overview/",
+"ChatGPT app": "https://chatgpt.com/pricing",
+"Ollama": "https://ollama.com/library",
+"Ollama default": "https://docs.ollama.com/context-length"
+},
+"rows": [
+{
+"where": "cloud",
+"provider": "Claude",
+"model": "Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5",
+"window": 1000000,
+"fits": 66,
+"note": "the current models"
+},
+{
+"where": "cloud",
+"provider": "Claude",
+"model": "Haiku 4.5, Opus 4.5",
+"window": 200000,
+"fits": 13,
+"note": "older; the size used in the picture above"
+},
+{
+"where": "cloud",
+"provider": "OpenAI",
+"model": "GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna",
+"window": 1050000,
+"fits": 69,
+"note": "through the API; the ChatGPT app gives less"
+},
+{
+"where": "cloud",
+"provider": "Gemini",
+"model": "Gemini 4 Carbon, Neon, Helium, Hydrogen",
+"window": 1048576,
+"fits": 69,
+"note": "input and output together"
+},
+{
+"where": "cloud",
+"provider": "Gemini",
+"model": "Gemini 3.8 Flash, 3.5 Flash-Lite, 3.1 Pro",
+"window": 1048576,
+"fits": 69,
+"note": "input"
+},
+{
+"where": "cloud",
+"provider": "Grok",
+"model": "Grok 4.7, 4.6, 4.5",
+"window": 500000,
+"fits": 33,
+"note": "newer, but smaller than 4.3"
+},
+{
+"where": "cloud",
+"provider": "Grok",
+"model": "Grok 4.3, 4.20",
+"window": 1000000,
+"fits": 66,
+"note": ""
+},
+{
+"where": "cloud",
+"provider": "DeepSeek",
+"model": "DeepSeek V4.1 Flash, V4 Pro",
+"window": 1000000,
+"fits": 66,
+"note": ""
+},
+{
+"where": "cloud",
+"provider": "Kimi",
+"model": "Kimi K3.1 Pro, K3.2 Flash, K3",
+"window": 1000000,
+"fits": 66,
+"note": ""
+},
+{
+"where": "cloud",
+"provider": "Mistral",
+"model": "Mistral Large 4",
+"window": 1000000,
+"fits": 66,
+"note": ""
+},
+{
+"where": "cloud",
+"provider": "Mistral",
+"model": "Mistral Small 4",
+"window": 256000,
+"fits": 16,
+"note": ""
+},
+{
+"where": "app",
+"provider": "ChatGPT app",
+"model": "Free: Instant",
+"window": 27000,
+"fits": 1,
+"note": "the same company, a much smaller window"
+},
+{
+"where": "app",
+"provider": "ChatGPT app",
+"model": "Go and Plus: Instant",
+"window": 54000,
+"fits": 3,
+"note": ""
+},
+{
+"where": "app",
+"provider": "ChatGPT app",
+"model": "Pro: Instant",
+"window": 128000,
+"fits": 8,
+"note": ""
+},
+{
+"where": "app",
+"provider": "ChatGPT app",
+"model": "Go and Plus: Reasoning",
+"window": 256000,
+"fits": 16,
+"note": ""
+},
+{
+"where": "app",
+"provider": "ChatGPT app",
+"model": "Pro: Reasoning",
+"window": 400000,
+"fits": 26,
+"note": ""
+},
+{
+"where": "local",
+"provider": "Ollama default",
+"model": "any model, graphics memory under 24 GB",
+"window": 4000,
+"fits": 0,
+"note": "what you get if you change nothing"
+},
+{
+"where": "local",
+"provider": "Ollama default",
+"model": "any model, graphics memory 24 to 48 GB",
+"window": 32000,
+"fits": 1,
+"note": "set more with OLLAMA_CONTEXT_LENGTH"
+},
+{
+"where": "local",
+"provider": "Ollama",
+"model": "phi4",
+"window": 16000,
+"fits": 0,
+"note": ""
+},
+{
+"where": "local",
+"provider": "Ollama",
+"model": "mistral (7B)",
+"window": 32000,
+"fits": 1,
+"note": ""
+},
+{
+"where": "local",
+"provider": "Ollama",
+"model": "qwen3:8b, qwen3:14b, qwen3:32b",
+"window": 40000,
+"fits": 2,
+"note": ""
+},
+{
+"where": "local",
+"provider": "Ollama",
+"model": "llama3.2, llama3.1, gpt-oss",
+"window": 128000,
+"fits": 8,
+"note": "llama3.2 is the small model of this lab"
+},
+{
+"where": "local",
+"provider": "Ollama",
+"model": "deepseek-r1:671b",
+"window": 160000,
+"fits": 10,
+"note": "the smaller sizes: 128K"
+},
+{
+"where": "local",
+"provider": "Ollama",
+"model": "qwen3:30b, qwen3.5, qwen3.6, qwen3.8",
+"window": 256000,
+"fits": 16,
+"note": "qwen3:30b is the strong model of this lab"
+},
+{
+"where": "local",
+"provider": "Ollama",
+"model": "llama4 (16x17b)",
+"window": 10000000,
+"fits": 666,
+"note": "the biggest here; 67 GB to download"
+}
+]
 },
 "02c_subagents": {
 "chat": 30000,

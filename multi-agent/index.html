@@ -172,6 +172,8 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 .fam .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} @media (max-width:760px){.fam .in{grid-template-columns:1fr}}
 .fam .k{border:1px solid var(--border);border-top:4px solid var(--kc);border-radius:12px;padding:12px;background:var(--surface);font-size:13.5px;line-height:1.5} .fam .k b{display:block;font-size:15px;margin-bottom:4px} .fam .k svg{display:block;width:100%;max-width:190px;margin:4px auto 8px}
 .fam .k line{stroke:var(--border-strong);stroke-width:2} .fam .k circle{fill:var(--kc)} .fam .k .code{fill:none;stroke:var(--text-dim);stroke-width:2;stroke-dasharray:4 3} .fam .k line.peer{stroke:var(--kc);stroke-width:3}
+.wbar{position:relative;height:12px;min-width:120px;border-radius:6px;background:var(--well);overflow:hidden} .wbar i{position:absolute;inset:0 auto 0 0;min-width:3px;border-radius:0 4px 4px 0;background:var(--s1)} .wbar.big i{background:linear-gradient(90deg,var(--s1) 80%,var(--s4))}
+#winTable td{vertical-align:middle} #winTable td .note{display:block;margin:0;font-size:12px}
 /* 5b, 9b: animated teams */
 .stage{background:radial-gradient(600px 260px at 50% 45%,rgba(251,191,36,.07),transparent 70%),var(--well);border:1px solid var(--border);border-radius:14px;padding:6px}
 .stage svg{display:block;width:100%;height:auto}
@@ -234,6 +236,10 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
       <div class="legend"><span><i style="background:var(--text-faint)"></i>the task</span><span><i style="background:var(--s1)"></i>a contract, 15,000 tokens</span><span><i style="background:var(--s3)"></i>a helper's summary, 1,500 tokens</span><span><i style="border:2px dashed var(--bad)"></i>× pushed out of the window</span></div></div>
     <div class="card gap"><p style="margin:0"><b>In real systems:</b> Anthropic's research system saves the lead's plan outside the context, because a window over 200,000 tokens is cut. A helper there may use tens of thousands of tokens and returns a summary of 1,000 to 2,000.
       The price: a summary keeps what the helper thought was important. What it left out, the lead never sees (step 6, and the telephone game in step 15).</p></div>
+    <div class="card gap"><h3>How big is the window of a real model? <span class="tag live">interactive</span></h3>
+      <p class="note">Published by each provider for its own models, read on 31 December 2026. The last column uses the number of contracts from the slider above.</p>
+      <div class="subtabs" id="winWhere"></div><div style="overflow-x:auto"><table class="t" id="winTable"></table></div><p class="note" id="winNote"></p>
+      <div class="ans"><small>so do I still need a team?</small>A bigger window <b>moves</b> the limit, it does not remove it. The number is a maximum: the system prompt, the tools, the chat and the answer use the same window. You pay for every token again at every step. And a fact in the middle of a long context is still easy to miss: see the next part, "Lost in the middle".</div></div>
   </div>
 
   <div class="l-panel" data-sub="Lost in the middle">
@@ -939,6 +945,18 @@ function taskTable(host, grades) {
   }
   $("mN").oninput = $("mH").oninput = setup; $("mReset").onclick = function () { mp.reset(0); };
   subtabs($("mMode"), ["One agent", "A lead and helpers"], function (_, i) { mode = i; setup(); });
+
+  /* the windows of real models */
+  var V = R("02b_windows"), vw = 0, WH = [["", "All"], ["cloud", "In the cloud (API)"], ["app", "The ChatGPT app"], ["local", "On your computer (Ollama)"]];
+  function size(n) { return n >= 1e6 ? (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M" : n / 1e3 + "K"; }
+  function windows() {
+    if (!V) return noData($("winTable"), "02b"); var n = +$("mN").value, rows = V.rows.filter(function (r) { return !vw || r.where === WH[vw][0]; }), ok = rows.filter(function (r) { return r.fits >= n; }).length, was = "";
+    table($("winTable"), ["provider", "model", "window", "", "contracts that fit", "your " + n + " contracts"], rows.map(function (r) { var same = r.provider === was; was = r.provider;
+      return [same ? "" : '<a href="' + V.sources[r.provider] + '">' + esc(r.provider) + "</a>", "<b>" + esc(r.model) + "</b>" + (r.note ? '<span class="note">' + esc(r.note) + "</span>" : ""), size(r.window), '<div class="wbar' + (r.window > 1.1e6 ? " big" : "") + '" data-tip="' + fmt(r.window) + ' tokens' + (r.window > 1.1e6 ? ": far longer than this bar" : "") + '"><i style="width:' + Math.min(100, r.window / 1.05e6 * 100) + '%"></i></div>', r.fits, yes(r.fits >= n, "fit", r.fits ? (n - r.fits) + " too many" : "not even one")]; }), [2, 4]);
+    $("winNote").innerHTML = "<b>" + ok + " of " + rows.length + "</b> rows can hold all " + n + " contracts at once." + (vw === 3 || !vw ? " With Ollama, look at the <b>default</b> first: the model may support 128K, but on a normal computer it starts with 4K until you change it." : vw === 2 ? " The app and the API of the same company are not the same: in the app, the plan you pay for decides." : "");
+  }
+  subtabs($("winWhere"), WH.map(function (w) { return w[1]; }), function (_, i) { vw = i; windows(); });
+  $("mN").addEventListener("input", windows);
 
   /* lost in the middle */
   var M = L.middle, sel = 2, SW = 1100, ss = svg(SW, 92), cw = (SW - 20) / M.docs, cells = []; $("sStrip").appendChild(ss); ss.setAttribute("role", "img"); ss.setAttribute("aria-label", "20 documents in a row; the answer can be put at 5 positions");
