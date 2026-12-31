@@ -126,7 +126,7 @@ footer{max-width:1240px;margin:0 auto;padding:10px 24px 40px;color:var(--text-fa
 .ev{margin-bottom:6px} .ev .who{flex:0 0 104px}
 .chk{display:block;padding:5px 0;cursor:pointer} .chk input{accent-color:var(--gold);margin-right:8px}
 table.t code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
-#o5Plan td:first-child code,#a1Words td:first-child{white-space:nowrap}
+#o5Plan td:first-child code{white-space:nowrap}
 .card{overflow-x:auto}
 .sub-panel .card h3{margin-top:0}
 details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
@@ -195,7 +195,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 <body>
 
 <header>
-  <div class="kicker">Advanced Programming · LLMs &amp; Agents · 18 steps</div>
+  <div class="kicker">Advanced Programming · LLMs &amp; Agents · 16 steps</div>
   <h1>Multi-Agent Systems</h1>
   <p class="lead">From one agent to a team that plans, shares work, runs at the same time and can be trusted. Every step is a short Python program
   without a framework. The model steps ran on real local models and the answers are recorded, so everything here also works without a model.</p>
@@ -204,32 +204,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 <nav class="tabs"><div class="inner" id="tabs"></div></nav>
 <main>
 
-<section class="panel" id="agent" data-title="1 · One agent" data-step="step1_one_agent">
-  <h2>One agent: a model, a tool, a loop, and a way to stop</h2>
-  <p class="sub">The model writes a function. The <b>program</b> runs the tests and sends the failures back. The loop ends when the tests pass, or after 3 tries.
-  Everything later in this lab is built from this loop.</p>
-  <div class="card"><h3>Watch the loop <span class="tag rec">recorded</span></h3>
-    <div class="subtabs" id="a1Pick"></div><p class="note" id="a1Spec"></p><div id="a1Events"></div>
-    <div class="row" style="margin-top:8px"><button class="btn primary" id="a1Next">Next step</button><button class="btn" id="a1All">Show all</button><span class="note" id="a1Msg"></span></div></div>
-  <div class="card gap"><h3>Words you need</h3><table class="t" id="a1Words"></table></div>
-</section>
-
-<section class="panel" id="baseline" data-title="2 · Baseline" data-step="step2_baseline">
-  <h2>Before you build a team, measure one agent</h2>
-  <p class="sub">Eight small functions with <b>hidden tests</b>. The agent sees the spec and two examples, never the hidden tests.
-  Without this number you cannot say later that the team was better.</p>
-  <div class="card"><h3>One call, against an agent that may run the visible tests <span class="tag rec">recorded</span></h3><div class="subtabs" id="b2Pick"></div><div class="tiles" id="b2Tiles"></div><table class="t" id="b2Table"></table>
-    <p class="note" id="b2Note"></p></div>
-  <div class="card gap"><h3>Where one agent struggles</h3><ul class="list">
-    <li><b>Long context.</b> The spec, ten files and three old errors all compete for attention.</li>
-    <li><b>Mixed roles.</b> "Write it" and "find what is wrong with it" pull in different directions.</li>
-    <li><b>Checking itself.</b> The context that produced the mistake also says why it looked right.</li>
-    <li><b>One thing at a time.</b> Independent parts wait for each other.</li></ul>
-    <p class="note">Only these are reasons for a second agent. "It sounds more advanced" is not.</p>
-    <button class="btn primary" data-go="limits">See each limit, and what a team changes →</button></div>
-</section>
-
-<section class="panel" id="limits" data-title="2b · Limits" data-step="step2b_limits">
+<section class="panel" id="limits" data-title="1 · Limits" data-step="step2b_limits">
   <h2>Where one agent stops</h2>
   <p class="sub">One agent has one context window, one line of work and one point of view. Here are four jobs where that is not enough, what a team changes about each, and what the team costs.</p>
   <div class="subtabs" id="mPick"></div>
@@ -279,13 +254,13 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 
   <div class="card gap"><h3>The four limits, and one more</h3><table class="t" id="mTable"></table>
     <p class="note"><b>Not on this list:</b> a problem that is simply too hard for the model. Five copies of a model are not smarter than one. And when every step needs the one before, every team in step 5b was worse than one agent, by 39 to 70%.</p></div>
-  <div class="card gap"><h3>Check yourself</h3><div id="mQuiz"></div></div>
 </section>
 
 <section class="panel" id="two" data-title="3 · Two agents" data-step="step3_two_agents">
   <h2>A writer and a reviewer</h2>
   <p class="sub">Same model, but two prompts and <b>two contexts</b>: the reviewer sees the spec and the code, not the writer's reasoning.
-  First it only reads. Then it also gets the output of real tests.</p>
+  The work: eight small functions with <b>hidden tests</b> that the agents never see. They get the spec and two examples.
+  First the reviewer only reads. Then it also gets the output of real tests.</p>
   <div class="card"><h3>Four setups, the same eight tasks <span class="tag rec">recorded</span></h3><div class="subtabs" id="r3Pick"></div><div class="grid g2" style="margin:0"><div><b>Tasks solved, of 8</b><div class="chart" id="r3Solved"></div></div><div><b>Tokens</b><div class="chart" id="r3Tokens"></div></div></div>
     <table class="t" id="r3Table"></table><p class="note" id="r3Note"></p></div>
   <div class="card gap"><h3>Can you trust the reviewer's opinion? <span class="tag rec">recorded</span></h3><div class="tiles" id="r3Verdicts"></div>
@@ -623,7 +598,6 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
 var D = window.LAB_DATA || { files: [], outputs: {}, results: {} };
 /* what we saw in the recorded runs (update these sentences after recording again) */
 var TEXT = {
- "baseline": "The strong model solves 4 of 8 and the loop changes nothing: its code already passes the two visible examples, so the loop stops at once. A loop is only as good as its tests. The small model does get error messages, and cannot use them.",
  "two": "Strong model: the reading-only reviewer adds one task (4 to 5) for about 5 times the tokens. The tested reviewer is never called, because the visible tests already pass: weak tests hide mistakes. Small model: no setup solves more than one task, and the team costs up to 8 times more.",
  "verdicts": "The strong reviewer approved broken code twice and rejected good code once. The small one never approved anything: a reviewer that always says no tells you nothing.",
  "chain": "The tester made mistakes too (it says 1h30m is 90), but its list reminded the writer of cases it had forgotten. In a chain, mistakes travel as well.",
@@ -808,38 +782,15 @@ function yes(ok, a, b) { return ok ? '<span class="ok">' + (a || "yes") + "</spa
 function code(s) { return "<code>" + esc(s) + "</code>"; }
 var ARM = { one_call: "one call", agent_loop: "one agent + tests", writer_reviewer: "writer + reviewer", tested_review: "writer + reviewer + tests" };
 
-/* 1 */
-(function () {
-  table($("a1Words"), ["word", "meaning"], [["model", "text in, text out. It remembers nothing between calls."], ["context", "everything in the current request. An agent knows only this, plus its training."],
-    ["tool", "a function your program runs for the model, here: the tests"], ["loop", "send, look at the answer, act, send again"], ["stop condition", "success, or a limit. Without it you have a very expensive endless loop."]]);
-  var r = R("01_one_agent"); if (!r) return noData($("a1Events"), "01");
-  var cur, n;
-  function paint() {
-    $("a1Events").innerHTML = cur.events.slice(0, n).map(function (e) {
-      var t = e.agent === "tests"; return '<div class="ev ' + (t ? "tool" : "model") + '"><span class="who">' + e.agent + " · " + e.what + '</span><pre class="mono evtext">' + esc(e.text || "all visible tests pass") + "</pre>" + (t ? "" : '<span class="tk">' + e.input + " + " + e.output + " tokens</span>") + "</div>"; }).join("");
-    var end = n >= cur.events.length, ok = cur.hidden.filter(function (h) { return h.ok; }).length;
-    $("a1Next").disabled = end;
-    $("a1Msg").innerHTML = end ? "The loop stopped. Hidden tests, which the agent never sees: " + yes(ok === cur.hidden.length, ok + "/" + cur.hidden.length, ok + "/" + cur.hidden.length) : "";
-  }
-  $("a1Next").onclick = function () { n++; paint(); }; $("a1All").onclick = function () { n = 99; paint(); };
-  subtabs($("a1Pick"), r.map(function (x) { return x.task; }), function (_, i) { cur = r[i]; n = 1; $("a1Spec").textContent = cur.spec; paint(); });
-})();
-
-/* 2, 3 */
+/* 3 */
 function taskTable(host, grades) {
   table(host, ["task"].concat(grades.map(function (g) { return ARM[g.arm]; })), grades[0].rows.map(function (row, i) {
     return [code(row.task)].concat(grades.map(function (g) { var x = g.rows[i]; return '<span data-tip="' + esc(x.failed || "all tests pass") + '">' + yes(x.ok, "solved", x.passed + "/" + x.of + " tests") + "</span>"; })); }));
 }
 (function () {
   var b = R("02_baseline"), w = R("03_writer_reviewer");
-  if (!b) return noData($("b2Table"), "02");
+  if (!b) return noData($("r3Table"), "02");
   var models = Object.keys(b);
-  subtabs($("b2Pick"), models.map(short), function (_, i) {
-    var gs = b[models[i]];
-    tiles($("b2Tiles"), gs.map(function (g) { return [ARM[g.arm], g.solved + "/" + g.of + " solved", g.calls + " calls, " + fmt(g.tokens) + " tokens, " + fmt(g.seconds) + " s"]; }));
-    taskTable($("b2Table"), gs);
-  }, 1);
-  $("b2Note").textContent = "Hover a result to see which test failed. " + TEXT.baseline;
   if (!w) return noData($("r3Table"), "03");
   subtabs($("r3Pick"), models.map(short), function (_, i) {
     var m = models[i], all = b[m].concat(w.grades[m]), col = ["var(--s1)", "var(--s1)", "var(--s2)", "var(--s3)"];
@@ -851,7 +802,7 @@ function taskTable(host, grades) {
   $("r3Note").textContent = TEXT.two; $("r3VNote").textContent = TEXT.verdicts;
 })();
 
-/* 2b */
+/* 1: limits */
 (function () {
   var L = R("02b_limits"); if (!L) return noData($("mTank"), "02b");
   var names = [], stops = []; each("#limits .l-panel", function (p) { names.push(p.dataset.sub); });
@@ -951,11 +902,6 @@ function taskTable(host, grades) {
     ["<b>One thing at a time</b>", "independent parts wait for each other", "helpers work side by side", "more tokens, and the bugs of concurrency", '<button class="btn small" data-go="concurrency">9 · Concurrency</button>'],
     ["<b>It checks its own work</b>", "it approves its own mistakes", "a reviewer with a fresh context, and tests", "the reviewer has blind spots too", '<button class="btn small" data-go="two">3 · Two agents</button>'],
     ["<b>Too many tools and rules</b>", "the wrong tool, a forgotten rule", "specialists with a few tools each", "somebody must route the work", '<button class="btn small" data-go="patterns">4 · Patterns</button>']]);
-  quiz($("mQuiz"), [["An agent read 30 long contracts and answers with confidence. 17 contracts were pushed out of its window. What tells you?", ["An error message", "Nothing: the answer just misses them", "The answer is shorter"], 1, "Losing context is silent. Count what was read against what fits."],
-    ["60 contracts, 4 helpers, and the answer is still incomplete. Why?", ["Helpers are worse readers", "Each helper got 15 contracts, and only 13 fit into its window"], 1, "A team gives you more windows of the same size. The split has to fit them."],
-    ["Everything fits into the window. Is the position of a fact still important?", ["No", "Yes: the middle of a long context is used worst"], 1, "In the paper, the answer in the middle of 20 documents gave worse results than no documents at all."],
-    ["The writer agent reviews its own code and says it is fine. What is that worth?", ["A lot, it knows the code best", "Little: its context still holds the wrong assumption"], 1, "Use a reviewer that did not see the reasoning, and a test that runs the code."],
-    ["Your task is one long chain of steps that each need the last one. Which limit does a team remove?", ["The window", "None of them: the team only adds handoffs"], 1, "Step 5b: on sequential planning every team lost 39 to 70% against one agent."]]);
   subtabs($("mPick"), names, function (n) { stops.forEach(function (p) { p.stop(); }); each("#limits .l-panel", function (p) { p.style.display = p.dataset.sub === n ? "" : "none"; }); });
 })();
 
@@ -1374,7 +1320,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
 
 /* 10: MAST */
 (function () {
-  var M = [["Repeats a step", 15.7, 0, "step 10: loop"], ["Does not know when to stop", 12.4, 0, "step 1: stop condition"], ["Does not follow the task", 11.8, 0, "step 6: handoffs"], ["Loses the conversation history", 2.8, 0, "step 7"], ["Does not follow its role", 1.5, 0, "step 11: permission"],
+  var M = [["Repeats a step", 15.7, 0, "step 10: loop"], ["Does not know when to stop", 12.4, 0, "step 11: budget"], ["Does not follow the task", 11.8, 0, "step 6: handoffs"], ["Loses the conversation history", 2.8, 0, "step 7"], ["Does not follow its role", 1.5, 0, "step 11: permission"],
     ["Thinks one thing, does another", 13.2, 1, "step 12: trace"], ["Drifts away from the task", 7.4, 1, "step 8"], ["Does not ask when unclear", 6.8, 1, "step 6"], ["Restarts the conversation", 2.2, 1, "step 7"], ["Ignores another agent's input", 1.9, 1, "step 3"], ["Keeps information to itself", 0.85, 1, "step 7"],
     ["Checks wrongly", 9.1, 2, "step 3: opinion against a test"], ["Checks nothing, or only a part", 8.2, 2, "step 3"], ["Stops too early", 6.2, 2, "step 10: false 'done'"]];
   hbars($("x10Mast"), M.map(function (m) { return { label: m[0], value: m[1], color: "var(--s" + (m[2] + 1) + ")", tip: m[0] + ": " + m[1] + "% of the failures\nin this lab: " + m[3] }; }), { labelWidth: 220, fmt: function (v) { return v + "%"; } });
@@ -1446,7 +1392,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   table($("pTable"), ["", "MCP", "A2A"], [["connects", "an agent and a tool", "an agent and another agent"], ["the other side is", "a function with a schema", "a black box with its own model, tools and memory"], ["you find it by", "the list of tools", "the Agent Card"],
     ["the unit of work", "a call: it returns once", "a task with states: it can run for hours, ask back, or be rejected"], ["who decides how", "your agent", "the remote agent"], ["together", "the remote agent uses MCP for its own tools", "your agent uses A2A to reach it"]]);
 
-  table($("cTable"), ["both say", "in this lab"], [["Most teams do not need several agents. Improve one agent first.", "steps 2 and 13"], ["The problem is always context: who knows what, and what got lost on the way.", "steps 6 and 7"],
+  table($("cTable"), ["both say", "in this lab"], [["Most teams do not need several agents. Improve one agent first.", "steps 3 and 13"], ["The problem is always context: who knows what, and what got lost on the way.", "steps 6 and 7"],
     ["A helper that only <b>reads</b> and reports is safe. Helpers that <b>write</b> at the same time make conflicting decisions.", "steps 9 and 9b"], ["A helper should come back with a short result, not with its whole history: often 1,000 to 2,000 tokens after using tens of thousands.", "step 7"],
     ["An agent praises its own work. Use a separate checker with clear criteria, and real tests.", "step 3"]]);
   function phone() {

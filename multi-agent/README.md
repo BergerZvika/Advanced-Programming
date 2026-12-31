@@ -44,6 +44,8 @@ The Papers tab lists every source (25 papers and articles) with links.
 **Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
 sandbox against an attacker. For untrusted code use a container without network.
 
+Steps 1 and 2 have no tab in the lab (step 3 and 13 use the numbers of step 2); step 2b is tab 1.
+
 After changing or recording a step: `python3 data/record_outputs.py 09a && python3 build_lab.py`.
 
 `lecture-script-lab-he.pdf` is the Hebrew lecture script with screenshots (source: the `.md`, built with `build_script_pdf.py`). It is updated
