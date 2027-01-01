@@ -132,6 +132,21 @@ window.LAB_DATA = {
 "code": "\"\"\"\nStep 9b - A real team with a boss: a research system. One lead agent, helpers that search at the same time.\n\nAfter \"How we built our multi-agent research system\" (Anthropic, June 2025,\nhttps://www.anthropic.com/research/multi-agent-research-system). It is the CENTRALIZED architecture of step 5b.\nThe question and the mistake are from the article: with the short order \"research the semiconductor shortage\" one\nhelper looked at the car chips of 2021, and two others did the same search about 2025.\n\nThe agents are scripted. No model needed. Run:  python3 step9b_real_teams/09g_research.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\nfrom topology import Room  # noqa: E402\n\nVAGUE = {n: \"research the semiconductor shortage\" for n in (\"S1\", \"S2\", \"S3\")}\nCLEAR = {\"S1\": \"causes in 2021, cars only; 5 facts with links\", \"S2\": \"supply chains in 2025; 5 facts with links\",\n         \"S3\": \"forecasts after 2025; 5 facts with links\"}\nFOUND = {\"vague\": {\"S1\": \"car chips in 2021\", \"S2\": \"supply chains in 2025\", \"S3\": \"supply chains in 2025\"},\n         \"clear\": {\"S1\": \"car chips in 2021\", \"S2\": \"supply chains in 2025\", \"S3\": \"forecasts after 2025\"}}\n\n\ndef research(style: str) -> dict:\n    room, orders, found = Room(style), VAGUE if style == \"vague\" else CLEAR, FOUND[style]\n    twice = {s for s in found if list(found.values()).count(found[s]) > 1}\n    room.send(\"user\", \"lead\", \"What happened with the semiconductor shortage?\")\n    room.then()\n    room.think(\"lead\", \"makes a plan\")\n    room.then()\n    room.send(\"lead\", \"memory\", \"saves the plan: the context may be cut later\")\n    room.then()\n    for s, order in orders.items():\n        room.send(\"lead\", s, order)\n    room.then()\n    for s in orders:\n        room.think(s, f\"searches: {found[s]}\", bad=s in twice)\n    room.then()\n    for s in orders:\n        room.send(s, \"lead\", found[s], bad=s in twice)\n    room.then()\n    room.think(\"lead\", \"two answers are the same, forecasts are missing\" if twice else \"enough to answer\", bad=bool(twice))\n    if twice:                                                      # another round: more time, more tokens\n        room.then()\n        room.send(\"lead\", \"S3\", CLEAR[\"S3\"])\n        room.then()\n        room.think(\"S3\", \"searches: forecasts after 2025\")\n        room.then()\n        room.send(\"S3\", \"lead\", \"forecasts after 2025\")\n        room.then()\n        room.think(\"lead\", \"enough to answer\")\n    room.then()\n    room.send(\"lead\", \"cite\", \"report without sources\")\n    room.then()\n    room.think(\"cite\", \"finds the source of every sentence\")\n    room.then()\n    room.send(\"cite\", \"user\", \"report with sources\")\n    return room.finish(\"report with sources\").data()\n\n\nif __name__ == \"__main__\":\n    out = {s: research(s) for s in (\"vague\", \"clear\")}\n    print(f\"{'orders':8} {'model calls':>11} {'messages':>9} {'waiting steps':>14}\")\n    for s, r in out.items():\n        print(f\"{s:8} {r['calls']:>11} {r['messages']:>9} {r['depth']:>14}\")\n    print(\"\\nThe four parts of a good order, from the article: goal, output format, tools and sources, limits of the task.\")\n    results.save(\"09g_research\", out)\n"
 },
 {
+"step": "step9b_real_teams",
+"path": "step9b_real_teams/09h_idea_tournament.py",
+"code": "\"\"\"\nStep 9h - How can a team choose the best idea, when no test can say which one is right? It plays a tournament.\n\nAfter the Ranking agent of Google's Co-Scientist (https://arxiv.org/abs/2502.18864): two ideas meet, a debate decides which\none is better, and both get a new Elo rating, like chess players. Every new idea starts with 1200 points.\n\nThis is a SIMULATION. Each idea has a hidden quality, and the better one usually wins, but not always: a judge can be wrong.\nNo model needed. Run:  python3 step9b_real_teams/09h_idea_tournament.py\n\"\"\"\nimport random\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nSTART, K = 1200, 32                                  # 1200 is from the paper; K = 32 is the usual value in chess clubs\nQUALITY = {\"idea A\": 4, \"idea B\": 7, \"idea C\": 2, \"idea D\": 6, \"idea E\": 3, \"idea F\": 5}   # hidden: the judge never sees it\n\n\ndef expected(a: float, b: float) -> float:\n    \"\"\"The chance that a wins, if the ratings are right.\"\"\"\n    return 1 / (1 + 10 ** ((b - a) / 400))\n\n\ndef play(rating: dict, quality: dict, a: str, b: str, rnd: random.Random) -> dict:\n    p = 1 / (1 + 2.718 ** (quality[b] - quality[a]))               # the better idea usually wins the debate\n    winner, loser = (a, b) if rnd.random() < p else (b, a)\n    gain = K * (1 - expected(rating[winner], rating[loser]))       # a surprise moves more points\n    rating[winner] += gain\n    rating[loser] -= gain\n    return {\"a\": a, \"b\": b, \"winner\": winner, \"gain\": round(gain, 1), \"upset\": quality[winner] < quality[loser]}\n\n\nrnd = random.Random(11)\nrating, quality, frames = {name: START for name in QUALITY}, dict(QUALITY), []\nnames = list(QUALITY)\nrounds = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]\nrnd.shuffle(rounds)\nfor a, b in rounds:\n    m = play(rating, quality, a, b, rnd)\n    frames.append({**m, \"rating\": {n: round(r) for n, r in rating.items()}})\n\nfirst, second = sorted(rating, key=rating.get, reverse=True)[:2]   # the Evolution agent combines the two best ideas\nchild = f\"{first[-1]} + {second[-1]}\"\nquality[child], rating[child] = max(quality[first], quality[second]) + 1, START\nframes.append({\"new\": child, \"from\": [first, second], \"rating\": {n: round(r) for n, r in rating.items()}})\nfor other in sorted([n for n in rating if n != child], key=rating.get):\n    m = play(rating, quality, child, other, rnd)\n    frames.append({**m, \"rating\": {n: round(r) for n, r in rating.items()}})\n\nfor f in frames:\n    print(f\"new idea {f['new']}: made from {' and '.join(f['from'])}\" if \"new\" in f else\n          f\"{f['a']:7} against {f['b']:7} -> {f['winner']:7} +{f['gain']:<5}{'  a surprise!' if f['upset'] else ''}\")\nprint(\"\\nratings at the end\")\nfor n in sorted(rating, key=rating.get, reverse=True):\n    print(f\"   {n:7} {rating[n]:6.0f}   hidden quality {quality[n]}\")\nresults.save(\"09h_idea_tournament\", {\"start\": START, \"frames\": frames, \"quality\": quality})\n"
+},
+{
+"step": "step9b_real_teams",
+"path": "step9b_real_teams/09i_proof_team.py",
+"code": "\"\"\"\nStep 9i - A team that proves a theorem: a graph of statements, many provers, and one strict checker.\n\nAfter \"Formalizing Fermat's Last Theorem\" (Anthropic, 2026, https://www.anthropic.com/research/formalizing-fermats-last-theorem):\ndozens of agents, 11 days. The first attempts failed, because the agents lost track of the project. It worked when a shared\ngraph of theorem STATEMENTS told everybody what is proved, what is open, and what needs what.\n\nThe trick: to use a theorem you need only its statement, not its proof. So all parts can be proved at the same time, in any\norder. A part is really finished when its own proof is accepted AND everything below it is finished.\n\nThis is a SIMULATION. The names of the parts are from the proof (PROOF-PATH.md in github.com/anthropics/fermats-last-theorem).\nThe number of lemmas, the times and the error rate are invented.\nNo model needed. Run:  python3 step9b_real_teams/09i_proof_team.py\n\"\"\"\nimport random\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nAGENTS, TICKS, REFUSED = 12, 24, 0.3\nNEEDS = {\"fermat\": [\"frey\", \"noFrey\"], \"noFrey\": [\"mazur\", \"modular\", \"ribet\", \"level2\"], \"modular\": [\"langlands\", \"lifting\", \"switch\"],\n         \"mazur\": [\"small\"], \"ribet\": [], \"frey\": [], \"level2\": [], \"langlands\": [], \"lifting\": [], \"switch\": [], \"small\": []}\nLEMMAS = {\"fermat\": 2, \"noFrey\": 3, \"modular\": 6, \"mazur\": 14, \"ribet\": 14, \"frey\": 4, \"level2\": 3, \"langlands\": 16, \"lifting\": 18, \"switch\": 8, \"small\": 8}\n\n\ndef simulate(graph: bool, seed: int = 5) -> dict:\n    rnd, done, wasted, refused, frames = random.Random(seed), {n: set() for n in NEEDS}, 0, 0, []\n    everything = [(n, i) for n in NEEDS for i in range(LEMMAS[n])]\n    for _ in range(TICKS):\n        todo = [x for x in everything if x[1] not in done[x[0]]]\n        if graph:                                                  # everybody sees what is open, and takes something else\n            work = rnd.sample(todo, min(AGENTS, len(todo)))\n        else:                                                      # nobody sees the whole: an agent takes what looks important\n            work = [rnd.choice(everything) for _ in range(AGENTS)]\n        for name, i in work:\n            if i in done[name]:\n                wasted += 1                                        # somebody has already proved it\n            elif rnd.random() < REFUSED:\n                refused += 1                                       # Lean says no: a wrong proof never gets in\n            else:\n                done[name].add(i)\n        own = {n for n in NEEDS if len(done[n]) == LEMMAS[n]}\n\n        def solid(n: str) -> bool:\n            return n in own and all(solid(m) for m in NEEDS[n])\n        frames.append({\"at\": [w[0] for w in work], \"done\": {n: len(done[n]) for n in NEEDS}, \"own\": sorted(own),\n                       \"solid\": sorted(n for n in NEEDS if solid(n)), \"wasted\": wasted, \"refused\": refused})\n    return {\"frames\": frames}\n\n\nruns = {\"graph\": simulate(True), \"alone\": simulate(False)}\ntotal = sum(LEMMAS.values())\nfor name, label in ((\"alone\", \"nobody sees the whole\"), (\"graph\", \"a shared graph of statements\")):\n    f = runs[name][\"frames\"][-1]\n    when = next((t + 1 for t, x in enumerate(runs[name][\"frames\"]) if \"fermat\" in x[\"solid\"]), None)\n    print(f\"{label:30} proved {sum(f['done'].values()):>2}/{total}   done twice {f['wasted']:>3}   refused by Lean {f['refused']:>3}   \"\n          + (f\"the theorem is proved at time {when}\" if when else \"the theorem is NOT proved\"))\nresults.save(\"09i_proof_team\", {\"agents\": AGENTS, \"needs\": NEEDS, \"lemmas\": LEMMAS, \"total\": total, \"runs\": runs})\n"
+},
+{
+"step": "step9b_real_teams",
+"path": "step9b_real_teams/09j_zeta_zeros.py",
+"code": "\"\"\"\nStep 9j - What does the Riemann hypothesis say? Look for the first zeros of the zeta function, with plain Python.\n\n  zeta(s) = 1 + 1/2^s + 1/3^s + 1/4^s + ...        (for other s it is continued; here with Borwein's method)\n\nThe hypothesis: every zero, except the simple ones at -2, -4, -6, ..., has real part exactly 1/2.\nWe walk up the line s = 1/2 + t*i and look where the value is 0. This finds EXAMPLES. However many we find, it is never a\nproof: a proof must cover infinitely many zeros. That is what the Lean proof does.\n\nNo model needed. Run:  python3 step9b_real_teams/09j_zeta_zeros.py\n\"\"\"\nimport cmath\nimport math\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nN = 64\nD, part = [], 0\nfor j in range(N + 1):\n    part += math.factorial(N + j - 1) * 4**j // (math.factorial(N - j) * math.factorial(2 * j)) * N\n    D.append(part)\nWEIGHT = [(-1) ** k * (D[k] / D[N] - 1) for k in range(N)]\n\n\ndef zeta(s: complex) -> complex:\n    return -sum(w * (k + 1) ** (-s) for k, w in enumerate(WEIGHT)) / (1 - 2 ** (1 - s))\n\n\ndef size(t: float, re: float = 0.5) -> float:\n    return abs(zeta(complex(re, t)))\n\n\nprint(f\"check: zeta(2) = {zeta(2).real:.10f}, pi^2/6 = {math.pi ** 2 / 6:.10f}\\n\")\nzeros, step = [], 0.02\ngrid = [size(step * i) for i in range(int(50 / step) + 2)]\nfor i in range(1, len(grid) - 1):\n    if grid[i] < grid[i - 1] and grid[i] < grid[i + 1]:            # a low point: look closer\n        lo, hi = step * (i - 1), step * (i + 1)\n        for _ in range(80):\n            a, b = lo + (hi - lo) / 3, hi - (hi - lo) / 3\n            lo, hi = (lo, b) if size(a) < size(b) else (a, hi)\n        if size(lo) < 1e-6:\n            zeros.append(round(lo, 4))\nprint(\"zeros on the line, up to t = 50\")\nfor t in zeros:\n    print(f\"   1/2 + {t:8.4f} i     |zeta| here: {size(t):.4f}     a little to the right, at 0.6: {size(t, 0.6):.4f}\")\nresults.save(\"09j_zeta_zeros\", {\"zeros\": zeros})\n"
+},
+{
 "step": "step10_failures",
 "path": "step10_failures/10_failures.py",
 "code": "\"\"\"\nStep 10 - How teams fail, and the few lines of code that notice.\n\nloop           the same action with the same arguments, again and again\nping-pong      two agents hand the task back and forth\nfalse done     \"all tests pass\", and they do not\nerror spread   every step is 95% right; ten steps in a row are not\n\nThe agents here are scripted, so every failure happens every time.\nNo model needed. Run:  python3 step10_failures/10_failures.py\n\"\"\"\nfrom collections import Counter\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\nfrom team import failures, passed, run_tests  # noqa: E402\n\n\ndef find_loop(actions: list[tuple], limit: int = 3) -> str | None:\n    action, n = Counter(actions).most_common(1)[0]\n    return f\"{action} repeated {n} times\" if n >= limit else None\n\n\ndef find_ping_pong(handoffs: list[str], limit: int = 4) -> str | None:\n    \"\"\"A B A B A B: the last 'limit' handoffs use only two agents, and nothing else happened.\"\"\"\n    last = handoffs[-limit:]\n    return f\"{last[0]} <-> {last[1]}, {limit} handoffs without progress\" if len(last) == limit and len(set(last)) == 2 \\\n        and all(a != b for a, b in zip(last, last[1:])) else None\n\n\ndef check_done(claim: str, code: str, tests: list) -> str | None:\n    \"\"\"Never ask an agent whether it is done. Look at the world.\"\"\"\n    rows = run_tests(code, tests)\n    return None if passed(rows) else f\"claimed '{claim}', but {failures(rows)}\"\n\n\nfound = {\n    \"loop\": find_loop([(\"read\", \"parser.py\"), (\"run_tests\", \"\"), (\"read\", \"parser.py\"), (\"run_tests\", \"\"), (\"read\", \"parser.py\"), (\"run_tests\", \"\")]),\n    \"ping-pong\": find_ping_pong([\"lead\", \"coder\", \"tester\", \"coder\", \"tester\", \"coder\"]),\n    \"false done\": check_done(\"all tests pass\", \"def add(a, b):\\n    return a - b\", [[\"add(2, 0)\", \"2\"], [\"add(2, 2)\", \"4\"]]),\n}\nfor name, what in found.items():\n    print(f\"{name:11} {what}\")\nprint(\"\\nnormal work gives no alarm:\", find_loop([(\"read\", \"a.py\"), (\"read\", \"b.py\"), (\"run_tests\", \"\")]),\n      find_ping_pong([\"lead\", \"coder\", \"tester\", \"lead\"]), check_done(\"done\", \"def add(a, b):\\n    return a + b\", [[\"add(2, 2)\", \"4\"]]))\n\nprint(\"\\nerror spread: the chance that a whole chain is right, if errors are independent\")\nprint(\"steps      \" + \"\".join(f\"{n:>6}\" for n in (1, 3, 5, 10, 20)))\ntable = {}\nfor p in (0.99, 0.95, 0.90):\n    table[str(p)] = [round(p ** n, 3) for n in range(1, 21)]\n    print(f\"{p:.0%} each   \" + \"\".join(f\"{p ** n:>6.0%}\" for n in (1, 3, 5, 10, 20)))\nprint(\"A check after every step stops the error where it happens. That is why step 3 runs tests.\")\nresults.save(\"10_failures\", {\"found\": found, \"chain\": table})\n"
@@ -254,6 +269,9 @@ window.LAB_DATA = {
 "09e_cancel": "race: 'medium: ok' after 102 ms   ['fast ran to the end', 'medium ran to the end', 'slow cancelled']\n\ngather: we got 'A crashed' and lost sight of B... but later: ['B ran to the end']\nwith return_exceptions=True we see everything: ['A crashed', 'B: ok']\n\ntimeout: the stuck agent was stopped after 50 ms\n\ndrafts waiting for the reviewer at the worst moment: {'no limit': 17, 'limit 3': 3}\n",
 "09f_c_compiler": "16 agents, 48 bugs, 24 units of time (simulated)\n\nsituation          bugs fixed  thrown away  refused locks  all fixed at\nmany small tests        48/48            0             16            19\none giant task           5/48           57              0         never\nwith an oracle          48/48            0             16            22\n\nThe agents did not change. The WORK changed: parallel agents need work that can be split.\n",
 "09g_research": "orders   model calls  messages  waiting steps\nvague              8        12              6\nclear              6        10              4\n\nThe four parts of a good order, from the article: goal, output format, tools and sources, limits of the task.\n",
+"09h_idea_tournament": "idea C  against idea E  -> idea E  +16.0 \nidea B  against idea C  -> idea B  +15.3 \nidea A  against idea B  -> idea B  +15.3 \nidea A  against idea C  -> idea A  +15.3 \nidea C  against idea D  -> idea D  +13.9 \nidea A  against idea F  -> idea F  +16.0 \nidea B  against idea D  -> idea D  +16.8   a surprise!\nidea A  against idea D  -> idea D  +13.9 \nidea A  against idea E  -> idea A  +18.1 \nidea D  against idea E  -> idea D  +13.9 \nidea C  against idea F  -> idea C  +19.5   a surprise!\nidea E  against idea F  -> idea F  +15.4 \nidea B  against idea F  -> idea B  +15.9 \nidea D  against idea F  -> idea D  +13.2 \nidea B  against idea E  -> idea B  +13.2 \nnew idea D + B: made from idea D and idea B\nD + B   against idea E  -> D + B   +14.0 \nD + B   against idea C  -> D + B   +13.5 \nD + B   against idea F  -> D + B   +14.0 \nD + B   against idea A  -> D + B   +13.6 \nD + B   against idea B  -> D + B   +15.4 \nD + B   against idea D  -> D + B   +16.1 \n\nratings at the end\n   D + B     1286   hidden quality 8\n   idea D    1255   hidden quality 6\n   idea B    1227   hidden quality 7\n   idea A    1175   hidden quality 4\n   idea F    1169   hidden quality 5\n   idea C    1146   hidden quality 2\n   idea E    1141   hidden quality 3\n",
+"09i_proof_team": "nobody sees the whole          proved 86/96   done twice 168   refused by Lean  34   the theorem is NOT proved\na shared graph of statements   proved 96/96   done twice   0   refused by Lean  36   the theorem is proved at time 12\n",
+"09j_zeta_zeros": "check: zeta(2) = 1.6449340668, pi^2/6 = 1.6449340668\n\nzeros on the line, up to t = 50\n   1/2 +  14.1347 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.0762\n   1/2 +  21.0220 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1071\n   1/2 +  25.0109 i     |zeta| here: 0.0001     a little to the right, at 0.6: 0.1281\n   1/2 +  30.4249 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1207\n   1/2 +  32.9351 i     |zeta| here: 0.0001     a little to the right, at 0.6: 0.1274\n   1/2 +  37.5862 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1773\n   1/2 +  40.9187 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1360\n   1/2 +  43.3271 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1668\n   1/2 +  48.0052 i     |zeta| here: 0.0001     a little to the right, at 0.6: 0.1420\n   1/2 +  49.7738 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1283\n",
 "10_failures": "loop        ('read', 'parser.py') repeated 3 times\nping-pong   tester <-> coder, 4 handoffs without progress\nfalse done  claimed 'all tests pass', but add(2, 2) -> got 0, expected 4\n\nnormal work gives no alarm: None None None\n\nerror spread: the chance that a whole chain is right, if errors are independent\nsteps           1     3     5    10    20\n99% each      99%   97%   95%   90%   82%\n95% each      95%   86%   77%   60%   36%\n90% each      90%   73%   59%   35%   12%\nA check after every step stops the error where it happens. That is why step 3 runs tests.\n",
 "11_control": "BUDGET: three agents share 10 steps and 5,000 tokens\n  used 10 steps and 4000 tokens, never more. Every agent was stopped: True\n\nPERMISSION, APPROVAL, IDEMPOTENCY\n  coder   write_file  ok: wrote parser.py\n  coder   send_email  REFUSED: not on this agent's list\n  lead    delete      REFUSED by a person\n  lead    send_email  ok: email 1 sent\n  lead    send_email  already done, same answer returned\n  the lead asked twice, emails really sent: 1\n",
 "12a_trace": "request 7f3a: build the expense report          3 ->  384 ms         \n  lead: plan                                    3 ->   91 ms    900  \n  worker parse_line                            91 ->  233 ms         \n    model call                                 91 ->  212 ms    600  \n    run tests                                 212 ->  233 ms         1 of 4 tests failed\n  worker total_by_category                     91 ->  173 ms         \n    model call                                 91 ->  152 ms    350  \n    run tests                                 152 ->  173 ms         \n  worker format_report                         92 ->  204 ms         \n    model call                                 92 ->  183 ms    500  \n    run tests                                 183 ->  204 ms         \n  worker parse_line (retry)                   233 ->  353 ms         \n    model call                                233 ->  333 ms    700  \n    run tests                                 333 ->  353 ms         \n  integration test                            354 ->  384 ms         \n\n3050 tokens, 384 ms. The slow part is the retry: it exists because of ONE failed test.\n",
@@ -16021,6 +16039,2349 @@ null
 "messages": 10,
 "depth": 4
 }
+},
+"09h_idea_tournament": {
+"start": 1200,
+"frames": [
+{
+"a": "idea C",
+"b": "idea E",
+"winner": "idea E",
+"gain": 16.0,
+"upset": false,
+"rating": {
+"idea A": 1200,
+"idea B": 1200,
+"idea C": 1184,
+"idea D": 1200,
+"idea E": 1216,
+"idea F": 1200
+}
+},
+{
+"a": "idea B",
+"b": "idea C",
+"winner": "idea B",
+"gain": 15.3,
+"upset": false,
+"rating": {
+"idea A": 1200,
+"idea B": 1215,
+"idea C": 1169,
+"idea D": 1200,
+"idea E": 1216,
+"idea F": 1200
+}
+},
+{
+"a": "idea A",
+"b": "idea B",
+"winner": "idea B",
+"gain": 15.3,
+"upset": false,
+"rating": {
+"idea A": 1185,
+"idea B": 1231,
+"idea C": 1169,
+"idea D": 1200,
+"idea E": 1216,
+"idea F": 1200
+}
+},
+{
+"a": "idea A",
+"b": "idea C",
+"winner": "idea A",
+"gain": 15.3,
+"upset": false,
+"rating": {
+"idea A": 1200,
+"idea B": 1231,
+"idea C": 1153,
+"idea D": 1200,
+"idea E": 1216,
+"idea F": 1200
+}
+},
+{
+"a": "idea C",
+"b": "idea D",
+"winner": "idea D",
+"gain": 13.9,
+"upset": false,
+"rating": {
+"idea A": 1200,
+"idea B": 1231,
+"idea C": 1140,
+"idea D": 1214,
+"idea E": 1216,
+"idea F": 1200
+}
+},
+{
+"a": "idea A",
+"b": "idea F",
+"winner": "idea F",
+"gain": 16.0,
+"upset": false,
+"rating": {
+"idea A": 1184,
+"idea B": 1231,
+"idea C": 1140,
+"idea D": 1214,
+"idea E": 1216,
+"idea F": 1216
+}
+},
+{
+"a": "idea B",
+"b": "idea D",
+"winner": "idea D",
+"gain": 16.8,
+"upset": true,
+"rating": {
+"idea A": 1184,
+"idea B": 1214,
+"idea C": 1140,
+"idea D": 1231,
+"idea E": 1216,
+"idea F": 1216
+}
+},
+{
+"a": "idea A",
+"b": "idea D",
+"winner": "idea D",
+"gain": 13.9,
+"upset": false,
+"rating": {
+"idea A": 1170,
+"idea B": 1214,
+"idea C": 1140,
+"idea D": 1245,
+"idea E": 1216,
+"idea F": 1216
+}
+},
+{
+"a": "idea A",
+"b": "idea E",
+"winner": "idea A",
+"gain": 18.1,
+"upset": false,
+"rating": {
+"idea A": 1188,
+"idea B": 1214,
+"idea C": 1140,
+"idea D": 1245,
+"idea E": 1198,
+"idea F": 1216
+}
+},
+{
+"a": "idea D",
+"b": "idea E",
+"winner": "idea D",
+"gain": 13.9,
+"upset": false,
+"rating": {
+"idea A": 1188,
+"idea B": 1214,
+"idea C": 1140,
+"idea D": 1258,
+"idea E": 1184,
+"idea F": 1216
+}
+},
+{
+"a": "idea C",
+"b": "idea F",
+"winner": "idea C",
+"gain": 19.5,
+"upset": true,
+"rating": {
+"idea A": 1188,
+"idea B": 1214,
+"idea C": 1159,
+"idea D": 1258,
+"idea E": 1184,
+"idea F": 1197
+}
+},
+{
+"a": "idea E",
+"b": "idea F",
+"winner": "idea F",
+"gain": 15.4,
+"upset": false,
+"rating": {
+"idea A": 1188,
+"idea B": 1214,
+"idea C": 1159,
+"idea D": 1258,
+"idea E": 1169,
+"idea F": 1212
+}
+},
+{
+"a": "idea B",
+"b": "idea F",
+"winner": "idea B",
+"gain": 15.9,
+"upset": false,
+"rating": {
+"idea A": 1188,
+"idea B": 1230,
+"idea C": 1159,
+"idea D": 1258,
+"idea E": 1169,
+"idea F": 1196
+}
+},
+{
+"a": "idea D",
+"b": "idea F",
+"winner": "idea D",
+"gain": 13.2,
+"upset": false,
+"rating": {
+"idea A": 1188,
+"idea B": 1230,
+"idea C": 1159,
+"idea D": 1272,
+"idea E": 1169,
+"idea F": 1183
+}
+},
+{
+"a": "idea B",
+"b": "idea E",
+"winner": "idea B",
+"gain": 13.2,
+"upset": false,
+"rating": {
+"idea A": 1188,
+"idea B": 1243,
+"idea C": 1159,
+"idea D": 1272,
+"idea E": 1155,
+"idea F": 1183
+}
+},
+{
+"new": "D + B",
+"from": [
+"idea D",
+"idea B"
+],
+"rating": {
+"idea A": 1188,
+"idea B": 1243,
+"idea C": 1159,
+"idea D": 1272,
+"idea E": 1155,
+"idea F": 1183,
+"D + B": 1200
+}
+},
+{
+"a": "D + B",
+"b": "idea E",
+"winner": "D + B",
+"gain": 14.0,
+"upset": false,
+"rating": {
+"idea A": 1188,
+"idea B": 1243,
+"idea C": 1159,
+"idea D": 1272,
+"idea E": 1141,
+"idea F": 1183,
+"D + B": 1214
+}
+},
+{
+"a": "D + B",
+"b": "idea C",
+"winner": "D + B",
+"gain": 13.5,
+"upset": false,
+"rating": {
+"idea A": 1188,
+"idea B": 1243,
+"idea C": 1146,
+"idea D": 1272,
+"idea E": 1141,
+"idea F": 1183,
+"D + B": 1227
+}
+},
+{
+"a": "D + B",
+"b": "idea F",
+"winner": "D + B",
+"gain": 14.0,
+"upset": false,
+"rating": {
+"idea A": 1188,
+"idea B": 1243,
+"idea C": 1146,
+"idea D": 1272,
+"idea E": 1141,
+"idea F": 1169,
+"D + B": 1241
+}
+},
+{
+"a": "D + B",
+"b": "idea A",
+"winner": "D + B",
+"gain": 13.6,
+"upset": false,
+"rating": {
+"idea A": 1175,
+"idea B": 1243,
+"idea C": 1146,
+"idea D": 1272,
+"idea E": 1141,
+"idea F": 1169,
+"D + B": 1255
+}
+},
+{
+"a": "D + B",
+"b": "idea B",
+"winner": "D + B",
+"gain": 15.4,
+"upset": false,
+"rating": {
+"idea A": 1175,
+"idea B": 1227,
+"idea C": 1146,
+"idea D": 1272,
+"idea E": 1141,
+"idea F": 1169,
+"D + B": 1270
+}
+},
+{
+"a": "D + B",
+"b": "idea D",
+"winner": "D + B",
+"gain": 16.1,
+"upset": false,
+"rating": {
+"idea A": 1175,
+"idea B": 1227,
+"idea C": 1146,
+"idea D": 1255,
+"idea E": 1141,
+"idea F": 1169,
+"D + B": 1286
+}
+}
+],
+"quality": {
+"idea A": 4,
+"idea B": 7,
+"idea C": 2,
+"idea D": 6,
+"idea E": 3,
+"idea F": 5,
+"D + B": 8
+}
+},
+"09i_proof_team": {
+"agents": 12,
+"needs": {
+"fermat": [
+"frey",
+"noFrey"
+],
+"noFrey": [
+"mazur",
+"modular",
+"ribet",
+"level2"
+],
+"modular": [
+"langlands",
+"lifting",
+"switch"
+],
+"mazur": [
+"small"
+],
+"ribet": [],
+"frey": [],
+"level2": [],
+"langlands": [],
+"lifting": [],
+"switch": [],
+"small": []
+},
+"lemmas": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"total": 96,
+"runs": {
+"graph": {
+"frames": [
+{
+"at": [
+"lifting",
+"ribet",
+"small",
+"level2",
+"small",
+"switch",
+"lifting",
+"noFrey",
+"langlands",
+"ribet",
+"modular",
+"mazur"
+],
+"done": {
+"fermat": 0,
+"noFrey": 0,
+"modular": 0,
+"mazur": 1,
+"ribet": 2,
+"frey": 0,
+"level2": 1,
+"langlands": 1,
+"lifting": 0,
+"switch": 0,
+"small": 1
+},
+"own": [],
+"solid": [],
+"wasted": 0,
+"refused": 6
+},
+{
+"at": [
+"mazur",
+"switch",
+"langlands",
+"mazur",
+"fermat",
+"ribet",
+"ribet",
+"mazur",
+"frey",
+"level2",
+"ribet",
+"lifting"
+],
+"done": {
+"fermat": 0,
+"noFrey": 0,
+"modular": 0,
+"mazur": 3,
+"ribet": 4,
+"frey": 1,
+"level2": 2,
+"langlands": 1,
+"lifting": 1,
+"switch": 1,
+"small": 1
+},
+"own": [],
+"solid": [],
+"wasted": 0,
+"refused": 10
+},
+{
+"at": [
+"small",
+"small",
+"fermat",
+"small",
+"langlands",
+"modular",
+"langlands",
+"langlands",
+"small",
+"lifting",
+"langlands",
+"ribet"
+],
+"done": {
+"fermat": 0,
+"noFrey": 0,
+"modular": 1,
+"mazur": 3,
+"ribet": 4,
+"frey": 1,
+"level2": 2,
+"langlands": 3,
+"lifting": 2,
+"switch": 1,
+"small": 5
+},
+"own": [],
+"solid": [],
+"wasted": 0,
+"refused": 14
+},
+{
+"at": [
+"modular",
+"ribet",
+"ribet",
+"mazur",
+"frey",
+"lifting",
+"langlands",
+"switch",
+"langlands",
+"frey",
+"switch",
+"modular"
+],
+"done": {
+"fermat": 0,
+"noFrey": 0,
+"modular": 3,
+"mazur": 3,
+"ribet": 6,
+"frey": 2,
+"level2": 2,
+"langlands": 4,
+"lifting": 3,
+"switch": 2,
+"small": 5
+},
+"own": [],
+"solid": [],
+"wasted": 0,
+"refused": 18
+},
+{
+"at": [
+"mazur",
+"langlands",
+"langlands",
+"ribet",
+"small",
+"lifting",
+"modular",
+"small",
+"mazur",
+"lifting",
+"lifting",
+"switch"
+],
+"done": {
+"fermat": 0,
+"noFrey": 0,
+"modular": 3,
+"mazur": 5,
+"ribet": 7,
+"frey": 2,
+"level2": 2,
+"langlands": 4,
+"lifting": 6,
+"switch": 2,
+"small": 7
+},
+"own": [],
+"solid": [],
+"wasted": 0,
+"refused": 22
+},
+{
+"at": [
+"lifting",
+"noFrey",
+"switch",
+"langlands",
+"ribet",
+"mazur",
+"mazur",
+"lifting",
+"langlands",
+"switch",
+"small",
+"level2"
+],
+"done": {
+"fermat": 0,
+"noFrey": 1,
+"modular": 3,
+"mazur": 7,
+"ribet": 7,
+"frey": 2,
+"level2": 3,
+"langlands": 6,
+"lifting": 7,
+"switch": 3,
+"small": 8
+},
+"own": [
+"level2",
+"small"
+],
+"solid": [
+"level2",
+"small"
+],
+"wasted": 0,
+"refused": 25
+},
+{
+"at": [
+"langlands",
+"ribet",
+"ribet",
+"switch",
+"langlands",
+"mazur",
+"mazur",
+"langlands",
+"lifting",
+"mazur",
+"langlands",
+"frey"
+],
+"done": {
+"fermat": 0,
+"noFrey": 1,
+"modular": 3,
+"mazur": 8,
+"ribet": 9,
+"frey": 3,
+"level2": 3,
+"langlands": 9,
+"lifting": 8,
+"switch": 4,
+"small": 8
+},
+"own": [
+"level2",
+"small"
+],
+"solid": [
+"level2",
+"small"
+],
+"wasted": 0,
+"refused": 28
+},
+{
+"at": [
+"ribet",
+"lifting",
+"ribet",
+"frey",
+"langlands",
+"mazur",
+"fermat",
+"lifting",
+"switch",
+"mazur",
+"lifting",
+"mazur"
+],
+"done": {
+"fermat": 1,
+"noFrey": 1,
+"modular": 3,
+"mazur": 11,
+"ribet": 11,
+"frey": 4,
+"level2": 3,
+"langlands": 10,
+"lifting": 11,
+"switch": 5,
+"small": 8
+},
+"own": [
+"frey",
+"level2",
+"small"
+],
+"solid": [
+"frey",
+"level2",
+"small"
+],
+"wasted": 0,
+"refused": 28
+},
+{
+"at": [
+"ribet",
+"ribet",
+"langlands",
+"modular",
+"switch",
+"modular",
+"mazur",
+"switch",
+"langlands",
+"ribet",
+"noFrey",
+"langlands"
+],
+"done": {
+"fermat": 1,
+"noFrey": 1,
+"modular": 5,
+"mazur": 12,
+"ribet": 12,
+"frey": 4,
+"level2": 3,
+"langlands": 13,
+"lifting": 11,
+"switch": 7,
+"small": 8
+},
+"own": [
+"frey",
+"level2",
+"small"
+],
+"solid": [
+"frey",
+"level2",
+"small"
+],
+"wasted": 0,
+"refused": 31
+},
+{
+"at": [
+"mazur",
+"ribet",
+"switch",
+"noFrey",
+"lifting",
+"modular",
+"noFrey",
+"fermat",
+"lifting",
+"lifting",
+"lifting",
+"langlands"
+],
+"done": {
+"fermat": 2,
+"noFrey": 2,
+"modular": 5,
+"mazur": 13,
+"ribet": 13,
+"frey": 4,
+"level2": 3,
+"langlands": 14,
+"lifting": 15,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"level2",
+"small",
+"switch"
+],
+"solid": [
+"frey",
+"level2",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 33
+},
+{
+"at": [
+"modular",
+"langlands",
+"noFrey",
+"langlands",
+"lifting",
+"mazur",
+"lifting",
+"lifting",
+"ribet"
+],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 13,
+"frey": 4,
+"level2": 3,
+"langlands": 14,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"small",
+"switch"
+],
+"solid": [
+"frey",
+"level2",
+"lifting",
+"mazur",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [
+"langlands",
+"langlands",
+"ribet"
+],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+},
+{
+"at": [],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 6,
+"mazur": 14,
+"ribet": 14,
+"frey": 4,
+"level2": 3,
+"langlands": 16,
+"lifting": 18,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"solid": [
+"fermat",
+"frey",
+"langlands",
+"level2",
+"lifting",
+"mazur",
+"modular",
+"noFrey",
+"ribet",
+"small",
+"switch"
+],
+"wasted": 0,
+"refused": 36
+}
+]
+},
+"alone": {
+"frames": [
+{
+"at": [
+"lifting",
+"ribet",
+"small",
+"level2",
+"small",
+"small",
+"switch",
+"lifting",
+"noFrey",
+"langlands",
+"ribet",
+"switch"
+],
+"done": {
+"fermat": 0,
+"noFrey": 1,
+"modular": 0,
+"mazur": 0,
+"ribet": 0,
+"frey": 0,
+"level2": 1,
+"langlands": 1,
+"lifting": 0,
+"switch": 1,
+"small": 2
+},
+"own": [],
+"solid": [],
+"wasted": 1,
+"refused": 5
+},
+{
+"at": [
+"langlands",
+"mazur",
+"modular",
+"mazur",
+"lifting",
+"lifting",
+"langlands",
+"mazur",
+"mazur",
+"fermat",
+"fermat",
+"ribet"
+],
+"done": {
+"fermat": 1,
+"noFrey": 1,
+"modular": 0,
+"mazur": 2,
+"ribet": 0,
+"frey": 0,
+"level2": 1,
+"langlands": 2,
+"lifting": 1,
+"switch": 1,
+"small": 2
+},
+"own": [],
+"solid": [],
+"wasted": 4,
+"refused": 9
+},
+{
+"at": [
+"small",
+"ribet",
+"langlands",
+"ribet",
+"noFrey",
+"langlands",
+"langlands",
+"mazur",
+"mazur",
+"ribet",
+"modular",
+"frey"
+],
+"done": {
+"fermat": 1,
+"noFrey": 1,
+"modular": 1,
+"mazur": 4,
+"ribet": 3,
+"frey": 1,
+"level2": 1,
+"langlands": 4,
+"lifting": 1,
+"switch": 1,
+"small": 2
+},
+"own": [],
+"solid": [],
+"wasted": 6,
+"refused": 10
+},
+{
+"at": [
+"small",
+"mazur",
+"modular",
+"ribet",
+"noFrey",
+"small",
+"level2",
+"langlands",
+"noFrey",
+"lifting",
+"langlands",
+"langlands"
+],
+"done": {
+"fermat": 1,
+"noFrey": 2,
+"modular": 2,
+"mazur": 5,
+"ribet": 4,
+"frey": 1,
+"level2": 1,
+"langlands": 4,
+"lifting": 1,
+"switch": 1,
+"small": 4
+},
+"own": [],
+"solid": [],
+"wasted": 10,
+"refused": 12
+},
+{
+"at": [
+"langlands",
+"level2",
+"lifting",
+"level2",
+"lifting",
+"ribet",
+"langlands",
+"mazur",
+"lifting",
+"small",
+"langlands",
+"ribet"
+],
+"done": {
+"fermat": 1,
+"noFrey": 2,
+"modular": 2,
+"mazur": 6,
+"ribet": 5,
+"frey": 1,
+"level2": 1,
+"langlands": 5,
+"lifting": 3,
+"switch": 1,
+"small": 4
+},
+"own": [],
+"solid": [],
+"wasted": 15,
+"refused": 14
+},
+{
+"at": [
+"small",
+"lifting",
+"mazur",
+"frey",
+"switch",
+"frey",
+"frey",
+"mazur",
+"modular",
+"switch",
+"mazur",
+"small"
+],
+"done": {
+"fermat": 1,
+"noFrey": 2,
+"modular": 2,
+"mazur": 7,
+"ribet": 5,
+"frey": 3,
+"level2": 1,
+"langlands": 5,
+"lifting": 4,
+"switch": 3,
+"small": 6
+},
+"own": [],
+"solid": [],
+"wasted": 16,
+"refused": 17
+},
+{
+"at": [
+"langlands",
+"mazur",
+"modular",
+"switch",
+"noFrey",
+"lifting",
+"frey",
+"ribet",
+"mazur",
+"small",
+"lifting",
+"mazur"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 2,
+"mazur": 7,
+"ribet": 6,
+"frey": 3,
+"level2": 1,
+"langlands": 5,
+"lifting": 5,
+"switch": 4,
+"small": 6
+},
+"own": [
+"noFrey"
+],
+"solid": [],
+"wasted": 22,
+"refused": 19
+},
+{
+"at": [
+"ribet",
+"mazur",
+"langlands",
+"lifting",
+"mazur",
+"lifting",
+"langlands",
+"lifting",
+"small",
+"small",
+"frey",
+"langlands"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 2,
+"mazur": 7,
+"ribet": 6,
+"frey": 3,
+"level2": 1,
+"langlands": 7,
+"lifting": 6,
+"switch": 4,
+"small": 7
+},
+"own": [
+"noFrey"
+],
+"solid": [],
+"wasted": 28,
+"refused": 21
+},
+{
+"at": [
+"mazur",
+"switch",
+"lifting",
+"level2",
+"mazur",
+"mazur",
+"lifting",
+"ribet",
+"lifting",
+"lifting",
+"lifting",
+"langlands"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 2,
+"mazur": 9,
+"ribet": 7,
+"frey": 3,
+"level2": 2,
+"langlands": 7,
+"lifting": 8,
+"switch": 4,
+"small": 7
+},
+"own": [
+"noFrey"
+],
+"solid": [],
+"wasted": 32,
+"refused": 23
+},
+{
+"at": [
+"lifting",
+"ribet",
+"small",
+"small",
+"ribet",
+"level2",
+"switch",
+"mazur",
+"lifting",
+"fermat",
+"langlands",
+"lifting"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 2,
+"mazur": 9,
+"ribet": 7,
+"frey": 3,
+"level2": 2,
+"langlands": 8,
+"lifting": 9,
+"switch": 4,
+"small": 8
+},
+"own": [
+"noFrey",
+"small"
+],
+"solid": [
+"small"
+],
+"wasted": 39,
+"refused": 25
+},
+{
+"at": [
+"switch",
+"level2",
+"level2",
+"ribet",
+"switch",
+"level2",
+"small",
+"langlands",
+"level2",
+"mazur",
+"small",
+"langlands"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 2,
+"mazur": 9,
+"ribet": 8,
+"frey": 3,
+"level2": 3,
+"langlands": 9,
+"lifting": 9,
+"switch": 6,
+"small": 8
+},
+"own": [
+"level2",
+"noFrey",
+"small"
+],
+"solid": [
+"level2",
+"small"
+],
+"wasted": 45,
+"refused": 26
+},
+{
+"at": [
+"langlands",
+"ribet",
+"small",
+"modular",
+"small",
+"switch",
+"small",
+"langlands",
+"mazur",
+"lifting",
+"lifting",
+"lifting"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 3,
+"mazur": 9,
+"ribet": 9,
+"frey": 3,
+"level2": 3,
+"langlands": 9,
+"lifting": 11,
+"switch": 7,
+"small": 8
+},
+"own": [
+"level2",
+"noFrey",
+"small"
+],
+"solid": [
+"level2",
+"small"
+],
+"wasted": 52,
+"refused": 26
+},
+{
+"at": [
+"small",
+"noFrey",
+"ribet",
+"mazur",
+"lifting",
+"langlands",
+"lifting",
+"switch",
+"mazur",
+"ribet",
+"switch",
+"mazur"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 3,
+"mazur": 9,
+"ribet": 9,
+"frey": 3,
+"level2": 3,
+"langlands": 10,
+"lifting": 11,
+"switch": 7,
+"small": 8
+},
+"own": [
+"level2",
+"noFrey",
+"small"
+],
+"solid": [
+"level2",
+"small"
+],
+"wasted": 62,
+"refused": 27
+},
+{
+"at": [
+"langlands",
+"ribet",
+"mazur",
+"modular",
+"mazur",
+"mazur",
+"frey",
+"mazur",
+"langlands",
+"mazur",
+"lifting",
+"noFrey"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 4,
+"mazur": 10,
+"ribet": 10,
+"frey": 3,
+"level2": 3,
+"langlands": 10,
+"lifting": 11,
+"switch": 7,
+"small": 8
+},
+"own": [
+"level2",
+"noFrey",
+"small"
+],
+"solid": [
+"level2",
+"small"
+],
+"wasted": 69,
+"refused": 29
+},
+{
+"at": [
+"small",
+"langlands",
+"fermat",
+"level2",
+"langlands",
+"ribet",
+"langlands",
+"mazur",
+"small",
+"lifting",
+"langlands",
+"noFrey"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 4,
+"mazur": 10,
+"ribet": 10,
+"frey": 3,
+"level2": 3,
+"langlands": 12,
+"lifting": 11,
+"switch": 7,
+"small": 8
+},
+"own": [
+"level2",
+"noFrey",
+"small"
+],
+"solid": [
+"level2",
+"small"
+],
+"wasted": 78,
+"refused": 30
+},
+{
+"at": [
+"lifting",
+"level2",
+"lifting",
+"ribet",
+"level2",
+"mazur",
+"langlands",
+"langlands",
+"lifting",
+"switch",
+"lifting",
+"langlands"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 4,
+"mazur": 10,
+"ribet": 10,
+"frey": 3,
+"level2": 3,
+"langlands": 12,
+"lifting": 12,
+"switch": 7,
+"small": 8
+},
+"own": [
+"level2",
+"noFrey",
+"small"
+],
+"solid": [
+"level2",
+"small"
+],
+"wasted": 89,
+"refused": 30
+},
+{
+"at": [
+"mazur",
+"lifting",
+"langlands",
+"lifting",
+"langlands",
+"ribet",
+"mazur",
+"lifting",
+"mazur",
+"level2",
+"switch",
+"fermat"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 4,
+"mazur": 10,
+"ribet": 10,
+"frey": 3,
+"level2": 3,
+"langlands": 13,
+"lifting": 14,
+"switch": 8,
+"small": 8
+},
+"own": [
+"level2",
+"noFrey",
+"small",
+"switch"
+],
+"solid": [
+"level2",
+"small",
+"switch"
+],
+"wasted": 97,
+"refused": 30
+},
+{
+"at": [
+"frey",
+"switch",
+"lifting",
+"langlands",
+"langlands",
+"langlands",
+"ribet",
+"lifting",
+"ribet",
+"langlands",
+"small",
+"langlands"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 4,
+"mazur": 10,
+"ribet": 10,
+"frey": 4,
+"level2": 3,
+"langlands": 14,
+"lifting": 15,
+"switch": 8,
+"small": 8
+},
+"own": [
+"frey",
+"level2",
+"noFrey",
+"small",
+"switch"
+],
+"solid": [
+"frey",
+"level2",
+"small",
+"switch"
+],
+"wasted": 105,
+"refused": 31
+},
+{
+"at": [
+"small",
+"ribet",
+"lifting",
+"ribet",
+"langlands",
+"noFrey",
+"frey",
+"frey",
+"lifting",
+"ribet",
+"mazur",
+"langlands"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 4,
+"mazur": 10,
+"ribet": 10,
+"frey": 4,
+"level2": 3,
+"langlands": 14,
+"lifting": 15,
+"switch": 8,
+"small": 8
+},
+"own": [
+"frey",
+"level2",
+"noFrey",
+"small",
+"switch"
+],
+"solid": [
+"frey",
+"level2",
+"small",
+"switch"
+],
+"wasted": 117,
+"refused": 31
+},
+{
+"at": [
+"noFrey",
+"mazur",
+"switch",
+"lifting",
+"langlands",
+"ribet",
+"ribet",
+"modular",
+"mazur",
+"langlands",
+"fermat",
+"langlands"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 5,
+"mazur": 11,
+"ribet": 10,
+"frey": 4,
+"level2": 3,
+"langlands": 15,
+"lifting": 15,
+"switch": 8,
+"small": 8
+},
+"own": [
+"frey",
+"level2",
+"noFrey",
+"small",
+"switch"
+],
+"solid": [
+"frey",
+"level2",
+"small",
+"switch"
+],
+"wasted": 124,
+"refused": 33
+},
+{
+"at": [
+"ribet",
+"mazur",
+"small",
+"ribet",
+"ribet",
+"lifting",
+"lifting",
+"langlands",
+"lifting",
+"switch",
+"lifting",
+"small"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 5,
+"mazur": 11,
+"ribet": 10,
+"frey": 4,
+"level2": 3,
+"langlands": 15,
+"lifting": 15,
+"switch": 8,
+"small": 8
+},
+"own": [
+"frey",
+"level2",
+"noFrey",
+"small",
+"switch"
+],
+"solid": [
+"frey",
+"level2",
+"small",
+"switch"
+],
+"wasted": 136,
+"refused": 33
+},
+{
+"at": [
+"mazur",
+"noFrey",
+"mazur",
+"ribet",
+"ribet",
+"lifting",
+"small",
+"level2",
+"lifting",
+"ribet",
+"small",
+"lifting"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 5,
+"mazur": 11,
+"ribet": 10,
+"frey": 4,
+"level2": 3,
+"langlands": 15,
+"lifting": 15,
+"switch": 8,
+"small": 8
+},
+"own": [
+"frey",
+"level2",
+"noFrey",
+"small",
+"switch"
+],
+"solid": [
+"frey",
+"level2",
+"small",
+"switch"
+],
+"wasted": 147,
+"refused": 34
+},
+{
+"at": [
+"level2",
+"langlands",
+"switch",
+"small",
+"lifting",
+"mazur",
+"noFrey",
+"fermat",
+"ribet",
+"lifting",
+"langlands",
+"switch"
+],
+"done": {
+"fermat": 1,
+"noFrey": 3,
+"modular": 5,
+"mazur": 11,
+"ribet": 10,
+"frey": 4,
+"level2": 3,
+"langlands": 15,
+"lifting": 15,
+"switch": 8,
+"small": 8
+},
+"own": [
+"frey",
+"level2",
+"noFrey",
+"small",
+"switch"
+],
+"solid": [
+"frey",
+"level2",
+"small",
+"switch"
+],
+"wasted": 159,
+"refused": 34
+},
+{
+"at": [
+"mazur",
+"switch",
+"lifting",
+"mazur",
+"fermat",
+"langlands",
+"langlands",
+"lifting",
+"lifting",
+"small",
+"small",
+"switch"
+],
+"done": {
+"fermat": 2,
+"noFrey": 3,
+"modular": 5,
+"mazur": 12,
+"ribet": 10,
+"frey": 4,
+"level2": 3,
+"langlands": 15,
+"lifting": 16,
+"switch": 8,
+"small": 8
+},
+"own": [
+"fermat",
+"frey",
+"level2",
+"noFrey",
+"small",
+"switch"
+],
+"solid": [
+"frey",
+"level2",
+"small",
+"switch"
+],
+"wasted": 168,
+"refused": 34
+}
+]
+}
+}
+},
+"09j_zeta_zeros": {
+"zeros": [
+14.1347,
+21.022,
+25.0109,
+30.4249,
+32.9351,
+37.5862,
+40.9187,
+43.3271,
+48.0052,
+49.7738
+]
 },
 "10_failures": {
 "found": {

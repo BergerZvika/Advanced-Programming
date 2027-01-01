@@ -1,0 +1,1978 @@
+{
+ "agents": 12,
+ "needs": {
+  "fermat": [
+   "frey",
+   "noFrey"
+  ],
+  "noFrey": [
+   "mazur",
+   "modular",
+   "ribet",
+   "level2"
+  ],
+  "modular": [
+   "langlands",
+   "lifting",
+   "switch"
+  ],
+  "mazur": [
+   "small"
+  ],
+  "ribet": [],
+  "frey": [],
+  "level2": [],
+  "langlands": [],
+  "lifting": [],
+  "switch": [],
+  "small": []
+ },
+ "lemmas": {
+  "fermat": 2,
+  "noFrey": 3,
+  "modular": 6,
+  "mazur": 14,
+  "ribet": 14,
+  "frey": 4,
+  "level2": 3,
+  "langlands": 16,
+  "lifting": 18,
+  "switch": 8,
+  "small": 8
+ },
+ "total": 96,
+ "runs": {
+  "graph": {
+   "frames": [
+    {
+     "at": [
+      "lifting",
+      "ribet",
+      "small",
+      "level2",
+      "small",
+      "switch",
+      "lifting",
+      "noFrey",
+      "langlands",
+      "ribet",
+      "modular",
+      "mazur"
+     ],
+     "done": {
+      "fermat": 0,
+      "noFrey": 0,
+      "modular": 0,
+      "mazur": 1,
+      "ribet": 2,
+      "frey": 0,
+      "level2": 1,
+      "langlands": 1,
+      "lifting": 0,
+      "switch": 0,
+      "small": 1
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 0,
+     "refused": 6
+    },
+    {
+     "at": [
+      "mazur",
+      "switch",
+      "langlands",
+      "mazur",
+      "fermat",
+      "ribet",
+      "ribet",
+      "mazur",
+      "frey",
+      "level2",
+      "ribet",
+      "lifting"
+     ],
+     "done": {
+      "fermat": 0,
+      "noFrey": 0,
+      "modular": 0,
+      "mazur": 3,
+      "ribet": 4,
+      "frey": 1,
+      "level2": 2,
+      "langlands": 1,
+      "lifting": 1,
+      "switch": 1,
+      "small": 1
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 0,
+     "refused": 10
+    },
+    {
+     "at": [
+      "small",
+      "small",
+      "fermat",
+      "small",
+      "langlands",
+      "modular",
+      "langlands",
+      "langlands",
+      "small",
+      "lifting",
+      "langlands",
+      "ribet"
+     ],
+     "done": {
+      "fermat": 0,
+      "noFrey": 0,
+      "modular": 1,
+      "mazur": 3,
+      "ribet": 4,
+      "frey": 1,
+      "level2": 2,
+      "langlands": 3,
+      "lifting": 2,
+      "switch": 1,
+      "small": 5
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 0,
+     "refused": 14
+    },
+    {
+     "at": [
+      "modular",
+      "ribet",
+      "ribet",
+      "mazur",
+      "frey",
+      "lifting",
+      "langlands",
+      "switch",
+      "langlands",
+      "frey",
+      "switch",
+      "modular"
+     ],
+     "done": {
+      "fermat": 0,
+      "noFrey": 0,
+      "modular": 3,
+      "mazur": 3,
+      "ribet": 6,
+      "frey": 2,
+      "level2": 2,
+      "langlands": 4,
+      "lifting": 3,
+      "switch": 2,
+      "small": 5
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 0,
+     "refused": 18
+    },
+    {
+     "at": [
+      "mazur",
+      "langlands",
+      "langlands",
+      "ribet",
+      "small",
+      "lifting",
+      "modular",
+      "small",
+      "mazur",
+      "lifting",
+      "lifting",
+      "switch"
+     ],
+     "done": {
+      "fermat": 0,
+      "noFrey": 0,
+      "modular": 3,
+      "mazur": 5,
+      "ribet": 7,
+      "frey": 2,
+      "level2": 2,
+      "langlands": 4,
+      "lifting": 6,
+      "switch": 2,
+      "small": 7
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 0,
+     "refused": 22
+    },
+    {
+     "at": [
+      "lifting",
+      "noFrey",
+      "switch",
+      "langlands",
+      "ribet",
+      "mazur",
+      "mazur",
+      "lifting",
+      "langlands",
+      "switch",
+      "small",
+      "level2"
+     ],
+     "done": {
+      "fermat": 0,
+      "noFrey": 1,
+      "modular": 3,
+      "mazur": 7,
+      "ribet": 7,
+      "frey": 2,
+      "level2": 3,
+      "langlands": 6,
+      "lifting": 7,
+      "switch": 3,
+      "small": 8
+     },
+     "own": [
+      "level2",
+      "small"
+     ],
+     "solid": [
+      "level2",
+      "small"
+     ],
+     "wasted": 0,
+     "refused": 25
+    },
+    {
+     "at": [
+      "langlands",
+      "ribet",
+      "ribet",
+      "switch",
+      "langlands",
+      "mazur",
+      "mazur",
+      "langlands",
+      "lifting",
+      "mazur",
+      "langlands",
+      "frey"
+     ],
+     "done": {
+      "fermat": 0,
+      "noFrey": 1,
+      "modular": 3,
+      "mazur": 8,
+      "ribet": 9,
+      "frey": 3,
+      "level2": 3,
+      "langlands": 9,
+      "lifting": 8,
+      "switch": 4,
+      "small": 8
+     },
+     "own": [
+      "level2",
+      "small"
+     ],
+     "solid": [
+      "level2",
+      "small"
+     ],
+     "wasted": 0,
+     "refused": 28
+    },
+    {
+     "at": [
+      "ribet",
+      "lifting",
+      "ribet",
+      "frey",
+      "langlands",
+      "mazur",
+      "fermat",
+      "lifting",
+      "switch",
+      "mazur",
+      "lifting",
+      "mazur"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 1,
+      "modular": 3,
+      "mazur": 11,
+      "ribet": 11,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 10,
+      "lifting": 11,
+      "switch": 5,
+      "small": 8
+     },
+     "own": [
+      "frey",
+      "level2",
+      "small"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small"
+     ],
+     "wasted": 0,
+     "refused": 28
+    },
+    {
+     "at": [
+      "ribet",
+      "ribet",
+      "langlands",
+      "modular",
+      "switch",
+      "modular",
+      "mazur",
+      "switch",
+      "langlands",
+      "ribet",
+      "noFrey",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 1,
+      "modular": 5,
+      "mazur": 12,
+      "ribet": 12,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 13,
+      "lifting": 11,
+      "switch": 7,
+      "small": 8
+     },
+     "own": [
+      "frey",
+      "level2",
+      "small"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small"
+     ],
+     "wasted": 0,
+     "refused": 31
+    },
+    {
+     "at": [
+      "mazur",
+      "ribet",
+      "switch",
+      "noFrey",
+      "lifting",
+      "modular",
+      "noFrey",
+      "fermat",
+      "lifting",
+      "lifting",
+      "lifting",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 2,
+      "noFrey": 2,
+      "modular": 5,
+      "mazur": 13,
+      "ribet": 13,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 14,
+      "lifting": 15,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "level2",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 33
+    },
+    {
+     "at": [
+      "modular",
+      "langlands",
+      "noFrey",
+      "langlands",
+      "lifting",
+      "mazur",
+      "lifting",
+      "lifting",
+      "ribet"
+     ],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 13,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 14,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "lifting",
+      "mazur",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [
+      "langlands",
+      "langlands",
+      "ribet"
+     ],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    },
+    {
+     "at": [],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 6,
+      "mazur": 14,
+      "ribet": 14,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 16,
+      "lifting": 18,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "fermat",
+      "frey",
+      "langlands",
+      "level2",
+      "lifting",
+      "mazur",
+      "modular",
+      "noFrey",
+      "ribet",
+      "small",
+      "switch"
+     ],
+     "wasted": 0,
+     "refused": 36
+    }
+   ]
+  },
+  "alone": {
+   "frames": [
+    {
+     "at": [
+      "lifting",
+      "ribet",
+      "small",
+      "level2",
+      "small",
+      "small",
+      "switch",
+      "lifting",
+      "noFrey",
+      "langlands",
+      "ribet",
+      "switch"
+     ],
+     "done": {
+      "fermat": 0,
+      "noFrey": 1,
+      "modular": 0,
+      "mazur": 0,
+      "ribet": 0,
+      "frey": 0,
+      "level2": 1,
+      "langlands": 1,
+      "lifting": 0,
+      "switch": 1,
+      "small": 2
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 1,
+     "refused": 5
+    },
+    {
+     "at": [
+      "langlands",
+      "mazur",
+      "modular",
+      "mazur",
+      "lifting",
+      "lifting",
+      "langlands",
+      "mazur",
+      "mazur",
+      "fermat",
+      "fermat",
+      "ribet"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 1,
+      "modular": 0,
+      "mazur": 2,
+      "ribet": 0,
+      "frey": 0,
+      "level2": 1,
+      "langlands": 2,
+      "lifting": 1,
+      "switch": 1,
+      "small": 2
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 4,
+     "refused": 9
+    },
+    {
+     "at": [
+      "small",
+      "ribet",
+      "langlands",
+      "ribet",
+      "noFrey",
+      "langlands",
+      "langlands",
+      "mazur",
+      "mazur",
+      "ribet",
+      "modular",
+      "frey"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 1,
+      "modular": 1,
+      "mazur": 4,
+      "ribet": 3,
+      "frey": 1,
+      "level2": 1,
+      "langlands": 4,
+      "lifting": 1,
+      "switch": 1,
+      "small": 2
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 6,
+     "refused": 10
+    },
+    {
+     "at": [
+      "small",
+      "mazur",
+      "modular",
+      "ribet",
+      "noFrey",
+      "small",
+      "level2",
+      "langlands",
+      "noFrey",
+      "lifting",
+      "langlands",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 2,
+      "modular": 2,
+      "mazur": 5,
+      "ribet": 4,
+      "frey": 1,
+      "level2": 1,
+      "langlands": 4,
+      "lifting": 1,
+      "switch": 1,
+      "small": 4
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 10,
+     "refused": 12
+    },
+    {
+     "at": [
+      "langlands",
+      "level2",
+      "lifting",
+      "level2",
+      "lifting",
+      "ribet",
+      "langlands",
+      "mazur",
+      "lifting",
+      "small",
+      "langlands",
+      "ribet"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 2,
+      "modular": 2,
+      "mazur": 6,
+      "ribet": 5,
+      "frey": 1,
+      "level2": 1,
+      "langlands": 5,
+      "lifting": 3,
+      "switch": 1,
+      "small": 4
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 15,
+     "refused": 14
+    },
+    {
+     "at": [
+      "small",
+      "lifting",
+      "mazur",
+      "frey",
+      "switch",
+      "frey",
+      "frey",
+      "mazur",
+      "modular",
+      "switch",
+      "mazur",
+      "small"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 2,
+      "modular": 2,
+      "mazur": 7,
+      "ribet": 5,
+      "frey": 3,
+      "level2": 1,
+      "langlands": 5,
+      "lifting": 4,
+      "switch": 3,
+      "small": 6
+     },
+     "own": [],
+     "solid": [],
+     "wasted": 16,
+     "refused": 17
+    },
+    {
+     "at": [
+      "langlands",
+      "mazur",
+      "modular",
+      "switch",
+      "noFrey",
+      "lifting",
+      "frey",
+      "ribet",
+      "mazur",
+      "small",
+      "lifting",
+      "mazur"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 2,
+      "mazur": 7,
+      "ribet": 6,
+      "frey": 3,
+      "level2": 1,
+      "langlands": 5,
+      "lifting": 5,
+      "switch": 4,
+      "small": 6
+     },
+     "own": [
+      "noFrey"
+     ],
+     "solid": [],
+     "wasted": 22,
+     "refused": 19
+    },
+    {
+     "at": [
+      "ribet",
+      "mazur",
+      "langlands",
+      "lifting",
+      "mazur",
+      "lifting",
+      "langlands",
+      "lifting",
+      "small",
+      "small",
+      "frey",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 2,
+      "mazur": 7,
+      "ribet": 6,
+      "frey": 3,
+      "level2": 1,
+      "langlands": 7,
+      "lifting": 6,
+      "switch": 4,
+      "small": 7
+     },
+     "own": [
+      "noFrey"
+     ],
+     "solid": [],
+     "wasted": 28,
+     "refused": 21
+    },
+    {
+     "at": [
+      "mazur",
+      "switch",
+      "lifting",
+      "level2",
+      "mazur",
+      "mazur",
+      "lifting",
+      "ribet",
+      "lifting",
+      "lifting",
+      "lifting",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 2,
+      "mazur": 9,
+      "ribet": 7,
+      "frey": 3,
+      "level2": 2,
+      "langlands": 7,
+      "lifting": 8,
+      "switch": 4,
+      "small": 7
+     },
+     "own": [
+      "noFrey"
+     ],
+     "solid": [],
+     "wasted": 32,
+     "refused": 23
+    },
+    {
+     "at": [
+      "lifting",
+      "ribet",
+      "small",
+      "small",
+      "ribet",
+      "level2",
+      "switch",
+      "mazur",
+      "lifting",
+      "fermat",
+      "langlands",
+      "lifting"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 2,
+      "mazur": 9,
+      "ribet": 7,
+      "frey": 3,
+      "level2": 2,
+      "langlands": 8,
+      "lifting": 9,
+      "switch": 4,
+      "small": 8
+     },
+     "own": [
+      "noFrey",
+      "small"
+     ],
+     "solid": [
+      "small"
+     ],
+     "wasted": 39,
+     "refused": 25
+    },
+    {
+     "at": [
+      "switch",
+      "level2",
+      "level2",
+      "ribet",
+      "switch",
+      "level2",
+      "small",
+      "langlands",
+      "level2",
+      "mazur",
+      "small",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 2,
+      "mazur": 9,
+      "ribet": 8,
+      "frey": 3,
+      "level2": 3,
+      "langlands": 9,
+      "lifting": 9,
+      "switch": 6,
+      "small": 8
+     },
+     "own": [
+      "level2",
+      "noFrey",
+      "small"
+     ],
+     "solid": [
+      "level2",
+      "small"
+     ],
+     "wasted": 45,
+     "refused": 26
+    },
+    {
+     "at": [
+      "langlands",
+      "ribet",
+      "small",
+      "modular",
+      "small",
+      "switch",
+      "small",
+      "langlands",
+      "mazur",
+      "lifting",
+      "lifting",
+      "lifting"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 3,
+      "mazur": 9,
+      "ribet": 9,
+      "frey": 3,
+      "level2": 3,
+      "langlands": 9,
+      "lifting": 11,
+      "switch": 7,
+      "small": 8
+     },
+     "own": [
+      "level2",
+      "noFrey",
+      "small"
+     ],
+     "solid": [
+      "level2",
+      "small"
+     ],
+     "wasted": 52,
+     "refused": 26
+    },
+    {
+     "at": [
+      "small",
+      "noFrey",
+      "ribet",
+      "mazur",
+      "lifting",
+      "langlands",
+      "lifting",
+      "switch",
+      "mazur",
+      "ribet",
+      "switch",
+      "mazur"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 3,
+      "mazur": 9,
+      "ribet": 9,
+      "frey": 3,
+      "level2": 3,
+      "langlands": 10,
+      "lifting": 11,
+      "switch": 7,
+      "small": 8
+     },
+     "own": [
+      "level2",
+      "noFrey",
+      "small"
+     ],
+     "solid": [
+      "level2",
+      "small"
+     ],
+     "wasted": 62,
+     "refused": 27
+    },
+    {
+     "at": [
+      "langlands",
+      "ribet",
+      "mazur",
+      "modular",
+      "mazur",
+      "mazur",
+      "frey",
+      "mazur",
+      "langlands",
+      "mazur",
+      "lifting",
+      "noFrey"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 4,
+      "mazur": 10,
+      "ribet": 10,
+      "frey": 3,
+      "level2": 3,
+      "langlands": 10,
+      "lifting": 11,
+      "switch": 7,
+      "small": 8
+     },
+     "own": [
+      "level2",
+      "noFrey",
+      "small"
+     ],
+     "solid": [
+      "level2",
+      "small"
+     ],
+     "wasted": 69,
+     "refused": 29
+    },
+    {
+     "at": [
+      "small",
+      "langlands",
+      "fermat",
+      "level2",
+      "langlands",
+      "ribet",
+      "langlands",
+      "mazur",
+      "small",
+      "lifting",
+      "langlands",
+      "noFrey"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 4,
+      "mazur": 10,
+      "ribet": 10,
+      "frey": 3,
+      "level2": 3,
+      "langlands": 12,
+      "lifting": 11,
+      "switch": 7,
+      "small": 8
+     },
+     "own": [
+      "level2",
+      "noFrey",
+      "small"
+     ],
+     "solid": [
+      "level2",
+      "small"
+     ],
+     "wasted": 78,
+     "refused": 30
+    },
+    {
+     "at": [
+      "lifting",
+      "level2",
+      "lifting",
+      "ribet",
+      "level2",
+      "mazur",
+      "langlands",
+      "langlands",
+      "lifting",
+      "switch",
+      "lifting",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 4,
+      "mazur": 10,
+      "ribet": 10,
+      "frey": 3,
+      "level2": 3,
+      "langlands": 12,
+      "lifting": 12,
+      "switch": 7,
+      "small": 8
+     },
+     "own": [
+      "level2",
+      "noFrey",
+      "small"
+     ],
+     "solid": [
+      "level2",
+      "small"
+     ],
+     "wasted": 89,
+     "refused": 30
+    },
+    {
+     "at": [
+      "mazur",
+      "lifting",
+      "langlands",
+      "lifting",
+      "langlands",
+      "ribet",
+      "mazur",
+      "lifting",
+      "mazur",
+      "level2",
+      "switch",
+      "fermat"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 4,
+      "mazur": 10,
+      "ribet": 10,
+      "frey": 3,
+      "level2": 3,
+      "langlands": 13,
+      "lifting": 14,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "level2",
+      "noFrey",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "level2",
+      "small",
+      "switch"
+     ],
+     "wasted": 97,
+     "refused": 30
+    },
+    {
+     "at": [
+      "frey",
+      "switch",
+      "lifting",
+      "langlands",
+      "langlands",
+      "langlands",
+      "ribet",
+      "lifting",
+      "ribet",
+      "langlands",
+      "small",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 4,
+      "mazur": 10,
+      "ribet": 10,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 14,
+      "lifting": 15,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "frey",
+      "level2",
+      "noFrey",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small",
+      "switch"
+     ],
+     "wasted": 105,
+     "refused": 31
+    },
+    {
+     "at": [
+      "small",
+      "ribet",
+      "lifting",
+      "ribet",
+      "langlands",
+      "noFrey",
+      "frey",
+      "frey",
+      "lifting",
+      "ribet",
+      "mazur",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 4,
+      "mazur": 10,
+      "ribet": 10,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 14,
+      "lifting": 15,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "frey",
+      "level2",
+      "noFrey",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small",
+      "switch"
+     ],
+     "wasted": 117,
+     "refused": 31
+    },
+    {
+     "at": [
+      "noFrey",
+      "mazur",
+      "switch",
+      "lifting",
+      "langlands",
+      "ribet",
+      "ribet",
+      "modular",
+      "mazur",
+      "langlands",
+      "fermat",
+      "langlands"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 5,
+      "mazur": 11,
+      "ribet": 10,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 15,
+      "lifting": 15,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "frey",
+      "level2",
+      "noFrey",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small",
+      "switch"
+     ],
+     "wasted": 124,
+     "refused": 33
+    },
+    {
+     "at": [
+      "ribet",
+      "mazur",
+      "small",
+      "ribet",
+      "ribet",
+      "lifting",
+      "lifting",
+      "langlands",
+      "lifting",
+      "switch",
+      "lifting",
+      "small"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 5,
+      "mazur": 11,
+      "ribet": 10,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 15,
+      "lifting": 15,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "frey",
+      "level2",
+      "noFrey",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small",
+      "switch"
+     ],
+     "wasted": 136,
+     "refused": 33
+    },
+    {
+     "at": [
+      "mazur",
+      "noFrey",
+      "mazur",
+      "ribet",
+      "ribet",
+      "lifting",
+      "small",
+      "level2",
+      "lifting",
+      "ribet",
+      "small",
+      "lifting"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 5,
+      "mazur": 11,
+      "ribet": 10,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 15,
+      "lifting": 15,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "frey",
+      "level2",
+      "noFrey",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small",
+      "switch"
+     ],
+     "wasted": 147,
+     "refused": 34
+    },
+    {
+     "at": [
+      "level2",
+      "langlands",
+      "switch",
+      "small",
+      "lifting",
+      "mazur",
+      "noFrey",
+      "fermat",
+      "ribet",
+      "lifting",
+      "langlands",
+      "switch"
+     ],
+     "done": {
+      "fermat": 1,
+      "noFrey": 3,
+      "modular": 5,
+      "mazur": 11,
+      "ribet": 10,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 15,
+      "lifting": 15,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "frey",
+      "level2",
+      "noFrey",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small",
+      "switch"
+     ],
+     "wasted": 159,
+     "refused": 34
+    },
+    {
+     "at": [
+      "mazur",
+      "switch",
+      "lifting",
+      "mazur",
+      "fermat",
+      "langlands",
+      "langlands",
+      "lifting",
+      "lifting",
+      "small",
+      "small",
+      "switch"
+     ],
+     "done": {
+      "fermat": 2,
+      "noFrey": 3,
+      "modular": 5,
+      "mazur": 12,
+      "ribet": 10,
+      "frey": 4,
+      "level2": 3,
+      "langlands": 15,
+      "lifting": 16,
+      "switch": 8,
+      "small": 8
+     },
+     "own": [
+      "fermat",
+      "frey",
+      "level2",
+      "noFrey",
+      "small",
+      "switch"
+     ],
+     "solid": [
+      "frey",
+      "level2",
+      "small",
+      "switch"
+     ],
+     "wasted": 168,
+     "refused": 34
+    }
+   ]
+  }
+ }
+}

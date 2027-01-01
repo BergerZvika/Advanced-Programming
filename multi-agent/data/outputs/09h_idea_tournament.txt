@@ -1,0 +1,31 @@
+idea C  against idea E  -> idea E  +16.0 
+idea B  against idea C  -> idea B  +15.3 
+idea A  against idea B  -> idea B  +15.3 
+idea A  against idea C  -> idea A  +15.3 
+idea C  against idea D  -> idea D  +13.9 
+idea A  against idea F  -> idea F  +16.0 
+idea B  against idea D  -> idea D  +16.8   a surprise!
+idea A  against idea D  -> idea D  +13.9 
+idea A  against idea E  -> idea A  +18.1 
+idea D  against idea E  -> idea D  +13.9 
+idea C  against idea F  -> idea C  +19.5   a surprise!
+idea E  against idea F  -> idea F  +15.4 
+idea B  against idea F  -> idea B  +15.9 
+idea D  against idea F  -> idea D  +13.2 
+idea B  against idea E  -> idea B  +13.2 
+new idea D + B: made from idea D and idea B
+D + B   against idea E  -> D + B   +14.0 
+D + B   against idea C  -> D + B   +13.5 
+D + B   against idea F  -> D + B   +14.0 
+D + B   against idea A  -> D + B   +13.6 
+D + B   against idea B  -> D + B   +15.4 
+D + B   against idea D  -> D + B   +16.1 
+
+ratings at the end
+   D + B     1286   hidden quality 8
+   idea D    1255   hidden quality 6
+   idea B    1227   hidden quality 7
+   idea A    1175   hidden quality 4
+   idea F    1169   hidden quality 5
+   idea C    1146   hidden quality 2
+   idea E    1141   hidden quality 3
