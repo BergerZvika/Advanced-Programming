@@ -57,6 +57,11 @@ window.LAB_DATA = {
 "code": "\"\"\"\nStep 5b - One agent and the four team architectures, on the same job.\n\nAfter \"Towards a Science of Scaling Agent Systems\" (Kim et al., 2025/2026, https://arxiv.org/abs/2512.08296).\nThe paper names them by one question: WHO MAY TALK TO WHOM?\n\n  independent     every agent -> aggregator. No talking, nobody compares the answers\n  centralized     orchestrator <-> every agent\n  decentralized   every agent <-> every agent, then a vote\n  hybrid          orchestrator <-> every agent, plus some talking between agents\n\nThe job: \"How much did revenue grow in Q3?\" Three sources, all say 25%. In the second run agent B misreads its\nsource as 45%. Where does the mistake stop? The agents are scripted: this shows the mechanism, the paper measured it.\n\nNo model needed. Run:  python3 step5b_architectures/05b_architectures.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\nfrom topology import Room  # noqa: E402\n\nSOURCES = {\"A\": \"news\", \"B\": \"filing\", \"C\": \"report\"}\n\n\ndef read(agent: str, slip: bool) -> int:\n    return 45 if slip and agent == \"B\" else 25\n\n\ndef single(slip: bool) -> Room:\n    room, seen = Room(\"single\"), []\n    for name, source in SOURCES.items():\n        seen.append(read(name, slip))\n        room.think(\"solo\", f\"{source}: {seen[-1]}%\", bad=seen[-1] != 25)\n        room.then()\n    # everything is in ONE context, so a contradiction is visible\n    room.think(\"solo\", \"filing does not fit, read it again: 25%\" if slip else \"all three agree\")\n    return room.finish(\"25%\")\n\n\ndef independent(slip: bool) -> Room:\n    room = Room(\"independent\")\n    found = {n: read(n, slip) for n in SOURCES}\n    for n, v in found.items():\n        room.think(n, f\"{SOURCES[n]}: {v}%\", bad=v != 25)\n    room.then()\n    for n, v in found.items():\n        room.send(n, \"agg\", f\"{v}%\", bad=v != 25)\n    room.then()\n    room.think(\"agg\", \"puts the answers together, compares nothing\", bad=slip)\n    return room.finish(\" / \".join(f\"{v}%\" for v in found.values()), wrong=slip)\n\n\ndef centralized(slip: bool) -> Room:\n    room = Room(\"centralized\")\n    found = {n: read(n, slip) for n in SOURCES}\n    room.think(\"orch\", \"plan: one source for each agent\")\n    room.then()\n    for n, source in SOURCES.items():\n        room.send(\"orch\", n, f\"read the {source}\")\n    room.then()\n    for n, v in found.items():\n        room.think(n, f\"{SOURCES[n]}: {v}%\", bad=v != 25)\n    room.then()\n    for n, v in found.items():\n        room.send(n, \"orch\", f\"{v}%\", bad=v != 25)\n    room.then()\n    room.think(\"orch\", \"B does not fit A and C\" if slip else \"all three agree\")\n    if slip:                                                       # a second round, only for B\n        room.then()\n        room.send(\"orch\", \"B\", \"check the filing again\")\n        room.then()\n        room.think(\"B\", \"filing: 25%, I misread it\")\n        room.then()\n        room.send(\"B\", \"orch\", \"25%\")\n        room.then()\n        room.think(\"orch\", \"now all three agree\")\n    return room.finish(\"25%\")\n\n\ndef decentralized(slip: bool) -> Room:\n    room = Room(\"decentralized\")\n    found = {n: read(n, slip) for n in SOURCES}\n    for n, v in found.items():\n        room.think(n, f\"{SOURCES[n]}: {v}%\", bad=v != 25)\n    room.then()\n    for a in SOURCES:\n        for b in SOURCES:\n            if a != b:\n                room.send(a, b, f\"I have {found[a]}%\", bad=found[a] != 25)\n    room.then()\n    for n in SOURCES:                                              # debate round 2: everybody thinks again, needed or not\n        room.think(n, \"I am alone with 45%, read again: 25%\" if slip and n == \"B\" else \"I stay with 25%\")\n    room.then()\n    for n in SOURCES:\n        room.send(n, \"vote\", \"25%\")\n    return room.finish(\"25%\")\n\n\ndef hybrid(slip: bool) -> Room:\n    room = Room(\"hybrid\")\n    found = {n: read(n, slip) for n in SOURCES}\n    room.think(\"orch\", \"plan: one source for each agent\")\n    room.then()\n    for n, source in SOURCES.items():\n        room.send(\"orch\", n, f\"read the {source}\")\n    room.then()\n    for n, v in found.items():\n        room.think(n, f\"{SOURCES[n]}: {v}%\", bad=v != 25)\n    room.then()\n    room.send(\"A\", \"B\", \"I have 25%\")                              # neighbours compare before they report\n    room.send(\"B\", \"A\", f\"I have {found['B']}%\", bad=slip)\n    room.send(\"C\", \"B\", \"I have 25%\")\n    room.send(\"B\", \"C\", f\"I have {found['B']}%\", bad=slip)\n    room.then()\n    for n in SOURCES:\n        room.think(n, \"I misread it: 25%\" if slip and n == \"B\" else \"I stay with 25%\")\n    room.then()\n    for n in SOURCES:\n        room.send(n, \"orch\", \"25%\")\n    room.then()\n    room.think(\"orch\", \"all three agree\")\n    return room.finish(\"25%\")\n\n\nTEAMS = (single, independent, centralized, decentralized, hybrid)\n\n# ---------------------------------------------------------------- numbers from the paper (v3, April 2026)\nPAPER = {\n    # Table 5: averages over 260 configurations\n    \"metrics\": {\"single\": {\"success\": 0.466, \"turns\": 7.2, \"overhead\": 0, \"error\": 1.0, \"per1k\": 67.7},\n                \"independent\": {\"success\": 0.370, \"turns\": 11.4, \"overhead\": 58, \"error\": 17.2, \"per1k\": 42.4},\n                \"centralized\": {\"success\": 0.463, \"turns\": 27.7, \"overhead\": 285, \"error\": 4.4, \"per1k\": 21.5},\n                \"decentralized\": {\"success\": 0.477, \"turns\": 26.1, \"overhead\": 263, \"error\": 7.8, \"per1k\": 23.9},\n                \"hybrid\": {\"success\": 0.452, \"turns\": 44.3, \"overhead\": 515, \"error\": 5.1, \"per1k\": 13.6}},\n    # Figure 2 and section 4.2: change against the single agent, in percent; single = its average success\n    \"benchmarks\": [\n        {\"name\": \"Finance Agent\", \"what\": \"financial analysis\", \"single\": 0.349, \"independent\": 57, \"centralized\": 81, \"decentralized\": 75, \"hybrid\": 73},\n        {\"name\": \"BrowseComp-Plus\", \"what\": \"searching the web\", \"single\": 0.318, \"independent\": -35, \"centralized\": 0, \"decentralized\": 9, \"hybrid\": 6},\n        {\"name\": \"Workbench\", \"what\": \"office work with 16 tools\", \"single\": 0.629, \"independent\": -11, \"centralized\": -1, \"decentralized\": 6, \"hybrid\": -1},\n        {\"name\": \"Terminal-Bench\", \"what\": \"command line tasks\", \"single\": 0.344, \"independent\": 2, \"centralized\": -19, \"decentralized\": -6, \"hybrid\": -15},\n        {\"name\": \"SWE-bench Verified\", \"what\": \"fixing GitHub issues\", \"single\": 0.522, \"independent\": -15, \"centralized\": -3, \"decentralized\": -5, \"hybrid\": -2},\n        {\"name\": \"PlanCraft\", \"what\": \"step by step planning\", \"single\": 0.568, \"independent\": -70, \"centralized\": -50, \"decentralized\": -41, \"hybrid\": -39}]}\n\n\ndef cost(n: int, k: int, r: int, d: int, p: int, m: int) -> dict:\n    \"\"\"Table 2 of the paper: how the work grows. n agents, k steps each, r orchestrator rounds, d debate rounds,\n    p peer rounds with m requests each. These are growth rules, not exact bills.\"\"\"\n    return {\"single\": (k, 0, k), \"independent\": (n * k + 1, 1, k), \"centralized\": (r * n * k + r, r * n, r),\n            \"decentralized\": (d * n * k + 1, d * n, d), \"hybrid\": (r * n * k + r + p, r * n + p * m, r)}\n\n\nif __name__ == \"__main__\":\n    out = {}\n    for slip in (False, True):\n        print(\"\\nB misreads its source\" if slip else \"nobody makes a mistake\")\n        print(f\"  {'team':14} {'model calls':>11} {'messages':>9} {'waiting steps':>14}   answer\")\n        for team in TEAMS:\n            room = team(slip).data()\n            out[room[\"name\"] + (\"_slip\" if slip else \"\")] = room\n            print(f\"  {room['name']:14} {room['calls']:>11} {room['messages']:>9} {room['depth']:>14}   {room['answer']}{'   <- the mistake got out' if room['wrong'] else ''}\")\n\n    print(\"\\nTable 2 of the paper with 3 agents, 4 steps each, 2 rounds, 1 peer round with 2 requests\")\n    for name, (calls, messages, depth) in cost(3, 4, 2, 2, 1, 2).items():\n        print(f\"  {name:14} model calls ~{calls:3}   messages ~{messages:2}\")\n\n    print(\"\\nMeasured in the paper, 260 configurations (average success, extra turns, how much errors grow)\")\n    for name, x in PAPER[\"metrics\"].items():\n        print(f\"  {name:14} success {x['success']:.3f}   overhead {x['overhead']:>3}%   errors x{x['error']}\")\n    print(\"\\nChange against one agent, by kind of work\")\n    for b in PAPER[\"benchmarks\"]:\n        best = max((\"independent\", \"centralized\", \"decentralized\", \"hybrid\"), key=lambda a: b[a])\n        print(f\"  {b['name']:19} one agent {b['single']:.0%}   best team: {best} {b[best]:+}%\" + (\"   <- no team beats one agent\" if b[best] <= 0 else \"\"))\n    results.save(\"05b_architectures\", {\"rooms\": out, \"paper\": PAPER})\n"
 },
 {
+"step": "step5b_architectures",
+"path": "step5b_architectures/05c_orchestrator.py",
+"code": "\"\"\"\nStep 5c - What does an orchestrator do, and how? One job from start to end.\n\nAn orchestrator is an agent like the others: a model with a prompt. But it does not do the work. It plans,\ngives the work to other agents, checks what comes back, and writes the answer. orchestrate() below is the whole loop.\n\nThe job is the one of step 5b: \"How much did revenue grow in Q3?\", three sources, all say 25%. It runs four times:\n  good      nothing goes wrong\n  plan      the first plan forgets a source: plain code finds it before anybody starts\n  mistake   agent B misreads its source as 45%: the orchestrator sees that the numbers do not fit\n  silent    agent C never answers: there is a limit, and the final answer says what is missing\n\nThe answers of the models are scripted, so every problem happens on every run. The loop itself is real code.\nToken counts are about 4 characters per token; the sizes of the three sources are examples.\n\nNo model needed. Run:  python3 step5b_architectures/05c_orchestrator.py\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\nfrom topology import Room  # noqa: E402\n\nJOB = \"How much did revenue grow in Q3? Use the news, the filing and the report.\"\nSOURCES = {\"news\": 9_000, \"filing\": 38_000, \"report\": 21_000}      # tokens, example sizes\nWORKER = {\"news\": \"A\", \"filing\": \"B\", \"report\": \"C\"}\nPLAN_TRIES, REPAIRS = 2, 1                                          # an orchestrator without limits can run for ever\n\n\ndef orchestrate(job, team):\n    problems = []\n    for _ in range(PLAN_TRIES):\n        plan = team.make_plan(job, problems)       # 1 a model splits the job\n        problems = check_plan(plan)                # 2 plain code checks the plan\n        if not problems:\n            break\n    else:\n        return \"I could not make a good plan.\"\n    answers = team.give_out(plan)                  # 3 all workers start together\n    for _ in range(REPAIRS):\n        doubts = team.review(answers)              # 4 a model compares the answers\n        if not doubts:\n            break\n        answers.update(team.give_out(doubts))      # 5 only the doubtful part again\n    return team.join(job, answers)                 # 6 a model writes one answer\n\n\ndef check_plan(plan: list[dict]) -> list[str]:\n    planned = [t[\"source\"] for t in plan]\n    return [f\"{s} has {planned.count(s)} tasks\" for s in SOURCES if planned.count(s) != 1]\n\n\ndef task(source: str, goal: str) -> dict:\n    return {\"source\": source, \"goal\": goal, \"answer_as\": \"one number in %, and the sentence it comes from\", \"limits\": f\"read only the {source}\"}\n\n\nclass Team:\n    \"\"\"The scripted models. Writes down every event, every text the orchestrator writes, and who read how much.\"\"\"\n\n    def __init__(self, problem: str):\n        self.problem, self.room, self.parts, self.texts, self.reads = problem, Room(problem), [], [], []\n        self.plans = self.rounds = 0\n        self.room.send(\"user\", \"orch\", \"the job\")\n        self.read(\"orch\", JOB)\n        self.end(\"job\")\n\n    def end(self, part: str) -> None:\n        \"\"\"This step is over. part = which line of orchestrate() it belongs to.\"\"\"\n        self.parts.append(part)\n        self.room.then()\n\n    def read(self, who: str, text: str | int) -> None:\n        self.reads.append({\"s\": self.room.step, \"a\": who, \"n\": text if isinstance(text, int) else max(1, len(text) // 4)})\n\n    def write(self, title: str, text: str) -> None:\n        self.texts.append({\"s\": self.room.step, \"title\": title, \"text\": text})\n        self.read(\"orch\", text)                                    # what it writes stays in its own context\n\n    def make_plan(self, job: str, problems: list[str]) -> list[dict]:\n        self.plans += 1\n        forget = self.problem == \"plan\" and self.plans == 1\n        plan = [task(s, \"find the revenue growth in Q3\") for s in SOURCES if not (forget and s == \"report\")]\n        self.room.think(\"orch\", \"new plan: one task for each source\" if problems else f\"plan: {len(plan)} tasks\", bad=forget)\n        self.write(\"The plan, as JSON\", json.dumps(plan, indent=1))\n        self.end(\"plan\")\n        found = check_plan(plan)\n        self.room.send(\"orch\", \"check\", f\"plan with {len(plan)} tasks\", bad=bool(found))\n        self.end(\"check\")\n        self.room.send(\"check\", \"orch\", found[0] if found else \"plan is OK\", bad=bool(found))\n        self.write(\"What the check says\", \"\\n\".join(found) or \"no problems: every source has exactly one task\")\n        self.end(\"check\")\n        return plan\n\n    def give_out(self, tasks: list[dict]) -> dict:\n        self.rounds += 1\n        part = \"give\" if self.rounds == 1 else \"repair\"\n        for t in tasks:\n            self.room.send(\"orch\", WORKER[t[\"source\"]], f\"read the {t['source']}\" + (\" again\" if self.rounds > 1 else \"\"))\n            self.read(WORKER[t[\"source\"]], json.dumps(t))\n        self.write(f\"The message to agent {WORKER[tasks[0]['source']]}\" + (\" (B and C get their own)\" if len(tasks) > 1 else \"\"),\n                   \"\\n\".join(f\"{k}: {v}\" for k, v in tasks[0].items()))\n        self.end(part)\n        found = {}\n        for t in tasks:\n            s, who = t[\"source\"], WORKER[t[\"source\"]]\n            if self.problem == \"silent\" and s == \"report\":\n                found[s] = None\n                self.room.think(who, \"no answer, time is up\", bad=True)\n                continue\n            found[s] = 45 if self.problem == \"mistake\" and s == \"filing\" and self.rounds == 1 else 25\n            self.room.think(who, f\"{s}: {found[s]}%\", bad=found[s] != 25)\n            self.read(who, SOURCES[s])\n        self.end(part)\n        for s, v in found.items():\n            if v is not None:\n                self.room.send(WORKER[s], \"orch\", f\"{v}%\", bad=v != 25)\n        self.write(\"What comes back to the orchestrator\", \"\\n\".join(f\"{s}: \" + (\"no answer after 60 seconds\" if v is None else f'{v}%, \"Revenue grew {v}% in Q3.\"') for s, v in found.items()))\n        if any(v is not None for v in found.values()):\n            self.end(part)\n        return found\n\n    def review(self, answers: dict) -> list[dict]:\n        missing = [s for s, v in answers.items() if v is None]\n        values = [v for v in answers.values() if v is not None]\n        usual = max(set(values), key=values.count)\n        odd = [s for s, v in answers.items() if v not in (None, usual)]\n        say = f\"{missing[0]} is missing, ask again\" if missing else f\"{WORKER[odd[0]]} does not fit the others\" if odd else \"all three agree\"\n        self.room.think(\"orch\", say)\n        doubts = [task(s, \"find the revenue growth in Q3 (the first try gave no answer)\") for s in missing] + [\n            task(s, f\"you said {answers[s]}%, two other sources say {usual}%. Read the sentence again. Is it Q3, and is it revenue?\") for s in odd]\n        self.write(\"Its decision\", \"done: all answers fit together\" if not doubts else \"ask again: \" + \", \".join(missing + odd) + \"\\nreason: \" + say + \"\\nkeep: \" + \", \".join(s for s in answers if s not in missing + odd))\n        self.end(\"review\")\n        return doubts\n\n    def join(self, job: str, answers: dict) -> str:\n        good = [s for s, v in answers.items() if v == 25]\n        missing = [s for s, v in answers.items() if v is None]\n        text = f\"Revenue grew 25% in Q3 (sources: {', '.join(good)}).\" + (f\" Not checked: the {missing[0]} gave no answer.\" if missing else \"\")\n        self.room.think(\"orch\", \"writes the answer\" + (\", and says what is missing\" if missing else \"\"))\n        self.write(\"The final answer\", text)\n        self.end(\"join\")\n        self.room.send(\"orch\", \"user\", \"25%\" + (\", one source missing\" if missing else \"\"))\n        self.parts.append(\"join\")\n        return text\n\n\nif __name__ == \"__main__\":\n    out = {}\n    for problem in (\"good\", \"plan\", \"mistake\", \"silent\"):\n        team = Team(problem)\n        answer = orchestrate(JOB, team)\n        room = team.room.finish(answer).data()\n        size = {a: sum(r[\"n\"] for r in team.reads if r[\"a\"] == a) for a in (\"orch\", \"A\", \"B\", \"C\")}\n        out[problem] = {**room, \"parts\": team.parts, \"texts\": team.texts, \"reads\": team.reads}\n        print(f\"\\n=== {problem}: {room['calls']} model calls, {room['messages']} messages\")\n        for e in room[\"events\"]:\n            print(f\"  {e['s'] + 1:>2} {team.parts[e['s']]:7} \" + (f\"{e['a']} thinks: {e['t']}\" if e[\"k\"] == \"think\" else f\"{e['a']} -> {e['b']}: {e['t']}\"))\n        print(f\"  answer: {answer}\")\n        print(f\"  tokens read: orchestrator about {size['orch']:,}; workers A {size['A']:,}, B {size['B']:,}, C {size['C']:,}\")\n    results.save(\"05c_orchestrator\", out)\n"
+},
+{
 "step": "step6_handoffs",
 "path": "step6_handoffs/06_handoffs.py",
 "code": "\"\"\"\nStep 6 - Handoffs. A worker knows only what you pass it.\n\nThe same four functions, the same workers. Only the handoff changes:\n  vague       \"Write parse_line for our expense report program\"\n  structured  goal, exact spec, constraints, one example, and what 'done' means\n\nRun:  python3 step6_handoffs/06_handoffs.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport arms, expense, llm, results  # noqa: E402,E401\nfrom team import Agent, Trace, extract_code, failures, passed, run_tests  # noqa: E402\n\nVAGUE = {\"parse_line\": \"Write the Python function parse_line(line) for our expense report program. It parses one expense line.\",\n         \"total_by_category\": \"Write the Python function total_by_category(rows) for our expense report program. It sums expenses per category.\",\n         \"format_report\": \"Write the Python function format_report(totals) for our expense report program. It formats the totals as text.\",\n         \"build_report\": \"Write the Python function build_report(text) for our expense report program. It uses parse_line, total_by_category and format_report.\"}\n\n\ndef structured(name: str) -> str:\n    example = \"\\n\".join(f\"{c} == {w}\" for c, w in expense.TESTS.get(name, [])[:1]) or \"(tested together with the others)\"\n    return (f\"GOAL: write one function, {name}, for an expense report program.\\nSPEC: {expense.SPECS[name]}\\n\"\n            f\"CONSTRAINTS: standard library only. Do not write the other functions. Do not print.\\n\"\n            f\"EXAMPLE: {example}\\nDONE WHEN: every sentence of the spec holds.\")\n\n\nif __name__ == \"__main__\":\n    print(llm.banner())\n    out = []\n    for model in (llm.SMALL, llm.STRONG):\n        for style, handoff in ((\"vague\", VAGUE.get), (\"structured\", structured)):\n            trace, code, unit = Trace(), {}, {}\n            for name in expense.SPECS:\n                code[name] = extract_code(Agent(f\"worker:{name}\", arms.WRITE, model).ask(handoff(name), trace, \"write\"))\n            for name, tests in expense.TESTS.items():\n                rows = run_tests(code[name], tests)\n                unit[name] = {\"ok\": passed(rows), \"failed\": failures(rows)}\n            whole = run_tests(\"\\n\\n\".join(code.values()), expense.WHOLE)\n            print(f\"\\n{model}  {style.upper()} handoff:  {sum(u['ok'] for u in unit.values())}/3 functions,  whole program {'PASS' if passed(whole) else 'fail'}\")\n            for name, u in unit.items():\n                print(f\"  {name:18} {'PASS' if u['ok'] else 'fail  ' + u['failed'][:170]}\")\n            out.append({\"model\": model, \"style\": style, \"unit\": unit, \"whole\": passed(whole), \"whole_failed\": failures(whole),\n                        \"code\": code, \"handoffs\": {n: handoff(n) for n in expense.SPECS}, **trace.cost()})\n    results.save(\"06_handoffs\", out)\n"
@@ -209,6 +214,7 @@ window.LAB_DATA = {
 "04_patterns": "[live: local Ollama; recorded answers are reused]\n\nCHAIN tester -> writer. The tester wrote:\nHere are six edge cases for the `parse_duration` function:\n\n1. Input: \"1h30m\"\n   Expected Result: 90\n\n2. Input: \"30s\"\n   Expected Result: 30\n\n3. Input: \"1h\"\n   Expected Result: 3600\n\n4. Input: \"abc\"\n   Expected Result: ValueError\n\n5. Input: \"1h 30m\"\n   Expected Result: ValueError (multiple units)\n\n6. Input: \"\"\n   Expected Result: ValueError\ntests passed of 7: {'writer alone': 3, 'chain': 5}\n\nROUTER\n  BAD writer  <- Add a --json flag to the report command\n  BAD tester  <- Explain in the README how to install it\n  ok  tester  <- Check what happens when the input file is empty\n  ok  coder   <- Rename the function total to total_cents\n  ok  tester  <- Write test cases for negative amounts\n  ok  writer  <- Write a docstring for build_report\n\nPARALLEL: three reviewers, one lens each. Four bugs were planted.\n  security              mentions ['eval on input', 'key in the code']\n  correctness           mentions ['eval on input', 'key in the code', 'empty list', 'useless inner loop']\n  simplicity            mentions ['eval on input', 'key in the code']\n  one general reviewer  mentions ['eval on input', 'key in the code', 'useless inner loop']\n  merged (3 lenses)     4/4 ['empty list', 'eval on input', 'key in the code', 'useless inner loop']\n",
 "05_orchestrator": "[live: local Ollama; recorded answers are reused]\n\n=== llama3.2:3b, trust the lead\nplan problems: none\n  build_report       depends on ['parse_line', 'total_by_category', 'format_report']\n      Splits text into lines, calls parse_line on each, passes the list to total_by_category and returns format_report of the result.\n  parse_line         depends on []\n      Parses '2026-01-05; food; 12.50' into {'category': 'food', 'cents': 1250}. Fields are separated by ';' with optional spaces. A blank line or a line starting with '#' returns None.\n  total_by_category  depends on ['parse_line']\n      Gets a list of dicts {'category': str, 'cents': int} that may also contain None. It skips None and returns a dict: category -> total cents.\n  format_report      depends on ['total_by_category']\n      Gets a dict category -> cents and returns a string: one line per category like 'food: 12.50', biggest amount first, ties alphabetical. The last line is 'TOTAL: ' and the sum in the same format.\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: nam\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got SyntaxError: '(' was never closed (<string>, line 2), expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got SyntaxErro\n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got SyntaxError: '(' was never closed (<string>, line 26), expected 'food: 13.50\\ngas: 5.00\\\n\n=== llama3.2:3b, add the name\nplan problems: none\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got TypeError: 'NoneType' object is not subscriptable, expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 1750.00\\nfood: 1250.00\\ngas: 500.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'TOTAL: 10.00\\na: \n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got TypeError: 'NoneType' object is not subscriptable, expected 'food: 13.50\\ngas: 5.00\\nTOT\n\n=== qwen3:30b-a3b-instruct-2507-q4_K_M, trust the lead\nplan problems: none\n  parse_line         depends on []\n      Parse a single line of expense data. The line format is 'YYYY-MM-DD; category; amount' where fields are separated by semicolons and may have optional spaces. Return a dictionary {'category': 'food', 'cents': 1250} where cents is t\n  total_by_category  depends on []\n      Given a list of dictionaries (each with 'category' and 'cents' keys) and possibly some None values, compute the total cents per category. Skip any None entries. Return a dictionary mapping each category to the total cents spent on\n  format_report      depends on []\n      Given a dictionary of category -> total cents, return a formatted string report. Each line should be 'category: X.XX' where X.XX is the amount in dollars and cents. Sort categories by total cents descending; if tied, sort alphabet\n  build_report       depends on ['parse_line', 'total_by_category', 'format_report']\n      Split the input text into lines. For each line, call parse_line. Collect all non-None results into a list. Pass this list to total_by_category. Then pass the resulting totals dictionary to format_report. Return the formatted repor\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got NameError: name 'parse_line' is not defined, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got NameError: name 'parse_line' is not defined\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: nam\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got NameError: name 'format_report' is not defined, expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got NameError: name \n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got NameError: name 'build_report' is not defined, expected 'food: 13.50\\ngas: 5.00\\nTOTAL: \n\n=== qwen3:30b-a3b-instruct-2507-q4_K_M, add the name\nplan problems: none\n  parse_line         fail  parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}\n  total_by_category  PASS\n  format_report      PASS\n  whole program      PASS\n",
 "05b_architectures": "nobody makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                   4         0              4   25%\n  independent              4         3              2   25% / 25% / 25%\n  centralized              5         6              3   25%\n  decentralized            6         9              2   25%\n  hybrid                   8        10              4   25%\n\nB misreads its source\n  team           model calls  messages  waiting steps   answer\n  single                   4         0              4   25%\n  independent              4         3              2   25% / 45% / 25%   <- the mistake got out\n  centralized              7         8              5   25%\n  decentralized            6         9              2   25%\n  hybrid                   8        10              4   25%\n\nTable 2 of the paper with 3 agents, 4 steps each, 2 rounds, 1 peer round with 2 requests\n  single         model calls ~  4   messages ~ 0\n  independent    model calls ~ 13   messages ~ 1\n  centralized    model calls ~ 26   messages ~ 6\n  decentralized  model calls ~ 25   messages ~ 6\n  hybrid         model calls ~ 27   messages ~ 8\n\nMeasured in the paper, 260 configurations (average success, extra turns, how much errors grow)\n  single         success 0.466   overhead   0%   errors x1.0\n  independent    success 0.370   overhead  58%   errors x17.2\n  centralized    success 0.463   overhead 285%   errors x4.4\n  decentralized  success 0.477   overhead 263%   errors x7.8\n  hybrid         success 0.452   overhead 515%   errors x5.1\n\nChange against one agent, by kind of work\n  Finance Agent       one agent 35%   best team: centralized +81%\n  BrowseComp-Plus     one agent 32%   best team: decentralized +9%\n  Workbench           one agent 63%   best team: decentralized +6%\n  Terminal-Bench      one agent 34%   best team: independent +2%\n  SWE-bench Verified  one agent 52%   best team: hybrid -2%   <- no team beats one agent\n  PlanCraft           one agent 57%   best team: hybrid -39%   <- no team beats one agent\n",
+"05c_orchestrator": "\n=== good: 6 model calls, 10 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 3 tasks\n   3 check   orch -> check: plan with 3 tasks\n   4 check   check -> orch: plan is OK\n   5 give    orch -> A: read the news\n   5 give    orch -> B: read the filing\n   5 give    orch -> C: read the report\n   6 give    A thinks: news: 25%\n   6 give    B thinks: filing: 25%\n   6 give    C thinks: report: 25%\n   7 give    A -> orch: 25%\n   7 give    B -> orch: 25%\n   7 give    C -> orch: 25%\n   8 review  orch thinks: all three agree\n   9 join    orch thinks: writes the answer\n  10 join    orch -> user: 25%\n  answer: Revenue grew 25% in Q3 (sources: news, filing, report).\n  tokens read: orchestrator about 239; workers A 9,038, B 38,039, C 21,039\n\n=== plan: 7 model calls, 12 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 2 tasks\n   3 check   orch -> check: plan with 2 tasks\n   4 check   check -> orch: report has 0 tasks\n   5 plan    orch thinks: new plan: one task for each source\n   6 check   orch -> check: plan with 3 tasks\n   7 check   check -> orch: plan is OK\n   8 give    orch -> A: read the news\n   8 give    orch -> B: read the filing\n   8 give    orch -> C: read the report\n   9 give    A thinks: news: 25%\n   9 give    B thinks: filing: 25%\n   9 give    C thinks: report: 25%\n  10 give    A -> orch: 25%\n  10 give    B -> orch: 25%\n  10 give    C -> orch: 25%\n  11 review  orch thinks: all three agree\n  12 join    orch thinks: writes the answer\n  13 join    orch -> user: 25%\n  answer: Revenue grew 25% in Q3 (sources: news, filing, report).\n  tokens read: orchestrator about 329; workers A 9,038, B 38,039, C 21,039\n\n=== mistake: 7 model calls, 12 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 3 tasks\n   3 check   orch -> check: plan with 3 tasks\n   4 check   check -> orch: plan is OK\n   5 give    orch -> A: read the news\n   5 give    orch -> B: read the filing\n   5 give    orch -> C: read the report\n   6 give    A thinks: news: 25%\n   6 give    B thinks: filing: 45%\n   6 give    C thinks: report: 25%\n   7 give    A -> orch: 25%\n   7 give    B -> orch: 45%\n   7 give    C -> orch: 25%\n   8 review  orch thinks: B does not fit the others\n   9 repair  orch -> B: read the filing again\n  10 repair  B thinks: filing: 25%\n  11 repair  B -> orch: 25%\n  12 join    orch thinks: writes the answer\n  13 join    orch -> user: 25%\n  answer: Revenue grew 25% in Q3 (sources: news, filing, report).\n  tokens read: orchestrator about 308; workers A 9,038, B 76,095, C 21,039\n\n=== silent: 7 model calls, 10 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 3 tasks\n   3 check   orch -> check: plan with 3 tasks\n   4 check   check -> orch: plan is OK\n   5 give    orch -> A: read the news\n   5 give    orch -> B: read the filing\n   5 give    orch -> C: read the report\n   6 give    A thinks: news: 25%\n   6 give    B thinks: filing: 25%\n   6 give    C thinks: no answer, time is up\n   7 give    A -> orch: 25%\n   7 give    B -> orch: 25%\n   8 review  orch thinks: report is missing, ask again\n   9 repair  orch -> C: read the report again\n  10 repair  C thinks: no answer, time is up\n  11 join    orch thinks: writes the answer, and says what is missing\n  12 join    orch -> user: 25%, one source missing\n  answer: Revenue grew 25% in Q3 (sources: news, filing). Not checked: the report gave no answer.\n  tokens read: orchestrator about 307; workers A 9,038, B 38,039, C 86\n",
 "06_handoffs": "[live: local Ollama; recorded answers are reused]\n\nllama3.2:3b  VAGUE handoff:  0/3 functions,  whole program fail\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: Invalid expense line format, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got ValueError: Inval\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'Category', expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\\nfood: $1,250.00\\n', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got\n\nllama3.2:3b  STRUCTURED handoff:  1/3 functions,  whole program fail\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: invalid literal for int() with base 10: '12.', expected {'category': 'food', 'cents': 1250}\nparse_line('2026-01-0\n  total_by_category  PASS\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 17.50\\nfood: 12.50\\ngas: 5.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -\n\nqwen3:30b-a3b-instruct-2507-q4_K_M  VAGUE handoff:  0/3 functions,  whole program fail\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: Each line must contain exactly two values: description, amount, expected {'category': 'food', 'cents': 1250}\npars\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'amount', expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\\nfood: $1250.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'b\n\nqwen3:30b-a3b-instruct-2507-q4_K_M  STRUCTURED handoff:  2/3 functions,  whole program PASS\n  parse_line         fail  parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}\n  total_by_category  PASS\n  format_report      PASS\n",
 "07_shared_state": "Tokens READ by a team, 3 rounds of work\nagents  transcript   board  ratio\n     2       4,500     360    12x\n     3      10,800   1,080    10x\n     5      31,500   1,800    18x\n     8      82,800   2,880    29x\n\nA board with owners\n  refused: coder may not write 'test_report' (owner: tester)\n  the coder reads: {'plan': 'parse_line first, then total_by_category', 'test_report': '2 of 4 tests fail: comments are not skipped'}\n\nWhat goes into long-term notes?\n  KEEP  Amounts are stored in cents, never floats      a decision every later agent needs\n  KEEP  Run the tests with: python3 -m unittest        short, stable, and expensive to rediscover\n  drop  I am now opening parse_line.py                 true for one minute\n  drop  Here is the full 400-line test log             store it in a file, note only its path\n",
 "08_planning": "total work 23 minutes; critical path 11 minutes: spec -> parser -> integrate -> verify\n\n1 worker(s): 23 minutes, 1.0x faster than one\n2 worker(s): 13 minutes, 1.8x faster than one\n3 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path\n4 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path\n8 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path\n\n'parser' fails:\n  still finished: ['spec', 'format', 'totals', 'tests', 'docs']\n  blocked:        ['integrate', 'verify']\n  replan, in this order:\n    1. retry once, with the error message in the prompt\n    2. split it: 'parse one line' + 'skip comments and blank lines'\n    3. give it to a stronger model\n    4. stop and ask a person. Keep the finished work.\n  with option 2 the plan has 10 tasks and takes 11 minutes, blocked: nothing\n",
@@ -5302,6 +5308,1115 @@ window.LAB_DATA = {
 "centralized": -50,
 "decentralized": -41,
 "hybrid": -39
+}
+]
+}
+},
+"05c_orchestrator": {
+"good": {
+"name": "good",
+"events": [
+{
+"s": 0,
+"k": "msg",
+"a": "user",
+"b": "orch",
+"t": "the job",
+"bad": false
+},
+{
+"s": 1,
+"k": "think",
+"a": "orch",
+"t": "plan: 3 tasks",
+"bad": false
+},
+{
+"s": 2,
+"k": "msg",
+"a": "orch",
+"b": "check",
+"t": "plan with 3 tasks",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "check",
+"b": "orch",
+"t": "plan is OK",
+"bad": false
+},
+{
+"s": 4,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read the news",
+"bad": false
+},
+{
+"s": 4,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read the filing",
+"bad": false
+},
+{
+"s": 4,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read the report",
+"bad": false
+},
+{
+"s": 5,
+"k": "think",
+"a": "A",
+"t": "news: 25%",
+"bad": false
+},
+{
+"s": 5,
+"k": "think",
+"a": "B",
+"t": "filing: 25%",
+"bad": false
+},
+{
+"s": 5,
+"k": "think",
+"a": "C",
+"t": "report: 25%",
+"bad": false
+},
+{
+"s": 6,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 6,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 6,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 7,
+"k": "think",
+"a": "orch",
+"t": "all three agree",
+"bad": false
+},
+{
+"s": 8,
+"k": "think",
+"a": "orch",
+"t": "writes the answer",
+"bad": false
+},
+{
+"s": 9,
+"k": "msg",
+"a": "orch",
+"b": "user",
+"t": "25%",
+"bad": false
+}
+],
+"steps": 10,
+"answer": "Revenue grew 25% in Q3 (sources: news, filing, report).",
+"wrong": false,
+"calls": 6,
+"messages": 10,
+"depth": 4,
+"parts": [
+"job",
+"plan",
+"check",
+"check",
+"give",
+"give",
+"give",
+"review",
+"join",
+"join"
+],
+"texts": [
+{
+"s": 1,
+"title": "The plan, as JSON",
+"text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n },\n {\n  \"source\": \"report\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the report\"\n }\n]"
+},
+{
+"s": 3,
+"title": "What the check says",
+"text": "no problems: every source has exactly one task"
+},
+{
+"s": 4,
+"title": "The message to agent A (B and C get their own)",
+"text": "source: news\ngoal: find the revenue growth in Q3\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the news"
+},
+{
+"s": 6,
+"title": "What comes back to the orchestrator",
+"text": "news: 25%, \"Revenue grew 25% in Q3.\"\nfiling: 25%, \"Revenue grew 25% in Q3.\"\nreport: 25%, \"Revenue grew 25% in Q3.\""
+},
+{
+"s": 7,
+"title": "Its decision",
+"text": "done: all answers fit together"
+},
+{
+"s": 8,
+"title": "The final answer",
+"text": "Revenue grew 25% in Q3 (sources: news, filing, report)."
+}
+],
+"reads": [
+{
+"s": 0,
+"a": "orch",
+"n": 18
+},
+{
+"s": 1,
+"a": "orch",
+"n": 129
+},
+{
+"s": 3,
+"a": "orch",
+"n": 11
+},
+{
+"s": 4,
+"a": "A",
+"n": 38
+},
+{
+"s": 4,
+"a": "B",
+"n": 39
+},
+{
+"s": 4,
+"a": "C",
+"n": 39
+},
+{
+"s": 4,
+"a": "orch",
+"n": 33
+},
+{
+"s": 5,
+"a": "A",
+"n": 9000
+},
+{
+"s": 5,
+"a": "B",
+"n": 38000
+},
+{
+"s": 5,
+"a": "C",
+"n": 21000
+},
+{
+"s": 6,
+"a": "orch",
+"n": 28
+},
+{
+"s": 7,
+"a": "orch",
+"n": 7
+},
+{
+"s": 8,
+"a": "orch",
+"n": 13
+}
+]
+},
+"plan": {
+"name": "plan",
+"events": [
+{
+"s": 0,
+"k": "msg",
+"a": "user",
+"b": "orch",
+"t": "the job",
+"bad": false
+},
+{
+"s": 1,
+"k": "think",
+"a": "orch",
+"t": "plan: 2 tasks",
+"bad": true
+},
+{
+"s": 2,
+"k": "msg",
+"a": "orch",
+"b": "check",
+"t": "plan with 2 tasks",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "check",
+"b": "orch",
+"t": "report has 0 tasks",
+"bad": true
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "new plan: one task for each source",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "orch",
+"b": "check",
+"t": "plan with 3 tasks",
+"bad": false
+},
+{
+"s": 6,
+"k": "msg",
+"a": "check",
+"b": "orch",
+"t": "plan is OK",
+"bad": false
+},
+{
+"s": 7,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read the news",
+"bad": false
+},
+{
+"s": 7,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read the filing",
+"bad": false
+},
+{
+"s": 7,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read the report",
+"bad": false
+},
+{
+"s": 8,
+"k": "think",
+"a": "A",
+"t": "news: 25%",
+"bad": false
+},
+{
+"s": 8,
+"k": "think",
+"a": "B",
+"t": "filing: 25%",
+"bad": false
+},
+{
+"s": 8,
+"k": "think",
+"a": "C",
+"t": "report: 25%",
+"bad": false
+},
+{
+"s": 9,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 9,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 9,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 10,
+"k": "think",
+"a": "orch",
+"t": "all three agree",
+"bad": false
+},
+{
+"s": 11,
+"k": "think",
+"a": "orch",
+"t": "writes the answer",
+"bad": false
+},
+{
+"s": 12,
+"k": "msg",
+"a": "orch",
+"b": "user",
+"t": "25%",
+"bad": false
+}
+],
+"steps": 13,
+"answer": "Revenue grew 25% in Q3 (sources: news, filing, report).",
+"wrong": false,
+"calls": 7,
+"messages": 12,
+"depth": 5,
+"parts": [
+"job",
+"plan",
+"check",
+"check",
+"plan",
+"check",
+"check",
+"give",
+"give",
+"give",
+"review",
+"join",
+"join"
+],
+"texts": [
+{
+"s": 1,
+"title": "The plan, as JSON",
+"text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n }\n]"
+},
+{
+"s": 3,
+"title": "What the check says",
+"text": "report has 0 tasks"
+},
+{
+"s": 4,
+"title": "The plan, as JSON",
+"text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n },\n {\n  \"source\": \"report\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the report\"\n }\n]"
+},
+{
+"s": 6,
+"title": "What the check says",
+"text": "no problems: every source has exactly one task"
+},
+{
+"s": 7,
+"title": "The message to agent A (B and C get their own)",
+"text": "source: news\ngoal: find the revenue growth in Q3\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the news"
+},
+{
+"s": 9,
+"title": "What comes back to the orchestrator",
+"text": "news: 25%, \"Revenue grew 25% in Q3.\"\nfiling: 25%, \"Revenue grew 25% in Q3.\"\nreport: 25%, \"Revenue grew 25% in Q3.\""
+},
+{
+"s": 10,
+"title": "Its decision",
+"text": "done: all answers fit together"
+},
+{
+"s": 11,
+"title": "The final answer",
+"text": "Revenue grew 25% in Q3 (sources: news, filing, report)."
+}
+],
+"reads": [
+{
+"s": 0,
+"a": "orch",
+"n": 18
+},
+{
+"s": 1,
+"a": "orch",
+"n": 86
+},
+{
+"s": 3,
+"a": "orch",
+"n": 4
+},
+{
+"s": 4,
+"a": "orch",
+"n": 129
+},
+{
+"s": 6,
+"a": "orch",
+"n": 11
+},
+{
+"s": 7,
+"a": "A",
+"n": 38
+},
+{
+"s": 7,
+"a": "B",
+"n": 39
+},
+{
+"s": 7,
+"a": "C",
+"n": 39
+},
+{
+"s": 7,
+"a": "orch",
+"n": 33
+},
+{
+"s": 8,
+"a": "A",
+"n": 9000
+},
+{
+"s": 8,
+"a": "B",
+"n": 38000
+},
+{
+"s": 8,
+"a": "C",
+"n": 21000
+},
+{
+"s": 9,
+"a": "orch",
+"n": 28
+},
+{
+"s": 10,
+"a": "orch",
+"n": 7
+},
+{
+"s": 11,
+"a": "orch",
+"n": 13
+}
+]
+},
+"mistake": {
+"name": "mistake",
+"events": [
+{
+"s": 0,
+"k": "msg",
+"a": "user",
+"b": "orch",
+"t": "the job",
+"bad": false
+},
+{
+"s": 1,
+"k": "think",
+"a": "orch",
+"t": "plan: 3 tasks",
+"bad": false
+},
+{
+"s": 2,
+"k": "msg",
+"a": "orch",
+"b": "check",
+"t": "plan with 3 tasks",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "check",
+"b": "orch",
+"t": "plan is OK",
+"bad": false
+},
+{
+"s": 4,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read the news",
+"bad": false
+},
+{
+"s": 4,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read the filing",
+"bad": false
+},
+{
+"s": 4,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read the report",
+"bad": false
+},
+{
+"s": 5,
+"k": "think",
+"a": "A",
+"t": "news: 25%",
+"bad": false
+},
+{
+"s": 5,
+"k": "think",
+"a": "B",
+"t": "filing: 45%",
+"bad": true
+},
+{
+"s": 5,
+"k": "think",
+"a": "C",
+"t": "report: 25%",
+"bad": false
+},
+{
+"s": 6,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 6,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "45%",
+"bad": true
+},
+{
+"s": 6,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 7,
+"k": "think",
+"a": "orch",
+"t": "B does not fit the others",
+"bad": false
+},
+{
+"s": 8,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read the filing again",
+"bad": false
+},
+{
+"s": 9,
+"k": "think",
+"a": "B",
+"t": "filing: 25%",
+"bad": false
+},
+{
+"s": 10,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 11,
+"k": "think",
+"a": "orch",
+"t": "writes the answer",
+"bad": false
+},
+{
+"s": 12,
+"k": "msg",
+"a": "orch",
+"b": "user",
+"t": "25%",
+"bad": false
+}
+],
+"steps": 13,
+"answer": "Revenue grew 25% in Q3 (sources: news, filing, report).",
+"wrong": false,
+"calls": 7,
+"messages": 12,
+"depth": 5,
+"parts": [
+"job",
+"plan",
+"check",
+"check",
+"give",
+"give",
+"give",
+"review",
+"repair",
+"repair",
+"repair",
+"join",
+"join"
+],
+"texts": [
+{
+"s": 1,
+"title": "The plan, as JSON",
+"text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n },\n {\n  \"source\": \"report\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the report\"\n }\n]"
+},
+{
+"s": 3,
+"title": "What the check says",
+"text": "no problems: every source has exactly one task"
+},
+{
+"s": 4,
+"title": "The message to agent A (B and C get their own)",
+"text": "source: news\ngoal: find the revenue growth in Q3\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the news"
+},
+{
+"s": 6,
+"title": "What comes back to the orchestrator",
+"text": "news: 25%, \"Revenue grew 25% in Q3.\"\nfiling: 45%, \"Revenue grew 45% in Q3.\"\nreport: 25%, \"Revenue grew 25% in Q3.\""
+},
+{
+"s": 7,
+"title": "Its decision",
+"text": "ask again: filing\nreason: B does not fit the others\nkeep: news, report"
+},
+{
+"s": 8,
+"title": "The message to agent B",
+"text": "source: filing\ngoal: you said 45%, two other sources say 25%. Read the sentence again. Is it Q3, and is it revenue?\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the filing"
+},
+{
+"s": 10,
+"title": "What comes back to the orchestrator",
+"text": "filing: 25%, \"Revenue grew 25% in Q3.\""
+},
+{
+"s": 11,
+"title": "The final answer",
+"text": "Revenue grew 25% in Q3 (sources: news, filing, report)."
+}
+],
+"reads": [
+{
+"s": 0,
+"a": "orch",
+"n": 18
+},
+{
+"s": 1,
+"a": "orch",
+"n": 129
+},
+{
+"s": 3,
+"a": "orch",
+"n": 11
+},
+{
+"s": 4,
+"a": "A",
+"n": 38
+},
+{
+"s": 4,
+"a": "B",
+"n": 39
+},
+{
+"s": 4,
+"a": "C",
+"n": 39
+},
+{
+"s": 4,
+"a": "orch",
+"n": 33
+},
+{
+"s": 5,
+"a": "A",
+"n": 9000
+},
+{
+"s": 5,
+"a": "B",
+"n": 38000
+},
+{
+"s": 5,
+"a": "C",
+"n": 21000
+},
+{
+"s": 6,
+"a": "orch",
+"n": 28
+},
+{
+"s": 7,
+"a": "orch",
+"n": 17
+},
+{
+"s": 8,
+"a": "B",
+"n": 56
+},
+{
+"s": 8,
+"a": "orch",
+"n": 50
+},
+{
+"s": 9,
+"a": "B",
+"n": 38000
+},
+{
+"s": 10,
+"a": "orch",
+"n": 9
+},
+{
+"s": 11,
+"a": "orch",
+"n": 13
+}
+]
+},
+"silent": {
+"name": "silent",
+"events": [
+{
+"s": 0,
+"k": "msg",
+"a": "user",
+"b": "orch",
+"t": "the job",
+"bad": false
+},
+{
+"s": 1,
+"k": "think",
+"a": "orch",
+"t": "plan: 3 tasks",
+"bad": false
+},
+{
+"s": 2,
+"k": "msg",
+"a": "orch",
+"b": "check",
+"t": "plan with 3 tasks",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "check",
+"b": "orch",
+"t": "plan is OK",
+"bad": false
+},
+{
+"s": 4,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read the news",
+"bad": false
+},
+{
+"s": 4,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read the filing",
+"bad": false
+},
+{
+"s": 4,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read the report",
+"bad": false
+},
+{
+"s": 5,
+"k": "think",
+"a": "A",
+"t": "news: 25%",
+"bad": false
+},
+{
+"s": 5,
+"k": "think",
+"a": "B",
+"t": "filing: 25%",
+"bad": false
+},
+{
+"s": 5,
+"k": "think",
+"a": "C",
+"t": "no answer, time is up",
+"bad": true
+},
+{
+"s": 6,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 6,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 7,
+"k": "think",
+"a": "orch",
+"t": "report is missing, ask again",
+"bad": false
+},
+{
+"s": 8,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read the report again",
+"bad": false
+},
+{
+"s": 9,
+"k": "think",
+"a": "C",
+"t": "no answer, time is up",
+"bad": true
+},
+{
+"s": 10,
+"k": "think",
+"a": "orch",
+"t": "writes the answer, and says what is missing",
+"bad": false
+},
+{
+"s": 11,
+"k": "msg",
+"a": "orch",
+"b": "user",
+"t": "25%, one source missing",
+"bad": false
+}
+],
+"steps": 12,
+"answer": "Revenue grew 25% in Q3 (sources: news, filing). Not checked: the report gave no answer.",
+"wrong": false,
+"calls": 7,
+"messages": 10,
+"depth": 5,
+"parts": [
+"job",
+"plan",
+"check",
+"check",
+"give",
+"give",
+"give",
+"review",
+"repair",
+"repair",
+"join",
+"join"
+],
+"texts": [
+{
+"s": 1,
+"title": "The plan, as JSON",
+"text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n },\n {\n  \"source\": \"report\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the report\"\n }\n]"
+},
+{
+"s": 3,
+"title": "What the check says",
+"text": "no problems: every source has exactly one task"
+},
+{
+"s": 4,
+"title": "The message to agent A (B and C get their own)",
+"text": "source: news\ngoal: find the revenue growth in Q3\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the news"
+},
+{
+"s": 6,
+"title": "What comes back to the orchestrator",
+"text": "news: 25%, \"Revenue grew 25% in Q3.\"\nfiling: 25%, \"Revenue grew 25% in Q3.\"\nreport: no answer after 60 seconds"
+},
+{
+"s": 7,
+"title": "Its decision",
+"text": "ask again: report\nreason: report is missing, ask again\nkeep: news, filing"
+},
+{
+"s": 8,
+"title": "The message to agent C",
+"text": "source: report\ngoal: find the revenue growth in Q3 (the first try gave no answer)\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the report"
+},
+{
+"s": 10,
+"title": "What comes back to the orchestrator",
+"text": "report: no answer after 60 seconds"
+},
+{
+"s": 10,
+"title": "The final answer",
+"text": "Revenue grew 25% in Q3 (sources: news, filing). Not checked: the report gave no answer."
+}
+],
+"reads": [
+{
+"s": 0,
+"a": "orch",
+"n": 18
+},
+{
+"s": 1,
+"a": "orch",
+"n": 129
+},
+{
+"s": 3,
+"a": "orch",
+"n": 11
+},
+{
+"s": 4,
+"a": "A",
+"n": 38
+},
+{
+"s": 4,
+"a": "B",
+"n": 39
+},
+{
+"s": 4,
+"a": "C",
+"n": 39
+},
+{
+"s": 4,
+"a": "orch",
+"n": 33
+},
+{
+"s": 5,
+"a": "A",
+"n": 9000
+},
+{
+"s": 5,
+"a": "B",
+"n": 38000
+},
+{
+"s": 6,
+"a": "orch",
+"n": 27
+},
+{
+"s": 7,
+"a": "orch",
+"n": 18
+},
+{
+"s": 8,
+"a": "C",
+"n": 47
+},
+{
+"s": 8,
+"a": "orch",
+"n": 42
+},
+{
+"s": 10,
+"a": "orch",
+"n": 8
+},
+{
+"s": 10,
+"a": "orch",
+"n": 21
 }
 ]
 }

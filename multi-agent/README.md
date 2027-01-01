@@ -21,7 +21,7 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 3 `two_agents` | writer and reviewer; an opinion against a real test |
 | 4 `patterns` | chain, router, parallel + merge |
 | 5 `orchestrator` | a model splits the job, code checks the plan |
-| 5b `architectures` | one agent, independent, centralized, decentralized, hybrid: who talks to whom, and where a mistake stops |
+| 5b `architectures` | one agent, independent, centralized, decentralized, hybrid: who talks to whom, and where a mistake stops; what an orchestrator does, and how (`05c`) |
 | 6 `handoffs` | a worker knows only what you pass it |
 | 7 `shared_state` | transcript, board with owners, long-term notes |
 | 8 `planning` | dependencies, critical path, replanning |
@@ -45,7 +45,7 @@ The Papers tab lists every source (30 papers and articles) with links.
 **Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
 sandbox against an attacker. For untrusted code use a container without network.
 
-Steps 1, 2, 2c, 3 and 4 have no tab in the lab: run them in the terminal (step 13 uses the numbers of steps 2 and 3). Step 2b is tab 1.
+Steps 1, 2, 2c, 3 and 4 have no tab in the lab: run them in the terminal (step 13 uses the numbers of steps 2 and 3). Step 2b is tab 1, and step 5 is inside tab 5b.
 
 After changing or recording a step: `python3 data/record_outputs.py 09a && python3 build_lab.py`.
 

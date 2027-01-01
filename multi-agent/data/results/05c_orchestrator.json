@@ -1,0 +1,1109 @@
+{
+ "good": {
+  "name": "good",
+  "events": [
+   {
+    "s": 0,
+    "k": "msg",
+    "a": "user",
+    "b": "orch",
+    "t": "the job",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "think",
+    "a": "orch",
+    "t": "plan: 3 tasks",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "msg",
+    "a": "orch",
+    "b": "check",
+    "t": "plan with 3 tasks",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "check",
+    "b": "orch",
+    "t": "plan is OK",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "orch",
+    "b": "A",
+    "t": "read the news",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "orch",
+    "b": "B",
+    "t": "read the filing",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "orch",
+    "b": "C",
+    "t": "read the report",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "A",
+    "t": "news: 25%",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "B",
+    "t": "filing: 25%",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "C",
+    "t": "report: 25%",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "A",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "B",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "C",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "think",
+    "a": "orch",
+    "t": "all three agree",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "think",
+    "a": "orch",
+    "t": "writes the answer",
+    "bad": false
+   },
+   {
+    "s": 9,
+    "k": "msg",
+    "a": "orch",
+    "b": "user",
+    "t": "25%",
+    "bad": false
+   }
+  ],
+  "steps": 10,
+  "answer": "Revenue grew 25% in Q3 (sources: news, filing, report).",
+  "wrong": false,
+  "calls": 6,
+  "messages": 10,
+  "depth": 4,
+  "parts": [
+   "job",
+   "plan",
+   "check",
+   "check",
+   "give",
+   "give",
+   "give",
+   "review",
+   "join",
+   "join"
+  ],
+  "texts": [
+   {
+    "s": 1,
+    "title": "The plan, as JSON",
+    "text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n },\n {\n  \"source\": \"report\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the report\"\n }\n]"
+   },
+   {
+    "s": 3,
+    "title": "What the check says",
+    "text": "no problems: every source has exactly one task"
+   },
+   {
+    "s": 4,
+    "title": "The message to agent A (B and C get their own)",
+    "text": "source: news\ngoal: find the revenue growth in Q3\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the news"
+   },
+   {
+    "s": 6,
+    "title": "What comes back to the orchestrator",
+    "text": "news: 25%, \"Revenue grew 25% in Q3.\"\nfiling: 25%, \"Revenue grew 25% in Q3.\"\nreport: 25%, \"Revenue grew 25% in Q3.\""
+   },
+   {
+    "s": 7,
+    "title": "Its decision",
+    "text": "done: all answers fit together"
+   },
+   {
+    "s": 8,
+    "title": "The final answer",
+    "text": "Revenue grew 25% in Q3 (sources: news, filing, report)."
+   }
+  ],
+  "reads": [
+   {
+    "s": 0,
+    "a": "orch",
+    "n": 18
+   },
+   {
+    "s": 1,
+    "a": "orch",
+    "n": 129
+   },
+   {
+    "s": 3,
+    "a": "orch",
+    "n": 11
+   },
+   {
+    "s": 4,
+    "a": "A",
+    "n": 38
+   },
+   {
+    "s": 4,
+    "a": "B",
+    "n": 39
+   },
+   {
+    "s": 4,
+    "a": "C",
+    "n": 39
+   },
+   {
+    "s": 4,
+    "a": "orch",
+    "n": 33
+   },
+   {
+    "s": 5,
+    "a": "A",
+    "n": 9000
+   },
+   {
+    "s": 5,
+    "a": "B",
+    "n": 38000
+   },
+   {
+    "s": 5,
+    "a": "C",
+    "n": 21000
+   },
+   {
+    "s": 6,
+    "a": "orch",
+    "n": 28
+   },
+   {
+    "s": 7,
+    "a": "orch",
+    "n": 7
+   },
+   {
+    "s": 8,
+    "a": "orch",
+    "n": 13
+   }
+  ]
+ },
+ "plan": {
+  "name": "plan",
+  "events": [
+   {
+    "s": 0,
+    "k": "msg",
+    "a": "user",
+    "b": "orch",
+    "t": "the job",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "think",
+    "a": "orch",
+    "t": "plan: 2 tasks",
+    "bad": true
+   },
+   {
+    "s": 2,
+    "k": "msg",
+    "a": "orch",
+    "b": "check",
+    "t": "plan with 2 tasks",
+    "bad": true
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "check",
+    "b": "orch",
+    "t": "report has 0 tasks",
+    "bad": true
+   },
+   {
+    "s": 4,
+    "k": "think",
+    "a": "orch",
+    "t": "new plan: one task for each source",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "msg",
+    "a": "orch",
+    "b": "check",
+    "t": "plan with 3 tasks",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "check",
+    "b": "orch",
+    "t": "plan is OK",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "msg",
+    "a": "orch",
+    "b": "A",
+    "t": "read the news",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "msg",
+    "a": "orch",
+    "b": "B",
+    "t": "read the filing",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "msg",
+    "a": "orch",
+    "b": "C",
+    "t": "read the report",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "think",
+    "a": "A",
+    "t": "news: 25%",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "think",
+    "a": "B",
+    "t": "filing: 25%",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "think",
+    "a": "C",
+    "t": "report: 25%",
+    "bad": false
+   },
+   {
+    "s": 9,
+    "k": "msg",
+    "a": "A",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 9,
+    "k": "msg",
+    "a": "B",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 9,
+    "k": "msg",
+    "a": "C",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 10,
+    "k": "think",
+    "a": "orch",
+    "t": "all three agree",
+    "bad": false
+   },
+   {
+    "s": 11,
+    "k": "think",
+    "a": "orch",
+    "t": "writes the answer",
+    "bad": false
+   },
+   {
+    "s": 12,
+    "k": "msg",
+    "a": "orch",
+    "b": "user",
+    "t": "25%",
+    "bad": false
+   }
+  ],
+  "steps": 13,
+  "answer": "Revenue grew 25% in Q3 (sources: news, filing, report).",
+  "wrong": false,
+  "calls": 7,
+  "messages": 12,
+  "depth": 5,
+  "parts": [
+   "job",
+   "plan",
+   "check",
+   "check",
+   "plan",
+   "check",
+   "check",
+   "give",
+   "give",
+   "give",
+   "review",
+   "join",
+   "join"
+  ],
+  "texts": [
+   {
+    "s": 1,
+    "title": "The plan, as JSON",
+    "text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n }\n]"
+   },
+   {
+    "s": 3,
+    "title": "What the check says",
+    "text": "report has 0 tasks"
+   },
+   {
+    "s": 4,
+    "title": "The plan, as JSON",
+    "text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n },\n {\n  \"source\": \"report\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the report\"\n }\n]"
+   },
+   {
+    "s": 6,
+    "title": "What the check says",
+    "text": "no problems: every source has exactly one task"
+   },
+   {
+    "s": 7,
+    "title": "The message to agent A (B and C get their own)",
+    "text": "source: news\ngoal: find the revenue growth in Q3\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the news"
+   },
+   {
+    "s": 9,
+    "title": "What comes back to the orchestrator",
+    "text": "news: 25%, \"Revenue grew 25% in Q3.\"\nfiling: 25%, \"Revenue grew 25% in Q3.\"\nreport: 25%, \"Revenue grew 25% in Q3.\""
+   },
+   {
+    "s": 10,
+    "title": "Its decision",
+    "text": "done: all answers fit together"
+   },
+   {
+    "s": 11,
+    "title": "The final answer",
+    "text": "Revenue grew 25% in Q3 (sources: news, filing, report)."
+   }
+  ],
+  "reads": [
+   {
+    "s": 0,
+    "a": "orch",
+    "n": 18
+   },
+   {
+    "s": 1,
+    "a": "orch",
+    "n": 86
+   },
+   {
+    "s": 3,
+    "a": "orch",
+    "n": 4
+   },
+   {
+    "s": 4,
+    "a": "orch",
+    "n": 129
+   },
+   {
+    "s": 6,
+    "a": "orch",
+    "n": 11
+   },
+   {
+    "s": 7,
+    "a": "A",
+    "n": 38
+   },
+   {
+    "s": 7,
+    "a": "B",
+    "n": 39
+   },
+   {
+    "s": 7,
+    "a": "C",
+    "n": 39
+   },
+   {
+    "s": 7,
+    "a": "orch",
+    "n": 33
+   },
+   {
+    "s": 8,
+    "a": "A",
+    "n": 9000
+   },
+   {
+    "s": 8,
+    "a": "B",
+    "n": 38000
+   },
+   {
+    "s": 8,
+    "a": "C",
+    "n": 21000
+   },
+   {
+    "s": 9,
+    "a": "orch",
+    "n": 28
+   },
+   {
+    "s": 10,
+    "a": "orch",
+    "n": 7
+   },
+   {
+    "s": 11,
+    "a": "orch",
+    "n": 13
+   }
+  ]
+ },
+ "mistake": {
+  "name": "mistake",
+  "events": [
+   {
+    "s": 0,
+    "k": "msg",
+    "a": "user",
+    "b": "orch",
+    "t": "the job",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "think",
+    "a": "orch",
+    "t": "plan: 3 tasks",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "msg",
+    "a": "orch",
+    "b": "check",
+    "t": "plan with 3 tasks",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "check",
+    "b": "orch",
+    "t": "plan is OK",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "orch",
+    "b": "A",
+    "t": "read the news",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "orch",
+    "b": "B",
+    "t": "read the filing",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "orch",
+    "b": "C",
+    "t": "read the report",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "A",
+    "t": "news: 25%",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "B",
+    "t": "filing: 45%",
+    "bad": true
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "C",
+    "t": "report: 25%",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "A",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "B",
+    "b": "orch",
+    "t": "45%",
+    "bad": true
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "C",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "think",
+    "a": "orch",
+    "t": "B does not fit the others",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "msg",
+    "a": "orch",
+    "b": "B",
+    "t": "read the filing again",
+    "bad": false
+   },
+   {
+    "s": 9,
+    "k": "think",
+    "a": "B",
+    "t": "filing: 25%",
+    "bad": false
+   },
+   {
+    "s": 10,
+    "k": "msg",
+    "a": "B",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 11,
+    "k": "think",
+    "a": "orch",
+    "t": "writes the answer",
+    "bad": false
+   },
+   {
+    "s": 12,
+    "k": "msg",
+    "a": "orch",
+    "b": "user",
+    "t": "25%",
+    "bad": false
+   }
+  ],
+  "steps": 13,
+  "answer": "Revenue grew 25% in Q3 (sources: news, filing, report).",
+  "wrong": false,
+  "calls": 7,
+  "messages": 12,
+  "depth": 5,
+  "parts": [
+   "job",
+   "plan",
+   "check",
+   "check",
+   "give",
+   "give",
+   "give",
+   "review",
+   "repair",
+   "repair",
+   "repair",
+   "join",
+   "join"
+  ],
+  "texts": [
+   {
+    "s": 1,
+    "title": "The plan, as JSON",
+    "text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n },\n {\n  \"source\": \"report\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the report\"\n }\n]"
+   },
+   {
+    "s": 3,
+    "title": "What the check says",
+    "text": "no problems: every source has exactly one task"
+   },
+   {
+    "s": 4,
+    "title": "The message to agent A (B and C get their own)",
+    "text": "source: news\ngoal: find the revenue growth in Q3\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the news"
+   },
+   {
+    "s": 6,
+    "title": "What comes back to the orchestrator",
+    "text": "news: 25%, \"Revenue grew 25% in Q3.\"\nfiling: 45%, \"Revenue grew 45% in Q3.\"\nreport: 25%, \"Revenue grew 25% in Q3.\""
+   },
+   {
+    "s": 7,
+    "title": "Its decision",
+    "text": "ask again: filing\nreason: B does not fit the others\nkeep: news, report"
+   },
+   {
+    "s": 8,
+    "title": "The message to agent B",
+    "text": "source: filing\ngoal: you said 45%, two other sources say 25%. Read the sentence again. Is it Q3, and is it revenue?\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the filing"
+   },
+   {
+    "s": 10,
+    "title": "What comes back to the orchestrator",
+    "text": "filing: 25%, \"Revenue grew 25% in Q3.\""
+   },
+   {
+    "s": 11,
+    "title": "The final answer",
+    "text": "Revenue grew 25% in Q3 (sources: news, filing, report)."
+   }
+  ],
+  "reads": [
+   {
+    "s": 0,
+    "a": "orch",
+    "n": 18
+   },
+   {
+    "s": 1,
+    "a": "orch",
+    "n": 129
+   },
+   {
+    "s": 3,
+    "a": "orch",
+    "n": 11
+   },
+   {
+    "s": 4,
+    "a": "A",
+    "n": 38
+   },
+   {
+    "s": 4,
+    "a": "B",
+    "n": 39
+   },
+   {
+    "s": 4,
+    "a": "C",
+    "n": 39
+   },
+   {
+    "s": 4,
+    "a": "orch",
+    "n": 33
+   },
+   {
+    "s": 5,
+    "a": "A",
+    "n": 9000
+   },
+   {
+    "s": 5,
+    "a": "B",
+    "n": 38000
+   },
+   {
+    "s": 5,
+    "a": "C",
+    "n": 21000
+   },
+   {
+    "s": 6,
+    "a": "orch",
+    "n": 28
+   },
+   {
+    "s": 7,
+    "a": "orch",
+    "n": 17
+   },
+   {
+    "s": 8,
+    "a": "B",
+    "n": 56
+   },
+   {
+    "s": 8,
+    "a": "orch",
+    "n": 50
+   },
+   {
+    "s": 9,
+    "a": "B",
+    "n": 38000
+   },
+   {
+    "s": 10,
+    "a": "orch",
+    "n": 9
+   },
+   {
+    "s": 11,
+    "a": "orch",
+    "n": 13
+   }
+  ]
+ },
+ "silent": {
+  "name": "silent",
+  "events": [
+   {
+    "s": 0,
+    "k": "msg",
+    "a": "user",
+    "b": "orch",
+    "t": "the job",
+    "bad": false
+   },
+   {
+    "s": 1,
+    "k": "think",
+    "a": "orch",
+    "t": "plan: 3 tasks",
+    "bad": false
+   },
+   {
+    "s": 2,
+    "k": "msg",
+    "a": "orch",
+    "b": "check",
+    "t": "plan with 3 tasks",
+    "bad": false
+   },
+   {
+    "s": 3,
+    "k": "msg",
+    "a": "check",
+    "b": "orch",
+    "t": "plan is OK",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "orch",
+    "b": "A",
+    "t": "read the news",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "orch",
+    "b": "B",
+    "t": "read the filing",
+    "bad": false
+   },
+   {
+    "s": 4,
+    "k": "msg",
+    "a": "orch",
+    "b": "C",
+    "t": "read the report",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "A",
+    "t": "news: 25%",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "B",
+    "t": "filing: 25%",
+    "bad": false
+   },
+   {
+    "s": 5,
+    "k": "think",
+    "a": "C",
+    "t": "no answer, time is up",
+    "bad": true
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "A",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 6,
+    "k": "msg",
+    "a": "B",
+    "b": "orch",
+    "t": "25%",
+    "bad": false
+   },
+   {
+    "s": 7,
+    "k": "think",
+    "a": "orch",
+    "t": "report is missing, ask again",
+    "bad": false
+   },
+   {
+    "s": 8,
+    "k": "msg",
+    "a": "orch",
+    "b": "C",
+    "t": "read the report again",
+    "bad": false
+   },
+   {
+    "s": 9,
+    "k": "think",
+    "a": "C",
+    "t": "no answer, time is up",
+    "bad": true
+   },
+   {
+    "s": 10,
+    "k": "think",
+    "a": "orch",
+    "t": "writes the answer, and says what is missing",
+    "bad": false
+   },
+   {
+    "s": 11,
+    "k": "msg",
+    "a": "orch",
+    "b": "user",
+    "t": "25%, one source missing",
+    "bad": false
+   }
+  ],
+  "steps": 12,
+  "answer": "Revenue grew 25% in Q3 (sources: news, filing). Not checked: the report gave no answer.",
+  "wrong": false,
+  "calls": 7,
+  "messages": 10,
+  "depth": 5,
+  "parts": [
+   "job",
+   "plan",
+   "check",
+   "check",
+   "give",
+   "give",
+   "give",
+   "review",
+   "repair",
+   "repair",
+   "join",
+   "join"
+  ],
+  "texts": [
+   {
+    "s": 1,
+    "title": "The plan, as JSON",
+    "text": "[\n {\n  \"source\": \"news\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the news\"\n },\n {\n  \"source\": \"filing\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the filing\"\n },\n {\n  \"source\": \"report\",\n  \"goal\": \"find the revenue growth in Q3\",\n  \"answer_as\": \"one number in %, and the sentence it comes from\",\n  \"limits\": \"read only the report\"\n }\n]"
+   },
+   {
+    "s": 3,
+    "title": "What the check says",
+    "text": "no problems: every source has exactly one task"
+   },
+   {
+    "s": 4,
+    "title": "The message to agent A (B and C get their own)",
+    "text": "source: news\ngoal: find the revenue growth in Q3\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the news"
+   },
+   {
+    "s": 6,
+    "title": "What comes back to the orchestrator",
+    "text": "news: 25%, \"Revenue grew 25% in Q3.\"\nfiling: 25%, \"Revenue grew 25% in Q3.\"\nreport: no answer after 60 seconds"
+   },
+   {
+    "s": 7,
+    "title": "Its decision",
+    "text": "ask again: report\nreason: report is missing, ask again\nkeep: news, filing"
+   },
+   {
+    "s": 8,
+    "title": "The message to agent C",
+    "text": "source: report\ngoal: find the revenue growth in Q3 (the first try gave no answer)\nanswer_as: one number in %, and the sentence it comes from\nlimits: read only the report"
+   },
+   {
+    "s": 10,
+    "title": "What comes back to the orchestrator",
+    "text": "report: no answer after 60 seconds"
+   },
+   {
+    "s": 10,
+    "title": "The final answer",
+    "text": "Revenue grew 25% in Q3 (sources: news, filing). Not checked: the report gave no answer."
+   }
+  ],
+  "reads": [
+   {
+    "s": 0,
+    "a": "orch",
+    "n": 18
+   },
+   {
+    "s": 1,
+    "a": "orch",
+    "n": 129
+   },
+   {
+    "s": 3,
+    "a": "orch",
+    "n": 11
+   },
+   {
+    "s": 4,
+    "a": "A",
+    "n": 38
+   },
+   {
+    "s": 4,
+    "a": "B",
+    "n": 39
+   },
+   {
+    "s": 4,
+    "a": "C",
+    "n": 39
+   },
+   {
+    "s": 4,
+    "a": "orch",
+    "n": 33
+   },
+   {
+    "s": 5,
+    "a": "A",
+    "n": 9000
+   },
+   {
+    "s": 5,
+    "a": "B",
+    "n": 38000
+   },
+   {
+    "s": 6,
+    "a": "orch",
+    "n": 27
+   },
+   {
+    "s": 7,
+    "a": "orch",
+    "n": 18
+   },
+   {
+    "s": 8,
+    "a": "C",
+    "n": 47
+   },
+   {
+    "s": 8,
+    "a": "orch",
+    "n": 42
+   },
+   {
+    "s": 10,
+    "a": "orch",
+    "n": 8
+   },
+   {
+    "s": 10,
+    "a": "orch",
+    "n": 21
+   }
+  ]
+ }
+}

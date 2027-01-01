@@ -1,0 +1,87 @@
+
+=== good: 6 model calls, 10 messages
+   1 job     user -> orch: the job
+   2 plan    orch thinks: plan: 3 tasks
+   3 check   orch -> check: plan with 3 tasks
+   4 check   check -> orch: plan is OK
+   5 give    orch -> A: read the news
+   5 give    orch -> B: read the filing
+   5 give    orch -> C: read the report
+   6 give    A thinks: news: 25%
+   6 give    B thinks: filing: 25%
+   6 give    C thinks: report: 25%
+   7 give    A -> orch: 25%
+   7 give    B -> orch: 25%
+   7 give    C -> orch: 25%
+   8 review  orch thinks: all three agree
+   9 join    orch thinks: writes the answer
+  10 join    orch -> user: 25%
+  answer: Revenue grew 25% in Q3 (sources: news, filing, report).
+  tokens read: orchestrator about 239; workers A 9,038, B 38,039, C 21,039
+
+=== plan: 7 model calls, 12 messages
+   1 job     user -> orch: the job
+   2 plan    orch thinks: plan: 2 tasks
+   3 check   orch -> check: plan with 2 tasks
+   4 check   check -> orch: report has 0 tasks
+   5 plan    orch thinks: new plan: one task for each source
+   6 check   orch -> check: plan with 3 tasks
+   7 check   check -> orch: plan is OK
+   8 give    orch -> A: read the news
+   8 give    orch -> B: read the filing
+   8 give    orch -> C: read the report
+   9 give    A thinks: news: 25%
+   9 give    B thinks: filing: 25%
+   9 give    C thinks: report: 25%
+  10 give    A -> orch: 25%
+  10 give    B -> orch: 25%
+  10 give    C -> orch: 25%
+  11 review  orch thinks: all three agree
+  12 join    orch thinks: writes the answer
+  13 join    orch -> user: 25%
+  answer: Revenue grew 25% in Q3 (sources: news, filing, report).
+  tokens read: orchestrator about 329; workers A 9,038, B 38,039, C 21,039
+
+=== mistake: 7 model calls, 12 messages
+   1 job     user -> orch: the job
+   2 plan    orch thinks: plan: 3 tasks
+   3 check   orch -> check: plan with 3 tasks
+   4 check   check -> orch: plan is OK
+   5 give    orch -> A: read the news
+   5 give    orch -> B: read the filing
+   5 give    orch -> C: read the report
+   6 give    A thinks: news: 25%
+   6 give    B thinks: filing: 45%
+   6 give    C thinks: report: 25%
+   7 give    A -> orch: 25%
+   7 give    B -> orch: 45%
+   7 give    C -> orch: 25%
+   8 review  orch thinks: B does not fit the others
+   9 repair  orch -> B: read the filing again
+  10 repair  B thinks: filing: 25%
+  11 repair  B -> orch: 25%
+  12 join    orch thinks: writes the answer
+  13 join    orch -> user: 25%
+  answer: Revenue grew 25% in Q3 (sources: news, filing, report).
+  tokens read: orchestrator about 308; workers A 9,038, B 76,095, C 21,039
+
+=== silent: 7 model calls, 10 messages
+   1 job     user -> orch: the job
+   2 plan    orch thinks: plan: 3 tasks
+   3 check   orch -> check: plan with 3 tasks
+   4 check   check -> orch: plan is OK
+   5 give    orch -> A: read the news
+   5 give    orch -> B: read the filing
+   5 give    orch -> C: read the report
+   6 give    A thinks: news: 25%
+   6 give    B thinks: filing: 25%
+   6 give    C thinks: no answer, time is up
+   7 give    A -> orch: 25%
+   7 give    B -> orch: 25%
+   8 review  orch thinks: report is missing, ask again
+   9 repair  orch -> C: read the report again
+  10 repair  C thinks: no answer, time is up
+  11 join    orch thinks: writes the answer, and says what is missing
+  12 join    orch -> user: 25%, one source missing
+  answer: Revenue grew 25% in Q3 (sources: news, filing). Not checked: the report gave no answer.
+  tokens read: orchestrator about 307; workers A 9,038, B 38,039, C 86
