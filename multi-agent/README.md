@@ -53,3 +53,6 @@ After changing or recording a step: `python3 data/record_outputs.py 09a && pytho
 
 `lecture-script-lab-he.pdf` is the Hebrew lecture script with screenshots (source: the `.md`, built with `build_script_pdf.py`). It is updated
 only on purpose, so it can be older than the lab.
+
+`lecture-tabs-5-13-he.pdf` is a longer Hebrew lecture for tabs 5 to 13, also good for reading alone. Build it with
+`python3 build_script_pdf.py lecture-tabs-5-13-he`. Without the name, the script rebuilds the first PDF.

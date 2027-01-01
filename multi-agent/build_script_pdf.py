@@ -1,16 +1,21 @@
 """
-build_script_pdf.py - build lecture-script-lab-he.pdf from lecture-script-lab-he.md (pictures: lecture-script-lab-img/).
+build_script_pdf.py - build a Hebrew lecture PDF from its .md file.
+
+    python3 build_script_pdf.py                       lecture-script-lab-he.pdf  (the first lecture, pictures: lecture-script-lab-img/)
+    python3 build_script_pdf.py lecture-tabs-5-13-he  lecture-tabs-5-13-he.pdf   (tabs 5 to 13, pictures: lecture-tabs-5-13-img/)
 
 The PDF is updated only on purpose: changing the lab does not rebuild it, and run_all.sh and build_lab.py do not call this.
 Needs:  pip install markdown weasyprint   (and the Arimo and DejaVu fonts)
 """
 import re
+import sys
 from pathlib import Path
 
 import markdown
 import weasyprint
 
 root = Path(__file__).resolve().parent
+name = sys.argv[1] if len(sys.argv) > 1 else "lecture-script-lab-he"
 css='''
 @page{size:A4;margin:13mm 16mm 15mm;@bottom-center{content:counter(page);font:9pt Arimo;color:#777}}
 body{font:10.4pt/1.5 Arimo,"DejaVu Sans","Noto Color Emoji",sans-serif;color:#1b1f27;direction:rtl;text-align:right}
@@ -38,12 +43,18 @@ img.full,img.half{break-inside:avoid;break-after:avoid} .two{break-after:avoid}
 .prompt{direction:ltr;text-align:left;background:#f1f3f8;border:1px solid #d5dbe7;border-radius:5px;padding:7px 11px;margin:8px 0;break-inside:avoid}
 '''
 
-text = (root / "lecture-script-lab-he.md").read_text(encoding="utf-8")
+# extra style of the second lecture: questions, and what to remember
+if name != "lecture-script-lab-he":
+    lab_css += '''
+.admonition.question{background:#f3ecfc;border-right-color:#8250c4} .admonition.tip{background:#e8f6ec;border-right-color:#2c9a4b}
+a{color:#1f5fbf} img{break-inside:avoid} h4{margin:10px 0 4px}
+'''
+text = (root / f"{name}.md").read_text(encoding="utf-8")
 html = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists", "admonition"], lazy_ol=False)
 html = html.replace("<table>", '<table dir="rtl">')
 html = re.sub(r'<ol start="(\d+)">', lambda m: f'<ol start="{m[1]}" style="counter-reset:list-item {int(m[1]) - 1}">', html)
-html = re.sub(r"<h2>(לשונית|Cheat)", r'<h2 class="tab">\1', html)
+html = re.sub(r"<h2>(לשונית|Cheat|סיכום)", r'<h2 class="tab">\1', html)
 page = (f'<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>תסריט הרצאה: Multi-Agent Systems</title>'
         f"<style>{css}{lab_css}</style></head><body>{html}</body></html>")
-weasyprint.HTML(string=page, base_url=str(root)).write_pdf(str(root / "lecture-script-lab-he.pdf"))
-print("wrote lecture-script-lab-he.pdf")
+weasyprint.HTML(string=page, base_url=str(root)).write_pdf(str(root / f"{name}.pdf"))
+print(f"wrote {name}.pdf")
