@@ -204,11 +204,11 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 @media (max-width:760px){.odots{grid-template-columns:1fr 1fr 1fr}}
 /* 7: the board */
 #nbStage{min-width:940px} #nbStage svg{display:block;width:100%;height:auto} #nbStage text,#nbFour text{font-family:Inter,sans-serif;fill:var(--text)} #nbStage .dim{fill:var(--text-dim)} #nbFour svg{width:100%;height:auto;display:block}
-.nbin{animation:nbin .35s both} .nbrd{animation:nbrd .5s both} @keyframes nbin{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}} @keyframes nbrd{0%,100%{opacity:0}45%{opacity:.75}}
+.nbin{animation:nbin calc(.35s/var(--spd,1)) both} .nbrd{animation:nbrd calc(.5s/var(--spd,1)) both} select.spd{width:auto;padding:5px 8px;border-radius:8px;font-size:13px} @keyframes nbin{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}} @keyframes nbrd{0%,100%{opacity:0}45%{opacity:.75}}
 #state{--orchestrator:var(--s4);--coder:var(--s1);--tester:var(--s3);--A:var(--s1);--B:var(--s3);--C:#9b6cf0;--count:var(--text-dim)}
 .bdscroll{overflow-x:auto;margin:12px 0 0} .bdstage{position:relative;min-width:680px;padding:2px} #bdLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
 #bdLines path{fill:none;stroke:var(--k);stroke-width:1.5;opacity:.38} #bdLines .rd{stroke-dasharray:6 5} #bdLines .now{stroke-width:4;opacity:1} #bdLines .now.rd{stroke-dasharray:9 7} #bdLines .no{stroke:var(--bad)} #bdLines .tip{fill:var(--k);stroke:none;opacity:1} #bdLines .tip.no{fill:var(--bad)}
-.bdteam{display:flex;justify-content:space-around;gap:12px;margin:0 0 104px;padding:0 17px} .bdteam>div{flex:1 1 0;max-width:230px;border:2px solid var(--border);border-top:5px solid var(--k);border-radius:14px;padding:9px 12px;background:var(--well);transition:.25s;min-height:84px;text-align:center} .bdteam .on{background:color-mix(in srgb,var(--k) 20%,var(--well));border-color:var(--k);box-shadow:0 0 0 4px color-mix(in srgb,var(--k) 22%,transparent)} .bdteam .code{border-style:dashed} .bdteam b{font-size:15px} .bdteam small{display:block;color:var(--text-dim);font-size:12.5px;line-height:1.4}
+.bdteam{display:flex;justify-content:space-around;gap:12px;margin:0 0 104px;padding:0 17px} .bdteam>div{flex:1 1 0;max-width:230px;border:2px solid var(--border);border-top:5px solid var(--k);border-radius:14px;padding:9px 12px;background:var(--well);transition:.25s;min-height:84px;text-align:center} .bdteam .on{background:color-mix(in srgb,var(--k) 20%,var(--well));border-color:var(--k);box-shadow:0 0 0 4px color-mix(in srgb,var(--k) 22%,transparent)} .bdteam .code{border-style:dashed} .bdteam .asleep{opacity:.42;filter:grayscale(1);background:transparent} .bdteam b{font-size:15px} .bdteam small{display:block;color:var(--text-dim);font-size:12.5px;line-height:1.4}
 .bdnote{position:absolute;left:0;top:0;z-index:3;max-width:190px;padding:5px 9px;border-radius:9px;border:2px solid var(--k);background:var(--option-bg);color:var(--text);font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
 .bdlog{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:8px 0 12px} .bdlog>div{border:1px solid var(--border);border-top:4px solid var(--k);border-radius:10px;padding:8px 10px;background:var(--well);min-height:84px;font-size:12.5px;line-height:1.45} .bdlog p{margin:7px 0 0;padding-left:8px;border-left:3px solid var(--k)} .bdlog p.rd{border-left-style:dashed} .bdlog p.no{border-left-color:var(--bad)} .bdlog p.new{background:color-mix(in srgb,var(--k) 16%,transparent)} .bdlog p span{display:block;color:var(--text-dim)}
 /* one board: dark with bright markers in dark mode, white in light mode. The notes stand freely on it, without columns */
@@ -363,7 +363,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="card"><h3>How does each one work? <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
     <p class="note" style="margin-bottom:4px">A job with three parts. Choose an architecture, and press Play, or click a step.</p>
     <div class="subtabs" id="hwPick"></div>
-    <div class="row"><button class="btn primary" id="hwPlay">Play</button><button class="btn" id="hwNext">Next step</button><button class="btn" id="hwReset">Start again</button></div>
+    <div class="row"><button class="btn primary" id="hwPlay">Play</button><button class="btn" id="hwPrev">Previous step</button><button class="btn" id="hwNext">Next step</button><button class="btn" id="hwReset">Start again</button></div>
     <div class="stagewrap"><div><div class="stage" id="hwStage"></div><div class="grid g2" style="margin:12px 0 0"><div class="ans good"><small>strong</small><span id="hwGood"></span></div><div class="ans bad"><small>weak</small><span id="hwBad"></span></div></div></div>
       <div><p id="hwText" style="margin:0 0 8px"></p><ol class="ssteps" id="hwSteps"></ol><div class="talk" id="hwTalk"></div></div></div></div>
   <p class="note">All five next to each other, with their price, pros and cons: <button class="btn small" data-go="compare">3 · Compare</button></p>
@@ -377,7 +377,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <div class="card gap"><h3>Follow one job from start to end <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
       <p class="note">The job: <b>"How much did revenue grow in Q3?"</b> There are three sources (the news, the filing and the report), and all of them say 25%. Choose what goes wrong, and watch what the orchestrator does about it. The gold lines are the code that runs at that moment.</p>
       <div class="subtabs" id="oCase"></div>
-      <div class="row"><button class="btn primary" id="oPlay">Play</button><button class="btn" id="oNext">Next step</button><button class="btn" id="oReset">Start again</button><span class="note" id="oStep"></span></div>
+      <div class="row"><button class="btn primary" id="oPlay">Play</button><button class="btn" id="oPrev">Previous step</button><button class="btn" id="oNext">Next step</button><button class="btn" id="oReset">Start again</button><span class="note" id="oStep"></span></div>
       <div class="odots" id="oDots"></div>
       <div class="stagewrap"><div class="stage" id="oStage"></div><div><b id="oTitle"></b><pre class="out wrap" id="oText" style="margin-top:6px;max-height:330px"></pre></div></div>
       <div id="oAnswer"></div>
@@ -422,7 +422,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <div class="subtabs" id="aTask"></div><p id="aJob" style="margin:4px 0 10px;line-height:1.55"></p>
     <p class="note" style="margin-bottom:4px"><b>2. Choose a team, and press Play.</b></p>
     <div class="subtabs" id="aPick"></div>
-    <div class="row"><button class="btn primary" id="aPlay">Play</button><button class="btn" id="aNext">Next step</button><button class="btn" id="aReset">Start again</button>
+    <div class="row"><button class="btn primary" id="aPlay">Play</button><button class="btn" id="aPrev">Previous step</button><button class="btn" id="aNext">Next step</button><button class="btn" id="aReset">Start again</button>
       <label class="chk"><input type="checkbox" id="aSlip" checked><span id="aSlipText"></span></label><span class="note" id="aStep"></span></div>
     <div id="aOne"><div class="stagewrap"><div><div class="stage" id="aStage"></div><div id="aAnswer"></div></div><div><p id="aText" style="margin:0 0 8px"></p><div class="talk" id="aTalk"></div><div class="tiles" id="aTiles" style="grid-template-columns:repeat(3,1fr)"></div><div class="stagelog" id="aLog" style="max-height:190px"></div></div></div></div>
     <div id="aAll"></div>
@@ -451,7 +451,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <p style="margin:0 0 8px;line-height:1.6">The board is <b>one small Python object</b> that all agents share, like a whiteboard in a team room. It is not a model. Agents do not send each other messages: one writes on the board, and another one reads it later.
       A board is not an architecture: every team can use one. Choose a team above, press Play, and watch who writes and who reads.</p>
     <p id="bdText" style="margin:8px 0;line-height:1.6"></p>
-    <div class="row"><button class="btn primary" id="bdPlay">Play</button><button class="btn" id="bdNext">Next step</button><button class="btn" id="bdReset">Start again</button><span class="note" id="bdStep"></span></div>
+    <div class="row"><button class="btn primary" id="bdPlay">Play</button><button class="btn" id="bdPrev">Previous step</button><button class="btn" id="bdNext">Next step</button><button class="btn" id="bdReset">Start again</button><span class="note" id="bdStep"></span></div>
     <div id="bdWhy" class="ans" role="status" style="min-height:62px"></div>
     <div class="bdscroll" tabindex="0" role="region" aria-label="The agents and the board"><div class="bdstage" id="bdStage"><svg id="bdLines" aria-hidden="true"></svg>
       <div class="bdteam" id="bdTeam"></div><div class="bdboard" id="bdBoard"></div></div></div>
@@ -483,7 +483,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="s-panel" data-sub="none">
   <div class="card"><h3>The same team, without a board <span class="tag live">interactive</span> <span class="tag rec">recorded</span> <span class="tag">scripted agents</span></h3>
     <p style="margin:0 0 8px;line-height:1.6">A, B and C look for the same mistake in the report. There is no board now, so every message goes to <b>everybody</b>, and it stays in every context window. A model has no memory between turns: before an agent speaks, it must read its <b>whole window again</b>.</p>
-    <div class="row"><button class="btn primary" id="nbPlay">Play</button><button class="btn" id="nbNext">Next step</button><button class="btn" id="nbReset">Start again</button><span class="note" id="nbStep"></span></div>
+    <div class="row"><button class="btn primary" id="nbPlay">Play</button><button class="btn" id="nbPrev">Previous step</button><button class="btn" id="nbNext">Next step</button><button class="btn" id="nbReset">Start again</button><span class="note" id="nbStep"></span></div>
     <div id="nbSay" class="ans" role="status" style="min-height:62px"></div>
     <div class="bdscroll" tabindex="0" role="region" aria-label="Three context windows, and everything the team read"><div id="nbStage"></div></div>
     <div class="legend" style="margin:10px 0"><span><i style="background:var(--A)"></i>message from A</span><span><i style="background:var(--B)"></i>message from B</span><span><i style="background:var(--C)"></i>message from C</span><span>one block = one message of 300 tokens (an example size)</span></div>
@@ -521,7 +521,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <p class="from">From <a href="https://arxiv.org/abs/2311.05772" target="_blank" rel="noopener">ADaPT (2023)</a>, Tables 1 and 2: tasks solved, in %.</p></div>
   <div class="card gap"><h3>When should a team make a new plan? <span class="tag live">interactive</span> <span class="tag">example</span></h3>
     <p style="margin:0 0 8px">Magentic-One has an orchestrator with <b>two lists</b>. One holds the facts and the plan. The other one holds five questions, answered again after <b>every</b> step. If the team is stuck too often, the plan is made again.</p>
-    <div class="row"><button class="btn primary" id="i6Play">Play</button><button class="btn" id="i6Next">Next step</button><button class="btn" id="i6Reset">Start again</button><span class="note" id="i6Step"></span></div>
+    <div class="row"><button class="btn primary" id="i6Play">Play</button><button class="btn" id="i6Prev">Previous step</button><button class="btn" id="i6Next">Next step</button><button class="btn" id="i6Reset">Start again</button><span class="note" id="i6Step"></span></div>
     <div class="led"><div id="i6Task"></div><div id="i6Prog"></div></div>
     <div class="stall"><b>Stuck counter</b><span id="i6Stall" style="display:flex;gap:6px"></span><span class="note" id="i6Lim"></span></div>
     <div class="ans" id="i6What" role="status" style="min-height:62px"></div>
@@ -593,7 +593,7 @@ faster = time of one agent / time of the team</pre>
       <div class="grid g3" style="margin:0"><div class="lane bad"><div class="lane-h">Agent A</div><div class="lane-body" id="lA"></div><button class="btn primary" id="lAb">Run A's next step</button></div>
         <div class="lane"><div class="lane-h">plan.md (shared)</div><pre class="out" id="lFile"></pre><p class="note" id="lLock"></p></div>
         <div class="lane good"><div class="lane-h">Agent B</div><div class="lane-body" id="lB"></div><button class="btn primary" id="lBb">Run B's next step</button></div></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="lReset">Start again</button><b id="lMsg"></b></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="lPrev">Previous step</button><button class="btn" id="lReset">Start again</button><b id="lMsg"></b></div></div>
     <div class="card gap"><h3>Eight agents, real threads <span class="tag rec">recorded</span></h3><table class="t" id="l9Table"></table>
       <p class="note">The big lock is correct but nobody works in parallel: one agent holds it during its whole model call. The version check pays for repeated thinking.
       <b>The best answer is a better split</b>: no two agents write the same thing. For code that means one git worktree or branch per agent, and one merge step.</p></div>
@@ -664,7 +664,7 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
     <div class="tiles" id="tcTiles"></div>
     <div class="card"><h3>The architecture: independent agents, and one shared repository <span class="tag live">interactive</span> <span class="tag">example</span></h3>
       <p style="margin:0 0 8px;line-height:1.6">There is <b>no lead</b>, and there is <b>no line between two agents</b>. This is closest to the <b>independent</b> architecture, with one addition: a git repository that everybody shares. Follow two agents that want the same task.</p>
-      <div class="row"><button class="btn primary" id="caPlay">Play</button><button class="btn" id="caNext">Next step</button><button class="btn" id="caReset">Start again</button><span class="note" id="caStep"></span></div>
+      <div class="row"><button class="btn primary" id="caPlay">Play</button><button class="btn" id="caPrev">Previous step</button><button class="btn" id="caNext">Next step</button><button class="btn" id="caReset">Start again</button><span class="note" id="caStep"></span></div>
       <div class="flowline caflow" id="caFlow"><span>write a file in <code>current_tasks/</code></span>→<span>push: the task is mine</span>→<span>work</span>→<span>pull and merge</span>→<span>push, remove the lock</span>→<span>new session, empty context</span></div>
       <div id="caSay" class="ans" role="status" style="min-height:62px"></div>
       <div class="stage" id="caStage"></div>
@@ -691,7 +691,7 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
     <div class="card"><h3>One question, two ways to give orders <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
       <p class="note">This is the <b>centralized</b> architecture. The mistake is from the article: with a short order, one helper looked at the car chips of 2021, and two others did the same search about 2025.</p>
       <div class="subtabs" id="trMode"></div>
-      <div class="row"><button class="btn primary" id="trPlay">Play</button><button class="btn" id="trNext">Next step</button><button class="btn" id="trReset">Start again</button><span class="note" id="trStep"></span></div>
+      <div class="row"><button class="btn primary" id="trPlay">Play</button><button class="btn" id="trPrev">Previous step</button><button class="btn" id="trNext">Next step</button><button class="btn" id="trReset">Start again</button><span class="note" id="trStep"></span></div>
       <div class="stagewrap"><div><div class="stage" id="trStage"></div><p class="note" style="margin:8px 0 0">Red: two helpers did the same search. H1 to H3 are the helpers, Mem keeps the lead's plan, Cite adds the sources.</p></div><div><div class="tiles" id="trCount" style="grid-template-columns:repeat(3,1fr);margin-top:0"></div><div id="trAnswer"></div><div class="stagelog" id="trLog"></div></div></div></div>
     <div class="grid g2 gap"><div class="card"><h3>A good order has four parts</h3><table class="t" id="trOrder"></table></div>
       <div class="card"><h3>How many helpers?</h3><table class="t" id="trScale"></table><p class="note">These rules are in the lead's prompt. Without them, early versions started 50 helpers for a simple question.</p></div></div>
@@ -848,7 +848,7 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
       <div class="ans good"><small>what we know today</small>The technical part is solved: agents can find each other and exchange tasks. <b>Trust is not solved.</b> Treat every answer as text from a stranger, and never hand over secrets.</div><div class="ans"><small>still open</small>Who pays for the damage when the agent of another company makes a mistake? This is still a discussion, there are few measurements.</div></div>
     <div class="card"><h3>A2A: talking to an agent you did not build <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
       <p class="note">MCP connects an agent to <b>tools</b>. The Agent2Agent protocol (A2A) connects it to another <b>agent</b>. Your agent sees a card, a task with a state, and results. It never sees the other agent's prompt, tools or memory.</p>
-      <div class="row"><button class="btn primary" id="pPlay">Play</button><button class="btn" id="pNext">Next step</button><button class="btn" id="pReset">Start again</button><span class="note" id="pStep"></span></div>
+      <div class="row"><button class="btn primary" id="pPlay">Play</button><button class="btn" id="pPrev">Previous step</button><button class="btn" id="pNext">Next step</button><button class="btn" id="pReset">Start again</button><span class="note" id="pStep"></span></div>
       <div class="stagewrap"><div><div class="stage" id="pStage"></div><div class="note" style="margin-top:8px">The state of the task:</div><div class="states" id="pStates"></div></div><div><div class="stagelog" id="pLog"></div></div></div></div>
     <div class="grid g2 gap"><div class="card"><h3>The Agent Card</h3><p class="note">A JSON file at <code>/.well-known/agent-card.json</code>. It says what the agent can do and how to log in. A card can be signed.</p><pre class="out" id="pCard"></pre></div>
       <div class="card"><h3>MCP and A2A</h3><table class="t" id="pTable"></table><p class="note">A2A 1.0 is an open standard, started by Google and now at the Linux Foundation. It runs over JSON-RPC, gRPC or plain HTTP with JSON. <a href="https://a2a-protocol.org/latest/specification/">Read the specification</a>.</p></div></div>
@@ -924,6 +924,9 @@ document.addEventListener("mousemove", function (e) {
 });
 
 /* ---------------------------------------------------------------- charts (SVG, hand made) */
+/* one speed for all animations, chosen next to any Play button and remembered */
+var SPEED = 1, onSpeed = [];
+function setSpeed(v) { SPEED = [.5, .75, 1, 1.5, 2].indexOf(+v) < 0 ? 1 : +v; document.documentElement.style.setProperty("--spd", SPEED); each("select.spd", function (s) { s.value = SPEED; }); onSpeed.forEach(function (f) { f(); }); try { localStorage.setItem("multiAgentSpeed", SPEED); } catch (e) { /* storage blocked */ } }
 var NS = "http://www.w3.org/2000/svg";
 function svg(w, h) { var s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 " + w + " " + h); return s; }
 function add(parent, tag, attrs, text) {
@@ -1246,7 +1249,7 @@ var ARM = { one_call: "one call", agent_loop: "one agent + tests", writer_review
       team: "<p>The reviewer gets the spec and the code, and <b>not the writer's reasons</b>. The clean context does the work, not a cleverer model.</p><p>If both are the same model, they still share blind spots, like the rounding bug above. A test with expected results from <b>somebody else</b> does not have an opinion.</p>" } };
   each("#limits .l-panel", function (p) {
     var D = WHY[p.dataset.sub], box = document.createElement("div"), k = 0; box.className = "card gap why";
-    box.innerHTML = '<h3>What exactly happens, and why? <span class="tag live">interactive</span> <span class="tag">' + (D.slider ? "simplified" : "example") + '</span></h3><div class="dots">' + D.scenes.map(function (s, i) { return '<button type="button"><i>' + (i + 1) + "</i>" + esc(s[0]) + "</button>"; }).join("") + '</div><div class="scene"></div><div class="row" style="margin-top:12px"><button class="btn w-b">Back</button><button class="btn primary w-n">Next</button><span class="note w-s"></span></div>' +
+    box.innerHTML = '<h3>What exactly happens, and why? <span class="tag live">interactive</span> <span class="tag">' + (D.slider ? "simplified" : "example") + '</span></h3><div class="dots">' + D.scenes.map(function (s, i) { return '<button type="button"><i>' + (i + 1) + "</i>" + esc(s[0]) + "</button>"; }).join("") + '</div><div class="scene"></div><div class="row" style="margin-top:12px"><button class="btn w-b">Previous step</button><button class="btn primary w-n">Next step</button><span class="note w-s"></span></div>' +
       (D.slider ? '<div style="margin-top:14px"><b>Try it: how thin does the share get?</b><p class="note" style="margin:2px 0 6px">A simplified picture in which every document gets the same weight. Real weights are not equal.</p><label class="sl">documents <input type="range" class="w-r" min="1" max="20" value="20"><b class="w-v"></b></label><div class="w-share" style="display:flex;gap:2px;height:34px;margin-top:8px"></div><p class="note w-t"></p></div>' : "") +
       '<div class="two"><div style="--k:var(--bad)"><h4>Why does it happen?</h4>' + D.why + '</div><div style="--k:var(--s3)"><h4>Why does a team help?</h4>' + D.team + "</div></div>";
     p.insertBefore(box, p.children[1]); var q = function (s) { return box.querySelector(s); }, dots = box.querySelectorAll(".dots button");
@@ -1348,7 +1351,7 @@ function Stage(host, L, mini) {
       made.forEach(function (m, i) { m.rest = m.back ? 0.36 : wide ? 0.38 + 0.2 * i : 0.55; });                 /* they stop where nothing covers them */
       function place(t) { made.forEach(function (m) { var p = at(m.r, m.rest * t); m.g.setAttribute("transform", "translate(" + Math.max(m.w / 2 + 2, Math.min(box - m.w / 2 - 2, p[0])) + "," + p[1] + ")"); }); }
       if (!move || CALM) return place(1);
-      var t0 = null; (function tick(now) { if (t0 === null && now) t0 = now; var x = t0 === null ? 0 : Math.min(1, (now - t0) / 1250); place(x < .5 ? 2 * x * x : 1 - Math.pow(2 - 2 * x, 2) / 2); if (x < 1) raf = requestAnimationFrame(tick); })();
+      var was = null, x = 0; (function tick(now) { if (now) { if (was !== null) x = Math.min(1, x + (now - was) * SPEED / 1250); was = now; } place(x < .5 ? 2 * x * x : 1 - Math.pow(2 - 2 * x, 2) / 2); if (x < 1) raf = requestAnimationFrame(tick); })();
     } };
 }
 function countTo(room, k) { var th = room.events.filter(function (e) { return e.k === "think" && e.s <= k; }), d = {}; th.forEach(function (e) { d[e.s] = 1; });
@@ -1358,11 +1361,15 @@ function eventLog(host, room, k, name) {
   host.scrollTop = host.scrollHeight;
 }
 /* Play / pause / step for anything with a last step */
-function Player(btn, last, draw, ms) {
-  var k = -1, timer = 0, me = { at: function () { return k; }, stop: function () { clearTimeout(timer); timer = 0; btn.textContent = "Play"; },
-    go: function (n, move) { k = Math.max(-1, Math.min(last(), n)); draw(k, move); }, next: function () { me.stop(); me.go(k + 1, true); }, reset: function (n) { me.stop(); me.go(n == null ? -1 : n); } };
-  function run() { if (k >= last()) return me.stop(); me.go(k + 1, true); timer = setTimeout(run, ms); }
+/* min: the first state, -1 (nothing happened yet) or 0. The buttons xPrev and xNext belong to xPlay. */
+function Player(btn, last, draw, ms, min) {
+  if (min == null) min = -1;
+  var k = -1, timer = 0, id = btn.id.replace("Play", ""), prev = $(id + "Prev"), nxt = $(id + "Next"), me = { at: function () { return k; }, stop: function () { clearTimeout(timer); timer = 0; btn.textContent = "Play"; },
+    go: function (n, move) { k = Math.max(min, Math.min(last(), n)); draw(k, move); if (prev) prev.disabled = k <= min; if (nxt) nxt.disabled = k >= last(); }, next: function () { me.stop(); me.go(k + 1, true); }, prev: function () { me.stop(); me.go(k - 1); }, reset: function (n) { me.stop(); me.go(n == null ? -1 : n); } };
+  function run() { if (k >= last()) return me.stop(); me.go(k + 1, true); timer = setTimeout(run, ms / SPEED); }
+  onSpeed.push(function () { if (timer) { clearTimeout(timer); timer = setTimeout(run, ms / SPEED); } });
   btn.onclick = function () { if (timer) return me.stop(); btn.textContent = "Pause"; if (k >= last()) k = -1; run(); };
+  if (prev) prev.onclick = me.prev;
   return me;
 }
 function quiz(host, Q) {
@@ -1491,13 +1498,13 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
       if (!all) { var key = c.k + "|" + c.end + c.calls + c.busy; if (key === s.key) return; s.key = key; counters($("aTiles"), c); eventLog($("aLog"), c.busy ? { events: x.events.map(function (e) { return e.s === c.k && e.k === "read" ? { s: e.s, k: "read", a: e.a, docs: e.docs, t: "…" } : e; }) } : x, c.k, nm); $("aAnswer").innerHTML = c.end ? result(x, s.id) : ""; $("aStep").textContent = "step " + (c.k + 1) + " of " + x.steps; return; }
       rows.push(["<b>" + NAME[s.id] + "</b>", c.end ? yes(!x.wrong, "✓ ", "✗ ") + esc(x.answer) : '<span class="note">' + (clock ? "working …" : "") + "</span>", c.depth, c.calls, c.messages]); });
     if (all) { table($("aScore"), ["team", "answer", "waiting steps", "model calls", "messages"], rows, [2, 3, 4]); $("aStep").textContent = ""; }
-    $("aNext").disabled = clock >= longest();
+    $("aNext").disabled = clock >= longest(); $("aPrev").disabled = !clock;
   }
   function stop() { cancelAnimationFrame(raf); clearTimeout(raf); raf = 0; $("aPlay").textContent = "Play"; }
   function runTo(t) {
     goal = t; var was = null;
-    if (CALM) { (function jump() { clock = next(); paint(); if (clock < goal) raf = setTimeout(jump, 1900); else stop(); })(); return; }
-    raf = requestAnimationFrame(function tick(now) { clock = Math.min(goal, clock + (was === null ? 1 : Math.min(100, now - was))); was = now; paint(); if (clock < goal) raf = requestAnimationFrame(tick); else stop(); });
+    if (CALM) { (function jump() { clock = next(); paint(); if (clock < goal) raf = setTimeout(jump, 1900 / SPEED); else stop(); })(); return; }
+    raf = requestAnimationFrame(function tick(now) { clock = Math.min(goal, clock + (was === null ? 1 : Math.min(100, now - was) * SPEED)); was = now; paint(); if (clock < goal) raf = requestAnimationFrame(tick); else stop(); });
   }
   /* the end of the step that runs now; 1 ms before the next one, so its words stay on the screen */
   function next() { var t = longest(); shows.forEach(function (s) { s.at.forEach(function (a) { var e = a >= s.last ? a : a - 1; if (e > clock + 1 && e < t) t = e; }); }); return t; }
@@ -1512,6 +1519,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   subtabs($("aTask"), TASK.map(function (q) { return q.tab; }), function (_, i) { cur = TASK[i]; $("aJob").innerHTML = '<span class="tag">' + cur.limit + '</span> <b>"' + esc(cur.q) + '"</b> ' + esc(cur.how); $("aSlipText").textContent = cur.slip; build(); });
   subtabs($("aPick"), IDS.map(function (i) { return NAME[i]; }).concat("All five, same clock"), function (_, i) { which = IDS[i] || "all"; build(); }, 1);
   $("aPlay").onclick = function () { if (raf) return stop(); if (clock >= longest()) reset(); $("aPlay").textContent = "Pause"; runTo(longest()); };
+  $("aPrev").onclick = function () { stop(); var t = 0; shows.forEach(function (s) { s.at.forEach(function (a) { var e = a >= s.last ? a : a - 1; if (e < clock - 1 && e > t) t = e; }); }); clock = t; if (!t) talk.spot(""); shows.forEach(function (s) { s.key = ""; }); paint(); };
   $("aNext").onclick = function () { stop(); var t = next(); if (CALM) { clock = t; paint(); } else runTo(t); }; $("aReset").onclick = reset; $("aSlip").onchange = build;
   window.__arch = { show: function (ms) { stop(); clock = ms < 0 ? longest() : ms; paint(); }, next: function () { clock = next(); paint(); return clock; }, steps: function () { return shows[0].at; } };
 
@@ -1537,13 +1545,13 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
         ["Every agent compares, and corrects its answer if needed.", ABC.map(function (a) { return [a, "compares"]; })], ["Every agent reports to the orchestrator.", to("orch", 1)], ["The orchestrator checks and writes the answer.", [["orch", "checks, writes the answer"]]]]] };
     var id = "single", team = null, ms = 0, run = 0, k = -2, list = Talk("hwTalk", "hwStage", function () { return team; }, function () { return id; });
     function last() { return team.last - 1; }
-    function paint() { var c = team.paint(ms); $("hwNext").disabled = ms >= last(); if (c.k === k) return; k = c.k; each("#hwSteps button", function (b, i) { b.classList.toggle("on", i === k); b.classList.toggle("past", i < k); }); }
+    function paint() { var c = team.paint(ms); $("hwNext").disabled = ms >= last(); $("hwPrev").disabled = !ms; if (c.k === k) return; k = c.k; each("#hwSteps button", function (b, i) { b.classList.toggle("on", i === k); b.classList.toggle("past", i < k); }); }
     function stop() { cancelAnimationFrame(run); clearTimeout(run); run = 0; $("hwPlay").textContent = "Play"; }
     function end(i) { return Math.min(last(), team.at[i + 1] - 1); }
     function runTo(goal) {
       stop(); var was = null;
-      if (CALM) { (function jump() { ms = Math.min(goal, end(ms ? k + 1 : 0)); paint(); if (ms < goal) run = setTimeout(jump, 2600); else stop(); })(); return; }
-      run = requestAnimationFrame(function tick(now) { ms = Math.min(goal, ms + (was === null ? 2 : Math.min(100, now - was))); was = now; paint(); if (ms < goal) run = requestAnimationFrame(tick); else stop(); });
+      if (CALM) { (function jump() { ms = Math.min(goal, end(ms ? k + 1 : 0)); paint(); if (ms < goal) run = setTimeout(jump, 2600 / SPEED); else stop(); })(); return; }
+      run = requestAnimationFrame(function tick(now) { ms = Math.min(goal, ms + (was === null ? 2 : Math.min(100, now - was) * SPEED)); was = now; paint(); if (ms < goal) run = requestAnimationFrame(tick); else stop(); });
     }
     function pick(_, i) {
       if (team) stop(); id = IDS[i]; var h = HOW[id], ev = []; h[4].forEach(function (st, s) { st[1].forEach(function (e) { ev.push(e.length === 3 ? { s: s, k: "msg", a: e[0], b: e[1], t: e[2] } : { s: s, k: "think", a: e[0], t: e[1] }); }); });
@@ -1554,6 +1562,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     }
     subtabs($("hwPick"), IDS.map(function (i) { return NAME[i]; }), pick, 1);
     $("hwPlay").onclick = function () { if (run) return stop(); if (ms >= last()) ms = 0; runTo(last()); $("hwPlay").textContent = "Pause"; };
+    $("hwPrev").onclick = function () { stop(); ms = ms && k > 0 ? end(k - 1) : 0; paint(); };
     $("hwNext").onclick = function () { runTo(end(ms ? (ms >= end(k) ? k + 1 : k) : 0)); }; $("hwReset").onclick = function () { stop(); ms = 0; paint(); };
     window.__how = { end: function (i) { stop(); ms = end(i); paint(); }, mid: function (i) { stop(); ms = team.at[i] + 1200; paint(); }, n: function () { return team.x.steps; } };
   })();
@@ -1729,7 +1738,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   var MODES = {
     decentralized: { who: { A: "looks at the data", B: "looks at the parser", C: "looks at the report", count: "code, not an agent" }, of: { A: "agent A", B: "agent B", C: "agent C", count: "vote counter" },
       text: "<b>Decentralized:</b> A, B and C are equal, and nobody is the boss. The question: <b>why is the total of the report too small?</b> Each agent has its own note on the board. It writes there what it found and its vote, and reads the notes of the others.",
-      empty: "The board is empty. Each agent will write one note of its own. The note <b>decision</b> belongs to a small piece of code that counts the votes.",
+      empty: "The board is empty. Each agent will write one note of its own. The note <b>decision</b> belongs to the vote counter: a small piece of code that is switched off until everybody has voted.",
       what: [["<b>A, B, C</b>", "what this agent found, and its vote", "only that agent", "the other agents, and the vote counter", "the whole file that it looked at"], ["<b>decision</b>", "which answer has more than half of the votes", "the code that counts", "everybody", "the opinion of one agent"]] },
     centralized: { who: { coder: "agent · writes the code", orchestrator: "plans, and decides who works next", tester: "agent · runs the tests" }, of: { orchestrator: "orchestrator", coder: "coder", tester: "tester" }, order: ["orchestrator", "coder", "tester"], boss: "orchestrator",
       text: "<b>Centralized:</b> the <b>orchestrator</b> stands above its agents. It writes the plan and the decisions, and it decides who works next. Two agents, a coder and a tester, do the work. Together they build a small program.",
@@ -1754,26 +1763,26 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
       h += '<path class="boss' + (e && e.who === w ? " on" : "") + '" d="M' + x0 + " " + y0 + "H" + (a.x - side * 14) + "Q" + a.x + " " + y0 + " " + a.x + " " + (y0 + 14) + "V" + (a.top - 9) + '"/><path class="tip boss' + (e && e.who === w ? " on" : "") + '" d="M' + a.x + " " + (a.top - 2) + 'l-7 -10h14z"/>'; }); }
     r.slice(0, Math.max(0, k)).forEach(function (s) { if (s.act !== "refused") s.on.forEach(function (n) { seen[s.who + "|" + n + "|" + s.act] = [s.who, n, s.act]; }); });
     Object.keys(seen).forEach(function (q) { var s = seen[q]; h += '<path class="' + (s[2] === "read" ? "rd" : "") + '" style="--k:var(--' + s[0] + ')" d="' + curve(s[0], s[1]).down + '"/>'; });
-    if (e) e.on.forEach(function (n) { var c = curve(e.who, n), rd = e.act === "read", p = rd ? c.top : c.bottom, d = rd ? 11 : -11, no = e.act === "refused" ? " no" : "";
+    if (e) (e.reads || []).concat(e.on).forEach(function (n) { var c = curve(e.who, n), rd = e.act === "read" || e.reads && e.reads.indexOf(n) >= 0, p = rd ? c.top : c.bottom, d = rd ? 11 : -11, no = e.act === "refused" ? " no" : "";
       h += '<path class="now' + (rd ? " rd" : "") + no + '" style="--k:var(--' + e.who + ')" d="' + (rd ? c.up : c.down) + '"/><path class="tip' + no + '" style="--k:var(--' + e.who + ')" d="M' + p[0] + " " + p[1] + "l-8 " + d + "h16z" + '"/>'; });
     $("bdLines").innerHTML = h + (M.boss ? '<text class="bosst" x="' + (box($("bdTeam").children[0]).x + 14) + '" y="26">starts the agent</text>' : "");
   }
   function land() { if (job) { var j = job; job = null; j(); } flying.forEach(function (f) { f.remove(); }); flying = []; }
   function fly(e) {
     if (CALM || !e || !Element.prototype.animate) return;
-    var now = $("bdLines").querySelectorAll(".now");
+    var now = $("bdLines").querySelectorAll(".now.rd");
     e.on.forEach(function (n, i) {
       var d = document.createElement("div"), p = now[i], L = p.getTotalLength(), f = []; d.className = "bdnote"; d.style.setProperty("--k", e.act === "refused" ? "var(--bad)" : "var(--" + e.who + ")");
-      d.textContent = (e.act === "read" ? n + ": " : "") + (e.act === "refused" ? "not allowed" : short(e.board[n].text || "(empty)", 46)); $("bdStage").appendChild(d); flying.push(d);
+      d.textContent = e.who === "count" ? n + " votes: " + e.board[n].text.split("vote: ")[1] : (e.act === "read" ? n + ": " : "") + (e.act === "refused" ? "not allowed" : short(e.board[n].text || "(empty)", 46)); $("bdStage").appendChild(d); flying.push(d);
       for (var s = 0; s <= 12; s++) { var q = p.getPointAtLength(L * s / 12); f.push({ transform: "translate(" + q.x + "px," + q.y + "px) translate(-50%,-50%)", opacity: s === 12 ? 0 : 1 }); }
-      d.animate(f, { duration: 1700, delay: i * 650, easing: "ease-in-out", fill: "both" }).onfinish = function () { d.remove(); };
+      d.animate(f, { duration: 1700 / SPEED, delay: i * 650 / SPEED, easing: "ease-in-out", fill: "both" }).onfinish = function () { d.remove(); };
     });
   }
   /* the agent takes its marker to the board, wipes the old text, writes the new one letter by letter, and goes back */
   function letters(el) { var s = el.textContent; el.innerHTML = s.split(/(\s+)/).map(function (w) { return /^\s*$/.test(w) ? w : '<span style="white-space:nowrap">' + w.split("").map(function (c) { return '<span class="ch">' + esc(c) + "</span>"; }).join("") + "</span>"; }).join(""); return [].slice.call(el.querySelectorAll(".ch")); }
   function write(k) {
     var e = r[k]; if (CALM || !e) return;
-    var n = e.on[0], no = e.act === "refused", note = $("bdBoard").children[names.indexOf(n)], card = $("bdTeam").querySelector(".on"), st = $("bdStage"), line = $("bdLines").querySelector(".now"), L = line.getTotalLength(), before = k ? r[k - 1].board[n].text : "", rub = null, old = null, chars = [], raf = 0, t0 = 0, last = 0, er = $("bdBoard").querySelector(".er"), what = note.querySelector(".what");
+    var n = e.on[0], no = e.act === "refused", note = $("bdBoard").children[names.indexOf(n)], card = $("bdTeam").querySelector(".on"), st = $("bdStage"), line = $("bdLines").querySelector(".now:not(.rd)"), L = line.getTotalLength(), before = k ? r[k - 1].board[n].text : "", rub = null, old = null, chars = [], raf = 0, t0 = 0, last = e.reads ? -3200 : 0, er = $("bdBoard").querySelector(".er"), what = note.querySelector(".what");
     var pen = document.createElement("div"); pen.className = "bdfly"; pen.style.setProperty("--k", "var(--" + e.who + ")"); pen.innerHTML = PEN; st.appendChild(pen); card.classList.add("away"); what.classList.add("late");
     if (!no) { if (!before) chars = letters(note.querySelector("h4 b")); chars = chars.concat(letters(note.querySelector(".ink")));
       if (before) { old = document.createElement("div"); old.className = "old"; old.textContent = before; note.querySelector(".ink").appendChild(old); rub = document.createElement("div"); rub.className = "bdfly rub"; st.appendChild(rub); er.classList.add("away"); } }
@@ -1787,7 +1796,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     function end() { cancelAnimationFrame(raf); chars.forEach(function (c) { c.classList.add("in"); }); pen.remove(); if (rub) rub.remove(); if (old) old.remove(); card.classList.remove("away"); er.classList.remove("away"); what.classList.remove("late"); }
     job = end;
     raf = requestAnimationFrame(function f(ms) {
-      if (job !== end) return; if (!st.offsetParent) { job = null; return end(); } if (!t0) t0 = ms; last = ms - t0; var q, b, x, from = along(1), i;
+      if (job !== end) return; if (!st.offsetParent) { job = null; return end(); } if (t0) last += (ms - t0) * SPEED; t0 = ms; var q, b, x, from = along(1), i;
       if (rub && last < wipe) { b = old.getBoundingClientRect(); q = er.getBoundingClientRect(); var tr = rel(q.left + 25, q.top + 7); x = last / wipe;
         if (x < .25) put(rub, mix(tr, rel(b.left, b.top + b.height / 2), x / .25)); else if (x < .8) { i = (x - .25) / .55; put(rub, rel(b.left + b.width * i, b.top + b.height * (.5 + .36 * Math.sin(i * 26)))); old.style.clipPath = "inset(-4px -4px -4px " + (100 * i) + "%)"; } else { old.style.visibility = "hidden"; put(rub, mix(rel(b.right, b.top + b.height / 2), tr, (x - .8) / .2)); } }
       else if (rub) { rub.remove(); er.classList.remove("away"); }
@@ -1803,23 +1812,23 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   function log(k) {
     var M = MODES[mode];
     $("bdLog").innerHTML = (M.order || Object.keys(M.who)).map(function (w) {
-      var mine = r.slice(0, k + 1).map(function (s, i) { return s.who !== w ? "" : '<p class="' + (s.act === "read" ? "rd" : s.act === "refused" ? "no" : "") + (i === k ? " new" : "") + '"><b>' + (i + 1) + ". " + (s.act === "read" ? "read " : s.act === "write" ? "wrote " : "refused: ") + s.on.join(", ") + "</b>" +
+      var mine = r.slice(0, k + 1).map(function (s, i) { return s.who !== w ? "" : '<p class="' + (s.act === "read" ? "rd" : s.act === "refused" ? "no" : "") + (i === k ? " new" : "") + '"><b>' + (i + 1) + ". " + (s.reads ? "read " + s.reads.join(", ") + ", then " : "") + (s.act === "read" ? "read " : s.act === "write" ? "wrote " : "refused: ") + s.on.join(", ") + "</b>" +
         (s.act === "refused" ? "<span>it is not the owner</span>" : s.on.map(function (n) { return "<span>" + (s.act === "read" ? "<b>" + n + "</b> v" + s.board[n].version + ": " : "v" + s.board[n].version + ": ") + esc(s.board[n].text) + "</span>"; }).join("")) + "</p>"; }).join("");
       return '<div style="--k:var(--' + w + ')"><b>' + M.of[w] + "</b>" + (mine || '<p style="border:0;padding:0" class="note">nothing yet</p>') + "</div>"; }).join("");
   }
   function draw(k, move) {
     var e = r[k], now = e ? e.board : null, M = MODES[mode]; at = k; land();
     $("bdStep").textContent = e ? "step " + (k + 1) + " of " + r.length : r.length + " steps"; $("bdNext").disabled = k >= r.length - 1;
-    $("bdTeam").className = "bdteam " + mode; $("bdTeam").innerHTML = Object.keys(M.who).map(function (w) { var on = e && e.who === w; return '<div class="' + (on ? "on " : "") + (w === "count" ? "code" : "") + '" style="--k:var(--' + w + ')"><b>' + M.of[w] + "</b><small>" + M.who[w] + "</small>" + (on ? "<small><b style=\"color:var(--text);font-size:12.5px\">" + ACT[e.act] + ": " + e.on.join(", ") + "</b></small>" : "") + PEN + "</div>"; }).join("");
-    $("bdBoard").innerHTML = names.map(function (n) { var x = now ? now[n] : { owner: r[0].board[n].owner, version: 0, text: "" }, on = e && e.on.indexOf(n) >= 0;
-      return '<div class="' + (on ? e.act : x.text ? "" : "off") + '" style="--k:var(--' + x.owner + ")" + (on ? ";--w:var(--" + e.who + ")" : "") + '"><h4><b>' + n + "</b>" + (x.version ? "<span>v" + x.version + "</span>" : "") + "</h4>" + (x.text ? '<div class="ink">' + esc(x.text) + "</div>" : "") +
-        (on ? '<span class="what">' + (e.act === "read" ? "↑ " + M.of[e.who] + " reads" : e.act === "write" ? "↓ " + M.of[e.who] + " writes" : "✗ " + M.of[e.who] + " may not write this") + "</span>" : "") + "</div>"; }).join("") + '<p class="tray" aria-hidden="true"><i class="er"></i></p>';
-    $("bdWhy").className = "ans" + (e && e.act === "refused" ? " bad" : ""); $("bdWhy").innerHTML = e ? "<b>" + M.of[e.who].replace(/^./, function (c) { return c.toUpperCase(); }) + " " + ACT[e.act] + ".</b> " + esc(e.why) : M.empty;
+    $("bdTeam").className = "bdteam " + mode; $("bdTeam").innerHTML = Object.keys(M.who).map(function (w) { var on = e && e.who === w; return '<div class="' + (on ? "on " : "") + (w === "count" ? "code" + (on ? "" : " asleep") : "") + '" style="--k:var(--' + w + ')"><b>' + M.of[w] + "</b><small>" + M.who[w] + "</small>" + (on ? "<small><b style=\"color:var(--text);font-size:12.5px\">" + (e.reads ? "reads " + e.reads.join(", ") + ", decides" : ACT[e.act] + ": " + e.on.join(", ")) + "</b></small>" : w === "count" ? "<small>off until the last step</small>" : "") + PEN + "</div>"; }).join("");
+    $("bdBoard").innerHTML = names.map(function (n) { var x = now ? now[n] : { owner: r[0].board[n].owner, version: 0, text: "" }, get = e && (e.act === "read" ? e.on : e.reads || []).indexOf(n) >= 0, on = get || e && e.on.indexOf(n) >= 0;
+      return '<div class="' + (get ? "read" : on ? e.act : x.text ? "" : "off") + '" style="--k:var(--' + x.owner + ")" + (on ? ";--w:var(--" + e.who + ")" : "") + '"><h4><b>' + n + "</b>" + (x.version ? "<span>v" + x.version + "</span>" : "") + "</h4>" + (x.text ? '<div class="ink">' + esc(x.text) + "</div>" : "") +
+        (on ? '<span class="what">' + (get ? "↑ " + M.of[e.who] + " reads" : e.act === "write" ? "↓ " + M.of[e.who] + " writes" : "✗ " + M.of[e.who] + " may not write this") + "</span>" : "") + "</div>"; }).join("") + '<p class="tray" aria-hidden="true"><i class="er"></i></p>';
+    $("bdWhy").className = "ans" + (e && e.act === "refused" ? " bad" : ""); $("bdWhy").innerHTML = e ? "<b>" + M.of[e.who].replace(/^./, function (c) { return c.toUpperCase(); }) + " " + (e.reads ? "reads the three notes, and decides" : ACT[e.act]) + ".</b> " + esc(e.why) : M.empty;
     $("bdCode").textContent = e ? e.code + (e.error ? "\n\nPermissionError: " + e.error : "") : "board = Board({" + names.map(function (n) { return '"' + n + '": "' + r[0].board[n].owner + '"'; }).join(", ") + "})";
     $("bdData").textContent = now ? names.filter(function (n) { return now[n].version; }).map(function (n) { return n + ":\n  owner: " + now[n].owner + "   version: " + now[n].version + '\n  text: "' + now[n].text + '"'; }).join("\n") : "(nothing yet)";
     var past = r.slice(0, k + 1), num = function (a) { return past.filter(function (s) { return s.act === a; }).length; };
-    tiles($("bdTiles"), [["writes", num("write"), ""], ["reads", num("read"), ""], ["refused", num("refused"), ""], ["direct messages", 0, "between agents"]]);
-    log(k); lines(k); if (move && e) { if (e.act === "read") fly(e); else write(k); }
+    tiles($("bdTiles"), [["writes", num("write"), ""], ["reads", num("read") + (e && e.reads ? 1 : 0), ""], ["refused", num("refused"), ""], ["direct messages", 0, "between agents"]]);
+    log(k); lines(k); if (move && e) { if (e.act === "read") fly(e); else { if (e.reads) fly({ who: e.who, act: "read", on: e.reads, board: e.board }); write(k); } }
     /* on a phone the stage is wider than the screen: bring the line into view */
     var view = $("bdStage").parentNode; if (e && view.scrollWidth > view.clientWidth) { var a = box($("bdTeam").querySelector(".on")), b = box($("bdBoard").children[names.indexOf(e.on[0])]); view.scrollTo({ left: (a.x + b.x) / 2 - view.clientWidth / 2, behavior: CALM ? "auto" : "smooth" }); }
   }
@@ -1877,7 +1886,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     "Ten turns, and almost all tokens are for old text.", "B needs only one fact to start the repair. It reads ten messages to get it.", "Look at the shape: the rows fill half of a square. The narrow strip at the right is the same work with a board."];
   function draw(k, move) {
     var s = svg(1100, 424), e = S[k], go = move && !CALM, rd = e ? e.reads : 0, wait = go ? Math.min(900, rd * 70) + 250 : 0;
-    function pop(n, c, ms) { if (go) { n.setAttribute("class", c); n.style.animationDelay = ms + "ms"; } }
+    function pop(n, c, ms) { if (go) { n.setAttribute("class", c); n.style.animationDelay = ms / SPEED + "ms"; } }
     function block(x, y, w, h, who, op) { return add(s, "rect", { x: x, y: y, width: w, height: h, rx: 4, style: "fill:color-mix(in srgb,var(--" + who + ") " + (op || 100) + "%,var(--surface-2))" }); }
     add(s, "text", { x: 2, y: 15, "font-size": 14, "font-weight": 700 }, "The three context windows: three copies of the same talk");
     AG.forEach(function (w, i) {
@@ -2047,7 +2056,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     if (raf) return stop(); if (now >= view[1]) at(0); $("gPlay").textContent = "Pause"; var last = 0;
     /* the time line stands still for a moment at every event, so there is time to read */
     var hold = 0, seen = now ? view[4].filter(function (q) { return q[0] <= now; }).length : 0;
-    raf = requestAnimationFrame(function f(ms) { var dt = last ? Math.min(100, ms - last) / 1000 : 0; last = ms; if (!$("gStage").offsetParent) return stop();
+    raf = requestAnimationFrame(function f(ms) { var dt = last ? Math.min(100, ms - last) / 1000 * SPEED : 0; last = ms; if (!$("gStage").offsetParent) return stop();
       if (hold > 0) hold -= dt; else { at(now + dt * 4); var n = view[4].filter(function (q) { return q[0] <= now; }).length; if (n > seen) { seen = n; hold = CALM ? 4 : 2.4; } }
       if (now >= view[1]) return stop(); raf = requestAnimationFrame(f); });
   }
@@ -2094,11 +2103,11 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   $("cSer").oninput = $("cCo").oninput = $("cAg").oninput = amdahl; amdahl();
 
   /* the scheduler game */
-  var MODES = ["No protection", "Lock", "Version check"], mode = MODES[0], st;
-  function fresh() { return { file: ["# plan"], ver: 1, lock: null, msg: "", A: { pc: 0, log: [] }, B: { pc: 0, log: [] } }; }
+  var MODES = ["No protection", "Lock", "Version check"], mode = MODES[0], st, back = [];
+  function fresh() { back = []; return { file: ["# plan"], ver: 1, lock: null, msg: "", A: { pc: 0, log: [] }, B: { pc: 0, log: [] } }; }
   function step(me) {
     var a = st[me], other = me === "A" ? "B" : "A"; st.msg = "";
-    if (a.pc >= 3) return;
+    if (a.pc >= 3) return; back.push(JSON.stringify(st));
     if (a.pc === 0) {
       if (mode === "Lock") { if (st.lock === other) { st.msg = me + " must wait: " + other + " holds the lock. " + other + " is still thinking..."; return; } st.lock = me; }
       a.copy = st.file.slice(); a.seen = st.ver; a.log.push("READ " + (a.copy.length - 1) + " line(s)" + (mode === "Version check" ? ", version " + a.seen : "")); a.pc = 1;
@@ -2113,8 +2122,9 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   function paint() {
     ["A", "B"].forEach(function (n) { $("l" + n).innerHTML = st[n].log.map(function (t) { return '<div class="ev">' + esc(t) + "</div>"; }).join(""); $("l" + n + "b").disabled = st[n].pc === 3; });
     $("lFile").textContent = st.file.join("\n"); $("lLock").textContent = mode === "Lock" ? "lock: " + (st.lock ? "held by " + st.lock : "free") : mode === "Version check" ? "version " + st.ver : "";
-    $("lMsg").textContent = st.msg; $("lMsg").style.color = st.msg.indexOf("LOST") >= 0 ? "var(--bad)" : "";
+    $("lPrev").disabled = !back.length; $("lMsg").textContent = st.msg; $("lMsg").style.color = st.msg.indexOf("LOST") >= 0 ? "var(--bad)" : "";
   }
+  $("lPrev").onclick = function () { st = JSON.parse(back.pop()); paint(); };
   $("lAb").onclick = function () { step("A"); paint(); }; $("lBb").onclick = function () { step("B"); paint(); }; $("lReset").onclick = function () { st = fresh(); paint(); };
   subtabs($("lMode"), MODES, function (m) { mode = m; st = fresh(); paint(); });
 
@@ -2201,11 +2211,11 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
       if (mv && move && !CALM && Element.prototype.animate) {
         var w = mv[2].length * 7.4 + 20, g = add(s, "g", { "class": "pk", style: "--k:" + mv[3] }), p = s.querySelectorAll(".ln")[mv[0] - 1], L = p.getTotalLength(), fr = [], z, q; add(g, "rect", { x: -w / 2, y: -14, width: w, height: 28, rx: 7 }); add(g, "text", { "class": "m", y: 4 }, mv[2]);
         for (z = 0; z <= 12; z++) { var part = mv[1] === "down" ? 1 - z / 12 : mv[3] === X && z > 8 ? (16 - z) / 12 : z / 12; q = p.getPointAtLength(L * part); fr.push({ transform: "translate(" + q.x + "px," + q.y + "px)", opacity: z === 12 ? 0 : 1 }); }
-        g.animate(fr, { duration: 1700, easing: "ease-in-out", fill: "both" }).onfinish = function () { g.remove(); };
+        g.animate(fr, { duration: 1700 / SPEED, easing: "ease-in-out", fill: "both" }).onfinish = function () { g.remove(); };
       }
       var id = mv ? mv[0] : 3; if (k && host.scrollWidth > host.clientWidth) host.scrollTo({ left: (e.hot ? (cx(id - 1) + RX + (e.hot[0] + .5) * SW) / 2 : cx(id - 1)) / 1000 * s.getBoundingClientRect().width - host.clientWidth / 2, behavior: CALM ? "auto" : "smooth" });
     }
-    var pl = Player($("caPlay"), function () { return ST.length - 1; }, draw, CALM ? 7500 : 6000); stopAll.push(pl);
+    var pl = Player($("caPlay"), function () { return ST.length - 1; }, draw, CALM ? 7500 : 6000, 0); stopAll.push(pl);
     $("caNext").onclick = function () { if (pl.at() < 0) pl.go(0); pl.next(); }; $("caReset").onclick = function () { pl.reset(0); }; pl.reset(0);
   })();
   var c = R("09f_c_compiler");
@@ -2449,7 +2459,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     $("i6Prog").innerHTML = "<h4>List 2: five questions, every round</h4>" + QS.map(function (q, i) { var a = x[2] ? x[2][i] : "...", bad = i === 1 && a === "yes" || i === 2 && a === "no"; return '<div class="q"><span>' + q + "</span><b" + (bad ? ' class="no"' : "") + ">" + esc(a) + "</b></div>"; }).join("");
     $("i6Stall").innerHTML = [1, 2, 3].map(function (n) { return '<i class="' + (x[3] >= n ? "on" : "") + '"></i>'; }).join(""); $("i6Lim").textContent = x[3] + " · a new plan when it is above 2";
     $("i6What").innerHTML = x[4]; $("i6What").className = "ans " + (x[5] || ""); $("i6Step").textContent = "step " + (k + 1) + " of " + ST.length;
-  }, 2600);
+  }, 2600, 0);
   $("i6Next").onclick = pl.next; $("i6Reset").onclick = function () { pl.reset(0); }; pl.go(0);
 
   /* 7: concurrency */
@@ -2613,6 +2623,13 @@ table($("w13Say"), ["source", "advice"], [['<a href="https://claude.com/blog/bui
 /* 14 */
 $("c14").textContent = D.outputs["14_scoreboard"] || "";
 $("srcs").innerHTML = 'All sources, with links: <a href="#/papers" data-go="papers">Papers</a>.';
+/* a speed box next to every Play button */
+(function () {
+  ["m", "s", "r", "hw", "o", "a", "bd", "nb", "i6", "g", "ca", "tc", "tr", "d", "i", "p"].forEach(function (id) {
+    var l = document.createElement("label"), after = $(id + "Reset") || $(id + "Play"); l.className = "sl"; l.innerHTML = 'speed <select class="spd">' + [[.5, "0.5× slow"], [.75, "0.75×"], [1, "1× normal"], [1.5, "1.5×"], [2, "2× fast"]].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join("") + "</select>";
+    l.firstElementChild.onchange = function () { setSpeed(this.value); }; after.parentNode.insertBefore(l, after.nextSibling); });
+  var v = 1; try { v = localStorage.getItem("multiAgentSpeed") || 1; } catch (e) { /* storage blocked */ } setSpeed(v);
+})();
 })();
 </script>
 <script src="../home.js"></script>

@@ -96,7 +96,11 @@ write("B", "B", "tested: parse('12,50') gives nothing. vote: parser", "B checks 
 write("C", "decision", "the rounding is wrong", "C tries to decide for everybody. In this team nobody may do that, so the program says no.")
 read("C", "A", "B", why="So C reads the board like everybody else, and finds the proof of B.")
 write("C", "C", "the rounding is correct, I checked. vote: parser", "C changes its mind because of a proof, not because the others are more.")
-read("count", "A", "B", "C", why="This is not an agent. It is a few lines of code that read the last vote of each agent.")
-write("count", "decision", count_votes(), "The code counts and writes the result. No boss was needed.")
-read("B", "decision", why="B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.")
+# the last step: the vote counter was switched off until now. It reads the three notes, counts, and writes the decision
+print(f"{'count':12} {'reads':8} {'A + B + C':22} the last step: switched on, it reads the last vote in every note")
+write("count", "decision", count_votes(), "Until now it was switched off. It is not an agent, only a few lines of code: it reads the last vote in every note, "
+      "counts, and writes the result. No boss was needed, and everybody can read the decision.")
+steps[-1]["reads"] = ["A", "B", "C"]
+steps[-1]["code"] = 'votes = board.read("A", "B", "C")\n' + steps[-1]["code"]
+
 results.save("07b_board", {"decentralized": steps, "centralized": central})

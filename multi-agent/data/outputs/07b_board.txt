@@ -24,6 +24,5 @@ B            writes   B                      tested: parse('12,50') gives nothin
 C            REFUSED  decision               C may not write 'decision' (owner: count)
 C            reads    A + B                  So C reads the board like everybody else, and finds the proof of B.
 C            writes   C                      the rounding is correct, I checked. vote: parser
-count        reads    A + B + C              This is not an agent. It is a few lines of code that read the last vote of each agent.
+count        reads    A + B + C              the last step: switched on, it reads the last vote in every note
 count        writes   decision               parser has 3 of 3 votes
-B            reads    decision               B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.

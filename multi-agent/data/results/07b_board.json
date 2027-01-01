@@ -325,47 +325,13 @@
   },
   {
    "who": "count",
-   "act": "read",
-   "on": [
-    "A",
-    "B",
-    "C"
-   ],
-   "why": "This is not an agent. It is a few lines of code that read the last vote of each agent.",
-   "error": "",
-   "code": "board.read(\"A\", \"B\", \"C\")",
-   "board": {
-    "A": {
-     "owner": "A",
-     "version": 2,
-     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
-    },
-    "B": {
-     "owner": "B",
-     "version": 2,
-     "text": "tested: parse('12,50') gives nothing. vote: parser"
-    },
-    "C": {
-     "owner": "C",
-     "version": 2,
-     "text": "the rounding is correct, I checked. vote: parser"
-    },
-    "decision": {
-     "owner": "count",
-     "version": 0,
-     "text": ""
-    }
-   }
-  },
-  {
-   "who": "count",
    "act": "write",
    "on": [
     "decision"
    ],
-   "why": "The code counts and writes the result. No boss was needed.",
+   "why": "Until now it was switched off. It is not an agent, only a few lines of code: it reads the last vote in every note, counts, and writes the result. No boss was needed, and everybody can read the decision.",
    "error": "",
-   "code": "board.write(\"count\", \"decision\",\n            \"parser has 3 of 3 votes\")",
+   "code": "votes = board.read(\"A\", \"B\", \"C\")\nboard.write(\"count\", \"decision\",\n            \"parser has 3 of 3 votes\")",
    "board": {
     "A": {
      "owner": "A",
@@ -387,39 +353,12 @@
      "version": 1,
      "text": "parser has 3 of 3 votes"
     }
-   }
-  },
-  {
-   "who": "B",
-   "act": "read",
-   "on": [
-    "decision"
-   ],
-   "why": "B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.",
-   "error": "",
-   "code": "board.read(\"decision\")",
-   "board": {
-    "A": {
-     "owner": "A",
-     "version": 2,
-     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
-    },
-    "B": {
-     "owner": "B",
-     "version": 2,
-     "text": "tested: parse('12,50') gives nothing. vote: parser"
-    },
-    "C": {
-     "owner": "C",
-     "version": 2,
-     "text": "the rounding is correct, I checked. vote: parser"
-    },
-    "decision": {
-     "owner": "count",
-     "version": 1,
-     "text": "parser has 3 of 3 votes"
-    }
-   }
+   },
+   "reads": [
+    "A",
+    "B",
+    "C"
+   ]
   }
  ],
  "centralized": [
