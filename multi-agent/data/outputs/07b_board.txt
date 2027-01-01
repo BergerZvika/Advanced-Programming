@@ -1,0 +1,13 @@
+lead    writes   plan                   now: parse_line. next: total_by_category
+lead    writes   decisions              amounts are in cents, never floats
+coder   reads    plan + decisions       The coder asks for two sections. It does not get the rest.
+coder   writes   code                   parse_line is in parser.py
+tester  reads    decisions + code       The tester needs to know what to test, and what is correct.
+tester  writes   test_report            code v1: 2 of 4 tests fail, comments are not skipped
+coder   REFUSED  test_report            coder may not write 'test_report' (owner: tester)
+coder   reads    test_report            So it reads the report, and now it knows what is wrong.
+coder   writes   code                   parse_line is in parser.py, comments are skipped
+tester  reads    code                   The tester sees version 2. Its report was about version 1, so it tests again.
+tester  writes   test_report            code v2: 4 of 4 tests pass
+lead    reads    test_report            One line is enough for the lead. It never saw the code or the long test log.
+lead    writes   plan                   done: parse_line. now: total_by_category

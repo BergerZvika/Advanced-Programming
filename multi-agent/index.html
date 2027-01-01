@@ -202,6 +202,13 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 .ocode{background:var(--well);border:1px solid var(--border);border-radius:12px;padding:10px 0;margin-top:6px;overflow-x:auto;font:12.5px/1.65 'JetBrains Mono',monospace} .ocode div{white-space:pre;padding:0 14px;border-left:4px solid transparent;min-width:max-content}
 .ocode div.on{background:color-mix(in srgb,var(--gold) 20%,transparent);border-left-color:var(--gold)}
 @media (max-width:760px){.odots{grid-template-columns:1fr 1fr 1fr}}
+/* 7: the board */
+#state{--lead:var(--s4);--coder:var(--s1);--tester:var(--s3)} .bdteam{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 10px} .bdteam>div{border:1px solid var(--border);border-bottom:4px solid var(--k);border-radius:12px;padding:8px 12px;background:var(--well);transition:.25s;min-height:58px} .bdteam .on{background:color-mix(in srgb,var(--k) 20%,var(--well));border-color:var(--k)} .bdteam small{display:block;color:var(--text-dim);font-size:12.5px;line-height:1.35}
+.bdboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px;border:3px solid var(--border-strong);border-radius:16px;background:var(--surface-2)} .bdboard>div{position:relative;border:2px solid transparent;border-top:5px solid var(--k);border-radius:10px;background:var(--well);padding:10px 12px;min-height:138px;transition:.25s;font-size:14px;line-height:1.45}
+.bdboard h4{margin:0;font:700 14px 'JetBrains Mono',monospace;display:flex;justify-content:space-between;gap:6px} .bdboard h4 span{font-weight:500;color:var(--text-dim);font-size:12px} .bdboard .own{font-size:12px;color:var(--text-dim);margin:1px 0 7px} .bdboard .own b{color:var(--text)} .bdboard .empty{color:var(--text-faint)}
+.bdboard .what{display:inline-block;margin-top:8px;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;border:1.5px solid} .bdboard .read{border-color:var(--s1)} .bdboard .read .what{color:var(--text);border-color:var(--s1);background:color-mix(in srgb,var(--s1) 22%,transparent)} .bdboard .write{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--well))} .bdboard .write .what{color:var(--text);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 24%,transparent)}
+.bdboard .refused{border-color:var(--bad)} .bdboard .refused .what{color:var(--text);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,transparent)}
+@media (max-width:900px){.bdboard{grid-template-columns:1fr 1fr}} @media (max-width:600px){.bdboard{padding:8px;gap:8px} .bdboard>div{padding:8px;font-size:13px} .bdteam{gap:6px} .bdteam>div{padding:6px 8px}}
 /* 5b, 9b: animated teams */
 .stage{background:radial-gradient(600px 260px at 50% 45%,rgba(251,191,36,.07),transparent 70%),var(--well);border:1px solid var(--border);border-radius:14px;padding:6px}
 .stage svg{display:block;width:100%;height:auto}
@@ -394,7 +401,18 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 <section class="panel" id="state" data-title="5 · Shared state" data-step="step7_shared_state">
   <h2>How do agents know what the others did?</h2>
   <p class="sub">If everybody reads everything, each new message is read again by every later turn, so the cost grows with the <b>square</b> of the conversation. A board with short entries grows in a straight line.</p>
-  <div class="card"><h3>Tokens read by the team <span class="tag">calculated</span></h3>
+  <div class="card"><h3>How does a board work? <span class="tag live">interactive</span> <span class="tag rec">recorded</span> <span class="tag">scripted agents</span></h3>
+    <p style="margin:0 0 8px;line-height:1.6">The board is <b>one small Python object</b> that all agents share, like a whiteboard in a team room. It is not a model. Agents do not send each other messages: one writes on the board, and another one reads it later.
+      Here three agents build a small program. Press Play, and watch what is on the board.</p>
+    <div class="row"><button class="btn primary" id="bdPlay">Play</button><button class="btn" id="bdNext">Next step</button><button class="btn" id="bdReset">Start again</button><span class="note" id="bdStep"></span></div>
+    <div class="bdteam" id="bdTeam"></div>
+    <div class="bdboard" id="bdBoard"></div>
+    <div id="bdWhy" class="ans" role="status" style="min-height:62px"></div>
+    <div class="grid g2" style="margin:10px 0 0"><div><b>The code that runs now</b><pre class="out wrap" id="bdCode" style="margin-top:6px;min-height:58px"></pre></div><div><b>The data on the board now</b><pre class="out wrap" id="bdData" style="margin-top:6px"></pre></div></div></div>
+  <div class="card gap"><h3>What data is on the board?</h3><div style="overflow-x:auto"><table class="t" id="bdWhat"></table></div>
+    <p class="note">Every section also has an <b>owner</b> (the only agent that may write it) and a <b>version</b> (it grows with every write, so you can see that a report is about old code).</p></div>
+  <div class="card gap"><h3>Four rules that make it work</h3><table class="t" id="bdRules"></table></div>
+  <div class="card gap"><h3>Tokens read by the team <span class="tag">calculated</span></h3>
     <div class="row"><label class="sl">agents <input type="range" id="s7N" min="2" max="10" value="5"><b id="s7Nv"></b></label><label class="sl">rounds <input type="range" id="s7R" min="1" max="10" value="3"><b id="s7Rv"></b></label></div>
     <div class="chart" id="s7Chart" style="max-width:680px"></div><p class="note">300 tokens per message, 60 per board entry; each agent reads the two sections it needs.</p></div>
   <div class="card gap"><h3>Three places for information</h3><table class="t" id="s7Where"></table></div>
@@ -1466,6 +1484,35 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     table($("o5Plan"), ["function", "depends on", "what the orchestrator wrote to the worker"], ((x.plan || {}).tasks || []).map(function (t) { return [code(t.function), t.depends_on.join(", ") || "-", esc(t.instructions)]; }));
   }, r.length - 1);
   $("o5Note").textContent = TEXT.orchestrator;
+})();
+
+/* 7b: the board, one step after the other */
+(function () {
+  var r = R("07b_board"); if (!r) return noData($("bdWhat"), "07b");
+  var WHO = { lead: "plans the work", coder: "writes the code", tester: "runs the tests" }, ACT = { read: "reads", write: "writes", refused: "is refused" }, names = Object.keys(r[0].board);
+  function draw(k) {
+    var e = r[k], now = e ? e.board : null;
+    $("bdStep").textContent = e ? "step " + (k + 1) + " of " + r.length : r.length + " steps"; $("bdNext").disabled = k >= r.length - 1;
+    $("bdTeam").innerHTML = Object.keys(WHO).map(function (w) { var on = e && e.who === w; return '<div class="' + (on ? "on" : "") + '" style="--k:var(--' + w + ')"><b>' + w + "</b><small>" + (on ? ACT[e.act] + ": <b>" + e.on.join(", ") + "</b>" : WHO[w]) + "</small></div>"; }).join("");
+    $("bdBoard").innerHTML = names.map(function (n) { var x = now ? now[n] : { owner: r[0].board[n].owner, version: 0, text: "" }, on = e && e.on.indexOf(n) >= 0;
+      return '<div class="' + (on ? e.act : "") + '" style="--k:var(--' + x.owner + ')"><h4>' + n + "<span>" + (x.version ? "v" + x.version : "") + '</span></h4><div class="own">only <b>' + x.owner + "</b> writes here</div>" + (x.text ? esc(x.text) : '<span class="empty">(empty)</span>') + (on ? '<br><span class="what">' + (e.act === "read" ? "👁 " + e.who + " reads" : e.act === "write" ? "✎ " + e.who + " writes" : "✗ " + e.who + " may not write") + "</span>" : "") + "</div>"; }).join("");
+    $("bdWhy").className = "ans" + (e && e.act === "refused" ? " bad" : ""); $("bdWhy").innerHTML = e ? "<b>" + e.who + " " + ACT[e.act] + ".</b> " + esc(e.why) : "The board is empty. It has four sections, and each one already has an owner.";
+    $("bdCode").textContent = e ? e.code + (e.error ? "\n\nPermissionError: " + e.error : "") : "board = Board({" + names.map(function (n) { return '"' + n + '": "' + r[0].board[n].owner + '"'; }).join(", ") + "})";
+    $("bdData").textContent = now ? names.filter(function (n) { return now[n].version; }).map(function (n) { return n + ":\n  owner: " + now[n].owner + "   version: " + now[n].version + '\n  text: "' + now[n].text + '"'; }).join("\n") : "(nothing yet)";
+  }
+  var pl = Player($("bdPlay"), function () { return r.length - 1; }, draw, CALM ? 6000 : 4200);
+  $("bdNext").onclick = pl.next; $("bdReset").onclick = function () { pl.reset(); }; pl.reset();
+  window.__board = { go: pl.reset, n: r.length };
+  table($("bdWhat"), ["section", "what is in it", "who writes", "who reads", "what does <b>not</b> belong there"], [
+    ["<b>plan</b>", "what happens now, and what comes next", "lead", "everybody", "the reasons and the long discussion"],
+    ["<b>decisions</b>", "what everybody must do in the same way: units, names, formats", "lead", "everybody", "ideas that nobody decided"],
+    ["<b>code</b>", "where the code is, and what changed", "coder", "tester", "the code itself: give the file name"],
+    ["<b>test_report</b>", "how many tests pass, what fails, and for which version", "tester", "coder and lead", "the whole test log: give the file name"]]);
+  table($("bdRules"), ["rule", "why"], [
+    ["<b>One owner for each section</b>", "Two agents never write the same place, so nobody overwrites the work of another one. The code checks it, not the prompt."],
+    ["<b>Read only what you need</b>", "The coder asks for two sections, not for the whole board. Fewer tokens, and a clear context."],
+    ["<b>Replace, do not add</b>", "A new text takes the place of the old one. The board shows what is true <b>now</b> and stays short."],
+    ["<b>Short entries</b>", "One or two lines. Long things stay in a file, and the board has only the file name."]]);
 })();
 
 /* 7 */

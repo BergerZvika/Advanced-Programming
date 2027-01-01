@@ -23,7 +23,7 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 5 `orchestrator` | 2 | a model splits the job, code checks the plan |
 | 5b `architectures` | 2, 3, 4 | one agent, independent, decentralized, centralized, hybrid, each on the tasks of step 2b: who talks to whom, and where a mistake stops; what an orchestrator does, and how (`05c`) |
 | 6 `handoffs` | - | a worker knows only what you pass it |
-| 7 `shared_state` | 5 | transcript, board with owners, long-term notes |
+| 7 `shared_state` | 5 | transcript, board with owners (step by step in `07b`), long-term notes |
 | 8 `planning` | 6 | dependencies, critical path, replanning |
 | 9 `concurrency` | 7 | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; advanced topics, tips, quiz |
 | 9b `real_teams` | 8 | 16 agents that wrote a C compiler without a boss; a research system with a lead |
