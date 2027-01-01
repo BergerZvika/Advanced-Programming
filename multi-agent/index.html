@@ -301,7 +301,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="subtabs" id="aPart"></div>
   <div class="a-part" data-sub="The four architectures">
   <div class="card"><h3>Watch them work <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
-    <p class="note" style="margin-bottom:4px"><b>1. Choose a task.</b> The first four are the limits of <a href="#/limits" data-go="limits">tab 1</a>.</p>
+    <p class="note" style="margin-bottom:4px"><b>1. Choose a task.</b> They are the four limits of <a href="#/limits" data-go="limits">tab 1</a>.</p>
     <div class="subtabs" id="aTask"></div><p id="aJob" style="margin:4px 0 10px;line-height:1.55"></p>
     <p class="note" style="margin-bottom:4px"><b>2. Choose a team, and press Play.</b></p>
     <div class="subtabs" id="aPick"></div>
@@ -337,7 +337,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
       <div class="grid g2" style="margin:0"><div class="ans good"><small>it does</small>plan, give out tasks, wait, compare the answers, ask again, decide when it is finished</div>
         <div class="ans bad"><small>it should not do</small>read all the sources itself, do a worker's task "quickly", or go on for ever without a limit</div></div></div>
     <div class="card gap"><h3>Follow one job from start to end <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
-      <p class="note">The task "One wrong number" from the first part: <b>"How much did revenue grow in Q3?"</b> Choose what goes wrong, and watch what the orchestrator does about it. The gold lines are the code that runs at that moment.</p>
+      <p class="note">The job: <b>"How much did revenue grow in Q3?"</b> There are three sources (the news, the filing and the report), and all of them say 25%. Choose what goes wrong, and watch what the orchestrator does about it. The gold lines are the code that runs at that moment.</p>
       <div class="subtabs" id="oCase"></div>
       <div class="row"><button class="btn primary" id="oPlay">Play</button><button class="btn" id="oNext">Next step</button><button class="btn" id="oReset">Start again</button><span class="note" id="oStep"></span></div>
       <div class="odots" id="oDots"></div>
@@ -1124,9 +1124,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     { id: "suppliers", tab: "8 suppliers", limit: "One thing at a time", q: "Which of these 8 suppliers is the cheapest?", how: "No supplier depends on another, so a team can read them at the same time. Look at the waiting steps.", slip: "agent B reads 94 € instead of 940 €", ms: 620, unit: "supplier",
       one: ["Correct, and the slowest. All numbers are in one context, so it sees that 94 € does not fit.", "Correct, and the slowest: eight suppliers, one after the other."] },
     { id: "bugs", tab: "5 bugs", limit: "Checking its own work", q: "Find the bugs in this program.", how: "Six places to check, bugs in 1 to 5. Alone, the writer checks itself. In a team, A is the writer, B is a reviewer with a fresh context, and C runs tests.", slip: "agent B reports a bug that is not there", ms: 520, unit: "place",
-      one: ["It finds 2 of 5, and one bug that is not there. Its own reasons are still in its context, so its code looks right to it.", "It finds 2 of 5. Its own reasons are still in its context, so its code looks right to it."] },
-    { id: "revenue", tab: "One wrong number", limit: "A mistake in one source", q: "How much did revenue grow in Q3?", how: "Three sources: 1 the news, 2 the filing, 3 the report. All of them say 25%.", slip: "agent B misreads its source as 45%", ms: 1000, unit: "source",
-      one: ["Correct. All three numbers are in one context, so it sees that 45% does not fit.", "Correct. Three sources are not too many for one agent."] }];
+      one: ["It finds 2 of 5, and one bug that is not there. Its own reasons are still in its context, so its code looks right to it.", "It finds 2 of 5. Its own reasons are still in its context, so its code looks right to it."] }];
   var cur = TASK[0], which = "independent", shows = [], clock = 0, raf = 0, goal = 0;
   function room(id) { return r.tasks[cur.id][id + ($("aSlip").checked ? "_slip" : "")]; }
   function nm(a) { return { solo: "Agent", orch: "Orchestrator", agg: "Aggregator", vote: "Vote" }[a] || "Agent " + a; }

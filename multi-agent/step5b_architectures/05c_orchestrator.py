@@ -4,7 +4,7 @@ Step 5c - What does an orchestrator do, and how? One job from start to end.
 An orchestrator is an agent like the others: a model with a prompt. But it does not do the work. It plans,
 gives the work to other agents, checks what comes back, and writes the answer. orchestrate() below is the whole loop.
 
-The job is the one of step 5b: "How much did revenue grow in Q3?", three sources, all say 25%. It runs four times:
+The job: "How much did revenue grow in Q3?", three sources, all say 25%. It runs four times:
   good      nothing goes wrong
   plan      the first plan forgets a source: plain code finds it before anybody starts
   mistake   agent B misreads its source as 45%: the orchestrator sees that the numbers do not fit

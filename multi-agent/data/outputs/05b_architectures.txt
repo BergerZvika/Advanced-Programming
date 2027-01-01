@@ -63,22 +63,6 @@ bugs: B makes a mistake
   centralized             22         8             10   bugs 1, 2, 3, 4, 5
   hybrid                  23        10              9   bugs 1, 2, 3, 4, 5
 
-revenue: nobody makes a mistake
-  team           model calls  messages  waiting steps   answer
-  single                   4         0              4   25%
-  independent              4         3              2   25%
-  decentralized            6         9              2   25%
-  centralized              5         6              3   25%
-  hybrid                   8        10              4   25%
-
-revenue: B makes a mistake
-  team           model calls  messages  waiting steps   answer
-  single                   4         0              4   25%
-  independent              4         3              2   25% / 45% / 25%   <- wrong
-  decentralized            6         9              2   25%
-  centralized              7         8              5   25%
-  hybrid                   8        10              4   25%
-
 Table 2 of the paper with 3 agents, 4 steps each, 2 rounds, 1 peer round with 2 requests
   single         model calls ~  4   messages ~ 0
   independent    model calls ~ 13   messages ~ 1

@@ -9,8 +9,8 @@ The paper names them by one question: WHO MAY TALK TO WHOM?
   centralized     orchestrator <-> every agent
   hybrid          orchestrator <-> every agent, plus some talking between agents
 
-Five jobs for the same five setups. Four are the limits of tab 1 (step 2b): 30 contracts, one answer in 20 documents, 8 suppliers,
-a program with 5 bugs. The last one is a question with three sources. Each runs twice; in the second run agent B makes a mistake.
+Four jobs for the same five setups, one for each limit of tab 1 (step 2b): 30 contracts, one answer in 20 documents, 8 suppliers,
+a program with 5 bugs. Each runs twice; in the second run agent B makes a mistake.
 Where does the mistake stop? The agents are scripted: this shows the mechanism, the paper measured it.
 
 No model needed. Run:  python3 step5b_architectures/05b_architectures.py
@@ -71,14 +71,7 @@ TASKS = {
         "notice": "only B says 6, let C test it",
         "ask_again": {"C": work([6], "the test passes, 6 is fine", "6 is fine", ask="test place 6")},
         "peers": {"C": work([6], "I tested 6, it is fine", "1 to 5")},
-        "answer": "bugs 1, 2, 3, 4, 5", "wrong": "bugs 1, 2, 3, 4, 5, and 6 (not a bug)"},
-    "revenue": {
-        "parts": {"A": work([1], "news: 25%", "25%"), "B": work([2], "filing: 25%", "25%"), "C": work([3], "report: 25%", "25%")},
-        "slip": work([2], "filing: 45%", "45%", false=[2]),
-        "notice": "B does not fit A and C",
-        "ask_again": {"B": work([2], "filing: 25%, I misread it", "25%", ask="check the filing")},
-        "peers": {"B": work([2], "I am alone with 45%, read again: 25%", "25%")},
-        "answer": "25%", "wrong": "25% / 45% / 25%"}}
+        "answer": "bugs 1, 2, 3, 4, 5", "wrong": "bugs 1, 2, 3, 4, 5, and 6 (not a bug)"}}
 
 
 def read(room: Room, who: str, w: dict) -> None:
@@ -115,7 +108,7 @@ def single(name: str, task: dict, slip: bool) -> Room:
         room.think("solo", "the rest looks right to me", bad=True)
         return room.finish("bugs 1, 2" + (", and 6 (not a bug)" if slip else ""), wrong=True)
     false = task["slip"]["false"] if slip else ()
-    room.read("solo", docs, "one number does not fit" if slip else "I have all of them", [2] if name == "suppliers" else (), false=false)
+    room.read("solo", docs, "one number does not fit" if slip else "I have all of them", [2], false=false)
     room.then()
     if slip:                                                        # everything is in ONE context, so a contradiction is visible
         room.read("solo", false, "I read it again, now it fits")
