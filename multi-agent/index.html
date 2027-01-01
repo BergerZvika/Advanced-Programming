@@ -1103,11 +1103,11 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   var KA = "var(--aA)", KB = "var(--aB)", KC = "var(--aC)", KO = "var(--s4)", KV = "var(--text-dim)";
   var UNDER = { A: [140, 250, "A", KA, "", "d", [140, 408, "middle"]], B: [380, 250, "B", KB, "", "d", [380, 408, "middle"]], C: [620, 250, "C", KC, "", "d", [620, 408, "middle"]] }, TOP = [380, 66, "Orchestrator", KO, "", "", [446, 50, "start"]];
   function plus(o, more) { var r = {}, k; for (k in o) r[k] = o[k]; for (k in more) r[k] = more[k]; return r; }
-  /* edge: from, to, bend, one way only */
+  /* edge: from, to, bend, one way only, one bent line for both ways */
   var LAY = {
     single: { nodes: { solo: [380, 120, "Agent", KA, "", "d", [380, 58, "middle"]] }, edges: [] },
     independent: { nodes: { A: [140, 190, "A", KA, "", "u", [140, 40, "middle"]], B: [380, 190, "B", KB, "", "u", [380, 40, "middle"]], C: [620, 190, "C", KC, "", "u", [620, 40, "middle"]], agg: [380, 380, "Σ", KO, "", "", [424, 390, "start"]] }, edges: [["A", "agg", 0, 1], ["B", "agg", 0, 1], ["C", "agg", 0, 1]] },
-    decentralized: { nodes: { A: [130, 190, "A", KA, "", "u", [130, 40, "middle"]], B: [630, 190, "B", KB, "", "u", [630, 40, "middle"]], C: [380, 400, "C", KC, "", "r", [338, 430, "end"]], vote: [380, 262, "vote", KV, "code", "", [380, 210, "middle"]] }, edges: [["A", "B", 46], ["B", "C", 40], ["A", "C", -40], ["A", "vote", 0, 1], ["B", "vote", 0, 1], ["C", "vote", 0, 1]] },
+    decentralized: { nodes: { A: [140, 190, "A", KA, "", "u", [140, 40, "middle"]], B: [380, 190, "B", KB, "", "u", [380, 40, "middle"]], C: [620, 190, "C", KC, "", "u", [620, 40, "middle"]], vote: [380, 400, "vote", KV, "code", "", [424, 405, "start"]] }, edges: [["A", "B", 42], ["B", "C", 42], ["A", "C", 190, 0, 1], ["A", "vote", 0, 1], ["B", "vote", 0, 1], ["C", "vote", 0, 1]] },
     centralized: { nodes: plus(UNDER, { orch: TOP }), edges: [["orch", "A"], ["orch", "B"], ["orch", "C"]] },
     hybrid: { nodes: plus(UNDER, { orch: TOP }), edges: [["orch", "A"], ["orch", "B"], ["orch", "C"], ["A", "B", 62], ["B", "C", 62]] } };
   var TXT = {
@@ -1151,7 +1151,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
       var u = edge(p), v = edge(q); return { a: u, b: v, c: [cx, cy] }; }
     function tip(g, from, to) { var dx = to[0] - from[0], dy = to[1] - from[1], l = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / l, uy = dy / l, z = mini ? 20 : 11; add(g, "polygon", { points: [to[0], to[1], to[0] - ux * z - uy * z / 2, to[1] - uy * z + ux * z / 2, to[0] - ux * z + uy * z / 2, to[1] - uy * z - ux * z / 2].join(" ") }); }
     function wire(a, b, bend, both) { var o = route(a, b, bend), g = add(s, "g", { "class": "wire" }); g.dataset.a = a; g.dataset.b = b; if (both) g.dataset.both = 1; add(g, "path", { d: "M" + o.a + "Q" + o.c + " " + o.b }); tip(g, o.c, o.b); if (both) tip(g, o.c, o.a); wires[a + b] = { g: g, o: o }; if (both) wires[b + a] = { g: g, o: { a: o.b, b: o.a, c: o.c } }; }
-    L.edges.forEach(function (e) { if (e[2]) { wire(e[0], e[1], e[2]); wire(e[1], e[0], e[2]); } else wire(e[0], e[1], 0, !e[3]); });
+    L.edges.forEach(function (e) { if (e[2] && !e[4]) { wire(e[0], e[1], e[2]); wire(e[1], e[0], e[2]); } else wire(e[0], e[1], e[2] || 0, !e[3]); });
     Object.keys(N).forEach(function (k) {
       var n = N[k], g = add(s, "g", { "class": "ag " + n[4], transform: "translate(" + n[0] + "," + n[1] + ")", style: "--k:" + n[3] }); g.dataset.n = k; var wide = n[2].length > 8 && !mini;
       add(g, "circle", { r: 30, "class": "halo" }); if (wide) add(g, "rect", { x: -58, y: -25, width: 116, height: 50, rx: 25, "class": "disc" }); else add(g, "circle", { r: mini ? 40 : 30, "class": "disc" });
@@ -1180,7 +1180,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
           if (st && st.now && !mini) { var ls = wrapWords(st.t, n[6][2] === "middle" ? 28 : 26), up = n[5] === "u" ? ls.length - 1 : 0; ls.forEach(function (t, i) { add(words, "text", { x: n[6][0], y: n[6][1] + (i - up) * 17, "text-anchor": n[6][2], "class": "say" + (st.bad ? " bad" : "") }, t); }); } });
         if (!start && !end) { var ms2 = x.events.filter(function (e) { return e.k === "msg" && e.s === k; });
           ms2.forEach(function (e, i) { var wi = wires[e.a + e.b]; if (!wi) return; wi.g.classList.add("on"); if (e.bad) wi.g.classList.add("bad"); var w = mini ? 34 : e.t.length * 7 + 18, g = add(top, "g", { "class": "pill" + (e.bad ? " bad" : "") }); add(g, "rect", { x: -w / 2, y: mini ? -17 : -13, width: w, height: mini ? 34 : 26, rx: 13 }); if (!mini) add(g, "text", { y: 4 }, e.t);
-            pills.push({ g: g, o: wi.o, rest: ms2.some(function (o) { return o.a === e.b && o.b === e.a; }) ? .42 : .55 }); }); }
+            pills.push({ g: g, o: wi.o, rest: ms2.some(function (o) { return o.a === e.b && o.b === e.a; }) ? (wi.g.dataset.both ? .28 : .42) : .55 }); }); }
       }
       var p = CALM ? 1 : Math.min(1, into / 1000); p = p < .5 ? 2 * p * p : 1 - Math.pow(2 - 2 * p, 2) / 2;
       pills.forEach(function (q) { var t = p * q.rest, u = 1 - t, o = q.o; q.g.setAttribute("transform", "translate(" + (u * u * o.a[0] + 2 * u * t * o.c[0] + t * t * o.b[0]) + "," + (u * u * o.a[1] + 2 * u * t * o.c[1] + t * t * o.b[1]) + ")"); });
