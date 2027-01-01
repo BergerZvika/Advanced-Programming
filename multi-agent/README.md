@@ -12,27 +12,27 @@ python3 step14_challenge/14_scoreboard.py        # the challenge: fix step14_cha
 prompt, that request is new and needs a model: `ollama pull llama3.2:3b`. Some steps also use a strong model, qwen3 30B (18 GB);
 set another one with `OLLAMA_STRONG`. Python 3.10+.
 
-| Step | You learn |
-|---|---|
-| 1 `one_agent` | a model, a tool, a loop, a way to stop |
-| 2 `baseline` | measure one agent with hidden tests before building a team |
-| 2b `limits` | where one agent stops: the window overflows, the middle is lost, one thing at a time, checking itself; window sizes of real models |
-| 2c `subagents` | an agent called like a tool: its own context, the task message, how to build one; subagents or a team that talks |
-| 3 `two_agents` | writer and reviewer; an opinion against a real test |
-| 4 `patterns` | chain, router, parallel + merge |
-| 5 `orchestrator` | a model splits the job, code checks the plan |
-| 5b `architectures` | one agent, independent, decentralized, centralized, hybrid, each on the tasks of step 2b: who talks to whom, and where a mistake stops; what an orchestrator does, and how (`05c`) |
-| 6 `handoffs` | a worker knows only what you pass it |
-| 7 `shared_state` | transcript, board with owners, long-term notes |
-| 8 `planning` | dependencies, critical path, replanning |
-| 9 `concurrency` | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; advanced topics, tips, quiz |
-| 9b `real_teams` | 16 agents that wrote a C compiler without a boss; a research system with a lead |
-| 10 `failures` | loops, ping-pong, false "done", error spread |
-| 11 `control` | budget, permission, approval, idempotency |
-| 12 `trace_security` | one trace for all agents; an injection that travels between agents |
-| 13 `worth_it` | the bill: every setup, two models |
-| 14 `challenge` | repair a broken team, 6 points |
-| 15 `frontier` | vote or debate, an injection that copies itself, the A2A protocol, one context or many, teams that design themselves |
+| Step (folder) | Tab | You learn |
+|---|---|---|
+| 1 `one_agent` | - | a model, a tool, a loop, a way to stop |
+| 2 `baseline` | - | measure one agent with hidden tests before building a team |
+| 2b `limits` | 1 | where one agent stops: the window overflows, the middle is lost, one thing at a time, checking itself; window sizes of real models |
+| 2c `subagents` | - | an agent called like a tool: its own context, the task message, how to build one; subagents or a team that talks |
+| 3 `two_agents` | - | writer and reviewer; an opinion against a real test |
+| 4 `patterns` | - | chain, router, parallel + merge |
+| 5 `orchestrator` | 2 | a model splits the job, code checks the plan |
+| 5b `architectures` | 2 | one agent, independent, decentralized, centralized, hybrid, each on the tasks of step 2b: who talks to whom, and where a mistake stops; what an orchestrator does, and how (`05c`) |
+| 6 `handoffs` | 3 | a worker knows only what you pass it |
+| 7 `shared_state` | 4 | transcript, board with owners, long-term notes |
+| 8 `planning` | 5 | dependencies, critical path, replanning |
+| 9 `concurrency` | 6 | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; advanced topics, tips, quiz |
+| 9b `real_teams` | 7 | 16 agents that wrote a C compiler without a boss; a research system with a lead |
+| 10 `failures` | 8 | loops, ping-pong, false "done", error spread |
+| 11 `control` | 9 | budget, permission, approval, idempotency |
+| 12 `trace_security` | 10 | one trace for all agents; an injection that travels between agents |
+| 13 `worth_it` | 11 | the bill: every setup, two models |
+| 14 `challenge` | 12 | repair a broken team, 6 points |
+| 15 `frontier` | 13 | vote or debate, an injection that copies itself, the A2A protocol, one context or many, teams that design themselves |
 
 Steps 2b, 2c, 5b, 7 to 11 (with 9b), 12a, 14 and 15 use scripted agents, so every failure happens on every run. The numbers of steps 1 to 6 and 12b come from
 eight small tasks and two models: they show what can happen, they do not prove what always happens.
@@ -45,7 +45,8 @@ The Papers tab lists every source (30 papers and articles) with links.
 **Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
 sandbox against an attacker. For untrusted code use a container without network.
 
-Steps 1, 2, 2c, 3 and 4 have no tab in the lab: run them in the terminal (step 13 uses the numbers of steps 2 and 3). Step 2b is tab 1, and step 5 is inside tab 5b.
+The tabs of the lab are numbered 1 to 13; the step folders keep their own numbers (see the table). Steps 1, 2, 2c, 3 and 4 have no tab:
+run them in the terminal (step 13 uses the numbers of steps 2 and 3). Steps 5 and 5b share tab 2.
 
 After changing or recording a step: `python3 data/record_outputs.py 09a && python3 build_lab.py`.
 
