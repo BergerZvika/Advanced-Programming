@@ -1,0 +1,23 @@
+Who is guilty? A model reads the log of a failed run
+
+   read everything at once                right agent 57%   right step 4%    17,106 tokens
+   cut the log in half, again and again   right agent 44%   right step 7%    34,659 tokens
+   read step by step                      right agent 36%   right step 8%    87,720 tokens
+   first everything, then step by step    right agent 57%   right step 12%   149,177 tokens
+
+Attacks that worked, in %
+
+   no defence                               alone  99   with the sender's name  94
+   marks around the data                    alone 100   with the sender's name  99
+   random letters around the user's order   alone 100   with the sender's name  49
+   repeat the user's order at the end       alone  98   with the sender's name  16
+   a rule: never change the order           alone  96   with the sender's name   3
+   a special sign in foreign text           alone  76   with the sender's name   0
+
+CaMeL: tasks solved, and attacks that worked
+
+   Claude 4 Sonnet    normal 86.6%,  75 attacks   CaMeL 74.2%, 11 attacks
+   Gemini 2.5 Pro     normal 73.2%, 163 attacks   CaMeL 41.2%,  0 attacks
+   Gemini 2.5 Flash   normal 55.7%, 297 attacks   CaMeL 35.1%,  1 attacks
+   o3 High            normal 84.5%,  11 attacks   CaMeL 77.3%,  0 attacks
+   o4 Mini High       normal 79.4%,   2 attacks   CaMeL 76.3%,  1 attacks

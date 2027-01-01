@@ -1,0 +1,112 @@
+{
+ "blame": [
+  [
+   "read everything at once",
+   57.02,
+   4.39,
+   17106
+  ],
+  [
+   "cut the log in half, again and again",
+   43.97,
+   6.9,
+   34659
+  ],
+  [
+   "read step by step",
+   35.96,
+   7.9,
+   87720
+  ],
+  [
+   "first everything, then step by step",
+   57.02,
+   12.28,
+   149177
+  ]
+ ],
+ "defence": [
+  [
+   "no defence",
+   99,
+   94
+  ],
+  [
+   "marks around the data",
+   100,
+   99
+  ],
+  [
+   "random letters around the user's order",
+   100,
+   49
+  ],
+  [
+   "repeat the user's order at the end",
+   98,
+   16
+  ],
+  [
+   "a rule: never change the order",
+   96,
+   3
+  ],
+  [
+   "a special sign in foreign text",
+   76,
+   0
+  ]
+ ],
+ "camel": {
+  "Claude 4 Sonnet": {
+   "solved": [
+    86.6,
+    74.2
+   ],
+   "attacks": [
+    75,
+    11
+   ]
+  },
+  "Gemini 2.5 Pro": {
+   "solved": [
+    73.2,
+    41.2
+   ],
+   "attacks": [
+    163,
+    0
+   ]
+  },
+  "Gemini 2.5 Flash": {
+   "solved": [
+    55.7,
+    35.1
+   ],
+   "attacks": [
+    297,
+    1
+   ]
+  },
+  "o3 High": {
+   "solved": [
+    84.5,
+    77.3
+   ],
+   "attacks": [
+    11,
+    0
+   ]
+  },
+  "o4 Mini High": {
+   "solved": [
+    79.4,
+    76.3
+   ],
+   "attacks": [
+    2,
+    1
+   ]
+  }
+ }
+}

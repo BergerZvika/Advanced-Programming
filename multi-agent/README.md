@@ -23,13 +23,13 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 5 `orchestrator` | 2 | a model splits the job, code checks the plan |
 | 5b `architectures` | 2, 3, 4 | one agent, independent, decentralized, centralized, hybrid, each on the tasks of step 2b: who talks to whom, and where a mistake stops; what an orchestrator does, and how (`05c`) |
 | 6 `handoffs` | - | a worker knows only what you pass it |
-| 7 `shared_state` | 5 | transcript, board with owners (step by step in `07b`), long-term notes |
-| 8 `planning` | 6 | dependencies, critical path, replanning |
+| 7 `shared_state` | 5 | transcript, board with owners (step by step in `07b`), long-term notes, numbers from papers in `07c` |
+| 8 `planning` | 6 | dependencies, critical path, replanning, numbers from a paper in `08b` |
 | 9 `concurrency` | 7 | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; advanced topics, tips, quiz |
 | 9b `real_teams` | 8 | 16 agents that wrote a C compiler without a boss; a research system with a lead |
 | 10 `failures` | 9 | loops, ping-pong, false "done", error spread |
 | 11 `control` | - | budget, permission, approval, idempotency |
-| 12 `trace_security` | 10 | one trace for all agents; an injection that travels between agents |
+| 12 `trace_security` | 10 | one trace for all agents; an injection that travels between agents, numbers from papers in `12c` |
 | 13 `worth_it` | 11 | the bill: every setup, two models |
 | 14 `challenge` | 12 | repair a broken team, 6 points |
 | 15 `frontier` | 13 | vote or debate, an injection that copies itself, the A2A protocol, one context or many, teams that design themselves |

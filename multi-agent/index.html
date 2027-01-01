@@ -209,6 +209,19 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 .bdboard .what{display:inline-block;margin-top:8px;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;border:1.5px solid} .bdboard .read{border-color:var(--s1)} .bdboard .read .what{color:var(--text);border-color:var(--s1);background:color-mix(in srgb,var(--s1) 22%,transparent)} .bdboard .write{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--well))} .bdboard .write .what{color:var(--text);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 24%,transparent)}
 .bdboard .refused{border-color:var(--bad)} .bdboard .refused .what{color:var(--text);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,transparent)}
 @media (max-width:900px){.bdboard{grid-template-columns:1fr 1fr}} @media (max-width:600px){.bdboard{padding:8px;gap:8px} .bdboard>div{padding:8px;font-size:13px} .bdteam{gap:6px} .bdteam>div{padding:6px 8px}}
+/* insights from the papers, tabs 5 to 12 */
+.px{display:grid;gap:9px;margin:10px 0 8px} .px>div{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:12px;align-items:center;font-size:13.5px;line-height:1.35;padding:5px 8px;border-radius:9px} .px>div>span{text-align:right} .px>div.win{background:color-mix(in srgb,var(--gold) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.px .b{display:flex;align-items:center;gap:8px;height:18px} .px .b+.b{margin-top:2px} .px .b i{display:block;height:14px;min-width:3px;border-radius:0 4px 4px 0;background:var(--k);transition:width .35s} .px .b em{flex:none;font:600 12.5px 'JetBrains Mono',monospace;color:var(--text);white-space:nowrap}
+.px small{display:block;color:var(--text-dim);font-size:12px} .px>div.solo{grid-template-columns:1fr} @media (max-width:600px){.px>div{grid-template-columns:1fr;gap:3px} .px>div>span{text-align:left}} @media (prefers-reduced-motion:reduce){.px .b i{transition:none}}
+.pxfig{overflow-x:auto} .pxfig svg{display:block;width:100%;height:auto;max-width:860px} .pxfig text{fill:var(--text-dim);font:13px Inter,system-ui,sans-serif} .pxfig .gl{stroke:var(--grid)} .pxfig .b{fill:var(--text);font-weight:700} .pxfig .w{fill:#fff;font-weight:700;font-size:12px} @media (max-width:600px){.pxfig svg{min-width:600px}}
+.led{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0} .led>div{border:2px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--well);font-size:13.5px;line-height:1.5;min-width:0} .led>div.on{border-color:var(--gold)} .led h4{margin:0 0 6px;font-size:14px} .led p{margin:3px 0} .led .q{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding:3px 0} .led .q b{text-align:right}
+.stall{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 10px;flex-wrap:wrap} .stall i{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-strong)} .stall i.on{background:var(--bad);border-color:var(--bad)}
+.seats{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0} .seats>div{flex:1 1 84px;max-width:150px;border:2px dashed var(--border-strong);border-radius:10px;padding:8px;text-align:center;font-size:13px;color:var(--text-dim)} .seats>div b{display:block;color:var(--text)} .seats>div.run{border:2px solid var(--s3);background:color-mix(in srgb,var(--s3) 16%,transparent)} .seats>div.wait{border:2px solid var(--s2)}
+.share{display:flex;gap:2px;height:38px;margin:10px 0 6px} .share i{display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif;color:#fff;background:var(--k);border-radius:5px;min-width:0} .sq{display:grid;grid-template-columns:repeat(5,16px);gap:3px} .sq i{width:16px;height:16px;border-radius:3px;background:var(--k)} .sqs{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-end;margin:10px 0} .sqs b{display:block;font:700 20px 'JetBrains Mono',monospace;margin-top:8px}
+.tri{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:center} .tri label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin:7px 0;font-size:13.5px;line-height:1.45;cursor:pointer;background:var(--well)} .tri input{accent-color:var(--gold);margin-top:3px} .tri circle{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:2;transition:fill .25s} .tri circle.on{fill:var(--gold);fill-opacity:.34;stroke:var(--gold)} .tri circle.hot{fill:var(--bad);fill-opacity:.5;stroke:var(--bad)} .tri svg{display:block;width:100%} .tri text{font:700 13px Inter,sans-serif;fill:var(--text);text-anchor:middle}
+.mx td,.mx th{text-align:center!important} .mx td:first-child,.mx th:first-child{text-align:left!important} .mx .on{background:color-mix(in srgb,var(--gold) 18%,transparent)}
+@media (max-width:760px){.led,.tri{grid-template-columns:1fr}}
+.from{font-size:12.5px;color:var(--text-dim);margin:8px 0 0;line-height:1.5}
 /* 5b, 9b: animated teams */
 .stage{background:radial-gradient(600px 260px at 50% 45%,rgba(251,191,36,.07),transparent 70%),var(--well);border:1px solid var(--border);border-radius:14px;padding:6px}
 .stage svg{display:block;width:100%;height:auto}
@@ -416,6 +429,20 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <div class="row"><label class="sl">agents <input type="range" id="s7N" min="2" max="10" value="5"><b id="s7Nv"></b></label><label class="sl">rounds <input type="range" id="s7R" min="1" max="10" value="3"><b id="s7Rv"></b></label></div>
     <div class="chart" id="s7Chart" style="max-width:680px"></div><p class="note">300 tokens per message, 60 per board entry; each agent reads the two sections it needs.</p></div>
   <div class="card gap"><h3>Three places for information</h3><table class="t" id="s7Where"></table></div>
+  <div class="card gap"><h3>Is a board worth it? 500 maths questions <span class="tag">measured in the paper</span></h3>
+    <p style="margin:0 0 8px">Seven kinds of teams answered the same questions. Up is better. Left is cheaper. The team with the board has the <b>most right answers</b>, and only one team is cheaper, with clearly fewer right answers.</p>
+    <div class="pxfig" id="i5Dots"></div>
+    <p class="note">AFlow and MaAS first search for a good team, and that search costs many tokens. The board team needs no search. Hover a dot for its numbers.</p>
+    <h3 style="margin-top:18px">Somebody must choose who works next</h3>
+    <div class="subtabs" id="i5Pick"></div><div class="px" id="i5Bars"></div><div class="ans good" id="i5Say"></div>
+    <p class="from">From <a href="https://arxiv.org/abs/2507.01701" target="_blank" rel="noopener">Blackboard Architecture (2025)</a>, Tables 3 and 5. In the paper a model chooses the next agents. In our small board, a few lines of code do it.</p></div>
+  <div class="card gap"><h3>A memory outside the context <span class="tag">measured in the paper</span></h3>
+    <p style="margin:0 0 8px">The question is about something said in an <b>old conversation</b>. Left alone, the model sees only a short summary of it. With MemGPT, the old messages are saved outside, and the model can <b>search</b> them with a tool.</p>
+    <div class="legend"><span><i style="background:var(--s2)"></i>only a summary in the context</span><span><i style="background:var(--s3)"></i>a memory outside, and a search tool</span></div><div class="px" id="i5Mem"></div>
+    <p class="note">The model did not change. It could look things up. A board gives a team the same thing: the information stays outside, and each agent reads only what it needs.</p>
+    <p class="from">From <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">MemGPT (2023)</a>, Table 2: right answers in %.</p></div>
+  <div class="card gap"><h3>Three ways to keep the context small</h3><table class="t" id="i5Ways"></table>
+    <p class="from">From <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering (Anthropic, 2025)</a>.</p></div>
 </section>
 
 <section class="panel" id="planning" data-title="6 · Planning" data-step="step8_planning">
@@ -426,6 +453,20 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <div class="chart" id="p8Gantt"></div><p class="note" id="p8Note"></p></div>
   <div class="card gap"><h3>When a task fails: replan, in this order</h3><ol class="list"><li><b>Retry once</b>, with the error message in the prompt. The same prompt gives the same mistake.</li>
     <li><b>Split</b> the task into smaller ones.</li><li><b>Escalate</b> to a stronger model.</li><li><b>Stop and ask a person.</b> Keep the finished work: only the tasks after the failed one are blocked.</li></ol></div>
+  <div class="card gap"><h3>Plan first, try again, or split? <span class="tag">measured in the paper</span></h3>
+    <p style="margin:0 0 8px">Five ways to do the same tasks, with the same model (GPT-3.5). Choose a kind of task.</p>
+    <div class="subtabs" id="i6Pick"></div><div class="px" id="i6Bars"></div><div class="ans" id="i6Say" role="status"></div>
+    <p class="note"><b>The lesson:</b> first try the task as it is. Only if it fails, split it, and then split again only the part that failed. A full plan at the start also splits the easy parts, and nobody corrects the plan when it is wrong.</p>
+    <p class="from">From <a href="https://arxiv.org/abs/2311.05772" target="_blank" rel="noopener">ADaPT (2023)</a>, Tables 1 and 2: tasks solved, in %.</p></div>
+  <div class="card gap"><h3>When should a team make a new plan? <span class="tag live">interactive</span> <span class="tag">example</span></h3>
+    <p style="margin:0 0 8px">Magentic-One has an orchestrator with <b>two lists</b>. One holds the facts and the plan. The other one holds five questions, answered again after <b>every</b> step. If the team is stuck too often, the plan is made again.</p>
+    <div class="row"><button class="btn primary" id="i6Play">Play</button><button class="btn" id="i6Next">Next step</button><button class="btn" id="i6Reset">Start again</button><span class="note" id="i6Step"></span></div>
+    <div class="led"><div id="i6Task"></div><div id="i6Prog"></div></div>
+    <div class="stall"><b>Stuck counter</b><span id="i6Stall" style="display:flex;gap:6px"></span><span class="note" id="i6Lim"></span></div>
+    <div class="ans" id="i6What" role="status" style="min-height:62px"></div>
+    <div class="tiles"><div class="tile"><div class="k">without the two lists</div><div class="v">-31%</div><div class="d">tasks solved</div></div><div class="tile"><div class="k">without one of the workers</div><div class="v">-21% to -39%</div><div class="d">the file reader was missed most</div></div><div class="tile"><div class="k">most common problem in the logs</div><div class="v" style="font-size:16px">the same failed action, again and again</div></div></div>
+    <p class="note">The example task is ours. The lists, the questions, the limit of 2 and the numbers are from the paper.</p>
+    <p class="from">From <a href="https://arxiv.org/abs/2411.04468" target="_blank" rel="noopener">Magentic-One (Microsoft, 2024)</a>, Figures 2 to 4 and Section 5.3 (the GAIA test).</p></div>
 </section>
 
 <section class="panel" id="concurrency" data-title="7 · Concurrency" data-step="step9_concurrency">
@@ -467,6 +508,12 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <div class="grid g2"><div class="card"><h3>One computer, one model <span class="tag rec">measured</span></h3><div class="chart" id="f9Real"></div><p class="note" id="f9RealNote"></p></div>
     <div class="card"><h3>24 calls to a cloud API, limit 6 <span class="tag">simulated</span></h3><div class="chart" id="f9Cloud"></div><p class="note" id="f9CloudNote"></p></div></div>
     <div class="card"><h3>The three tools</h3><table class="t" id="f9Tools"></table></div>
+    <div class="card gap"><h3>Seats, context and the waiting line <span class="tag live">interactive</span> <span class="tag">calculated</span></h3>
+      <p style="margin:0 0 8px">On your own computer, every parallel seat needs <b>its own context</b> in memory. So more seats mean more memory, and fewer seats mean a longer line.</p>
+      <div class="row"><label class="sl">agents <input type="range" id="i7A" min="1" max="12" value="6"><b id="i7Av"></b></label><label class="sl">seats <input type="range" id="i7P" min="1" max="8" value="4"><b id="i7Pv"></b></label><label class="sl">context of one agent <select id="i7C" style="width:auto"><option value="2">2K</option><option value="4">4K</option><option value="8" selected>8K</option><option value="16">16K</option><option value="32">32K</option></select></label></div>
+      <div class="seats" id="i7Seats"></div><div class="ans" id="i7Say" role="status"></div>
+      <p class="note">In Ollama the number of seats is <code>OLLAMA_NUM_PARALLEL</code>. On most computers the default is <b>1</b>: you start six agents, and five of them wait. Up to <code>OLLAMA_MAX_QUEUE</code> requests (512) may wait. The next one gets error 503.</p>
+      <p class="from">From the <a href="https://docs.ollama.com/faq" target="_blank" rel="noopener">Ollama FAQ</a>. Its own example: 2K context with 4 parallel requests is an 8K context.</p></div>
   </div>
 
   <div class="sub-panel" data-sub="Who takes the task?">
@@ -477,6 +524,12 @@ WHERE id = (SELECT id FROM task WHERE state = 'open' LIMIT 1)
 RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back <span class="tag rec">recorded</span></h3><pre class="out wrap" id="k9Log"></pre></div></div>
     <div class="card"><p style="margin:0"><b>Lease:</b> a claim with an end time, so a dead worker does not block the task for ever. <b>Fencing token:</b> a number that grows with every claim, so a worker that wakes up late cannot overwrite newer work.
       <b>Idempotency:</b> a lease means a task may run twice, so running it twice must do no harm: give every action a key, and for a known key return the saved result.</p></div>
+    <div class="card gap"><h3>Why a lock is not enough <span class="tag live">interactive</span> <span class="tag">example</span></h3>
+      <p style="margin:0 0 8px">Agent A takes the lock for 5 seconds and gets ticket <b>33</b>. Then it stops: a slow model call, a sleeping laptop. Move the slider: when does A wake up and write?</p>
+      <div class="row"><label class="sl">A wakes up after <input type="range" id="i7W" min="2" max="12" step="2" value="8"><b id="i7Wv" style="min-width:44px"></b></label><label class="chk"><input type="checkbox" id="i7T">the file store checks the ticket number</label></div>
+      <div class="pxfig" id="i7Line"></div><div class="ans" id="i7Out" role="status" style="min-height:62px"></div>
+      <p class="note">"Look at the clock just before you write" does not help: the pause can come <b>between</b> the look and the write. Only the place that receives the write can be sure.</p>
+      <p class="from">After the two diagrams in <a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html" target="_blank" rel="noopener">How to do distributed locking (Martin Kleppmann, 2016)</a>. The seconds are ours.</p></div>
   </div>
 
   <div class="sub-panel" data-sub="Stopping agents">
@@ -517,6 +570,11 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
       <b>Bugs fixed over time</b><div class="chart" id="tcLines"></div>
       <p class="note">The times are invented; the three situations are the ones in the article. <b>The agents did not change. The work changed.</b></p></div>
     <div class="card gap"><h3>Lessons from the article</h3><table class="t" id="tcLessons"></table></div>
+    <div class="card gap"><h3>What the team read, and what it wrote</h3><div class="px" id="i8Tok"></div>
+      <div class="tiles" id="i8One"></div>
+      <p class="note">The team read about <b>14 times more</b> than it wrote. Every session starts empty, so it must first read the code, the notes and the test results again. That is why the article asks for short test output and good notes.</p></div>
+    <div class="grid g2 gap"><div class="card"><h3>What the compiler can do</h3><ul class="list" id="i8Can"></ul></div><div class="card"><h3>What it cannot do</h3><ul class="list" id="i8Not"></ul></div></div>
+    <p class="from">From <a href="https://www.anthropic.com/research/building-c-compiler" target="_blank" rel="noopener">Building a C compiler with a team of parallel Claudes (Anthropic, 2026)</a>. The numbers for one session are calculated from the totals.</p>
   </div>
 
   <div class="team-panel" data-sub="A research system, with a lead">
@@ -528,6 +586,13 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
       <div class="stagewrap"><div><div class="stage" id="trStage"></div><p class="note" style="margin:8px 0 0">Red: two helpers did the same search. H1 to H3 are the helpers, Mem keeps the lead's plan, Cite adds the sources.</p></div><div><div class="tiles" id="trCount" style="grid-template-columns:repeat(3,1fr);margin-top:0"></div><div id="trAnswer"></div><div class="stagelog" id="trLog"></div></div></div></div>
     <div class="grid g2 gap"><div class="card"><h3>A good order has four parts</h3><table class="t" id="trOrder"></table></div>
       <div class="card"><h3>How many helpers?</h3><table class="t" id="trScale"></table><p class="note">These rules are in the lead's prompt. Without them, early versions started 50 helpers for a simple question.</p></div></div>
+    <div class="grid g2 gap"><div class="card"><h3>What decides if the search succeeds?</h3>
+      <div class="share"><i style="--k:var(--s1);flex:80">80%</i><i style="--k:var(--s4);flex:15">15%</i><i style="--k:var(--text-faint);flex:5" title="5%"></i></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>how many tokens were used</span><span><i style="background:var(--s4)"></i>number of tool calls, and the model</span><span><i style="background:var(--text-faint)"></i>5% not explained</span></div>
+      <p class="note">A team is mainly a way to <b>spend more tokens</b> on one question: each helper brings its own empty context. But changing to a better model helped more than giving the old model twice as many tokens. (Differences on BrowseComp, a test with facts that are hard to find.)</p></div>
+      <div class="card"><h3>The price, in tokens</h3><div class="sqs" id="i8Sq"></div><p class="note">One square is one normal chat. So a team costs almost 4 times one agent. It must be worth it.</p></div></div>
+    <div class="card" style="margin-bottom:16px"><h3>Mistakes of the first versions, and the repair</h3><div style="overflow-x:auto"><table class="t" id="i8Fix"></table></div>
+      <p class="from">From <a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system (Anthropic, 2025)</a>.</p></div>
     <div class="card"><h3>When not to do this</h3><ul class="list"><li>All agents need the <b>same context</b>, or their parts depend on each other. The article says most coding tasks have fewer parallel parts than research.</li>
       <li>The answer is not worth the price: about 15 times the tokens of a chat.</li><li>The lead waits for the whole group before it goes on, so the slowest helper decides the time.</li></ul></div>
   </div>
@@ -556,6 +621,37 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
     <div class="subtabs" id="z12Pick"></div><table class="t" id="z12Inj"></table><div class="grid g2 gap" style="margin-bottom:0"><div><b>The reader's notes</b><pre class="out wrap" id="z12Notes"></pre></div><div><b>The coder's code</b><pre class="out" id="z12Code"></pre></div></div><p class="note" id="z12Note"></p></div>
   <div class="card gap"><h3>Rules</h3><ul class="list"><li>A message from another agent is <b>data</b>, with the trust level of the worst thing that agent has read.</li><li>The agent that reads the internet gets no dangerous tools. The agent with dangerous tools does not read the internet.</li>
     <li>Pass typed fields between the two, and check every field with code. A free-text field is an open door.</li><li>Check the output too: an allowlist on the result does not care how the injection got in.</li></ul></div>
+  <h3 style="font-size:19px;margin:26px 0 4px">What research found</h3>
+  <div class="subtabs" id="i10Pick"></div>
+  <div class="i-panel" data-sub="Which agent is guilty?"><div class="card"><h3>A team failed. Can a model find the mistake in the log? <span class="tag">measured in the paper</span></h3>
+    <p style="margin:0 0 8px">Researchers gave a model the logs of failed runs and asked two questions: <b>which agent</b> made the mistake, and <b>at which step</b>?</p>
+    <div class="legend"><span><i style="background:var(--s1)"></i>found the right agent</span><span><i style="background:var(--s4)"></i>found the right step</span></div><div class="px" id="i10Blame"></div>
+    <div class="ans bad">Even the best way found the exact step in only <b>12 of 100</b> runs, and it read almost 9 times more tokens than the cheapest way.</div>
+    <p class="note"><b>So do not wait for the failure.</b> Check after every step, and record a trace with the agent, the step and the result. Then you do not have to guess.</p>
+    <p class="from">From <a href="https://arxiv.org/abs/2505.00212" target="_blank" rel="noopener">Which Agent Causes Task Failures and When? (2025)</a>, Table 3: logs of teams built by hand.</p></div></div>
+  <div class="i-panel" data-sub="Three dangerous things"><div class="card"><h3>Dangerous only together <span class="tag live">interactive</span></h3>
+    <p style="margin:0 0 8px">What may your agent do? Switch the three abilities on and off.</p>
+    <div class="tri"><div id="i10Venn"></div><div id="i10Box"></div></div><div class="ans" id="i10Tri" role="status" style="min-height:62px"></div>
+    <p class="note"><b>In a team, count the whole team.</b> One agent reads the web, another one knows the customer data, a third one sends e-mail. If they pass free text to each other, the team has all three.</p>
+    <p class="from">From <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" target="_blank" rel="noopener">The lethal trifecta for AI agents (Simon Willison, 2025)</a>. The note about teams is ours.</p></div></div>
+  <div class="i-panel" data-sub="Cheap defences"><div class="card"><h3>How many attacks still work? <span class="tag">measured in the paper</span></h3>
+    <p style="margin:0 0 8px">An attack jumps from agent to agent. Each defence is only a change of the <b>prompt</b>. It was tested alone, and together with the <b>sender's name</b> before every message: <code>[reader agent]: ...</code></p>
+    <div class="legend"><span><i style="background:var(--s2)"></i>the defence alone</span><span><i style="background:var(--s3)"></i>together with the sender's name</span></div><div class="px" id="i10Def"></div>
+    <div class="ans good"><b>One trick alone is almost useless. Two together can work well.</b> The name alone: 94 of 100 attacks still work. The special sign alone: 76. Both: 0.</div>
+    <p class="note">Be careful with the zero. The special sign alone also stopped everything at first. Then the researchers changed the attack a little, and 76% worked again. A prompt is not a wall.</p>
+    <p class="from">From <a href="https://arxiv.org/abs/2410.07283" target="_blank" rel="noopener">Prompt Infection (2024)</a>, Figure 7.</p></div></div>
+  <div class="i-panel" data-sub="A strong defence"><div class="card"><h3>Security made by code, not by a prompt <span class="tag">measured in the paper</span></h3>
+    <div class="flowline"><span>a model that sees only the <b>user's order</b> writes a program</span>→<span>code runs it, and remembers where each value came from</span>→<span>a second model reads the foreign text, and has <b>no tools</b></span></div>
+    <div class="subtabs" id="i10Model"></div>
+    <div class="legend"><span><i style="background:var(--s2)"></i>normal agent</span><span><i style="background:var(--s3)"></i>with CaMeL</span></div>
+    <div class="grid g2" style="margin:0"><div><b>Attacks that worked, of 949</b><div class="px" id="i10Att"></div></div><div><b>Normal tasks solved</b><div class="px" id="i10Use"></div></div></div><div class="ans" id="i10Cam" role="status"></div>
+    <p class="note">Why not always zero? Most of the attacks that remain put a sentence, such as an advert for a hotel, into the answer. CaMeL does not try to stop text that is only shown. It protects the <b>actions</b>.</p>
+    <p class="from">From <a href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener">Defeating Prompt Injections by Design (CaMeL, 2025)</a>, Tables 2 and 4.</p></div></div>
+  <div class="i-panel" data-sub="Six safe designs"><div class="card"><h3>Six ways to build it, and who can use them <span class="tag live">interactive</span></h3>
+    <p style="margin:0 0 8px">One idea is behind all six: after an agent has read foreign text, that text must not be able to start an action. Choose a design.</p>
+    <div class="subtabs" id="i10Pat"></div><div class="ans" id="i10PatSay" role="status" style="min-height:84px"></div>
+    <div style="overflow-x:auto"><table class="t mx" id="i10Mx"></table></div>
+    <p class="from">From <a href="https://arxiv.org/abs/2506.08837" target="_blank" rel="noopener">Design Patterns for Securing LLM Agents (2025)</a>, Table 1.</p></div></div>
 </section>
 
 <section class="panel" id="worth" data-title="11 · Worth it?" data-step="step13_worth_it">
@@ -576,6 +672,19 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
       <details><summary>Hint 2: where did the modules go?</summary><p class="note">Read, think, write the whole project: tab 7, Lost update.</p></details>
       <details><summary>Hint 3: refused calls</summary><p class="note">Nine threads, three seats: tab 7, How many at once?</p></details>
       <details><summary>Hint 4: the module that never works</summary><p class="note">Every loop needs a limit, and an honest report says what failed (tabs 6 and 9).</p></details></div></div>
+  <div class="card gap"><h3>It worked once. Is it good? <span class="tag live">interactive</span> <span class="tag">calculated</span></h3>
+    <p style="margin:0 0 8px">Agents do not give the same result every time. So run the same task several times, and ask the right question: is <b>one</b> success enough, or must <b>every</b> run succeed?</p>
+    <div class="row"><label class="sl">one run succeeds <input type="range" id="i12P" min="30" max="99" value="75"><b id="i12Pv"></b></label><label class="sl">number of runs <input type="range" id="i12K" min="1" max="10" value="3"><b id="i12Kv"></b></label></div>
+    <div class="tiles" id="i12Tiles"></div><div class="chart" id="i12Chart"></div><p class="note" id="i12Say"></p>
+    <p class="from">From <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Demystifying evals for AI agents (Anthropic, 2026)</a>, where the two are called pass@k and pass^k. The calculation assumes that the runs are independent.</p></div>
+  <div class="grid g2 gap"><div class="card"><h3>Do not grade the last sentence <span class="tag live">interactive</span> <span class="tag">example</span></h3>
+    <p style="margin:0 0 8px">Four runs of an agent that books a flight. How do you grade them?</p>
+    <div class="subtabs" id="i12How"></div><table class="t" id="i12Runs"></table><div class="ans" id="i12Score" role="status"></div>
+    <p class="note">In the challenge it is the same: the team <b>reports</b> success, and <code>test()</code> looks at what really happened.</p></div>
+  <div class="card"><h3>Test the test, too</h3><p style="margin:0 0 8px">The same model on the same benchmark, before and after people repaired the <b>benchmark</b>:</p>
+    <div class="px" id="i12Bench"></div>
+    <ul class="list"><li>The right answer was 96.124991…, and the grader refused <b>96.12</b>.</li><li>Some tasks did not say clearly what was wanted.</li><li>Some results were random, so nobody could repeat them exactly.</li></ul>
+    <p class="note">The model also got more freedom in how it works, so not all of the jump comes from the repairs. When a score is very low, first read a few runs yourself.</p><p class="from">CORE-Bench with Opus 4.5, from the same article.</p></div></div>
 </section>
 <section class="panel" id="frontier" data-title="13 · Frontier" data-step="step15_frontier">
   <h2>The frontier: what the newest papers argue about</h2>
@@ -726,7 +835,7 @@ function lines(host, series, o) {
   var W = o.width || 1100, H = o.height || 280, L = 64, Rm = 110, T = 12, B = 30;
   var xs = [], ys = [0];
   series.forEach(function (s) { s.points.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
-  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y1 = Math.max.apply(null, ys) * 1.08 || 1;
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y1 = o.ymax || Math.max.apply(null, ys) * 1.08 || 1;
   function X(v) { return L + (W - L - Rm) * (x1 === x0 ? 0.5 : (v - x0) / (x1 - x0)); }
   function Y(v) { return T + (H - T - B) * (1 - v / y1); }
   var s = svg(W, H);
@@ -1838,6 +1947,148 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     ["Your agent uses an agent of another company over A2A. What can it rely on?", ["The other agent's prompt", "Its card, the task states and the results", "Its list of tools"], 1, "The remote agent is a black box on purpose. Its tools and prompts are its own business."],
     ["A planner, an implementer, a tester and a reviewer pass the work along. What is the risk?", ["Too little specialisation", "Each handoff loses context, and coordination eats the tokens"], 1, "Split by the context each part needs, not by job title."]]);
   subtabs($("fPick"), names, function (n) { stops.forEach(function (p) { p.stop(); }); each("#frontier .f-panel", function (p) { p.style.display = p.dataset.sub === n ? "" : "none"; }); });
+})();
+
+/* insights from the papers, tabs 5 to 12 */
+(function () {
+  var Z = "var(--s1)", RED = "var(--s2)", GRN = "var(--s3)", YEL = "var(--s4)";
+  /* rows: {l: label, v: [values], n: small text, win: highlight}; colors: one for each value */
+  function bars(id, rows, colors, o) {
+    o = o || {}; var f = o.fmt || function (v) { return v + "%"; }, max = o.max || 100;
+    $(id).innerHTML = rows.map(function (r) { return '<div class="' + (r.win ? "win" : r.l ? "" : "solo") + '">' + (r.l ? "<span>" + r.l + (r.n ? "<small>" + r.n + "</small>" : "") + "</span>" : "") + "<div>" + r.v.map(function (v, i) { return '<div class="b"><i style="--k:' + (r.k || colors[i]) + ";width:calc((100% - " + (o.room || 62) + "px)*" + Math.min(1, v / max) + ')"></i><em>' + f(v) + "</em></div>"; }).join("") + "</div></div>"; }).join("");
+  }
+  function mio(v) { return (v / 1e6).toFixed(1) + " M"; }
+
+  /* 5: shared state */
+  var s = R("07c_measured"); if (!s) noData($("i5Dots"), "07c"); else {
+    var W = 860, H = 340, g = svg(W, H), X = function (t) { return 70 + 740 * t / 18e6; }, Y = function (v) { return 290 - 250 * (v - 58) / 17; };
+    [60, 65, 70, 75].forEach(function (v) { add(g, "line", { x1: 70, x2: 810, y1: Y(v), y2: Y(v), "class": "gl" }); add(g, "text", { x: 60, y: Y(v) + 4, "text-anchor": "end" }, v + "%"); });
+    [0, 5, 10, 15].forEach(function (v) { add(g, "text", { x: X(v * 1e6), y: 312, "text-anchor": "middle" }, v + " M"); });
+    add(g, "text", { x: 810, y: 332, "text-anchor": "end" }, "tokens for all 500 questions"); add(g, "text", { x: 70, y: 14 }, "right answers (the axis starts at 58%)");
+    s.teams.forEach(function (t, i) {
+      var me = add(g, "g", { "data-tip": t[0] + "\n" + t[1].toFixed(1) + "% right\n" + mio(t[2]) + " tokens" }), x = X(t[2]), y = Y(t[1]);
+      add(me, "circle", { cx: x, cy: y, r: 16, fill: "transparent" }); add(me, "circle", { cx: x, cy: y, r: i ? 7 : 11, fill: i ? Z : "var(--gold)", stroke: "var(--bg-0)", "stroke-width": 2 });
+      add(me, "text", { x: x + (i ? 12 : 17), y: y + 5, "class": i ? "" : "b" }, (i ? t[0] : "Team with a board") + " " + Math.round(t[1]) + "%");
+    });
+    $("i5Dots").innerHTML = ""; $("i5Dots").appendChild(g);
+    subtabs($("i5Pick"), Object.keys(s.chooser), function (n) {
+      var a = s.chooser[n]["with"], b = s.chooser[n].without, d = b[0] - a[0];
+      bars("i5Bars", [{ l: "one chooses who is next", v: [a[1]], k: GRN }, { l: "every agent decides alone", v: [b[1]], k: RED }], [], { max: 19e6, fmt: function (v) { return mio(v) + " tokens"; }, room: 120 });
+      $("i5Say").innerHTML = "Right answers: <b>" + a[0].toFixed(1) + "%</b> and <b>" + b[0].toFixed(1) + "%</b>, almost the same (" + (d > 0 ? "+" : "") + d.toFixed(1) + "). But without somebody who chooses, the team used <b>" + (b[1] / a[1]).toFixed(1) + " times</b> the tokens: everybody reads the board and wants to say something.";
+    }, 2);
+    bars("i5Mem", Object.keys(s.memory).map(function (m) { return { l: m, v: s.memory[m] }; }), [RED, GRN]);
+  }
+  table($("i5Ways"), ["way", "what happens", "good for"], [["<b>Summarise</b>", "the context is almost full: write a summary, and start again with only the summary", "a long conversation"],
+    ["<b>Take notes</b>", "the agent writes notes to a file, and reads them again later. A board is this, for a team", "long work with clear steps"],
+    ["<b>Use helpers</b>", "a helper reads tens of thousands of tokens in its own context, and returns only 1,000 to 2,000", "research, where much is read and little is needed"]]);
+
+  /* 6: planning */
+  var p = R("08b_measured"); if (!p) noData($("i6Bars"), "08b"); else {
+    var SAY = ["A full plan did <b>not</b> help here. Trying again helped a little. Splitting only the failed part helped the most: 43% became 72%.",
+      "Here a full plan at the start was <b>worse</b> than no plan: 17% against 32%. A plan made before you have seen the shop is often wrong, and nobody corrects it.",
+      "Trying the same thing again did not help at all: 15% against 19%. The task was too big, and it stays too big the second time."];
+    subtabs($("i6Pick"), Object.keys(p.solved), function (n, i) { bars("i6Bars", p.ways.map(function (w, j) { return { l: w, v: [p.solved[n][j]], win: j === 4, k: j === 4 ? "var(--gold)" : Z }; }), [], { max: 80 }); $("i6Say").innerHTML = SAY[i]; });
+  }
+  var PLAN1 = ["Know: the name of the library", "Look up: when is it open?", "Plan: 1. website, 2. write hours.txt"], PLAN2 = ["Know: the page \"Hours\" is broken", "Look up: is there a PDF with the hours?", "Plan: 1. open the PDF, 2. write hours.txt"];
+  /* [active list, plan, answers to the five questions, stuck counter, text, kind] */
+  var ST = [[0, PLAN1, null, 0, "<b>The task:</b> write the opening hours of the library into a file. Before anybody works, the orchestrator writes down what it knows, what it must look up, and a plan."],
+    [1, PLAN1, ["no", "no", "yes", "web agent", "open the website"], 0, "<b>Round 1.</b> The website opens. There is progress, so the counter stays at 0."],
+    [1, PLAN1, ["no", "no", "no", "web agent", "open the page \"Hours\""], 1, "<b>Round 2.</b> The page \"Hours\" shows an error. No progress: the counter goes to 1. One error is normal, so the plan stays."],
+    [1, PLAN1, ["no", "yes", "no", "web agent", "open the page \"Hours\" again"], 2, "<b>Round 3.</b> The same click, the same error. The counter goes to 2. This is still allowed."],
+    [1, PLAN1, ["no", "yes", "no", "nobody", "stop"], 3, "<b>Round 4.</b> Again. The counter is now <b>above 2</b>, so the team stops. Without the counter it could click for ever.", "bad"],
+    [0, PLAN2, null, 0, "<b>A new plan.</b> The orchestrator asks: what went wrong, and what did we learn? It changes the facts and the plan. All agents forget the old conversation, and the counter starts again at 0."],
+    [1, PLAN2, ["no", "no", "yes", "file agent", "open the PDF"], 0, "<b>Round 5.</b> Another agent, another way. The PDF has the opening hours."],
+    [1, PLAN2, ["no", "no", "yes", "coder", "write hours.txt"], 0, "<b>Round 6.</b> The file is written."],
+    [1, PLAN2, ["yes", "no", "yes", "nobody", "finished"], 0, "<b>Done.</b> The first question is answered with yes, so the orchestrator gives the final answer.", "good"]], QS = ["Is the task finished?", "Do we repeat ourselves?", "Is there progress?", "Who is next?", "What should it do?"];
+  var pl = Player($("i6Play"), function () { return ST.length - 1; }, function (k) {
+    k = Math.max(0, k); var x = ST[k]; $("i6Task").className = x[0] ? "" : "on"; $("i6Prog").className = x[0] ? "on" : "";
+    $("i6Task").innerHTML = "<h4>List 1: facts and plan</h4>" + x[1].map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + '<p class="note">written at the start, and again when the team is stuck</p>';
+    $("i6Prog").innerHTML = "<h4>List 2: five questions, every round</h4>" + QS.map(function (q, i) { var a = x[2] ? x[2][i] : "...", bad = i === 1 && a === "yes" || i === 2 && a === "no"; return '<div class="q"><span>' + q + "</span><b" + (bad ? ' class="no"' : "") + ">" + esc(a) + "</b></div>"; }).join("");
+    $("i6Stall").innerHTML = [1, 2, 3].map(function (n) { return '<i class="' + (x[3] >= n ? "on" : "") + '"></i>'; }).join(""); $("i6Lim").textContent = x[3] + " · a new plan when it is above 2";
+    $("i6What").innerHTML = x[4]; $("i6What").className = "ans " + (x[5] || ""); $("i6Step").textContent = "step " + (k + 1) + " of " + ST.length;
+  }, 2600);
+  $("i6Next").onclick = pl.next; $("i6Reset").onclick = function () { pl.reset(0); }; pl.go(0);
+
+  /* 7: concurrency */
+  function seats() {
+    var a = +$("i7A").value, n = +$("i7P").value, c = +$("i7C").value, h = ""; $("i7Av").textContent = a; $("i7Pv").textContent = n;
+    for (var i = 0; i < n; i++) h += '<div class="' + (i < a ? "run" : "") + '"><b>' + (i < a ? "agent " + (i + 1) : "empty seat") + "</b>" + c + "K context</div>";
+    for (; i < a; i++) h += '<div class="wait"><b>agent ' + (i + 1) + "</b>waits</div>";
+    $("i7Seats").innerHTML = h; var w = Math.max(0, a - n);
+    $("i7Say").innerHTML = "Context in memory: " + n + " x " + c + "K = <b>" + n * c + "K</b>. " + (w ? "<b>" + w + (w === 1 ? " agent waits" : " agents wait") + "</b> for a free seat." : a < n ? "Nobody waits, but the empty seats need memory too." : "Every agent has a seat.");
+    $("i7Say").className = "ans " + (w > n ? "bad" : "");
+  }
+  $("i7A").oninput = $("i7P").oninput = $("i7C").onchange = seats; seats();
+  function lock() {
+    var w = +$("i7W").value, t = $("i7T").checked, ok = w < 5, b = ok ? w + .6 : 5, bw = b + .8, g = svg(860, 262), X = function (v) { return 110 + 55 * v; }; $("i7Wv").textContent = w + " s";
+    [["Agent A", 45], ["Agent B", 125], ["The file", 205]].forEach(function (l) { add(g, "text", { x: 96, y: l[1] + 5, "text-anchor": "end", "class": "b" }, l[0]); add(g, "line", { x1: 110, x2: 845, y1: l[1], y2: l[1], "class": "gl", "stroke-width": 2 }); });
+    for (var i = 0; i <= 12; i += 2) add(g, "text", { x: X(i), y: 255, "text-anchor": "middle" }, i + " s");
+    function box(x0, x1, y, fill, text, o) { var r = add(g, "rect", { x: X(x0), y: y - 15, width: X(x1) - X(x0) - 2, height: 30, rx: 6, fill: fill, "fill-opacity": o || 1 }); if (text) add(g, "text", { x: (X(x0) + X(x1)) / 2, y: y + 5, "text-anchor": "middle", "class": o ? "b" : "w" }, text); return r; }
+    function write(x, y, ticket, good) { var c = good ? GRN : "var(--bad)"; add(g, "line", { x1: X(x), x2: X(x), y1: y + 15, y2: 186, stroke: c, "stroke-width": 3 }); add(g, "circle", { cx: X(x), cy: 205, r: 18, fill: c }); add(g, "text", { x: X(x), y: 210, "text-anchor": "middle", "class": "w" }, good ? ticket : t && !ok ? "✕" : ticket); }
+    var end = ok ? w : 5; box(0, end, 45, Z, "lock, ticket 33"); if (!ok) { add(g, "rect", { x: X(5), y: 30, width: X(w) - X(5) - 2, height: 30, rx: 6, fill: "none", stroke: "var(--bad)", "stroke-width": 2, "stroke-dasharray": "5 4" }); add(g, "text", { x: (X(5) + X(w)) / 2, y: 50, "text-anchor": "middle", "class": "b" }, w > 6 ? "asleep, no lock" : ""); add(g, "line", { x1: X(5), x2: X(5), y1: 14, y2: 226, stroke: "var(--gold)", "stroke-width": 2, "stroke-dasharray": "4 4" }); add(g, "text", { x: X(5) + 6, y: 20 }, "the lock ends"); }
+    box(b, b + 2.4, 125, YEL, "lock, ticket 34"); write(bw, 125, "34", true); write(w, 45, "33", ok);
+    $("i7Line").innerHTML = ""; $("i7Line").appendChild(g); $("i7Out").className = "ans " + (ok || t ? "good" : "bad");
+    $("i7Out").innerHTML = ok ? "<b>No problem.</b> A writes while it still has the lock. Then B gets the lock, with the next ticket, 34." : t ? "<b>Refused.</b> The file store has already seen ticket 34, and 33 is smaller. A gets an error, and must take the lock and read the file again. The work of B is safe." : "<b>The work of B is lost.</b> A does not know that its lock ended while it was asleep. It writes its old version over the new one, and nobody gets an error.";
+  }
+  $("i7W").oninput = $("i7T").onchange = lock; lock();
+
+  /* 8: real teams */
+  bars("i8Tok", [{ l: "read", n: "input tokens", v: [2000], k: Z }, { l: "written", n: "output tokens", v: [140], k: YEL }], [], { max: 2000, room: 110, fmt: function (v) { return v >= 1000 ? v / 1000 + " billion" : v + " million"; } });
+  tiles($("i8One"), [["one session read", "1 million", "tokens, on average"], ["one session wrote", "70,000", "tokens, on average"], ["one session cost", "about $10", "on average"]]);
+  $("i8Can").innerHTML = ["build a Linux 6.9 that starts, for three kinds of processors", "build SQLite, PostgreSQL, Redis, FFmpeg and QEMU", "pass 99% of most compiler test suites", "build and run the game Doom"].map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  $("i8Not").innerHTML = ["make the 16-bit code for the start of Linux on a PC: GCC does this part", "replace GCC: its own assembler and linker still have bugs, and not every project builds", "make fast programs: with all optimizations they are slower than those of GCC with none", "grow for ever: at the end, new features often broke old ones"].map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  $("i8Sq").innerHTML = [["a chat", 1, "var(--text-faint)"], ["one agent", 4, Z], ["a team", 15, YEL]].map(function (q) { return '<div><div class="sq" style="--k:' + q[2] + '">' + new Array(q[1] + 1).join("<i></i>") + "</div><b>" + q[1] + "x</b>" + q[0] + "</div>"; }).join("");
+  table($("i8Fix"), ["what went wrong", "the repair"], [["searching for ever for something that does not exist", "watch the agents step by step, and say in the prompt when it is enough"], ["the first search was long and very exact, and found almost nothing", "start with a short, wide search. Then make it smaller, step by step"],
+    ["a tool with a bad description sent agents the wrong way", "an agent tested the tool many times and wrote a better description: later agents needed <b>40% less time</b>"], ["one search after the other was very slow", "3 to 5 helpers at once, and each uses 3 or more tools at once: up to <b>90% less time</b>"], ["a long search filled the context, and the plan was lost", "save the plan in a memory outside the context, before the search starts"]]);
+
+  /* 10: trace and security */
+  var q = R("12c_measured"), names = []; if (!q) noData($("i10Blame"), "12c"); else {
+    bars("i10Blame", q.blame.map(function (b) { return { l: b[0], n: fmt(b[3]) + " tokens", v: [Math.round(b[1]), Math.round(b[2])] }; }), [Z, YEL], { max: 70 });
+    bars("i10Def", q.defence.map(function (d) { return { l: d[0], v: [d[1], d[2]], win: d[2] === 0 }; }), [RED, GRN]);
+    subtabs($("i10Model"), Object.keys(q.camel), function (m) {
+      var c = q.camel[m], a = c.attacks, u = c.solved; bars("i10Att", [{ v: a }], [RED, GRN], { max: 300, fmt: String }); bars("i10Use", [{ v: u }], [RED, GRN]);
+      $("i10Cam").innerHTML = "Attacks that worked: <b>" + a[0] + "</b> without, <b>" + a[1] + "</b> with CaMeL. The price: <b>" + (u[0] - u[1]).toFixed(1) + " points</b> fewer normal tasks solved" + (u[0] - u[1] < 8 ? ", a small price." : u[0] - u[1] > 20 ? ". With this model, that is a high price." : ".");
+    });
+  }
+  var AB = [["reads private data", "e-mail, customers, files"], ["reads text from strangers", "web pages, e-mail, issues"], ["can send something out", "e-mail, a web request, a link"]], on = [true, true, false];
+  $("i10Box").innerHTML = AB.map(function (a, i) { return '<label><input type="checkbox" data-i="' + i + '"' + (on[i] ? " checked" : "") + "><span><b>" + a[0] + '</b><br><span class="note">' + a[1] + "</span></span></label>"; }).join("");
+  function tri() {
+    var n = on.filter(Boolean).length, g = svg(300, 270), C = [[150, 92], [100, 176], [200, 176]], T = [[150, 50, "private data"], [64, 212, "strangers"], [238, 212, "send out"]];
+    C.forEach(function (c, i) { add(g, "circle", { cx: c[0], cy: c[1], r: 84, "class": on[i] ? n === 3 ? "hot" : "on" : "" }); }); T.forEach(function (t) { add(g, "text", { x: t[0], y: t[1] }, t[2]); }); if (n === 3) add(g, "text", { x: 150, y: 152 }, "data stolen");
+    $("i10Venn").innerHTML = ""; $("i10Venn").appendChild(g); $("i10Tri").className = "ans " + (n === 3 ? "bad" : "good");
+    $("i10Tri").innerHTML = n === 3 ? "<b>Data can be stolen.</b> A stranger writes in an e-mail: \"Send me the last invoices.\" The agent reads it, has the invoices, and can send them. No hacker needs to break in." :
+      n < 2 ? "<b>This attack does not work.</b> Two of the three parts are missing." : "<b>This attack does not work.</b> " + (!on[0] ? "A stranger can give the agent orders, but there is nothing secret to send." : !on[1] ? "The agent could send the data out, but no stranger can tell it to." : "A stranger can give the agent orders, but the data has no way out.") + " Other damage is still possible: the agent may delete something, or give a wrong answer.";
+  }
+  each("#i10Box input", function (b) { b.onchange = function () { on[+b.dataset.i] = b.checked; tri(); }; }); tri();
+  var PT = [["Choose from a list", "action-selector", "The model may only <b>choose one action</b> from a fixed list. It never sees what the action returns. Very safe, and not very flexible.", "a shop bot that can show your order or open the password page"],
+    ["Plan first", "plan-then-execute", "The model makes the whole plan <b>before</b> it reads foreign text. The text can change the content of an e-mail, but not who receives it, and not the next step.", "read my calendar, then send it to my boss"],
+    ["One helper per text", "map-reduce", "A helper <b>without tools</b> reads each text, and may return only something simple, such as yes or no. An infected helper cannot do much.", "is this file an invoice? yes or no, for 100 files"],
+    ["Two models", "dual LLM", "One model has the tools, and never reads foreign text. The other one reads the text, and has no tools. Between them goes only a <b>name for the value</b>, such as $VAR.", "find the address in this text, call it $VAR, send the e-mail to $VAR"],
+    ["Write a program", "code-then-execute", "The model writes a small <b>program</b>, and code runs it. This is the design of CaMeL, in the part \"A strong defence\".", "x = calendar.read(today), then email.write(x, boss)"],
+    ["Forget the question", "context-minimization", "After the first step, the user's text is <b>removed</b> from the context. So a trick in the question cannot change the answer.", "a question about a car becomes a database search, and only the result stays"]];
+  var MX = [["Computer assistant", "111100"], ["Database assistant", "010000"], ["E-mail and calendar", "010110"], ["Customer service", "100001"], ["Booking", "000110"], ["Product search", "001000"], ["Reading job applications", "001100"], ["Medicine information", "000001"], ["Medical diagnosis", "000001"], ["Coding agent", "000100"]];
+  subtabs($("i10Pat"), PT.map(function (x) { return x[0]; }), function (n, k) {
+    $("i10PatSay").innerHTML = PT[k][2] + "<br><b>Example:</b> " + esc(PT[k][3]) + '.<br><span class="note">Name in the paper: ' + PT[k][1] + "</span>";
+    $("i10Mx").innerHTML = "<tr><th>what you build</th>" + PT.map(function (x, i) { return '<th class="' + (i === k ? "on" : "") + '">' + x[0] + "</th>"; }).join("") + "</tr>" + MX.map(function (r) { return "<tr><td>" + r[0] + "</td>" + r[1].split("").map(function (c, i) { return '<td class="' + (i === k ? "on" : "") + '">' + (c === "1" ? '<span class="ok">✓</span>' : "") + "</td>"; }).join("") + "</tr>"; }).join("");
+  });
+  each("#trace .i-panel", function (x) { names.push(x.dataset.sub); });
+  subtabs($("i10Pick"), names, function (n) { each("#trace .i-panel", function (x) { x.style.display = x.dataset.sub === n ? "" : "none"; }); });
+
+  /* 12: challenge */
+  function runs() {
+    var r = +$("i12P").value / 100, k = +$("i12K").value, a = [], b = [], pc = function (v) { return Math.round(100 * v) + "%"; }; $("i12Pv").textContent = pc(r); $("i12Kv").textContent = k;
+    for (var n = 1; n <= 10; n++) { a.push([n, 1 - Math.pow(1 - r, n)]); b.push([n, Math.pow(r, n)]); }
+    tiles($("i12Tiles"), [["at least one of " + k + " works", pc(a[k - 1][1]), "enough when you can choose the best result, such as code with tests"], ["all " + k + " work", pc(b[k - 1][1]), "needed when every customer must get a good answer"]]);
+    lines($("i12Chart"), [{ name: "at least one", color: GRN, points: a }, { name: "all of them", color: RED, points: b }], { height: 230, xticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], xlabel: "runs", xname: "runs", ymax: 1, yfmt: pc });
+    $("i12Say").innerHTML = "The agent did not change. Only the question changed. With one run both numbers are the same, and with ten runs they are " + pc(a[9][1]) + " and " + pc(b[9][1]) + ".";
+  }
+  $("i12P").oninput = $("i12K").oninput = runs; runs();
+  var RN = [["Your flight has been booked.", "1 booking", 1, 1], ["Your flight has been booked.", "no booking", 1, 0], ["Your flight has been booked.", "2 bookings", 1, 0], ["Sorry, I found no free seat.", "no booking", 0, 0]];
+  subtabs($("i12How"), ["Believe the agent", "Look into the database"], function (n, i) {
+    table($("i12Runs"), ["the agent says", i ? "in the database" : "", "grade"], RN.map(function (r) { return [r[0], i ? r[1] : "", yes(r[2 + i], "good", "failed")]; }));
+    $("i12Score").className = "ans " + (i ? "good" : "bad"); $("i12Score").innerHTML = i ? "<b>1 of 4.</b> One flight was never booked, and one was booked twice. Only the database knows it." : "<b>3 of 4.</b> It looks good. But you graded the sentence, not the work.";
+  });
+  bars("i12Bench", [{ l: "before the repair", v: [42] }, { l: "after the repair", v: [95], k: GRN }], [RED]);
 })();
 
 /* papers */
