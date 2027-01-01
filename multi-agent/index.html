@@ -203,6 +203,8 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 .ocode div.on{background:color-mix(in srgb,var(--gold) 20%,transparent);border-left-color:var(--gold)}
 @media (max-width:760px){.odots{grid-template-columns:1fr 1fr 1fr}}
 /* 7: the board */
+#nbStage{min-width:940px} #nbStage svg{display:block;width:100%;height:auto} #nbStage text,#nbFour text{font-family:Inter,sans-serif;fill:var(--text)} #nbStage .dim{fill:var(--text-dim)} #nbFour svg{width:100%;height:auto;display:block}
+.nbin{animation:nbin .35s both} .nbrd{animation:nbrd .5s both} @keyframes nbin{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}} @keyframes nbrd{0%,100%{opacity:0}45%{opacity:.75}}
 #state{--orchestrator:var(--s4);--coder:var(--s1);--tester:var(--s3);--A:var(--s1);--B:var(--s3);--C:#9b6cf0;--count:var(--text-dim)}
 .bdscroll{overflow-x:auto;margin:12px 0 0} .bdstage{position:relative;min-width:680px;padding:2px} #bdLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
 #bdLines path{fill:none;stroke:var(--k);stroke-width:1.5;opacity:.38} #bdLines .rd{stroke-dasharray:6 5} #bdLines .now{stroke-width:4;opacity:1} #bdLines .now.rd{stroke-dasharray:9 7} #bdLines .no{stroke:var(--bad)} #bdLines .tip{fill:var(--k);stroke:none;opacity:1} #bdLines .tip.no{fill:var(--bad)}
@@ -443,6 +445,8 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 <section class="panel" id="state" data-title="5 · Shared state" data-step="step7_shared_state">
   <h2>How do agents know what the others did?</h2>
   <p class="sub">If everybody reads everything, each new message is read again by every later turn, so the cost grows with the <b>square</b> of the conversation. A board with short entries grows in a straight line.</p>
+  <div class="subtabs" id="sPick"></div>
+  <div class="s-panel" data-sub="With a board">
   <div class="card"><h3>How does a board work? <span class="tag live">interactive</span> <span class="tag rec">recorded</span> <span class="tag">scripted agents</span></h3>
     <p style="margin:0 0 8px;line-height:1.6">The board is <b>one small Python object</b> that all agents share, like a whiteboard in a team room. It is not a model. Agents do not send each other messages: one writes on the board, and another one reads it later.
       A board is not an architecture: every team can use one. Choose a team, press Play, and watch who writes and who reads.</p>
@@ -460,9 +464,6 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="card gap"><h3>What data is on the board? <span class="note" id="bdWhatFor"></span></h3><div style="overflow-x:auto"><table class="t" id="bdWhat"></table></div>
     <p class="note">Every section also has an <b>owner</b> (the only agent that may write it) and a <b>version</b> (it grows with every write, so you can see that a report is about old code).</p></div>
   <div class="card gap"><h3>Four rules that make it work</h3><table class="t" id="bdRules"></table></div>
-  <div class="card gap"><h3>Tokens read by the team <span class="tag">calculated</span></h3>
-    <div class="row"><label class="sl">agents <input type="range" id="s7N" min="2" max="10" value="5"><b id="s7Nv"></b></label><label class="sl">rounds <input type="range" id="s7R" min="1" max="10" value="3"><b id="s7Rv"></b></label></div>
-    <div class="chart" id="s7Chart" style="max-width:680px"></div><p class="note">300 tokens per message, 60 per board entry; each agent reads the two sections it needs.</p></div>
   <div class="card gap"><h3>Three places for information</h3><table class="t" id="s7Where"></table></div>
   <div class="card gap"><h3>Is a board worth it? 500 maths questions <span class="tag">measured in the paper</span></h3>
     <p style="margin:0 0 8px">Seven kinds of teams answered the same questions. Up is better. Left is cheaper. The team with the board has the <b>most right answers</b>, and only one team is cheaper, with clearly fewer right answers.</p>
@@ -478,6 +479,31 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <p class="from">From <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">MemGPT (2023)</a>, Table 2: right answers in %.</p></div>
   <div class="card gap"><h3>Three ways to keep the context small</h3><table class="t" id="i5Ways"></table>
     <p class="from">From <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering (Anthropic, 2025)</a>.</p></div>
+  </div>
+  <div class="s-panel" data-sub="Without a board">
+  <div class="card"><h3>The same team, without a board <span class="tag live">interactive</span> <span class="tag rec">recorded</span> <span class="tag">scripted agents</span></h3>
+    <p style="margin:0 0 8px;line-height:1.6">A, B and C look for the same mistake in the report. There is no board now, so every message goes to <b>everybody</b>, and it stays in every context window. A model has no memory between turns: before an agent speaks, it must read its <b>whole window again</b>.</p>
+    <div class="row"><button class="btn primary" id="nbPlay">Play</button><button class="btn" id="nbNext">Next step</button><button class="btn" id="nbReset">Start again</button><span class="note" id="nbStep"></span></div>
+    <div id="nbSay" class="ans" role="status" style="min-height:62px"></div>
+    <div class="bdscroll" tabindex="0" role="region" aria-label="Three context windows, and everything the team read"><div id="nbStage"></div></div>
+    <div class="legend" style="margin:10px 0"><span><i style="background:var(--A)"></i>message from A</span><span><i style="background:var(--B)"></i>message from B</span><span><i style="background:var(--C)"></i>message from C</span><span>one block = one message of 300 tokens (an example size)</span></div>
+    <div class="tiles" id="nbTiles" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div></div>
+  <div class="card gap"><h3>Why a square? <span class="tag live">interactive</span> <span class="tag">calculated</span></h3>
+    <p style="margin:0 0 8px;line-height:1.6">Be careful, two things grow here. <b>One window</b> grows in a straight line: one more message per turn. But <b>everything the team reads</b> is the sum of all turns, 0 + 1 + 2 + 3 + ..., and this sum is half of a square. So twice as many turns cost about <b>four times</b> as much.</p>
+    <div class="row"><label class="sl">agents <input type="range" id="s7N" min="2" max="10" value="3"><b id="s7Nv"></b></label><label class="sl">rounds <input type="range" id="s7R" min="2" max="10" value="4"><b id="s7Rv"></b></label><span class="note" id="nbTurns"></span></div>
+    <div class="grid g2" style="margin-top:10px"><div><b>Twice as many turns = four times the same triangle</b><div id="nbFour" style="max-width:440px;margin-top:8px"></div></div>
+      <div><b>Tokens read by the team</b><div class="chart" id="s7Chart" style="margin:8px 0 14px"></div><b>The same numbers as a curve</b><div class="chart" id="nbCurve" style="margin-top:8px"></div></div></div>
+    <div class="ans" id="nbTwice" role="status"></div>
+    <p class="note">300 tokens per message, 60 per board entry; each agent reads the two sections it needs. More agents also means more turns, so a bigger team makes the same square.</p></div>
+  <div class="card gap"><h3>What goes wrong, exactly?</h3><div style="overflow-x:auto"><table class="t" id="nbBad"></table></div>
+    <p class="from">From <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering (Anthropic, 2025)</a> (pairs of tokens, and "context rot") and <a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener">Lost in the Middle (2023)</a>.</p></div>
+  <div class="card gap"><h3>How much of the talk is not needed? <span class="tag">measured in the paper</span></h3>
+    <p style="margin:0 0 8px;line-height:1.6">Researchers took teams that talk a lot and <b>removed messages that did not help</b>. The results stayed about the same.</p>
+    <div class="tiles" id="nbCut" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))"></div>
+    <p class="note">This paper does not use a board. It shows the same problem from the other side: in a team where everybody hears everything, much of the reading is for nothing.</p>
+    <p class="from">From <a href="https://arxiv.org/abs/2410.02506" target="_blank" rel="noopener">Cut the Crap: an economical communication pipeline (2024)</a>, abstract.</p></div>
+  <div class="card gap"><h3>Is a board the only way out?</h3><table class="t" id="nbOut"></table></div>
+  </div>
 </section>
 
 <section class="panel" id="planning" data-title="6 · Planning" data-step="step8_planning">
@@ -1816,12 +1842,84 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
 (function () {
   table($("s7Where"), ["place", "lives", "good for", "rule"], [["message", "one handoff", "the task and its result", "short and complete"], ["board", "one run", "status, decisions, who does what", "one owner per section; the code refuses everybody else"],
     ["notes file", "longer than the run", "decisions, commands, surprises", "facts a later agent needs. Delete what is no longer true."]]);
+  function read(t) { return 300 * t * (t - 1) / 2; }
   function draw() {
     var n = +$("s7N").value, r = +$("s7R").value; $("s7Nv").textContent = n; $("s7Rv").textContent = r;
-    var t = n * r, a = 300 * t * (t - 1) / 2, b = 60 * t * Math.min(2, n - 1);
-    hbars($("s7Chart"), [{ label: "everybody reads all", value: a, color: "var(--s2)" }, { label: "board", value: b, color: "var(--s3)", note: "(" + fmt(a / b) + "x less)" }], { labelWidth: 170 });
+    var t = n * r, a = read(t), b = 60 * t * Math.min(2, n - 1);
+    hbars($("s7Chart"), [{ label: "everybody reads all", value: a, color: "var(--s2)" }, { label: "board", value: b, color: "var(--s3)", note: a > b ? "(" + (a / b < 10 ? (a / b).toFixed(1) : fmt(Math.round(a / b))) + "x less)" : "" }], { labelWidth: 150 });
+    $("nbTurns").textContent = n + " agents × " + r + " rounds = " + t + " turns";
+    var A = [], B = [], k = b / t, step = Math.max(1, Math.round(t / 12)); for (var x = 0; x <= 2 * t; x += step) { A.push([x, x ? read(x) : 0]); B.push([x, k * x]); } if (A[A.length - 1][0] !== 2 * t) { A.push([2 * t, read(2 * t)]); B.push([2 * t, 2 * b]); }
+    lines($("nbCurve"), [{ name: "no board", color: "var(--s2)", points: A }, { name: "board", color: "var(--s3)", points: B }], { width: 560, height: 230, xlabel: "turns", xname: "turns", xticks: [0, t, 2 * t], yfmt: function (v) { return v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? Math.round(v / 1e3) + "k" : String(Math.round(v)); } });
+    /* four equal triangles */
+    var s = svg(440, 372), x0 = 46, y0 = 30, H = 300, m = H / 2, T = [[[0, 0], [0, m], [m, m], "your run"], [[0, m], [0, H], [m, H], "2"], [[0, m], [m, m], [m, H], "3"], [[m, m], [m, H], [H, H], "4"]];
+    add(s, "rect", { x: x0, y: y0, width: H, height: H, fill: "none", stroke: "var(--border-strong)", "stroke-dasharray": "5 5" });
+    T.forEach(function (q, i) { add(s, "path", { d: "M" + q.slice(0, 3).map(function (c) { return (x0 + c[0]) + " " + (y0 + c[1]); }).join("L") + "Z", style: "fill:color-mix(in srgb,var(--s2) " + (i ? 30 : 85) + "%,var(--surface-2));stroke:var(--bg-0);stroke-width:3" });
+      var cx = (q[0][0] + q[1][0] + q[2][0]) / 3, cy = (q[0][1] + q[1][1] + q[2][1]) / 3; if (i) add(s, "text", { x: x0 + cx, y: y0 + cy + 7, "text-anchor": "middle", "font-size": 20, "font-weight": 700 }, q[3]); });
+    add(s, "text", { x: x0 + 86, y: y0 + 62, "font-size": 14, "font-weight": 700 }, "1: your run, " + t + " turns");
+    add(s, "text", { x: x0 + 86, y: y0 + 80, "font-size": 12.5, style: "fill:var(--text-dim)" }, fmt(a) + " tokens");
+    add(s, "text", { x: x0 - 8, y: y0 + 5, "text-anchor": "end", "font-size": 12 }, "0"); add(s, "text", { x: x0 - 8, y: y0 + m + 4, "text-anchor": "end", "font-size": 12 }, t); add(s, "text", { x: x0 - 8, y: y0 + H + 4, "text-anchor": "end", "font-size": 12 }, 2 * t);
+    add(s, "text", { x: 4, y: 16, "font-size": 12, style: "fill:var(--text-dim)" }, "turn ↓"); add(s, "text", { x: x0, y: y0 + H + 24, "font-size": 12, style: "fill:var(--text-dim)" }, "→ messages that this turn reads again");
+    $("nbFour").innerHTML = ""; $("nbFour").appendChild(s);
+    $("nbTwice").innerHTML = "<b>Twice as many turns (" + t + " → " + 2 * t + "):</b> without a board the team reads " + fmt(a) + " → " + fmt(read(2 * t)) + " tokens, <b>" + (read(2 * t) / a).toFixed(1) + " times</b> as much. With a board it reads " + fmt(b) + " → " + fmt(2 * b) + ", exactly <b>2 times</b> as much.";
   }
   $("s7N").oninput = $("s7R").oninput = draw; draw();
+})();
+
+/* 7d: the same team without a board */
+(function () {
+  var d = R("07d_no_board"); if (!d) return noData($("nbStage"), "07d");
+  var S = d.steps, N = S.length, AG = ["A", "B", "C"], CH = 26, CW = 32, Y = 62, WW = 158, X0 = 556, BX = 1012, EW = CW * d.entry / d.message;
+  var WHY = ["A speaks first. Its window is empty, so it reads nothing. Its message is copied into all three windows.", "B must read the message of A before it can speak.", "C reads two messages. Its own message is only a guess, but from now on everybody will read it again and again.",
+    "The second round starts, and A reads all three messages again, also its own old one.", "B already read most of this in its last turn. It pays for it again.", "C found out that the rounding is correct. But its old, wrong guess is still in all three windows: nothing is ever replaced.",
+    "The answer is clear now. Every new turn still reads the whole story from the beginning.", "A short \"yes, I agree\" costs more than two thousand tokens, because the model reads everything before it.", "The same again. This message brings no news, but it also makes every later turn longer.",
+    "Ten turns, and almost all tokens are for old text.", "B needs only one fact to start the repair. It reads ten messages to get it.", "Look at the shape: the rows fill half of a square. The narrow strip at the right is the same work with a board."];
+  function draw(k, move) {
+    var s = svg(1100, 424), e = S[k], go = move && !CALM, rd = e ? e.reads : 0, wait = go ? Math.min(900, rd * 70) + 250 : 0;
+    function pop(n, c, ms) { if (go) { n.setAttribute("class", c); n.style.animationDelay = ms + "ms"; } }
+    function block(x, y, w, h, who, op) { return add(s, "rect", { x: x, y: y, width: w, height: h, rx: 4, style: "fill:color-mix(in srgb,var(--" + who + ") " + (op || 100) + "%,var(--surface-2))" }); }
+    add(s, "text", { x: 2, y: 15, "font-size": 14, "font-weight": 700 }, "The three context windows: three copies of the same talk");
+    AG.forEach(function (w, i) {
+      var x = 2 + i * (WW + 12), on = e && e.who === w;
+      add(s, "rect", { x: x, y: 26, width: WW, height: Y - 26 + N * CH + 6, rx: 10, style: "fill:var(--well);stroke:" + (on ? "var(--" + w + ")" : "var(--border-strong)") + ";stroke-width:" + (on ? 3 : 1.5) });
+      add(s, "text", { x: x + 10, y: 47, "font-size": 13.5, "font-weight": 700, style: "fill:var(--" + w + ")" }, "agent " + w);
+      add(s, "text", { x: x + WW - 10, y: 47, "text-anchor": "end", "font-size": 11.5, "class": "dim" }, on ? "speaks now" : fmt((k + 1) * d.message) + " tokens");
+      for (var j = 0; j <= k; j++) { var g = add(s, "g", {}), q = S[j], y = Y + j * CH; g.appendChild(block(x + 6, y, WW - 12, CH - 3, q.who, 26)); g.appendChild(block(x + 6, y, 4, CH - 3, q.who)); add(g, "text", { x: x + 15, y: y + 15.5, "font-size": 11 }, q.text);
+        if (j === k) pop(g, "nbin", wait + i * 110);
+        else if (on && go) { var f = add(s, "rect", { x: x + 6, y: y, width: WW - 12, height: CH - 3, rx: 4, style: "fill:var(--" + w + ")", opacity: 0 }); pop(f, "nbrd", j * Math.min(70, 900 / rd)); } }
+    });
+    add(s, "text", { x: X0, y: 15, "font-size": 14, "font-weight": 700 }, "What was read again in each turn"); add(s, "text", { x: X0, y: 34, "font-size": 12, "class": "dim" }, "one row = one turn");
+    add(s, "text", { x: BX - 20, y: 15, "font-size": 14, "font-weight": 700 }, "With a board"); add(s, "text", { x: BX - 20, y: 34, "font-size": 12, "class": "dim" }, "same scale");
+    add(s, "rect", { x: X0 - 2, y: Y - 2, width: N * CW + 2, height: N * CH + 1, rx: 4, style: "fill:none;stroke:var(--border-strong);stroke-dasharray:5 5" });
+    for (var j = 0; j < N; j++) {
+      var y = Y + j * CH, on = j === k; add(s, "text", { x: X0 - 10, y: y + 16, "text-anchor": "end", "font-size": 12, "font-weight": on ? 700 : 400, "class": on ? "" : "dim" }, j + 1);
+      if (j > k) continue;
+      for (var c = 0; c < S[j].reads; c++) pop2(block(X0 + c * CW, y, CW - 2, CH - 3, S[c].who, on ? 100 : 62), on, c);
+      for (c = 0; c < d.needs; c++) pop2(block(BX + c * EW, y, EW - 1, CH - 3, AG.filter(function (w) { return w !== S[j].who; })[c], on ? 100 : 62), on, c);
+      if (on && rd < N - 2) add(s, "text", { x: X0 + rd * CW + 8, y: y + 16, "font-size": 12, "font-weight": 700 }, rd ? "+ " + fmt(rd * d.message) : "nothing to read");
+    }
+    function pop2(n, on, c) { if (on) pop(n, "nbin", c * Math.min(70, 900 / Math.max(1, rd))); }
+    add(s, "text", { x: X0, y: 402, "font-size": 15, "font-weight": 700 }, "read by the team: " + fmt(e ? e.total : 0) + " tokens"); add(s, "text", { x: 1098, y: 402, "text-anchor": "end", "font-size": 15, "font-weight": 700, style: "fill:var(--s3)" }, fmt(e ? e.board : 0) + " tokens");
+    add(s, "text", { x: 2, y: 416, "font-size": 12.5, "class": "dim" }, "a message is never replaced, so old and wrong news stay");
+    $("nbStage").innerHTML = ""; $("nbStage").appendChild(s);
+    $("nbStep").textContent = e ? "turn " + (k + 1) + " of " + N : N + " turns";
+    $("nbSay").innerHTML = e ? "<b>Turn " + (k + 1) + ', agent ' + e.who + ': "' + esc(e.text) + '".</b> ' + WHY[k] : "<b>Nobody has said anything.</b> Press Play, and watch two things: the three windows get the same text, and every row at the right is longer than the one before.";
+    tiles($("nbTiles"), [["one window now", fmt((k + 1) * d.message), "grows in a straight line"], ["this turn reads again", fmt(rd * d.message), rd + " old messages"], ["the team read until now", fmt(e ? e.total : 0), "grows with the square"], ["the same with a board", fmt(e ? e.board : 0), d.needs * d.entry + " in every turn"]]);
+  }
+  var pl = Player($("nbPlay"), function () { return N - 1; }, draw, CALM ? 5000 : 3600); $("nbNext").onclick = pl.next; $("nbReset").onclick = function () { pl.reset(); }; pl.reset(); window.__noboard = { go: pl.reset, n: N };
+  table($("nbBad"), ["what", "how it grows", "what you see"], [
+    ["<b>One context window</b>", "a straight line", "It gets full. Then old text must be cut or made shorter, and a fact can be lost."],
+    ["<b>All windows together</b>", "a straight line, times the number of agents", "The same message is stored once for every agent."],
+    ["<b>Tokens the team reads</b>", "<b>the square</b> of the number of turns", "You pay for the same old text again in every turn, and long input makes each turn slower."],
+    ["<b>Pairs of tokens inside one window</b>", "<b>the square</b> of the window: n tokens have n² pairs", "The model looks at how every token is connected to every other one. In a long window its attention is spread thin, and it finds a fact less often."],
+    ["<b>Old news</b>", "never goes away", "\"Maybe it rounds wrong?\" was not true, and everybody still reads it. On a board, the owner replaces it."]]);
+  tiles($("nbCut"), [["tokens saved", "28% to 73%", "when the method is added to existing teams"], ["cost for similar results", "$5.6, not $43.7", "compared with the best teams before it"]]);
+  table($("nbOut"), ["way", "what it changes", "still a square?"], [
+    ["<b>A board</b>", "A turn reads a few short entries, not the talk.", "no, a straight line, if the entries stay short"],
+    ["<b>Make the old talk shorter</b>", "From time to time, a summary takes the place of the old messages.", "no, if you do it regularly. But the summary can lose a fact."],
+    ["<b>Talk only to who needs it</b>", "A message goes to one agent, not to everybody.", "a smaller one: each window still grows, but more slowly"],
+    ["<b>Prompt caching</b>", "The provider asks less money for text that it has just read.", "yes. It is cheaper and faster, but the windows get full in the same way."]]);
+  var ps = document.querySelectorAll("#state .s-panel");
+  subtabs($("sPick"), ["With a board", "Without a board"], function (n) { pl.stop(); if ($("bdPlay").textContent === "Pause") $("bdPlay").click(); Array.prototype.forEach.call(ps, function (p) { p.style.display = p.dataset.sub === n ? "" : "none"; }); });
 })();
 
 /* 8: the same greedy scheduler as step8_planning/08_planning.py */
@@ -2470,6 +2568,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     ["Automatic design", 2024, "Automated Design of Agentic Systems", "Hu, Lu and Clune", "https://arxiv.org/abs/2408.08435", "A meta agent writes new agents in code and keeps an archive of its discoveries.", "frontier"],
     ["Automatic design", 2024, "AFlow: Automating Agentic Workflow Generation", "Zhang et al.", "https://arxiv.org/abs/2410.10762", "Tree search over workflows written as code.", "frontier"],
     ["State and planning", 2023, "MemGPT: Towards LLMs as Operating Systems", "Packer et al., UC Berkeley", "https://arxiv.org/abs/2310.08560", "Memory in levels, like in a computer: a small context, and a big store outside. The model moves text between them.", "state"],
+    ["State and planning", 2024, "Cut the Crap: An Economical Communication Pipeline for LLM-based Multi-Agent Systems", "Zhang et al.", "https://arxiv.org/abs/2410.02506", "Many messages between agents do not help. Without them, teams need 28% to 73% fewer tokens, with similar results.", "state"],
     ["State and planning", 2025, "Exploring Advanced LLM Multi-Agent Systems Based on Blackboard Architecture", "Han and Zhang", "https://arxiv.org/abs/2507.01701", "All agents share one board, and what is on the board decides who works next. Good results, for fewer tokens.", "state"],
     ["State and planning", 2023, "ADaPT: As-Needed Decomposition and Planning with Language Models", "Prasad et al.", "https://arxiv.org/abs/2311.05772", "Split a task only when the agent cannot do it. Success up to 28%, 27% and 33% higher on three benchmarks.", "planning"],
     ["State and planning", 2023, "Plan-and-Solve Prompting", "Wang et al.", "https://arxiv.org/abs/2305.04091", "First write a plan with smaller parts, then do the parts. This prevents forgotten steps.", "planning"],
@@ -2489,7 +2588,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     ["Trace and test", 2026, "Demystifying evals for AI agents", "Anthropic", "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", "Do not believe what the agent says at the end. Check what really changed in the world.", "challenge"]];
   /* "Read more" at the end of the tabs that have no links in their text: [address, what it is good for in this tab] */
   var READ = {
-    state: [["https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"], ["https://arxiv.org/abs/2507.01701"], ["https://arxiv.org/abs/2310.08560"]],
+    state: [["https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"], ["https://arxiv.org/abs/2507.01701"], ["https://arxiv.org/abs/2310.08560"], ["https://arxiv.org/abs/2410.02506"]],
     planning: [["https://arxiv.org/abs/2312.04511", "The tasks are a graph, as in this tab: everything that does not have to wait starts at once. Up to 3.7 times faster."], ["https://arxiv.org/abs/2311.05772", "Our \"split the task\" after a failure, measured: split only when the agent cannot do it. Success up to 28%, 27% and 33% higher on three benchmarks."], ["https://arxiv.org/abs/2305.04091"], ["https://arxiv.org/abs/2411.04468", "Replanning in a real system: the orchestrator counts how often it is stuck, and then writes a new plan."]],
     concurrency: [["https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"], ["https://www.postgresql.org/docs/current/sql-select.html"], ["https://docs.python.org/3/library/asyncio-task.html#task-groups"], ["https://git-scm.com/docs/git-worktree"], ["https://docs.ollama.com/faq"], ["https://www.anthropic.com/research/building-c-compiler", "The atomic claim in real life: 16 agents take tasks with lock files in git."]],
     realteams: [["https://www.anthropic.com/research/building-c-compiler", "The first team of this tab: 16 agents, no boss, no messages."], ["https://www.anthropic.com/research/multi-agent-research-system", "The second team: a lead agent and helpers that search in parallel. Also the source of the four parts of a good order."]],

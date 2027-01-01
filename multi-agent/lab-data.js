@@ -82,6 +82,11 @@ window.LAB_DATA = {
 "code": "\"\"\"\nStep 7c - What research measured about shared state. All numbers are copied from the tables of the papers.\n\n  a shared board    Exploring Advanced LLM Multi-Agent Systems Based on Blackboard Architecture, 2025, Tables 3 and 5   https://arxiv.org/abs/2507.01701\n  memory outside    MemGPT: Towards LLMs as Operating Systems, 2023, Table 2                                            https://arxiv.org/abs/2310.08560\n\nThe models are from 2023 to 2025. Read the direction, not the exact number.\nNo model needed. Run:  python3 step7_shared_state/07c_measured.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\n# 500 maths questions (MATH): right answers in %, tokens for everything (with the search for a good team, where there is one)\nTEAMS = [[\"Board (LbMAS)\", 72.60, 4_721_489], [\"MaAS\", 70.77, 13_012_658], [\"Chateval\", 70.20, 5_451_820], [\"AFlow\", 69.25, 16_697_032],\n         [\"GPTSwarm\", 67.25, 5_449_425], [\"MultiPersona\", 65.80, 2_171_890], [\"Exchange-of-Thought\", 60.40, 8_328_772]]\n# the board with and without somebody who chooses who works next: [right %, tokens]\nCHOOSER = {\"General knowledge (MMLU)\": {\"with\": [85.17, 5_074_931], \"without\": [85.52, 18_829_644]},\n           \"Science, very hard (GPQA)\": {\"with\": [54.04, 2_984_204], \"without\": [53.53, 13_325_826]},\n           \"Maths (MATH)\": {\"with\": [72.60, 4_721_489], \"without\": [72.80, 13_858_631]}}\n# questions about an old conversation, right answers in %: [only the context, with a memory outside]\nMEMORY = {\"GPT-3.5 Turbo\": [38.7, 66.9], \"GPT-4\": [32.1, 92.5], \"GPT-4 Turbo\": [35.3, 93.4]}\n\nif __name__ == \"__main__\":\n    print(\"500 maths questions\\n\")\n    for name, right, tokens in TEAMS:\n        print(f\"   {name:22} {right:>6.2f}%   {tokens / 1e6:>5.1f} million tokens\")\n    print(\"\\nThe board: does somebody choose who works next?\\n\")\n    for task, r in CHOOSER.items():\n        (a, t), (b, u) = r[\"with\"], r[\"without\"]\n        print(f\"   {task:26} yes {a:.1f}%, {t / 1e6:.1f} M tokens   no {b:.1f}%, {u / 1e6:.1f} M tokens   {u / t:.1f}x more\")\n    print(\"\\nQuestions about an old conversation\\n\")\n    for m, (a, b) in MEMORY.items():\n        print(f\"   {m:14} only the context {a:.1f}%   memory outside {b:.1f}%\")\n    results.save(\"07c_measured\", {\"teams\": TEAMS, \"chooser\": CHOOSER, \"memory\": MEMORY})\n"
 },
 {
+"step": "step7_shared_state",
+"path": "step7_shared_state/07d_no_board.py",
+"code": "\"\"\"\nStep 7d - The same team WITHOUT a board: every message goes to everybody, and stays in every context window.\n\nBefore an agent speaks, the model reads its whole window again. Turn 2 reads 1 message, turn 3 reads 2, turn 4 reads 3 ...\n  one window                 grows in a straight line   (one more message per turn)\n  everything the team reads  grows with the SQUARE      (0 + 1 + 2 + ... messages)\n\nWith a board, a turn reads two short entries, no matter how long the work already takes.\nThe agents are scripted. The sizes are examples: 300 tokens for a message, 60 for a board entry.\n\nNo model needed. Run:  python3 step7_shared_state/07d_no_board.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nMESSAGE, ENTRY, NEEDS = 300, 60, 2\nTALK = [(\"A\", \"amounts: 12.50 and 12,50\"), (\"B\", \"parser skips bad lines\"), (\"C\", \"maybe it rounds wrong?\"),\n        (\"A\", \"12,50 is the bad line!\"), (\"B\", \"tested: A is right\"), (\"C\", \"rounding is correct\"),\n        (\"A\", \"so it is the parser\"), (\"B\", \"yes, I agree\"), (\"C\", \"I agree too\"),\n        (\"A\", \"B, can you repair it?\"), (\"B\", \"yes, I start now\"), (\"C\", \"great, thank you\")]\n\nwindows = {\"A\": [], \"B\": [], \"C\": []}          # the context window of every agent\nsteps, total, board_total = [], 0, 0\nprint(f\"{'turn':>4}  {'who':3} {'reads again':>12} {'team, until now':>16} {'with a board':>13}   says\")\nfor turn, (agent, text) in enumerate(TALK, 1):\n    reads = len(windows[agent])                # the model has no memory: it reads the whole window again\n    total += reads * MESSAGE\n    board_total += NEEDS * ENTRY\n    for window in windows.values():            # no board, so the message is copied into every window\n        window.append((agent, text))\n    steps.append({\"who\": agent, \"text\": text, \"reads\": reads, \"total\": total, \"board\": board_total})\n    print(f\"{turn:>4}  {agent:3} {reads * MESSAGE:>12,} {total:>16,} {board_total:>13,}   {text}\")\n\nassert windows[\"A\"] == windows[\"B\"] == windows[\"C\"]\nprint(f\"\\nAll three windows now hold the same {len(TALK)} messages: {len(TALK) * MESSAGE:,} tokens, stored three times.\")\n\nprint(\"\\nTwice as many turns\")\nfor turns in (12, 24, 48, 96):\n    print(f\"{turns:>4} turns   one window {turns * MESSAGE:>7,}   team reads {MESSAGE * turns * (turns - 1) // 2:>10,}   with a board {turns * NEEDS * ENTRY:>7,}\")\nresults.save(\"07d_no_board\", {\"message\": MESSAGE, \"entry\": ENTRY, \"needs\": NEEDS, \"steps\": steps})\n"
+},
+{
 "step": "step8_planning",
 "path": "step8_planning/08_planning.py",
 "code": "\"\"\"\nStep 8 - Planning: what can run at the same time, and what to do when a task fails.\n\nA plan is a graph: tasks + dependencies. Three questions, all answered by plain code:\n  what is ready now?      every dependency is done\n  how long at best?       the critical path: the longest chain of dependencies\n  what if a task fails?   everything that depends on it is blocked, the rest goes on\n\nNo model needed. Run:  python3 step8_planning/08_planning.py\n\"\"\"\nimport heapq\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\n#        task        (minutes, depends on)\nPLAN = {\"spec\": (2, []), \"parser\": (4, [\"spec\"]), \"totals\": (3, [\"spec\"]), \"format\": (3, [\"spec\"]), \"tests\": (4, [\"spec\"]),\n        \"docs\": (2, [\"format\"]), \"integrate\": (3, [\"parser\", \"totals\", \"format\"]), \"verify\": (2, [\"integrate\", \"tests\"])}\n\n\ndef critical_path(plan) -> tuple[int, list]:\n    best = {}\n\n    def finish(t):\n        if t not in best:\n            before = max((finish(d) for d in plan[t][1]), default=(0, []), key=lambda x: x[0])\n            best[t] = (before[0] + plan[t][0], before[1] + [t])\n        return best[t]\n    return max((finish(t) for t in plan), key=lambda x: x[0])\n\n\ndef schedule(plan, workers: int, broken: str | None = None):\n    \"\"\"Greedy scheduler: a free worker takes the ready task with the longest chain behind it.\"\"\"\n    def tail(t):\n        return plan[t][0] + max((tail(o) for o in plan if t in plan[o][1]), default=0)\n    done, running, rows, waiting, now, free = set(), [], [], set(plan), 0, list(range(workers))\n    while waiting or running:\n        for t in sorted((t for t in waiting if set(plan[t][1]) <= done), key=lambda t: (-tail(t), t)):\n            if free:\n                w = free.pop(0)\n                heapq.heappush(running, (now + plan[t][0], t, w))\n                rows.append({\"task\": t, \"worker\": w, \"start\": now, \"end\": now + plan[t][0], \"failed\": t == broken})\n                waiting.discard(t)\n        if not running:\n            break                                                  # what is left can never start\n        now, t, w = heapq.heappop(running)\n        free = sorted(free + [w])\n        if t != broken:\n            done.add(t)\n    return rows, sorted(waiting)\n\n\nif __name__ == \"__main__\":\n    work = sum(m for m, _ in PLAN.values())\n    length, path = critical_path(PLAN)\n    print(f\"total work {work} minutes; critical path {length} minutes: {' -> '.join(path)}\\n\")\n    out = {\"plan\": {t: {\"min\": m, \"deps\": d} for t, (m, d) in PLAN.items()}, \"work\": work, \"critical\": length, \"path\": path, \"runs\": []}\n    for k in (1, 2, 3, 4, 8):\n        rows, _ = schedule(PLAN, k)\n        end = max(r[\"end\"] for r in rows)\n        out[\"runs\"].append({\"workers\": k, \"minutes\": end})\n        print(f\"{k} worker(s): {end:2} minutes, {work / end:.1f}x faster than one\" + (\"   <- more workers cannot beat the critical path\" if end == length else \"\"))\n\n    print(\"\\n'parser' fails:\")\n    rows, blocked = schedule(PLAN, 3, broken=\"parser\")\n    print(f\"  still finished: {[r['task'] for r in rows if not r['failed']]}\\n  blocked:        {blocked}\")\n    print(\"  replan, in this order:\\n    1. retry once, with the error message in the prompt\\n    2. split it: 'parse one line' + 'skip comments and blank lines'\"\n          \"\\n    3. give it to a stronger model\\n    4. stop and ask a person. Keep the finished work.\")\n    split = {**PLAN, \"parse one line\": (2, [\"spec\"]), \"skip comments\": (1, [\"spec\"]), \"parser\": (1, [\"parse one line\", \"skip comments\"])}\n    rows, blocked = schedule(split, 3)\n    print(f\"  with option 2 the plan has {len(split)} tasks and takes {max(r['end'] for r in rows)} minutes, blocked: {blocked or 'nothing'}\")\n    results.save(\"08_planning\", out)\n"
@@ -239,6 +244,7 @@ window.LAB_DATA = {
 "07_shared_state": "Tokens READ by a team, 3 rounds of work\nagents  transcript   board  ratio\n     2       4,500     360    12x\n     3      10,800   1,080    10x\n     5      31,500   1,800    18x\n     8      82,800   2,880    29x\n\nA board with owners\n  refused: coder may not write 'test_report' (owner: tester)\n  the coder reads: {'plan': 'parse_line first, then total_by_category', 'test_report': '2 of 4 tests fail: comments are not skipped'}\n\nWhat goes into long-term notes?\n  KEEP  Amounts are stored in cents, never floats      a decision every later agent needs\n  KEEP  Run the tests with: python3 -m unittest        short, stable, and expensive to rediscover\n  drop  I am now opening parse_line.py                 true for one minute\n  drop  Here is the full 400-line test log             store it in a file, note only its path\n",
 "07b_board": "CENTRALIZED: an orchestrator, a coder and a tester\norchestrator writes   plan                   now: parse_line. next: total_by_category\norchestrator writes   decisions              amounts are in cents, never floats\ncoder        reads    plan + decisions       The coder asks for two sections. It does not get the rest.\ncoder        writes   code                   parse_line is in parser.py\ntester       reads    decisions + code       The tester needs to know what to test, and what is correct.\ntester       writes   test_report            code v1: 2 of 4 tests fail, comments are not skipped\ncoder        REFUSED  test_report            coder may not write 'test_report' (owner: tester)\ncoder        reads    test_report            So it reads the report, and now it knows what is wrong.\ncoder        writes   code                   parse_line is in parser.py, comments are skipped\ntester       reads    code                   The tester sees version 2. Its report was about version 1, so it tests again.\ntester       writes   test_report            code v2: 4 of 4 tests pass\norchestrator reads    test_report            One line is enough for the orchestrator. It never saw the code or the long test log.\norchestrator writes   plan                   done: parse_line. now: total_by_category\n\nDECENTRALIZED: nobody is the boss. Question: why is the total of the report too small?\nA            writes   A                      data.csv has amounts like 12.50 and like 12,50. vote: data\nB            writes   B                      parser.py skips a line that it cannot read, without an error. vote: parser\nC            writes   C                      report.py adds the lines. maybe it rounds wrong? vote: report\nA            reads    B + C                  A reads what the others found. No message was sent: the notes wait on the board.\nA            writes   A                      12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser\nB            reads    A + C                  B reads the new text of A, not the old one.\nB            writes   B                      tested: parse('12,50') gives nothing. vote: parser\nC            REFUSED  decision               C may not write 'decision' (owner: count)\nC            reads    A + B                  So C reads the board like everybody else, and finds the proof of B.\nC            writes   C                      the rounding is correct, I checked. vote: parser\ncount        reads    A + B + C              This is not an agent. It is a few lines of code that read the last vote of each agent.\ncount        writes   decision               parser has 3 of 3 votes\nB            reads    decision               B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.\n",
 "07c_measured": "500 maths questions\n\n   Board (LbMAS)           72.60%     4.7 million tokens\n   MaAS                    70.77%    13.0 million tokens\n   Chateval                70.20%     5.5 million tokens\n   AFlow                   69.25%    16.7 million tokens\n   GPTSwarm                67.25%     5.4 million tokens\n   MultiPersona            65.80%     2.2 million tokens\n   Exchange-of-Thought     60.40%     8.3 million tokens\n\nThe board: does somebody choose who works next?\n\n   General knowledge (MMLU)   yes 85.2%, 5.1 M tokens   no 85.5%, 18.8 M tokens   3.7x more\n   Science, very hard (GPQA)  yes 54.0%, 3.0 M tokens   no 53.5%, 13.3 M tokens   4.5x more\n   Maths (MATH)               yes 72.6%, 4.7 M tokens   no 72.8%, 13.9 M tokens   2.9x more\n\nQuestions about an old conversation\n\n   GPT-3.5 Turbo  only the context 38.7%   memory outside 66.9%\n   GPT-4          only the context 32.1%   memory outside 92.5%\n   GPT-4 Turbo    only the context 35.3%   memory outside 93.4%\n",
+"07d_no_board": "turn  who  reads again  team, until now  with a board   says\n   1  A              0                0           120   amounts: 12.50 and 12,50\n   2  B            300              300           240   parser skips bad lines\n   3  C            600              900           360   maybe it rounds wrong?\n   4  A            900            1,800           480   12,50 is the bad line!\n   5  B          1,200            3,000           600   tested: A is right\n   6  C          1,500            4,500           720   rounding is correct\n   7  A          1,800            6,300           840   so it is the parser\n   8  B          2,100            8,400           960   yes, I agree\n   9  C          2,400           10,800         1,080   I agree too\n  10  A          2,700           13,500         1,200   B, can you repair it?\n  11  B          3,000           16,500         1,320   yes, I start now\n  12  C          3,300           19,800         1,440   great, thank you\n\nAll three windows now hold the same 12 messages: 3,600 tokens, stored three times.\n\nTwice as many turns\n  12 turns   one window   3,600   team reads     19,800   with a board   1,440\n  24 turns   one window   7,200   team reads     82,800   with a board   2,880\n  48 turns   one window  14,400   team reads    338,400   with a board   5,760\n  96 turns   one window  28,800   team reads  1,368,000   with a board  11,520\n",
 "08_planning": "total work 23 minutes; critical path 11 minutes: spec -> parser -> integrate -> verify\n\n1 worker(s): 23 minutes, 1.0x faster than one\n2 worker(s): 13 minutes, 1.8x faster than one\n3 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path\n4 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path\n8 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path\n\n'parser' fails:\n  still finished: ['spec', 'format', 'totals', 'tests', 'docs']\n  blocked:        ['integrate', 'verify']\n  replan, in this order:\n    1. retry once, with the error message in the prompt\n    2. split it: 'parse one line' + 'skip comments and blank lines'\n    3. give it to a stronger model\n    4. stop and ask a person. Keep the finished work.\n  with option 2 the plan has 10 tasks and takes 11 minutes, blocked: nothing\n",
 "08b_measured": "Tasks solved, in %\n\n   Work in a house (ALFWorld)\n      just try (ReAct)                  43.3   +0.0 against just trying\n      plan everything first             43.3   +0.0 against just trying\n      try again, up to 3-4 times        47.8   +4.5 against just trying\n      try again with a reflection       57.5   +14.2 against just trying\n      split only what fails (ADaPT)     71.6   +28.3 against just trying\n   Online shop (WebShop)\n      just try (ReAct)                  32.0   +0.0 against just trying\n      plan everything first             17.0   -15.0 against just trying\n      try again, up to 3-4 times        30.0   -2.0 against just trying\n      try again with a reflection       35.0   +3.0 against just trying\n      split only what fails (ADaPT)     44.0   +12.0 against just trying\n   Crafting (TextCraft)\n      just try (ReAct)                  19.0   +0.0 against just trying\n      plan everything first             27.0   +8.0 against just trying\n      try again, up to 3-4 times        15.0   -4.0 against just trying\n      try again with a reflection       32.0   +13.0 against just trying\n      split only what fails (ADaPT)     52.0   +33.0 against just trying\n",
 "09a_lost_update": "8 agents, each adds one line; one model call takes 50 ms\n\nway            lines kept     time  model calls\nno_protection         1/8    75 ms            8\nbig_lock              8/8   408 ms            8\nversion_check         8/8   405 ms           36\nown_section           8/8    56 ms            8\n\nversion_check is correct, but with many writers it pays for repeated model calls.\nBest of all: split the work so that no two agents write the same thing.\n",
@@ -12310,6 +12316,97 @@ window.LAB_DATA = {
 93.4
 ]
 }
+},
+"07d_no_board": {
+"message": 300,
+"entry": 60,
+"needs": 2,
+"steps": [
+{
+"who": "A",
+"text": "amounts: 12.50 and 12,50",
+"reads": 0,
+"total": 0,
+"board": 120
+},
+{
+"who": "B",
+"text": "parser skips bad lines",
+"reads": 1,
+"total": 300,
+"board": 240
+},
+{
+"who": "C",
+"text": "maybe it rounds wrong?",
+"reads": 2,
+"total": 900,
+"board": 360
+},
+{
+"who": "A",
+"text": "12,50 is the bad line!",
+"reads": 3,
+"total": 1800,
+"board": 480
+},
+{
+"who": "B",
+"text": "tested: A is right",
+"reads": 4,
+"total": 3000,
+"board": 600
+},
+{
+"who": "C",
+"text": "rounding is correct",
+"reads": 5,
+"total": 4500,
+"board": 720
+},
+{
+"who": "A",
+"text": "so it is the parser",
+"reads": 6,
+"total": 6300,
+"board": 840
+},
+{
+"who": "B",
+"text": "yes, I agree",
+"reads": 7,
+"total": 8400,
+"board": 960
+},
+{
+"who": "C",
+"text": "I agree too",
+"reads": 8,
+"total": 10800,
+"board": 1080
+},
+{
+"who": "A",
+"text": "B, can you repair it?",
+"reads": 9,
+"total": 13500,
+"board": 1200
+},
+{
+"who": "B",
+"text": "yes, I start now",
+"reads": 10,
+"total": 16500,
+"board": 1320
+},
+{
+"who": "C",
+"text": "great, thank you",
+"reads": 11,
+"total": 19800,
+"board": 1440
+}
+]
 },
 "08_planning": {
 "plan": {

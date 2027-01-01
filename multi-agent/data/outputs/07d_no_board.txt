@@ -1,0 +1,21 @@
+turn  who  reads again  team, until now  with a board   says
+   1  A              0                0           120   amounts: 12.50 and 12,50
+   2  B            300              300           240   parser skips bad lines
+   3  C            600              900           360   maybe it rounds wrong?
+   4  A            900            1,800           480   12,50 is the bad line!
+   5  B          1,200            3,000           600   tested: A is right
+   6  C          1,500            4,500           720   rounding is correct
+   7  A          1,800            6,300           840   so it is the parser
+   8  B          2,100            8,400           960   yes, I agree
+   9  C          2,400           10,800         1,080   I agree too
+  10  A          2,700           13,500         1,200   B, can you repair it?
+  11  B          3,000           16,500         1,320   yes, I start now
+  12  C          3,300           19,800         1,440   great, thank you
+
+All three windows now hold the same 12 messages: 3,600 tokens, stored three times.
+
+Twice as many turns
+  12 turns   one window   3,600   team reads     19,800   with a board   1,440
+  24 turns   one window   7,200   team reads     82,800   with a board   2,880
+  48 turns   one window  14,400   team reads    338,400   with a board   5,760
+  96 turns   one window  28,800   team reads  1,368,000   with a board  11,520

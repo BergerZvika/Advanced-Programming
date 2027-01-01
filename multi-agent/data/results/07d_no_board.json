@@ -1,0 +1,91 @@
+{
+ "message": 300,
+ "entry": 60,
+ "needs": 2,
+ "steps": [
+  {
+   "who": "A",
+   "text": "amounts: 12.50 and 12,50",
+   "reads": 0,
+   "total": 0,
+   "board": 120
+  },
+  {
+   "who": "B",
+   "text": "parser skips bad lines",
+   "reads": 1,
+   "total": 300,
+   "board": 240
+  },
+  {
+   "who": "C",
+   "text": "maybe it rounds wrong?",
+   "reads": 2,
+   "total": 900,
+   "board": 360
+  },
+  {
+   "who": "A",
+   "text": "12,50 is the bad line!",
+   "reads": 3,
+   "total": 1800,
+   "board": 480
+  },
+  {
+   "who": "B",
+   "text": "tested: A is right",
+   "reads": 4,
+   "total": 3000,
+   "board": 600
+  },
+  {
+   "who": "C",
+   "text": "rounding is correct",
+   "reads": 5,
+   "total": 4500,
+   "board": 720
+  },
+  {
+   "who": "A",
+   "text": "so it is the parser",
+   "reads": 6,
+   "total": 6300,
+   "board": 840
+  },
+  {
+   "who": "B",
+   "text": "yes, I agree",
+   "reads": 7,
+   "total": 8400,
+   "board": 960
+  },
+  {
+   "who": "C",
+   "text": "I agree too",
+   "reads": 8,
+   "total": 10800,
+   "board": 1080
+  },
+  {
+   "who": "A",
+   "text": "B, can you repair it?",
+   "reads": 9,
+   "total": 13500,
+   "board": 1200
+  },
+  {
+   "who": "B",
+   "text": "yes, I start now",
+   "reads": 10,
+   "total": 16500,
+   "board": 1320
+  },
+  {
+   "who": "C",
+   "text": "great, thank you",
+   "reads": 11,
+   "total": 19800,
+   "board": 1440
+  }
+ ]
+}
