@@ -445,12 +445,12 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 <section class="panel" id="state" data-title="5 · Shared state" data-step="step7_shared_state">
   <h2>How do agents know what the others did?</h2>
   <p class="sub">If everybody reads everything, each new message is read again by every later turn, so the cost grows with the <b>square</b> of the conversation. A board with short entries grows in a straight line.</p>
-  <div class="subtabs" id="sPick"></div>
-  <div class="s-panel" data-sub="With a board">
+  <div class="subtabs" id="bdMode"></div>
+  <div class="s-panel" data-sub="board">
   <div class="card"><h3>How does a board work? <span class="tag live">interactive</span> <span class="tag rec">recorded</span> <span class="tag">scripted agents</span></h3>
     <p style="margin:0 0 8px;line-height:1.6">The board is <b>one small Python object</b> that all agents share, like a whiteboard in a team room. It is not a model. Agents do not send each other messages: one writes on the board, and another one reads it later.
-      A board is not an architecture: every team can use one. Choose a team, press Play, and watch who writes and who reads.</p>
-    <div class="subtabs" id="bdMode"></div><p id="bdText" style="margin:8px 0;line-height:1.6"></p>
+      A board is not an architecture: every team can use one. Choose a team above, press Play, and watch who writes and who reads.</p>
+    <p id="bdText" style="margin:8px 0;line-height:1.6"></p>
     <div class="row"><button class="btn primary" id="bdPlay">Play</button><button class="btn" id="bdNext">Next step</button><button class="btn" id="bdReset">Start again</button><span class="note" id="bdStep"></span></div>
     <div id="bdWhy" class="ans" role="status" style="min-height:62px"></div>
     <div class="bdscroll" tabindex="0" role="region" aria-label="The agents and the board"><div class="bdstage" id="bdStage"><svg id="bdLines" aria-hidden="true"></svg>
@@ -480,7 +480,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="card gap"><h3>Three ways to keep the context small</h3><table class="t" id="i5Ways"></table>
     <p class="from">From <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering (Anthropic, 2025)</a>.</p></div>
   </div>
-  <div class="s-panel" data-sub="Without a board">
+  <div class="s-panel" data-sub="none">
   <div class="card"><h3>The same team, without a board <span class="tag live">interactive</span> <span class="tag rec">recorded</span> <span class="tag">scripted agents</span></h3>
     <p style="margin:0 0 8px;line-height:1.6">A, B and C look for the same mistake in the report. There is no board now, so every message goes to <b>everybody</b>, and it stays in every context window. A model has no memory between turns: before an agent speaks, it must read its <b>whole window again</b>.</p>
     <div class="row"><button class="btn primary" id="nbPlay">Play</button><button class="btn" id="nbNext">Next step</button><button class="btn" id="nbReset">Start again</button><span class="note" id="nbStep"></span></div>
@@ -1825,7 +1825,9 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   }
   var pl = Player($("bdPlay"), function () { return r.length - 1; }, draw, CALM ? 6000 : 5600);
   $("bdNext").onclick = pl.next; $("bdReset").onclick = function () { pl.reset(); };
-  subtabs($("bdMode"), ["Decentralized", "Centralized"], function (n) {
+  subtabs($("bdMode"), ["Decentralized", "Centralized", "Without a board"], function (n, i) {
+    each("#state .s-panel", function (p) { p.style.display = (p.dataset.sub === "none") === (i === 2) ? "" : "none"; });
+    if (window.__noboard) window.__noboard.stop(); if (i === 2) return pl.stop();
     mode = n.toLowerCase(); r = all[mode]; names = Object.keys(r[0].board); $("bdText").innerHTML = MODES[mode].text; $("bdBossKey").style.display = MODES[mode].boss ? "" : "none"; $("bdWhatFor").textContent = "in the " + mode + " team";
     table($("bdWhat"), ["section", "what is in it", "who writes", "who reads", "what does <b>not</b> belong there"], MODES[mode].what); pl.reset();
   });
@@ -1905,7 +1907,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     $("nbSay").innerHTML = e ? "<b>Turn " + (k + 1) + ', agent ' + e.who + ': "' + esc(e.text) + '".</b> ' + WHY[k] : "<b>Nobody has said anything.</b> Press Play, and watch two things: the three windows get the same text, and every row at the right is longer than the one before.";
     tiles($("nbTiles"), [["one window now", fmt((k + 1) * d.message), "grows in a straight line"], ["this turn reads again", fmt(rd * d.message), rd + " old messages"], ["the team read until now", fmt(e ? e.total : 0), "grows with the square"], ["the same with a board", fmt(e ? e.board : 0), d.needs * d.entry + " in every turn"]]);
   }
-  var pl = Player($("nbPlay"), function () { return N - 1; }, draw, CALM ? 5000 : 3600); $("nbNext").onclick = pl.next; $("nbReset").onclick = function () { pl.reset(); }; pl.reset(); window.__noboard = { go: pl.reset, n: N };
+  var pl = Player($("nbPlay"), function () { return N - 1; }, draw, CALM ? 5000 : 3600); $("nbNext").onclick = pl.next; $("nbReset").onclick = function () { pl.reset(); }; pl.reset(); window.__noboard = { go: pl.reset, n: N, stop: pl.stop };
   table($("nbBad"), ["what", "how it grows", "what you see"], [
     ["<b>One context window</b>", "a straight line", "It gets full. Then old text must be cut or made shorter, and a fact can be lost."],
     ["<b>All windows together</b>", "a straight line, times the number of agents", "The same message is stored once for every agent."],
@@ -1918,8 +1920,6 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     ["<b>Make the old talk shorter</b>", "From time to time, a summary takes the place of the old messages.", "no, if you do it regularly. But the summary can lose a fact."],
     ["<b>Talk only to who needs it</b>", "A message goes to one agent, not to everybody.", "a smaller one: each window still grows, but more slowly"],
     ["<b>Prompt caching</b>", "The provider asks less money for text that it has just read.", "yes. It is cheaper and faster, but the windows get full in the same way."]]);
-  var ps = document.querySelectorAll("#state .s-panel");
-  subtabs($("sPick"), ["With a board", "Without a board"], function (n) { pl.stop(); if ($("bdPlay").textContent === "Pause") $("bdPlay").click(); Array.prototype.forEach.call(ps, function (p) { p.style.display = p.dataset.sub === n ? "" : "none"; }); });
 })();
 
 /* 8: the same greedy scheduler as step8_planning/08_planning.py */
