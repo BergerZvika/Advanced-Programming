@@ -220,7 +220,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 .share{display:flex;gap:2px;height:38px;margin:10px 0 6px} .share i{display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif;color:#fff;background:var(--k);border-radius:5px;min-width:0} .sq{display:grid;grid-template-columns:repeat(5,16px);gap:3px} .sq i{width:16px;height:16px;border-radius:3px;background:var(--k)} .sqs{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-end;margin:10px 0} .sqs b{display:block;font:700 20px 'JetBrains Mono',monospace;margin-top:8px}
 .tri{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:center} .tri label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin:7px 0;font-size:13.5px;line-height:1.45;cursor:pointer;background:var(--well)} .tri input{accent-color:var(--gold);margin-top:3px} .tri circle{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:2;transition:fill .25s} .tri circle.on{fill:var(--gold);fill-opacity:.34;stroke:var(--gold)} .tri circle.hot{fill:var(--bad);fill-opacity:.5;stroke:var(--bad)} .tri svg{display:block;width:100%} .tri text{font:700 13px Inter,sans-serif;fill:var(--text);text-anchor:middle}
 .mx td,.mx th{text-align:center!important} .mx td:first-child,.mx th:first-child{text-align:left!important} .mx .on{background:color-mix(in srgb,var(--gold) 18%,transparent)}
-@media (max-width:760px){.led,.tri{grid-template-columns:1fr}}
+@media (max-width:760px){.led,.tri{grid-template-columns:1fr}} @media (max-width:600px){#cAmdahl,#i12Chart{overflow-x:auto} #cAmdahl svg,#i12Chart svg{min-width:760px}}
 .from{font-size:12.5px;color:var(--text-dim);margin:8px 0 0;line-height:1.5}
 /* 5b, 9b: animated teams */
 .stage{background:radial-gradient(600px 260px at 50% 45%,rgba(251,191,36,.07),transparent 70%),var(--well);border:1px solid var(--border);border-radius:14px;padding:6px}
@@ -479,9 +479,18 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
     <div class="grid g2"><div class="card"><h3>Five words</h3><table class="t" id="cWords"></table></div>
     <div class="card"><h3>Threads and agents: what is different?</h3><table class="t" id="cDiff"></table></div></div>
     <div class="card"><h3>How much faster can a team be? <span class="tag live">interactive</span></h3>
-      <p class="note">Amdahl's law with one extra term. Planning and merging cannot be split, and every extra agent adds coordination work.</p>
-      <div class="row"><label class="sl">cannot be split <input type="range" id="cSer" min="0" max="60" value="20"><b id="cServ"></b></label><label class="sl">coordination per extra agent <input type="range" id="cCo" min="0" max="10" value="2"><b id="cCov"></b></label></div>
-      <div class="chart" id="cAmdahl"></div><p class="note" id="cAmNote"></p></div>
+      <p style="margin:0 0 8px">Ten agents are not ten times faster. The time of a team has <b>three parts</b>:</p>
+      <ul class="list"><li><b>Work that cannot be split</b>, such as the plan at the start and the merge at the end. It takes the same time with 1 agent or with 16.</li>
+        <li><b>Work that can be split.</b> With 2 agents it takes half the time, with 4 agents a quarter.</li>
+        <li><b>Coordination:</b> reading what the others did, waiting, solving conflicts. It <b>grows</b> with every extra agent.</li></ul>
+      <div class="row"><label class="sl">cannot be split <input type="range" id="cSer" min="0" max="60" value="20"><b id="cServ"></b></label><label class="sl">coordination per extra agent <input type="range" id="cCo" min="0" max="10" value="2"><b id="cCov"></b></label><label class="sl">agents <input type="range" id="cAg" min="1" max="16" value="6"><b id="cAgv"></b></label></div>
+      <b style="display:block;margin-top:12px">A job of 100 minutes for one agent</b><div id="cBar"></div><div class="legend"><span><i style="background:var(--s4)"></i>cannot be split</span><span><i style="background:var(--s1)"></i>split between the agents</span><span><i style="background:var(--s2)"></i>coordination</span></div><div class="ans" id="cBarSay" role="status"></div>
+      <b style="display:block;margin:12px 0 4px">How many times faster than one agent?</b>
+      <div class="chart" id="cAmdahl"></div><p class="note" id="cAmNote"></p>
+      <p class="note"><b>The blue line</b> is Amdahl's law: it has no coordination, so it rises more and more slowly up to a limit. <b>The orange line</b> adds coordination, so it reaches a top and then falls. <span id="cLim"></span></p>
+      <pre class="out wrap">time = cannot be split + can be split / agents + coordination x (agents - 1)
+faster = time of one agent / time of the team</pre>
+      <p class="from">Read more: <a href="https://en.wikipedia.org/wiki/Amdahl%27s_law" target="_blank" rel="noopener">Amdahl's law (Wikipedia)</a>. With coordination it is the <a href="https://arxiv.org/abs/0808.1431" target="_blank" rel="noopener">Universal Scalability Law (Neil Gunther, 2008)</a>, made for computers with many processors. We use it here for agents: the shape is useful, but the percentages are yours to measure.</p></div>
   </div>
 
   <div class="sub-panel" data-sub="Lost update">
@@ -558,6 +567,7 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
   <div class="subtabs" id="tPick"></div>
 
   <div class="team-panel" data-sub="A C compiler, no boss">
+    <p class="from">From <a href="https://www.anthropic.com/research/building-c-compiler" target="_blank" rel="noopener">Building a C compiler with a team of parallel Claudes (Anthropic, 2026)</a>. The numbers for one session are calculated from the totals.</p>
     <div class="tiles" id="tcTiles"></div>
     <div class="card"><h3>How 16 agents share the work without talking</h3><div class="flowline"><span>write a file in <code>current_tasks/</code></span>→<span>push: the task is mine</span>→<span>work</span>→<span>pull and merge</span>→<span>push, remove the lock</span>→<span>new session, empty context</span></div>
       <p class="note">Each agent works in its own container, with its own copy of the repository. If two agents claim the same task, git accepts only the first push and the second agent picks something else: the atomic claim of tab 7, made with git. A new session remembers nothing, so agents keep notes and progress files for the next one.</p></div>
@@ -574,10 +584,10 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
       <div class="tiles" id="i8One"></div>
       <p class="note">The team read about <b>14 times more</b> than it wrote. Every session starts empty, so it must first read the code, the notes and the test results again. That is why the article asks for short test output and good notes.</p></div>
     <div class="grid g2 gap"><div class="card"><h3>What the compiler can do</h3><ul class="list" id="i8Can"></ul></div><div class="card"><h3>What it cannot do</h3><ul class="list" id="i8Not"></ul></div></div>
-    <p class="from">From <a href="https://www.anthropic.com/research/building-c-compiler" target="_blank" rel="noopener">Building a C compiler with a team of parallel Claudes (Anthropic, 2026)</a>. The numbers for one session are calculated from the totals.</p>
   </div>
 
   <div class="team-panel" data-sub="A research system, with a lead">
+    <p class="from">From <a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system (Anthropic, 2025)</a>.</p>
     <div class="tiles" id="trTiles"></div>
     <div class="card"><h3>One question, two ways to give orders <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
       <p class="note">This is the <b>centralized</b> architecture. The mistake is from the article: with a short order, one helper looked at the car chips of 2021, and two others did the same search about 2025.</p>
@@ -591,8 +601,7 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
       <div class="legend"><span><i style="background:var(--s1)"></i>how many tokens were used</span><span><i style="background:var(--s4)"></i>number of tool calls, and the model</span><span><i style="background:var(--text-faint)"></i>5% not explained</span></div>
       <p class="note">A team is mainly a way to <b>spend more tokens</b> on one question: each helper brings its own empty context. But changing to a better model helped more than giving the old model twice as many tokens. (Differences on BrowseComp, a test with facts that are hard to find.)</p></div>
       <div class="card"><h3>The price, in tokens</h3><div class="sqs" id="i8Sq"></div><p class="note">One square is one normal chat. So a team costs almost 4 times one agent. It must be worth it.</p></div></div>
-    <div class="card" style="margin-bottom:16px"><h3>Mistakes of the first versions, and the repair</h3><div style="overflow-x:auto"><table class="t" id="i8Fix"></table></div>
-      <p class="from">From <a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system (Anthropic, 2025)</a>.</p></div>
+    <div class="card" style="margin-bottom:16px"><h3>Mistakes of the first versions, and the repair</h3><div style="overflow-x:auto"><table class="t" id="i8Fix"></table></div></div>
     <div class="card"><h3>When not to do this</h3><ul class="list"><li>All agents need the <b>same context</b>, or their parts depend on each other. The article says most coding tasks have fewer parallel parts than research.</li>
       <li>The answer is not worth the price: about 15 times the tokens of a chat.</li><li>The lead waits for the whole group before it goes on, so the slowest helper decides the time.</li></ul></div>
   </div>
@@ -1682,10 +1691,17 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     var s = +$("cSer").value / 100, c = +$("cCo").value / 100; $("cServ").textContent = Math.round(100 * s) + "%"; $("cCov").textContent = Math.round(100 * c) + "%";
     var pts = [], ideal = [], best = [1, 1];
     for (var n = 1; n <= 16; n++) { var v = 1 / (s + (1 - s) / n + c * (n - 1)); pts.push([n, v]); ideal.push([n, 1 / (s + (1 - s) / n)]); if (v > best[1] + 1e-9) best = [n, v]; }
-    lines($("cAmdahl"), [{ name: "Amdahl", color: "var(--s1)", points: ideal }, { name: "+ coordination", color: "var(--s2)", points: pts }], { height: 240, xticks: [1, 4, 8, 12, 16], xlabel: "agents", xname: "agents", yfmt: function (v) { return v.toFixed(1) + "x"; } });
+    lines($("cAmdahl"), [{ name: "no coordination", color: "var(--s1)", points: ideal }, { name: "with coordination", color: "var(--s2)", points: pts }], { height: 240, xticks: [1, 4, 8, 12, 16], xlabel: "agents", xname: "agents", yfmt: function (v) { return v.toFixed(1) + "x"; } });
     $("cAmNote").innerHTML = "Best team size here: <b>" + best[0] + (best[0] === 1 ? " agent" : " agents") + "</b>, " + best[1].toFixed(1) + "x faster than one." + (best[0] < 16 ? " Every agent after that makes the team slower." : "");
+    var k = +$("cAg").value, f = 100 * s, w = (100 - f) / k, co = 100 * c * (k - 1), all = f + w + co; $("cAgv").textContent = k;
+    function m(v) { return fmt(v, v % 1 > .05 && v % 1 < .95 ? 1 : 0); }
+    function bar(name, p) { var sum = p[0] + p[1] + p[2], top = Math.max(100, all); return '<div style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;font-size:13.5px"><span>' + name + '</span><div class="share" style="height:28px;margin:4px 0;width:' + 100 * sum / top + '%">' + p.map(function (v, i) { return v > 0 ? '<i style="--k:var(--s' + [4, 1, 2][i] + ");flex:" + v + ' 0 0" data-tip="' + ["cannot be split", "split between the agents", "coordination"][i] + ": " + m(v) + ' minutes">' + (v > top * .07 ? m(v) : "") + "</i>" : ""; }).join("") + "</div></div>"; }
+    $("cBar").innerHTML = bar("1 agent", [f, 100 - f, 0]) + (k > 1 ? bar(k + " agents", [f, w, co]) : "");
+    $("cBarSay").className = "ans " + (k === 1 ? "" : all < 100 ? "good" : "bad");
+    $("cBarSay").innerHTML = k === 1 ? "One agent does everything alone: 100 minutes. Move the slider \"agents\"." : m(f) + " + " + m(100 - f) + " / " + k + " + " + m(100 * c) + " x " + (k - 1) + " = <b>" + m(all) + " minutes</b> instead of 100. " + (all < 100 ? "That is <b>" + (100 / all).toFixed(1) + " times</b> faster" + (k - 100 / all > .05 ? ", not " + k + " times." : ", a perfect result. Real work is never like this.") : all > 100 ? "The team is <b>slower</b> than one agent: coordination takes more time than the team saves." : "The team is exactly as fast as one agent.");
+    $("cLim").innerHTML = s ? "With " + Math.round(100 * s) + "% that cannot be split, even 1,000 agents can never be more than <b>" + (1 / s).toFixed(1) + " times</b> faster." : "With 0% that cannot be split, there is no limit for the blue line.";
   }
-  $("cSer").oninput = $("cCo").oninput = amdahl; amdahl();
+  $("cSer").oninput = $("cCo").oninput = $("cAg").oninput = amdahl; amdahl();
 
   /* the scheduler game */
   var MODES = ["No protection", "Lock", "Version check"], mode = MODES[0], st;
