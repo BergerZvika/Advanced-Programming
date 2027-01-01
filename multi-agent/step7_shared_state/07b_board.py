@@ -6,7 +6,7 @@ An agent gets only the sections that it asks for, and the code refuses a write f
 The agents are scripted, the board is real code.
 
 Two teams use the same kind of board:
-  centralized    a lead writes the plan, a coder and a tester do the work
+  centralized    an orchestrator writes the plan, a coder and a tester do the work
   decentralized  A, B and C are equal. Each one has its own section, reads the others, and votes. Plain code counts the votes.
 
 No model needed. Run:  python3 step7_shared_state/07b_board.py
@@ -36,8 +36,8 @@ class Board:
         return {name: self.sections[name]["text"] for name in names}
 
 
-print("CENTRALIZED: a lead, a coder and a tester")
-board = Board({"plan": "lead", "decisions": "lead", "code": "coder", "test_report": "tester"})
+print("CENTRALIZED: an orchestrator, a coder and a tester")
+board = Board({"plan": "orchestrator", "decisions": "orchestrator", "code": "coder", "test_report": "tester"})
 steps = []
 
 
@@ -49,18 +49,18 @@ def write(agent: str, name: str, text: str, why: str) -> None:
         error = str(e)
     steps.append({"who": agent, "act": "refused" if error else "write", "on": [name], "why": why, "error": error,
                   "code": f'board.write("{agent}", "{name}",\n            "{text}")', "board": copy.deepcopy(board.sections)})
-    print(f"{agent:7} {'REFUSED' if error else 'writes':8} {name:22} {error or text}")
+    print(f"{agent:12} {'REFUSED' if error else 'writes':8} {name:22} {error or text}")
 
 
 def read(agent: str, *names: str, why: str) -> None:
     board.read(*names)
     steps.append({"who": agent, "act": "read", "on": list(names), "why": why, "error": "",
                   "code": "board.read(" + ", ".join(f'"{n}"' for n in names) + ")", "board": copy.deepcopy(board.sections)})
-    print(f"{agent:7} {'reads':8} {' + '.join(names):22} {why}")
+    print(f"{agent:12} {'reads':8} {' + '.join(names):22} {why}")
 
 
-write("lead", "plan", "now: parse_line. next: total_by_category", "The lead says what happens now, and what comes after.")
-write("lead", "decisions", "amounts are in cents, never floats", "A decision that everybody needs. Without it, every agent guesses for itself.")
+write("orchestrator", "plan", "now: parse_line. next: total_by_category", "The orchestrator says what happens now, and what comes after.")
+write("orchestrator", "decisions", "amounts are in cents, never floats", "A decision that everybody needs. Without it, every agent guesses for itself.")
 read("coder", "plan", "decisions", why="The coder asks for two sections. It does not get the rest.")
 write("coder", "code", "parse_line is in parser.py", "Only the place of the code, not the code itself. Who needs it opens the file.")
 read("tester", "decisions", "code", why="The tester needs to know what to test, and what is correct.")
@@ -70,8 +70,8 @@ read("coder", "test_report", why="So it reads the report, and now it knows what 
 write("coder", "code", "parse_line is in parser.py, comments are skipped", "The new text replaces the old one, and the version goes from 1 to 2.")
 read("tester", "code", why="The tester sees version 2. Its report was about version 1, so it tests again.")
 write("tester", "test_report", "code v2: 4 of 4 tests pass", "The old report is gone. Nobody can read a result that is no longer true.")
-read("lead", "test_report", why="One line is enough for the lead. It never saw the code or the long test log.")
-write("lead", "plan", "done: parse_line. now: total_by_category", "The plan moves on, and the next round starts.")
+read("orchestrator", "test_report", why="One line is enough for the orchestrator. It never saw the code or the long test log.")
+write("orchestrator", "plan", "done: parse_line. now: total_by_category", "The plan moves on, and the next round starts.")
 central = steps
 
 print("\nDECENTRALIZED: nobody is the boss. Question: why is the total of the report too small?")

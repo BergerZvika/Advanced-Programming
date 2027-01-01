@@ -74,7 +74,7 @@ window.LAB_DATA = {
 {
 "step": "step7_shared_state",
 "path": "step7_shared_state/07b_board.py",
-"code": "\"\"\"\nStep 7b - One board, step by step: what is on it, who reads what, and who may change what.\n\nThe board is a plain Python object, not a model. Every section has ONE owner, a short text and a version number.\nAn agent gets only the sections that it asks for, and the code refuses a write from anybody who is not the owner.\nThe agents are scripted, the board is real code.\n\nTwo teams use the same kind of board:\n  centralized    a lead writes the plan, a coder and a tester do the work\n  decentralized  A, B and C are equal. Each one has its own section, reads the others, and votes. Plain code counts the votes.\n\nNo model needed. Run:  python3 step7_shared_state/07b_board.py\n\"\"\"\nimport copy\nimport re\nimport sys\nfrom collections import Counter\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\n\nclass Board:\n    def __init__(self, owners: dict[str, str]):\n        self.sections = {name: {\"owner\": owner, \"version\": 0, \"text\": \"\"} for name, owner in owners.items()}\n\n    def write(self, agent: str, name: str, text: str) -> None:\n        section = self.sections[name]\n        if section[\"owner\"] != agent:\n            raise PermissionError(f\"{agent} may not write '{name}' (owner: {section['owner']})\")\n        section[\"text\"] = text                     # replaces the old text, so the board stays short\n        section[\"version\"] += 1\n\n    def read(self, *names: str) -> dict[str, str]:\n        return {name: self.sections[name][\"text\"] for name in names}\n\n\nprint(\"CENTRALIZED: a lead, a coder and a tester\")\nboard = Board({\"plan\": \"lead\", \"decisions\": \"lead\", \"code\": \"coder\", \"test_report\": \"tester\"})\nsteps = []\n\n\ndef write(agent: str, name: str, text: str, why: str) -> None:\n    try:\n        board.write(agent, name, text)\n        error = \"\"\n    except PermissionError as e:\n        error = str(e)\n    steps.append({\"who\": agent, \"act\": \"refused\" if error else \"write\", \"on\": [name], \"why\": why, \"error\": error,\n                  \"code\": f'board.write(\"{agent}\", \"{name}\",\\n            \"{text}\")', \"board\": copy.deepcopy(board.sections)})\n    print(f\"{agent:7} {'REFUSED' if error else 'writes':8} {name:22} {error or text}\")\n\n\ndef read(agent: str, *names: str, why: str) -> None:\n    board.read(*names)\n    steps.append({\"who\": agent, \"act\": \"read\", \"on\": list(names), \"why\": why, \"error\": \"\",\n                  \"code\": \"board.read(\" + \", \".join(f'\"{n}\"' for n in names) + \")\", \"board\": copy.deepcopy(board.sections)})\n    print(f\"{agent:7} {'reads':8} {' + '.join(names):22} {why}\")\n\n\nwrite(\"lead\", \"plan\", \"now: parse_line. next: total_by_category\", \"The lead says what happens now, and what comes after.\")\nwrite(\"lead\", \"decisions\", \"amounts are in cents, never floats\", \"A decision that everybody needs. Without it, every agent guesses for itself.\")\nread(\"coder\", \"plan\", \"decisions\", why=\"The coder asks for two sections. It does not get the rest.\")\nwrite(\"coder\", \"code\", \"parse_line is in parser.py\", \"Only the place of the code, not the code itself. Who needs it opens the file.\")\nread(\"tester\", \"decisions\", \"code\", why=\"The tester needs to know what to test, and what is correct.\")\nwrite(\"tester\", \"test_report\", \"code v1: 2 of 4 tests fail, comments are not skipped\", \"The result in one line, and for which version it is true.\")\nwrite(\"coder\", \"test_report\", \"all tests pass\", \"The coder tries to repair the report and not the code. It is not the owner, so the program says no.\")\nread(\"coder\", \"test_report\", why=\"So it reads the report, and now it knows what is wrong.\")\nwrite(\"coder\", \"code\", \"parse_line is in parser.py, comments are skipped\", \"The new text replaces the old one, and the version goes from 1 to 2.\")\nread(\"tester\", \"code\", why=\"The tester sees version 2. Its report was about version 1, so it tests again.\")\nwrite(\"tester\", \"test_report\", \"code v2: 4 of 4 tests pass\", \"The old report is gone. Nobody can read a result that is no longer true.\")\nread(\"lead\", \"test_report\", why=\"One line is enough for the lead. It never saw the code or the long test log.\")\nwrite(\"lead\", \"plan\", \"done: parse_line. now: total_by_category\", \"The plan moves on, and the next round starts.\")\ncentral = steps\n\nprint(\"\\nDECENTRALIZED: nobody is the boss. Question: why is the total of the report too small?\")\nboard = Board({\"A\": \"A\", \"B\": \"B\", \"C\": \"C\", \"decision\": \"count\"})\nsteps = []\n\n\ndef count_votes() -> str:\n    \"\"\"No model: read the last vote of every agent, and count.\"\"\"\n    votes = Counter(re.search(r\"vote: (\\w+)\", text).group(1) for text in board.read(\"A\", \"B\", \"C\").values())\n    winner, n = votes.most_common(1)[0]\n    return f\"{winner} has {n} of {sum(votes.values())} votes\" if n * 2 > sum(votes.values()) else \"no majority yet\"\n\n\nwrite(\"A\", \"A\", \"data.csv has amounts like 12.50 and like 12,50. vote: data\", \"Each agent looks at another file. A looks at the data, and writes what it found in its own section.\")\nwrite(\"B\", \"B\", \"parser.py skips a line that it cannot read, without an error. vote: parser\", \"B works at the same time, on the parser. It does not ask anybody for permission.\")\nwrite(\"C\", \"C\", \"report.py adds the lines. maybe it rounds wrong? vote: report\", \"C has only a guess. Three agents, three different votes.\")\nread(\"A\", \"B\", \"C\", why=\"A reads what the others found. No message was sent: the notes wait on the board.\")\nwrite(\"A\", \"A\", \"12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser\", \"A puts two facts together: its own, and the one from B. Alone, neither of them could see the reason.\")\nread(\"B\", \"A\", \"C\", why=\"B reads the new text of A, not the old one.\")\nwrite(\"B\", \"B\", \"tested: parse('12,50') gives nothing. vote: parser\", \"B checks the idea of A with a test. Now there is a proof on the board, not only an opinion.\")\nwrite(\"C\", \"decision\", \"the rounding is wrong\", \"C tries to decide for everybody. In this team nobody may do that, so the program says no.\")\nread(\"C\", \"A\", \"B\", why=\"So C reads the board like everybody else, and finds the proof of B.\")\nwrite(\"C\", \"C\", \"the rounding is correct, I checked. vote: parser\", \"C changes its mind because of a proof, not because the others are more.\")\nread(\"count\", \"A\", \"B\", \"C\", why=\"This is not an agent. It is a few lines of code that read the last vote of each agent.\")\nwrite(\"count\", \"decision\", count_votes(), \"The code counts and writes the result. No boss was needed.\")\nread(\"B\", \"decision\", why=\"B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.\")\nresults.save(\"07b_board\", {\"decentralized\": steps, \"centralized\": central})\n"
+"code": "\"\"\"\nStep 7b - One board, step by step: what is on it, who reads what, and who may change what.\n\nThe board is a plain Python object, not a model. Every section has ONE owner, a short text and a version number.\nAn agent gets only the sections that it asks for, and the code refuses a write from anybody who is not the owner.\nThe agents are scripted, the board is real code.\n\nTwo teams use the same kind of board:\n  centralized    an orchestrator writes the plan, a coder and a tester do the work\n  decentralized  A, B and C are equal. Each one has its own section, reads the others, and votes. Plain code counts the votes.\n\nNo model needed. Run:  python3 step7_shared_state/07b_board.py\n\"\"\"\nimport copy\nimport re\nimport sys\nfrom collections import Counter\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\n\nclass Board:\n    def __init__(self, owners: dict[str, str]):\n        self.sections = {name: {\"owner\": owner, \"version\": 0, \"text\": \"\"} for name, owner in owners.items()}\n\n    def write(self, agent: str, name: str, text: str) -> None:\n        section = self.sections[name]\n        if section[\"owner\"] != agent:\n            raise PermissionError(f\"{agent} may not write '{name}' (owner: {section['owner']})\")\n        section[\"text\"] = text                     # replaces the old text, so the board stays short\n        section[\"version\"] += 1\n\n    def read(self, *names: str) -> dict[str, str]:\n        return {name: self.sections[name][\"text\"] for name in names}\n\n\nprint(\"CENTRALIZED: an orchestrator, a coder and a tester\")\nboard = Board({\"plan\": \"orchestrator\", \"decisions\": \"orchestrator\", \"code\": \"coder\", \"test_report\": \"tester\"})\nsteps = []\n\n\ndef write(agent: str, name: str, text: str, why: str) -> None:\n    try:\n        board.write(agent, name, text)\n        error = \"\"\n    except PermissionError as e:\n        error = str(e)\n    steps.append({\"who\": agent, \"act\": \"refused\" if error else \"write\", \"on\": [name], \"why\": why, \"error\": error,\n                  \"code\": f'board.write(\"{agent}\", \"{name}\",\\n            \"{text}\")', \"board\": copy.deepcopy(board.sections)})\n    print(f\"{agent:12} {'REFUSED' if error else 'writes':8} {name:22} {error or text}\")\n\n\ndef read(agent: str, *names: str, why: str) -> None:\n    board.read(*names)\n    steps.append({\"who\": agent, \"act\": \"read\", \"on\": list(names), \"why\": why, \"error\": \"\",\n                  \"code\": \"board.read(\" + \", \".join(f'\"{n}\"' for n in names) + \")\", \"board\": copy.deepcopy(board.sections)})\n    print(f\"{agent:12} {'reads':8} {' + '.join(names):22} {why}\")\n\n\nwrite(\"orchestrator\", \"plan\", \"now: parse_line. next: total_by_category\", \"The orchestrator says what happens now, and what comes after.\")\nwrite(\"orchestrator\", \"decisions\", \"amounts are in cents, never floats\", \"A decision that everybody needs. Without it, every agent guesses for itself.\")\nread(\"coder\", \"plan\", \"decisions\", why=\"The coder asks for two sections. It does not get the rest.\")\nwrite(\"coder\", \"code\", \"parse_line is in parser.py\", \"Only the place of the code, not the code itself. Who needs it opens the file.\")\nread(\"tester\", \"decisions\", \"code\", why=\"The tester needs to know what to test, and what is correct.\")\nwrite(\"tester\", \"test_report\", \"code v1: 2 of 4 tests fail, comments are not skipped\", \"The result in one line, and for which version it is true.\")\nwrite(\"coder\", \"test_report\", \"all tests pass\", \"The coder tries to repair the report and not the code. It is not the owner, so the program says no.\")\nread(\"coder\", \"test_report\", why=\"So it reads the report, and now it knows what is wrong.\")\nwrite(\"coder\", \"code\", \"parse_line is in parser.py, comments are skipped\", \"The new text replaces the old one, and the version goes from 1 to 2.\")\nread(\"tester\", \"code\", why=\"The tester sees version 2. Its report was about version 1, so it tests again.\")\nwrite(\"tester\", \"test_report\", \"code v2: 4 of 4 tests pass\", \"The old report is gone. Nobody can read a result that is no longer true.\")\nread(\"orchestrator\", \"test_report\", why=\"One line is enough for the orchestrator. It never saw the code or the long test log.\")\nwrite(\"orchestrator\", \"plan\", \"done: parse_line. now: total_by_category\", \"The plan moves on, and the next round starts.\")\ncentral = steps\n\nprint(\"\\nDECENTRALIZED: nobody is the boss. Question: why is the total of the report too small?\")\nboard = Board({\"A\": \"A\", \"B\": \"B\", \"C\": \"C\", \"decision\": \"count\"})\nsteps = []\n\n\ndef count_votes() -> str:\n    \"\"\"No model: read the last vote of every agent, and count.\"\"\"\n    votes = Counter(re.search(r\"vote: (\\w+)\", text).group(1) for text in board.read(\"A\", \"B\", \"C\").values())\n    winner, n = votes.most_common(1)[0]\n    return f\"{winner} has {n} of {sum(votes.values())} votes\" if n * 2 > sum(votes.values()) else \"no majority yet\"\n\n\nwrite(\"A\", \"A\", \"data.csv has amounts like 12.50 and like 12,50. vote: data\", \"Each agent looks at another file. A looks at the data, and writes what it found in its own section.\")\nwrite(\"B\", \"B\", \"parser.py skips a line that it cannot read, without an error. vote: parser\", \"B works at the same time, on the parser. It does not ask anybody for permission.\")\nwrite(\"C\", \"C\", \"report.py adds the lines. maybe it rounds wrong? vote: report\", \"C has only a guess. Three agents, three different votes.\")\nread(\"A\", \"B\", \"C\", why=\"A reads what the others found. No message was sent: the notes wait on the board.\")\nwrite(\"A\", \"A\", \"12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser\", \"A puts two facts together: its own, and the one from B. Alone, neither of them could see the reason.\")\nread(\"B\", \"A\", \"C\", why=\"B reads the new text of A, not the old one.\")\nwrite(\"B\", \"B\", \"tested: parse('12,50') gives nothing. vote: parser\", \"B checks the idea of A with a test. Now there is a proof on the board, not only an opinion.\")\nwrite(\"C\", \"decision\", \"the rounding is wrong\", \"C tries to decide for everybody. In this team nobody may do that, so the program says no.\")\nread(\"C\", \"A\", \"B\", why=\"So C reads the board like everybody else, and finds the proof of B.\")\nwrite(\"C\", \"C\", \"the rounding is correct, I checked. vote: parser\", \"C changes its mind because of a proof, not because the others are more.\")\nread(\"count\", \"A\", \"B\", \"C\", why=\"This is not an agent. It is a few lines of code that read the last vote of each agent.\")\nwrite(\"count\", \"decision\", count_votes(), \"The code counts and writes the result. No boss was needed.\")\nread(\"B\", \"decision\", why=\"B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.\")\nresults.save(\"07b_board\", {\"decentralized\": steps, \"centralized\": central})\n"
 },
 {
 "step": "step7_shared_state",
@@ -237,7 +237,7 @@ window.LAB_DATA = {
 "05c_orchestrator": "\n=== good: 6 model calls, 10 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 3 tasks\n   3 check   orch -> check: plan with 3 tasks\n   4 check   check -> orch: plan is OK\n   5 give    orch -> A: read the news\n   5 give    orch -> B: read the filing\n   5 give    orch -> C: read the report\n   6 give    A thinks: news: 25%\n   6 give    B thinks: filing: 25%\n   6 give    C thinks: report: 25%\n   7 give    A -> orch: 25%\n   7 give    B -> orch: 25%\n   7 give    C -> orch: 25%\n   8 review  orch thinks: all three agree\n   9 join    orch thinks: writes the answer\n  10 join    orch -> user: 25%\n  answer: Revenue grew 25% in Q3 (sources: news, filing, report).\n  tokens read: orchestrator about 239; workers A 9,038, B 38,039, C 21,039\n\n=== plan: 7 model calls, 12 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 2 tasks\n   3 check   orch -> check: plan with 2 tasks\n   4 check   check -> orch: report has 0 tasks\n   5 plan    orch thinks: new plan: one task for each source\n   6 check   orch -> check: plan with 3 tasks\n   7 check   check -> orch: plan is OK\n   8 give    orch -> A: read the news\n   8 give    orch -> B: read the filing\n   8 give    orch -> C: read the report\n   9 give    A thinks: news: 25%\n   9 give    B thinks: filing: 25%\n   9 give    C thinks: report: 25%\n  10 give    A -> orch: 25%\n  10 give    B -> orch: 25%\n  10 give    C -> orch: 25%\n  11 review  orch thinks: all three agree\n  12 join    orch thinks: writes the answer\n  13 join    orch -> user: 25%\n  answer: Revenue grew 25% in Q3 (sources: news, filing, report).\n  tokens read: orchestrator about 329; workers A 9,038, B 38,039, C 21,039\n\n=== mistake: 7 model calls, 12 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 3 tasks\n   3 check   orch -> check: plan with 3 tasks\n   4 check   check -> orch: plan is OK\n   5 give    orch -> A: read the news\n   5 give    orch -> B: read the filing\n   5 give    orch -> C: read the report\n   6 give    A thinks: news: 25%\n   6 give    B thinks: filing: 45%\n   6 give    C thinks: report: 25%\n   7 give    A -> orch: 25%\n   7 give    B -> orch: 45%\n   7 give    C -> orch: 25%\n   8 review  orch thinks: B does not fit the others\n   9 repair  orch -> B: read the filing again\n  10 repair  B thinks: filing: 25%\n  11 repair  B -> orch: 25%\n  12 join    orch thinks: writes the answer\n  13 join    orch -> user: 25%\n  answer: Revenue grew 25% in Q3 (sources: news, filing, report).\n  tokens read: orchestrator about 308; workers A 9,038, B 76,095, C 21,039\n\n=== silent: 7 model calls, 10 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 3 tasks\n   3 check   orch -> check: plan with 3 tasks\n   4 check   check -> orch: plan is OK\n   5 give    orch -> A: read the news\n   5 give    orch -> B: read the filing\n   5 give    orch -> C: read the report\n   6 give    A thinks: news: 25%\n   6 give    B thinks: filing: 25%\n   6 give    C thinks: no answer, time is up\n   7 give    A -> orch: 25%\n   7 give    B -> orch: 25%\n   8 review  orch thinks: report is missing, ask again\n   9 repair  orch -> C: read the report again\n  10 repair  C thinks: no answer, time is up\n  11 join    orch thinks: writes the answer, and says what is missing\n  12 join    orch -> user: 25%, one source missing\n  answer: Revenue grew 25% in Q3 (sources: news, filing). Not checked: the report gave no answer.\n  tokens read: orchestrator about 307; workers A 9,038, B 38,039, C 86\n",
 "06_handoffs": "[live: local Ollama; recorded answers are reused]\n\nllama3.2:3b  VAGUE handoff:  0/3 functions,  whole program fail\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: Invalid expense line format, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got ValueError: Inval\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'Category', expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\\nfood: $1,250.00\\n', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got\n\nllama3.2:3b  STRUCTURED handoff:  1/3 functions,  whole program fail\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: invalid literal for int() with base 10: '12.', expected {'category': 'food', 'cents': 1250}\nparse_line('2026-01-0\n  total_by_category  PASS\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 17.50\\nfood: 12.50\\ngas: 5.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -\n\nqwen3:30b-a3b-instruct-2507-q4_K_M  VAGUE handoff:  0/3 functions,  whole program fail\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: Each line must contain exactly two values: description, amount, expected {'category': 'food', 'cents': 1250}\npars\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'amount', expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\\nfood: $1250.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'b\n\nqwen3:30b-a3b-instruct-2507-q4_K_M  STRUCTURED handoff:  2/3 functions,  whole program PASS\n  parse_line         fail  parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}\n  total_by_category  PASS\n  format_report      PASS\n",
 "07_shared_state": "Tokens READ by a team, 3 rounds of work\nagents  transcript   board  ratio\n     2       4,500     360    12x\n     3      10,800   1,080    10x\n     5      31,500   1,800    18x\n     8      82,800   2,880    29x\n\nA board with owners\n  refused: coder may not write 'test_report' (owner: tester)\n  the coder reads: {'plan': 'parse_line first, then total_by_category', 'test_report': '2 of 4 tests fail: comments are not skipped'}\n\nWhat goes into long-term notes?\n  KEEP  Amounts are stored in cents, never floats      a decision every later agent needs\n  KEEP  Run the tests with: python3 -m unittest        short, stable, and expensive to rediscover\n  drop  I am now opening parse_line.py                 true for one minute\n  drop  Here is the full 400-line test log             store it in a file, note only its path\n",
-"07b_board": "CENTRALIZED: a lead, a coder and a tester\nlead    writes   plan                   now: parse_line. next: total_by_category\nlead    writes   decisions              amounts are in cents, never floats\ncoder   reads    plan + decisions       The coder asks for two sections. It does not get the rest.\ncoder   writes   code                   parse_line is in parser.py\ntester  reads    decisions + code       The tester needs to know what to test, and what is correct.\ntester  writes   test_report            code v1: 2 of 4 tests fail, comments are not skipped\ncoder   REFUSED  test_report            coder may not write 'test_report' (owner: tester)\ncoder   reads    test_report            So it reads the report, and now it knows what is wrong.\ncoder   writes   code                   parse_line is in parser.py, comments are skipped\ntester  reads    code                   The tester sees version 2. Its report was about version 1, so it tests again.\ntester  writes   test_report            code v2: 4 of 4 tests pass\nlead    reads    test_report            One line is enough for the lead. It never saw the code or the long test log.\nlead    writes   plan                   done: parse_line. now: total_by_category\n\nDECENTRALIZED: nobody is the boss. Question: why is the total of the report too small?\nA       writes   A                      data.csv has amounts like 12.50 and like 12,50. vote: data\nB       writes   B                      parser.py skips a line that it cannot read, without an error. vote: parser\nC       writes   C                      report.py adds the lines. maybe it rounds wrong? vote: report\nA       reads    B + C                  A reads what the others found. No message was sent: the notes wait on the board.\nA       writes   A                      12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser\nB       reads    A + C                  B reads the new text of A, not the old one.\nB       writes   B                      tested: parse('12,50') gives nothing. vote: parser\nC       REFUSED  decision               C may not write 'decision' (owner: count)\nC       reads    A + B                  So C reads the board like everybody else, and finds the proof of B.\nC       writes   C                      the rounding is correct, I checked. vote: parser\ncount   reads    A + B + C              This is not an agent. It is a few lines of code that read the last vote of each agent.\ncount   writes   decision               parser has 3 of 3 votes\nB       reads    decision               B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.\n",
+"07b_board": "CENTRALIZED: an orchestrator, a coder and a tester\norchestrator writes   plan                   now: parse_line. next: total_by_category\norchestrator writes   decisions              amounts are in cents, never floats\ncoder        reads    plan + decisions       The coder asks for two sections. It does not get the rest.\ncoder        writes   code                   parse_line is in parser.py\ntester       reads    decisions + code       The tester needs to know what to test, and what is correct.\ntester       writes   test_report            code v1: 2 of 4 tests fail, comments are not skipped\ncoder        REFUSED  test_report            coder may not write 'test_report' (owner: tester)\ncoder        reads    test_report            So it reads the report, and now it knows what is wrong.\ncoder        writes   code                   parse_line is in parser.py, comments are skipped\ntester       reads    code                   The tester sees version 2. Its report was about version 1, so it tests again.\ntester       writes   test_report            code v2: 4 of 4 tests pass\norchestrator reads    test_report            One line is enough for the orchestrator. It never saw the code or the long test log.\norchestrator writes   plan                   done: parse_line. now: total_by_category\n\nDECENTRALIZED: nobody is the boss. Question: why is the total of the report too small?\nA            writes   A                      data.csv has amounts like 12.50 and like 12,50. vote: data\nB            writes   B                      parser.py skips a line that it cannot read, without an error. vote: parser\nC            writes   C                      report.py adds the lines. maybe it rounds wrong? vote: report\nA            reads    B + C                  A reads what the others found. No message was sent: the notes wait on the board.\nA            writes   A                      12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser\nB            reads    A + C                  B reads the new text of A, not the old one.\nB            writes   B                      tested: parse('12,50') gives nothing. vote: parser\nC            REFUSED  decision               C may not write 'decision' (owner: count)\nC            reads    A + B                  So C reads the board like everybody else, and finds the proof of B.\nC            writes   C                      the rounding is correct, I checked. vote: parser\ncount        reads    A + B + C              This is not an agent. It is a few lines of code that read the last vote of each agent.\ncount        writes   decision               parser has 3 of 3 votes\nB            reads    decision               B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.\n",
 "07c_measured": "500 maths questions\n\n   Board (LbMAS)           72.60%     4.7 million tokens\n   MaAS                    70.77%    13.0 million tokens\n   Chateval                70.20%     5.5 million tokens\n   AFlow                   69.25%    16.7 million tokens\n   GPTSwarm                67.25%     5.4 million tokens\n   MultiPersona            65.80%     2.2 million tokens\n   Exchange-of-Thought     60.40%     8.3 million tokens\n\nThe board: does somebody choose who works next?\n\n   General knowledge (MMLU)   yes 85.2%, 5.1 M tokens   no 85.5%, 18.8 M tokens   3.7x more\n   Science, very hard (GPQA)  yes 54.0%, 3.0 M tokens   no 53.5%, 13.3 M tokens   4.5x more\n   Maths (MATH)               yes 72.6%, 4.7 M tokens   no 72.8%, 13.9 M tokens   2.9x more\n\nQuestions about an old conversation\n\n   GPT-3.5 Turbo  only the context 38.7%   memory outside 66.9%\n   GPT-4          only the context 32.1%   memory outside 92.5%\n   GPT-4 Turbo    only the context 35.3%   memory outside 93.4%\n",
 "08_planning": "total work 23 minutes; critical path 11 minutes: spec -> parser -> integrate -> verify\n\n1 worker(s): 23 minutes, 1.0x faster than one\n2 worker(s): 13 minutes, 1.8x faster than one\n3 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path\n4 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path\n8 worker(s): 11 minutes, 2.1x faster than one   <- more workers cannot beat the critical path\n\n'parser' fails:\n  still finished: ['spec', 'format', 'totals', 'tests', 'docs']\n  blocked:        ['integrate', 'verify']\n  replan, in this order:\n    1. retry once, with the error message in the prompt\n    2. split it: 'parse one line' + 'skip comments and blank lines'\n    3. give it to a stronger model\n    4. stop and ask a person. Keep the finished work.\n  with option 2 the plan has 10 tasks and takes 11 minutes, blocked: nothing\n",
 "08b_measured": "Tasks solved, in %\n\n   Work in a house (ALFWorld)\n      just try (ReAct)                  43.3   +0.0 against just trying\n      plan everything first             43.3   +0.0 against just trying\n      try again, up to 3-4 times        47.8   +4.5 against just trying\n      try again with a reflection       57.5   +14.2 against just trying\n      split only what fails (ADaPT)     71.6   +28.3 against just trying\n   Online shop (WebShop)\n      just try (ReAct)                  32.0   +0.0 against just trying\n      plan everything first             17.0   -15.0 against just trying\n      try again, up to 3-4 times        30.0   -2.0 against just trying\n      try again with a reflection       35.0   +3.0 against just trying\n      split only what fails (ADaPT)     44.0   +12.0 against just trying\n   Crafting (TextCraft)\n      just try (ReAct)                  19.0   +0.0 against just trying\n      plan everything first             27.0   +8.0 against just trying\n      try again, up to 3-4 times        15.0   -4.0 against just trying\n      try again with a reflection       32.0   +13.0 against just trying\n      split only what fails (ADaPT)     52.0   +33.0 against just trying\n",
@@ -11807,22 +11807,22 @@ window.LAB_DATA = {
 ],
 "centralized": [
 {
-"who": "lead",
+"who": "orchestrator",
 "act": "write",
 "on": [
 "plan"
 ],
-"why": "The lead says what happens now, and what comes after.",
+"why": "The orchestrator says what happens now, and what comes after.",
 "error": "",
-"code": "board.write(\"lead\", \"plan\",\n            \"now: parse_line. next: total_by_category\")",
+"code": "board.write(\"orchestrator\", \"plan\",\n            \"now: parse_line. next: total_by_category\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 0,
 "text": ""
 },
@@ -11839,22 +11839,22 @@ window.LAB_DATA = {
 }
 },
 {
-"who": "lead",
+"who": "orchestrator",
 "act": "write",
 "on": [
 "decisions"
 ],
 "why": "A decision that everybody needs. Without it, every agent guesses for itself.",
 "error": "",
-"code": "board.write(\"lead\", \"decisions\",\n            \"amounts are in cents, never floats\")",
+"code": "board.write(\"orchestrator\", \"decisions\",\n            \"amounts are in cents, never floats\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -11882,12 +11882,12 @@ window.LAB_DATA = {
 "code": "board.read(\"plan\", \"decisions\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -11914,12 +11914,12 @@ window.LAB_DATA = {
 "code": "board.write(\"coder\", \"code\",\n            \"parse_line is in parser.py\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -11947,12 +11947,12 @@ window.LAB_DATA = {
 "code": "board.read(\"decisions\", \"code\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -11979,12 +11979,12 @@ window.LAB_DATA = {
 "code": "board.write(\"tester\", \"test_report\",\n            \"code v1: 2 of 4 tests fail, comments are not skipped\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -12011,12 +12011,12 @@ window.LAB_DATA = {
 "code": "board.write(\"coder\", \"test_report\",\n            \"all tests pass\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -12043,12 +12043,12 @@ window.LAB_DATA = {
 "code": "board.read(\"test_report\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -12075,12 +12075,12 @@ window.LAB_DATA = {
 "code": "board.write(\"coder\", \"code\",\n            \"parse_line is in parser.py, comments are skipped\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -12107,12 +12107,12 @@ window.LAB_DATA = {
 "code": "board.read(\"code\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -12139,12 +12139,12 @@ window.LAB_DATA = {
 "code": "board.write(\"tester\", \"test_report\",\n            \"code v2: 4 of 4 tests pass\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -12161,22 +12161,22 @@ window.LAB_DATA = {
 }
 },
 {
-"who": "lead",
+"who": "orchestrator",
 "act": "read",
 "on": [
 "test_report"
 ],
-"why": "One line is enough for the lead. It never saw the code or the long test log.",
+"why": "One line is enough for the orchestrator. It never saw the code or the long test log.",
 "error": "",
 "code": "board.read(\"test_report\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "now: parse_line. next: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },
@@ -12193,22 +12193,22 @@ window.LAB_DATA = {
 }
 },
 {
-"who": "lead",
+"who": "orchestrator",
 "act": "write",
 "on": [
 "plan"
 ],
 "why": "The plan moves on, and the next round starts.",
 "error": "",
-"code": "board.write(\"lead\", \"plan\",\n            \"done: parse_line. now: total_by_category\")",
+"code": "board.write(\"orchestrator\", \"plan\",\n            \"done: parse_line. now: total_by_category\")",
 "board": {
 "plan": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 2,
 "text": "done: parse_line. now: total_by_category"
 },
 "decisions": {
-"owner": "lead",
+"owner": "orchestrator",
 "version": 1,
 "text": "amounts are in cents, never floats"
 },

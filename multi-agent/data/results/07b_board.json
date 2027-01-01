@@ -424,22 +424,22 @@
  ],
  "centralized": [
   {
-   "who": "lead",
+   "who": "orchestrator",
    "act": "write",
    "on": [
     "plan"
    ],
-   "why": "The lead says what happens now, and what comes after.",
+   "why": "The orchestrator says what happens now, and what comes after.",
    "error": "",
-   "code": "board.write(\"lead\", \"plan\",\n            \"now: parse_line. next: total_by_category\")",
+   "code": "board.write(\"orchestrator\", \"plan\",\n            \"now: parse_line. next: total_by_category\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 0,
      "text": ""
     },
@@ -456,22 +456,22 @@
    }
   },
   {
-   "who": "lead",
+   "who": "orchestrator",
    "act": "write",
    "on": [
     "decisions"
    ],
    "why": "A decision that everybody needs. Without it, every agent guesses for itself.",
    "error": "",
-   "code": "board.write(\"lead\", \"decisions\",\n            \"amounts are in cents, never floats\")",
+   "code": "board.write(\"orchestrator\", \"decisions\",\n            \"amounts are in cents, never floats\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -499,12 +499,12 @@
    "code": "board.read(\"plan\", \"decisions\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -531,12 +531,12 @@
    "code": "board.write(\"coder\", \"code\",\n            \"parse_line is in parser.py\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -564,12 +564,12 @@
    "code": "board.read(\"decisions\", \"code\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -596,12 +596,12 @@
    "code": "board.write(\"tester\", \"test_report\",\n            \"code v1: 2 of 4 tests fail, comments are not skipped\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -628,12 +628,12 @@
    "code": "board.write(\"coder\", \"test_report\",\n            \"all tests pass\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -660,12 +660,12 @@
    "code": "board.read(\"test_report\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -692,12 +692,12 @@
    "code": "board.write(\"coder\", \"code\",\n            \"parse_line is in parser.py, comments are skipped\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -724,12 +724,12 @@
    "code": "board.read(\"code\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -756,12 +756,12 @@
    "code": "board.write(\"tester\", \"test_report\",\n            \"code v2: 4 of 4 tests pass\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -778,22 +778,22 @@
    }
   },
   {
-   "who": "lead",
+   "who": "orchestrator",
    "act": "read",
    "on": [
     "test_report"
    ],
-   "why": "One line is enough for the lead. It never saw the code or the long test log.",
+   "why": "One line is enough for the orchestrator. It never saw the code or the long test log.",
    "error": "",
    "code": "board.read(\"test_report\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "now: parse_line. next: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
@@ -810,22 +810,22 @@
    }
   },
   {
-   "who": "lead",
+   "who": "orchestrator",
    "act": "write",
    "on": [
     "plan"
    ],
    "why": "The plan moves on, and the next round starts.",
    "error": "",
-   "code": "board.write(\"lead\", \"plan\",\n            \"done: parse_line. now: total_by_category\")",
+   "code": "board.write(\"orchestrator\", \"plan\",\n            \"done: parse_line. now: total_by_category\")",
    "board": {
     "plan": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 2,
      "text": "done: parse_line. now: total_by_category"
     },
     "decisions": {
-     "owner": "lead",
+     "owner": "orchestrator",
      "version": 1,
      "text": "amounts are in cents, never floats"
     },
