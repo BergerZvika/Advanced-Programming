@@ -172,6 +172,21 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 .why .said{border-radius:12px;padding:10px 12px;margin-top:12px;background:var(--well);border-left:4px solid var(--s1);font-size:14px;line-height:1.5} .why .said.no{border-left-color:var(--bad)} .why .said.ok{border-left-color:var(--good,var(--s3))} .why .said b,.why .txt b{color:inherit}
 .why .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px} .why .two>div{border:1px solid var(--border);border-top:4px solid var(--k);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6} .why .two h4{margin:0 0 6px;font-size:15px} .why .two p{margin:0 0 8px} .why .two p:last-child{margin:0}
 @media (max-width:760px){.why .dots{grid-template-columns:1fr 1fr} .why .scene,.why .two{grid-template-columns:1fr}} @media (prefers-reduced-motion:reduce){.why .ln.new{animation:none}}
+/* 5b: teams that do the tasks of tab 1 */
+#architectures{--aA:var(--s1);--aB:var(--s3);--aC:#9b6cf0} .tm{cursor:default} .tm .ag{cursor:pointer;outline:none} .tm .ag .disc{stroke:var(--k);stroke-width:3} .tm .ag.code .disc{stroke-dasharray:4 3}
+.tm .ag.busy .disc{fill:color-mix(in srgb,var(--k) 28%,var(--option-bg));stroke-width:4} .tm .ag.busy .halo{opacity:.8;stroke:var(--k);animation:halo 1.3s ease-out infinite} .tm .ag.bad .disc{stroke:var(--bad)}
+.tm .ag:focus-visible .disc{stroke-width:6}
+.tm .wire path{fill:none;stroke:var(--text-faint);stroke-width:1.8;transition:stroke .25s} .tm .wire polygon{fill:var(--text-faint);transition:fill .25s} .tm .wire,.tm .ag,.tm .dd{transition:opacity .25s}
+.tm .wire.on path{stroke:var(--gold);stroke-width:3} .tm .wire.on polygon{fill:var(--gold)} .tm .wire.on.bad path{stroke:var(--bad)} .tm .wire.on.bad polygon{fill:var(--bad)}
+.tm.spot .wire:not(.rel){opacity:.13} .tm.spot .ag:not(.rel){opacity:.28} .tm.spot .dd{opacity:.2} .tm .wire.rel path{stroke:var(--k);stroke-width:4} .tm .wire.rel polygon{fill:var(--k)}
+.tm .d rect{fill:var(--well);stroke:var(--k);stroke-opacity:.55;stroke-width:1.3} .tm .d text{font:600 10px 'JetBrains Mono',monospace;fill:var(--text-dim);text-anchor:middle}
+.tm .d.later{opacity:0} .tm .d{transition:opacity .3s} .tm .d.read rect{fill:var(--k);fill-opacity:.5;stroke-opacity:1} .tm .d.read text{fill:var(--text)} .tm .d.now rect{fill:var(--gold);stroke:var(--gold);stroke-width:5} .tm .d.now text{fill:var(--bg-0)}
+.tm .d.hit rect{fill:var(--good);stroke:var(--good)} .tm .d.hit text{fill:#fff} .tm .d.wrong rect{fill:var(--bad);stroke:var(--bad)} .tm .d.wrong text{fill:#fff} .tm .d.gone rect{fill:none;stroke:var(--bad);stroke-dasharray:3 2;stroke-opacity:.8} .tm .d.gone text{fill:var(--bad);text-decoration:line-through}
+.talk{border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin:0 0 10px;background:var(--well)} .talk>b{display:block;font-size:13px;margin-bottom:4px}
+.talk button{display:flex;align-items:center;gap:7px;width:100%;border:1px solid transparent;background:none;color:var(--text);padding:5px 6px;border-radius:9px;font-size:12.5px;text-align:left;flex-wrap:wrap} .talk button:hover,.talk button.on{background:var(--surface-2);border-color:var(--k)}
+.talk .who{flex:0 0 108px;white-space:nowrap;font-weight:700;color:var(--text)} .talk .who::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--k);margin-right:6px}
+.talk .c{border:1.5px solid var(--k);border-radius:999px;padding:1px 9px;font-weight:600;background:color-mix(in srgb,var(--k) 18%,transparent)} .talk .c.no{border:1.5px dashed var(--border-strong);background:none;color:var(--text-faint);text-decoration:line-through;font-weight:500}
+.minis .stage{cursor:pointer} .score td{vertical-align:middle} .tkey i{width:12px;height:14px}
 /* 5b: orchestrator */
 .odots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 4px} .odots button{display:flex;gap:8px;align-items:center;text-align:left;font:600 13px/1.3 Inter,system-ui,sans-serif;color:var(--text-dim);background:var(--well);border:1px solid var(--border);border-top:3px solid var(--border-strong);border-radius:10px;padding:8px 10px;cursor:pointer}
 .odots button:disabled{opacity:.45;cursor:default} .odots button.past{border-top-color:var(--s1)} .odots button.on{color:var(--text);border-top-color:var(--gold);background:var(--surface-2)}
@@ -199,7 +214,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 .stagewrap>*{min-width:0} @media (max-width:900px){.stagewrap{grid-template-columns:minmax(0,1fr)}}
 .stagelog{max-height:300px;overflow:auto;font-size:12.5px;line-height:1.5} .stagelog div{padding:4px 8px;border-left:3px solid var(--border-strong);margin:3px 0}
 .stagelog div.think{border-color:var(--s1)} .stagelog div.now{background:var(--surface-2)} .stagelog div.bad{border-color:var(--bad)}
-.minis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px} @media (max-width:900px){.minis{grid-template-columns:1fr 1fr}}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px} @media (max-width:900px){.minis{grid-template-columns:1fr 1fr}}
 .minis .cap{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin-top:6px} .minis b{color:var(--text)}
 .mini .nm{font-size:30px} .mini .disc{stroke-width:6} .mini .edge{stroke-width:4;stroke-dasharray:6 9} .mini .edge.on{stroke-width:5}
 .heat td.h{text-align:center;font:600 13px 'JetBrains Mono',monospace;border:2px solid var(--bg-0);border-radius:6px;color:var(--text)} .heat th:not(:first-child){text-align:center}
@@ -286,14 +301,16 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
   <div class="subtabs" id="aPart"></div>
   <div class="a-part" data-sub="The four architectures">
   <div class="card"><h3>Watch them work <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
-    <p class="note">The job: <b>"How much did revenue grow in Q3?"</b> Three sources, and all of them say 25%. If you let agent B misread its source as 45%, where does the mistake stop?
-      <b>Waiting steps</b> counts how many times somebody must think while the next one waits: that is the time you feel.</p>
+    <p class="note" style="margin-bottom:4px"><b>1. Choose a task.</b> The first four are the limits of <a href="#/limits" data-go="limits">tab 1</a>.</p>
+    <div class="subtabs" id="aTask"></div><p id="aJob" style="margin:4px 0 10px;line-height:1.55"></p>
+    <p class="note" style="margin-bottom:4px"><b>2. Choose a team, and press Play.</b></p>
     <div class="subtabs" id="aPick"></div>
     <div class="row"><button class="btn primary" id="aPlay">Play</button><button class="btn" id="aNext">Next step</button><button class="btn" id="aReset">Start again</button>
-      <label class="chk"><input type="checkbox" id="aSlip" checked>agent B misreads its source</label><span class="note" id="aStep"></span></div>
-    <div id="aOne"><div class="stagewrap"><div class="stage" id="aStage"></div><div><p id="aText" style="margin:0 0 8px"></p><div class="tiles" id="aTiles" style="grid-template-columns:repeat(3,1fr)"></div><div id="aAnswer"></div><div class="stagelog" id="aLog"></div></div></div></div>
+      <label class="chk"><input type="checkbox" id="aSlip" checked><span id="aSlipText"></span></label><span class="note" id="aStep"></span></div>
+    <div id="aOne"><div class="stagewrap"><div><div class="stage" id="aStage"></div><div id="aAnswer"></div></div><div><p id="aText" style="margin:0 0 8px"></p><div class="talk" id="aTalk"></div><div class="tiles" id="aTiles" style="grid-template-columns:repeat(3,1fr)"></div><div class="stagelog" id="aLog" style="max-height:190px"></div></div></div></div>
     <div id="aAll"></div>
-    <div class="legend" style="margin-top:10px"><span><i style="background:var(--gold)"></i>message</span><span><i style="background:var(--bad)"></i>carries the mistake</span><span><i style="border:2px solid var(--s1)"></i>agent</span><span><i style="border:2px solid var(--s4)"></i>orchestrator or aggregator</span><span><i style="border:2px dashed var(--text-faint)"></i>vote, plain code</span></div>
+    <div class="legend tkey" style="margin-top:10px"><span><i style="border:1.5px solid var(--s1)"></i>not read yet</span><span><i style="background:var(--gold)"></i>reading now, or a message</span><span><i style="background:color-mix(in srgb,var(--s1) 50%,transparent)"></i>read</span><span><i style="background:var(--good)"></i>found something</span><span><i style="background:var(--bad)"></i>missed or wrong</span><span><i style="border:1.5px dashed var(--bad)"></i>pushed out of the window</span></div>
+    <p class="note"><b>Waiting steps</b> counts reading and thinking, and what happens at the same time counts once: that is the time you feel. The script shows <b>how</b> each team can catch a mistake. It does not prove that it always does: for that, see the measured numbers below.</p>
   </div>
   <div class="card gap"><h3>The four, and the single agent</h3><table class="t" id="aTable"></table></div>
   <div class="card gap"><h3>Does a team help? It depends on the work <span class="tag rec">measured in the paper</span></h3>
@@ -320,7 +337,7 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
       <div class="grid g2" style="margin:0"><div class="ans good"><small>it does</small>plan, give out tasks, wait, compare the answers, ask again, decide when it is finished</div>
         <div class="ans bad"><small>it should not do</small>read all the sources itself, do a worker's task "quickly", or go on for ever without a limit</div></div></div>
     <div class="card gap"><h3>Follow one job from start to end <span class="tag live">interactive</span> <span class="tag">scripted agents</span></h3>
-      <p class="note">The same question as before: <b>"How much did revenue grow in Q3?"</b> Choose what goes wrong, and watch what the orchestrator does about it. The gold lines are the code that runs at that moment.</p>
+      <p class="note">The task "One wrong number" from the first part: <b>"How much did revenue grow in Q3?"</b> Choose what goes wrong, and watch what the orchestrator does about it. The gold lines are the code that runs at that moment.</p>
       <div class="subtabs" id="oCase"></div>
       <div class="row"><button class="btn primary" id="oPlay">Play</button><button class="btn" id="oNext">Next step</button><button class="btn" id="oReset">Start again</button><span class="note" id="oStep"></span></div>
       <div class="odots" id="oDots"></div>
@@ -1061,7 +1078,7 @@ function Stage(host, L, mini) {
 function countTo(room, k) { var th = room.events.filter(function (e) { return e.k === "think" && e.s <= k; }), d = {}; th.forEach(function (e) { d[e.s] = 1; });
   return { calls: th.length, messages: room.events.filter(function (e) { return e.k === "msg" && e.s <= k; }).length, depth: Object.keys(d).length }; }
 function eventLog(host, room, k, name) {
-  host.innerHTML = room.events.filter(function (e) { return e.s <= k; }).map(function (e) { return '<div class="' + e.k + (e.bad ? " bad" : "") + (e.s === k ? " now" : "") + '"><b>' + name(e.a) + (e.k === "msg" ? " → " + name(e.b) : " thinks") + ":</b> " + esc(e.t) + "</div>"; }).join("") || '<p class="note">Press Play. Everything the agents think and send appears here.</p>';
+  host.innerHTML = room.events.filter(function (e) { return e.s <= k; }).map(function (e) { return '<div class="' + e.k + (e.bad ? " bad" : "") + (e.s === k ? " now" : "") + '"><b>' + name(e.a) + (e.k === "msg" ? " → " + name(e.b) : e.k === "read" ? " reads " + e.docs.length + (e.docs.length > 1 ? " documents" : " document") : " thinks") + ":</b> " + esc(e.t) + "</div>"; }).join("") || '<p class="note">Press Play. Everything the agents think and send appears here.</p>';
   host.scrollTop = host.scrollHeight;
 }
 /* Play / pause / step for anything with a last step */
@@ -1081,44 +1098,148 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
 /* 5b */
 (function () {
   var r = R("05b_architectures"); if (!r) return noData($("aStage"), "05b");
-  var IDS = ["single", "independent", "centralized", "decentralized", "hybrid"], NAME = { single: "One agent", independent: "Independent", centralized: "Centralized", decentralized: "Decentralized", hybrid: "Hybrid" };
+  var IDS = ["single", "independent", "decentralized", "centralized", "hybrid"], NAME = { single: "One agent", independent: "Independent", centralized: "Centralized", decentralized: "Decentralized", hybrid: "Hybrid" };
+  /* node: x, y, name, colour, class, side of its documents (d down, u up, r right), place of its words [x, y, anchor] */
+  var KA = "var(--aA)", KB = "var(--aB)", KC = "var(--aC)", KO = "var(--s4)", KV = "var(--text-dim)";
+  var UNDER = { A: [140, 250, "A", KA, "", "d", [140, 408, "middle"]], B: [380, 250, "B", KB, "", "d", [380, 408, "middle"]], C: [620, 250, "C", KC, "", "d", [620, 408, "middle"]] }, TOP = [380, 66, "Orchestrator", KO, "", "", [446, 50, "start"]];
+  function plus(o, more) { var r = {}, k; for (k in o) r[k] = o[k]; for (k in more) r[k] = more[k]; return r; }
+  /* edge: from, to, bend, one way only */
   var LAY = {
-    single: { nodes: { solo: [380, 170, "Agent", "reads all three", "", "b"] }, edges: [] },
-    independent: { nodes: { A: [140, 120, "A", "news", "", "t"], B: [380, 120, "B", "filing", "", "t"], C: [620, 120, "C", "report", "", "t"], agg: [380, 310, "Σ", "aggregator", "boss", "r"] }, edges: [["A", "agg"], ["B", "agg"], ["C", "agg"]] },
-    centralized: { nodes: { orch: [380, 70, "Orchestrator", "", "boss", "r"], A: [140, 280, "A", "news"], B: [380, 280, "B", "filing"], C: [620, 280, "C", "report"] }, edges: [["orch", "A"], ["orch", "B"], ["orch", "C"]] },
-    decentralized: { nodes: { A: [150, 100, "A", "news", "", "t"], B: [610, 100, "B", "filing", "", "t"], C: [380, 320, "C", "report", "", "r"], vote: [380, 185, "vote", "", "code"] }, edges: [["A", "B", 38], ["B", "C", 38], ["A", "C", 38], ["A", "vote"], ["B", "vote"], ["C", "vote"]] },
-    hybrid: { nodes: { orch: [380, 60, "Orchestrator", "", "boss", "r"], A: [120, 270, "A", "news"], B: [380, 270, "B", "filing"], C: [640, 270, "C", "report"] }, edges: [["orch", "A"], ["orch", "B"], ["orch", "C"], ["A", "B", 60], ["B", "C", 60]] } };
+    single: { nodes: { solo: [380, 120, "Agent", KA, "", "d", [380, 58, "middle"]] }, edges: [] },
+    independent: { nodes: { A: [140, 190, "A", KA, "", "u", [140, 40, "middle"]], B: [380, 190, "B", KB, "", "u", [380, 40, "middle"]], C: [620, 190, "C", KC, "", "u", [620, 40, "middle"]], agg: [380, 380, "Σ", KO, "", "", [424, 390, "start"]] }, edges: [["A", "agg", 0, 1], ["B", "agg", 0, 1], ["C", "agg", 0, 1]] },
+    decentralized: { nodes: { A: [130, 190, "A", KA, "", "u", [130, 40, "middle"]], B: [630, 190, "B", KB, "", "u", [630, 40, "middle"]], C: [380, 400, "C", KC, "", "r", [338, 430, "end"]], vote: [380, 262, "vote", KV, "code", "", [380, 210, "middle"]] }, edges: [["A", "B", 46], ["B", "C", 40], ["A", "C", -40], ["A", "vote", 0, 1], ["B", "vote", 0, 1], ["C", "vote", 0, 1]] },
+    centralized: { nodes: plus(UNDER, { orch: TOP }), edges: [["orch", "A"], ["orch", "B"], ["orch", "C"]] },
+    hybrid: { nodes: plus(UNDER, { orch: TOP }), edges: [["orch", "A"], ["orch", "B"], ["orch", "C"], ["A", "B", 62], ["B", "C", 62]] } };
   var TXT = {
-    single: "<b>One agent</b> reads the three sources one after the other. Slow, but everything is in <b>one context</b>, so it can see that two numbers do not fit.",
+    single: "<b>One agent</b> does everything, one thing after the other. It is slow, but everything is in <b>one context</b>, so it can see that two things do not fit. Until the context is full.",
     independent: "<b>Independent:</b> everybody works alone, and the results are only put together. The fastest team. But nobody compares, so nobody notices a mistake.",
+    decentralized: "<b>Decentralized:</b> everybody talks with everybody, then they vote. If one answer does not fit, somebody notices it. The price: all agents think again, needed or not.",
     centralized: "<b>Centralized:</b> an <b>orchestrator</b> gives out the work and checks every answer. It sends a doubtful answer back. It is also the bottleneck: everybody waits for it. <button class=\"btn small\" data-go=\"orchestrator\">How does it work?</button>",
-    decentralized: "<b>Decentralized:</b> everybody talks with everybody, then they vote. The agent that is alone with its number notices it. The price: all agents think again, needed or not.",
-    hybrid: "<b>Hybrid:</b> an <b>orchestrator</b>, and neighbours who compare before they report. Two chances to catch the mistake, and the most messages." };
-  function room(id) { return r.rooms[id + ($("aSlip").checked ? "_slip" : "")]; }
-  function nm(a) { return { solo: "Agent", orch: "Orchestrator", agg: "Aggregator", vote: "Vote" }[a] || a; }
-  function result(x) { return '<div class="ans ' + (x.wrong ? "bad" : "good") + '"><small>answer</small><b>' + esc(x.answer) + "</b> " + (x.wrong ? '<span class="no">✗ the mistake got out</span>' : '<span class="ok">✓ correct</span>') + "</div>"; }
-  var cur = "independent", stages = [], ids = [];
-  function end() { return Math.max.apply(null, ids.map(function (i) { return room(i).steps - 1; })); }
-  function draw(k, move) {
-    ids.forEach(function (id, i) {
-      var x = room(id), kk = Math.min(k, x.steps - 1), c = countTo(x, kk), over = kk === x.steps - 1; stages[i].draw(x.events, k > kk ? kk : k, move && k <= x.steps - 1);
-      if (ids.length > 1) { $("mc" + id).innerHTML = "<b>" + NAME[id] + "</b><br>" + c.calls + " calls, " + c.messages + " messages<br>" + (over ? "finished at step " + x.steps + "<br>" + (x.wrong ? '<span class="no">✗ ' + x.answer + "</span>" : '<span class="ok">✓ ' + x.answer + "</span>") : "working<br>&nbsp;"); return; }
-      counters($("aTiles"), c); eventLog($("aLog"), x, kk, nm); $("aAnswer").innerHTML = over ? result(x) : ""; });
-    $("aStep").textContent = "step " + (k + 1) + " of " + (end() + 1); $("aNext").disabled = k >= end();
+    hybrid: "<b>Hybrid:</b> an <b>orchestrator</b>, and neighbours who compare before they report. Two chances to catch the mistake, and usually the most messages." };
+  var TASK = [
+    { id: "contracts", tab: "30 contracts", limit: "Too much to read", q: "Which of these 30 contracts allow us to cancel early?", how: "One contract is 15,000 tokens, and a window holds 200,000: only 13 fit. Each agent of a team reads 10.", slip: "agent B overlooks contract 14", ms: 210, unit: "contract",
+      one: ["Contracts 1 to 17 were pushed out of the window. The agent answers from the last 13 and does not know what it lost.", 0] },
+    { id: "middle", tab: "1 answer in 20 documents", limit: "Lost in the middle", q: "Who won the first Nobel Prize in physics?", how: "20 documents, and only number 10 has the answer. One agent has all 20 in one context. Each agent of a team has 6 or 7.", slip: "the agent with document 10 overlooks it", ms: 260, unit: "document",
+      one: ["It had document 10 and did not see it. Nobody else looks. In the paper, with the answer at place 10, the model was right in only 53.8%.", "This time it saw it. In the paper, with the answer at place 10, the model was right in only 53.8%."] },
+    { id: "suppliers", tab: "8 suppliers", limit: "One thing at a time", q: "Which of these 8 suppliers is the cheapest?", how: "No supplier depends on another, so a team can read them at the same time. Look at the waiting steps.", slip: "agent B reads 94 € instead of 940 €", ms: 620, unit: "supplier",
+      one: ["Correct, and the slowest. All numbers are in one context, so it sees that 94 € does not fit.", "Correct, and the slowest: eight suppliers, one after the other."] },
+    { id: "bugs", tab: "5 bugs", limit: "Checking its own work", q: "Find the bugs in this program.", how: "Six places to check, bugs in 1 to 5. Alone, the writer checks itself. In a team, A is the writer, B is a reviewer with a fresh context, and C runs tests.", slip: "agent B reports a bug that is not there", ms: 520, unit: "place",
+      one: ["It finds 2 of 5, and one bug that is not there. Its own reasons are still in its context, so its code looks right to it.", "It finds 2 of 5. Its own reasons are still in its context, so its code looks right to it."] },
+    { id: "revenue", tab: "One wrong number", limit: "A mistake in one source", q: "How much did revenue grow in Q3?", how: "Three sources: 1 the news, 2 the filing, 3 the report. All of them say 25%.", slip: "agent B misreads its source as 45%", ms: 1000, unit: "source",
+      one: ["Correct. All three numbers are in one context, so it sees that 45% does not fit.", "Correct. Three sources are not too many for one agent."] }];
+  var cur = TASK[0], which = "independent", shows = [], clock = 0, raf = 0, goal = 0;
+  function room(id) { return r.tasks[cur.id][id + ($("aSlip").checked ? "_slip" : "")]; }
+  function nm(a) { return { solo: "Agent", orch: "Orchestrator", agg: "Aggregator", vote: "Vote" }[a] || "Agent " + a; }
+  function result(x, id) {
+    var s = $("aSlip").checked, t = id === "single" ? (cur.one[s ? 0 : 1] || cur.one[0]) : id === "independent" ? (s ? "Nobody compared the answers, so the mistake is in the result." : "Everybody was right, so joining was enough. Now let something go wrong.")
+      : s ? { decentralized: "The agents told each other their answers, and somebody noticed. The price: " + x.messages + " messages, and everybody thinks again.", centralized: "The orchestrator noticed it and asked again. Everybody else waited for that round.", hybrid: "The neighbours noticed it before the orchestrator saw it. The price: " + x.messages + " messages." }[id] : "Nothing went wrong, and the team still paid " + x.messages + " messages for checking.";
+    return '<div class="ans ' + (x.wrong ? "bad" : "good") + '"><small>answer</small><b>' + esc(x.answer) + "</b> " + (x.wrong ? '<span class="no">✗ wrong</span>' : '<span class="ok">✓ correct</span>') + "<br>" + t + "</div>"; }
+  /* when does every step begin? A read takes as long as its documents */
+  function plan(x) {
+    var at = [0], n = []; for (var s = 0; s < x.steps; s++) n.push(0);
+    x.events.forEach(function (e) { if (e.k === "read") n[e.s] = Math.max(n[e.s], e.docs.length); });
+    n.forEach(function (m, i) { at.push(at[i] + (m ? m * cur.ms + 1100 : 1500)); }); return at;
   }
-  var pl = Player($("aPlay"), end, draw, 1900);
-  function pick(id) {
-    var all = id === "all"; stages.forEach(function (s) { s.stop(); }); ids = all ? IDS : [id]; $("aOne").style.display = all ? "none" : ""; $("aAll").style.display = all ? "" : "none";
-    if (all) { $("aAll").innerHTML = '<div class="minis">' + IDS.map(function (i) { return '<div><div class="stage" id="ms' + i + '"></div><div class="cap" id="mc' + i + '"></div></div>'; }).join("") + "</div>"; stages = IDS.map(function (i) { return Stage($("ms" + i), LAY[i], true); }); }
-    else { LAY[id].label = NAME[id] + " team"; $("aText").innerHTML = TXT[id]; stages = [Stage($("aStage"), LAY[id])]; }
-    pl.reset();
+  /* one team on the screen: draw(ms) paints the moment */
+  function Team(host, id, mini) {
+    var L = LAY[id], x = room(id), at = plan(x), N = L.nodes, wires = {}, ag = {}, old = "";
+    host.innerHTML = ""; var s = svg(760, 460); s.setAttribute("class", "tm" + (mini ? " mini" : "")); s.setAttribute("role", "img"); s.setAttribute("aria-label", NAME[id] + " team doing the task: " + cur.q); host.appendChild(s);
+    function rad(n, dx, dy) { return n[2].length > 8 && !mini ? (Math.abs(dy) * 62 > Math.abs(dx) * 28 ? 28 * Math.sqrt(dx * dx + dy * dy) / Math.abs(dy) + 2 : 62) : mini ? 46 : 34; }
+    function route(a, b, bend) {
+      var p = N[a], q = N[b], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.sqrt(dx * dx + dy * dy), cx = (p[0] + q[0]) / 2 - dy / l * bend, cy = (p[1] + q[1]) / 2 + dx / l * bend;
+      function edge(n, sgn) { var ex = cx - n[0], ey = cy - n[1], m = Math.sqrt(ex * ex + ey * ey), g = rad(n, ex, ey); return [n[0] + ex / m * g, n[1] + ey / m * g]; }
+      var u = edge(p), v = edge(q); return { a: u, b: v, c: [cx, cy] }; }
+    function tip(g, from, to) { var dx = to[0] - from[0], dy = to[1] - from[1], l = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / l, uy = dy / l, z = mini ? 20 : 11; add(g, "polygon", { points: [to[0], to[1], to[0] - ux * z - uy * z / 2, to[1] - uy * z + ux * z / 2, to[0] - ux * z + uy * z / 2, to[1] - uy * z - ux * z / 2].join(" ") }); }
+    function wire(a, b, bend, both) { var o = route(a, b, bend), g = add(s, "g", { "class": "wire" }); g.dataset.a = a; g.dataset.b = b; if (both) g.dataset.both = 1; add(g, "path", { d: "M" + o.a + "Q" + o.c + " " + o.b }); tip(g, o.c, o.b); if (both) tip(g, o.c, o.a); wires[a + b] = { g: g, o: o }; if (both) wires[b + a] = { g: g, o: { a: o.b, b: o.a, c: o.c } }; }
+    L.edges.forEach(function (e) { if (e[2]) { wire(e[0], e[1], e[2]); wire(e[1], e[0], e[2]); } else wire(e[0], e[1], 0, !e[3]); });
+    Object.keys(N).forEach(function (k) {
+      var n = N[k], g = add(s, "g", { "class": "ag " + n[4], transform: "translate(" + n[0] + "," + n[1] + ")", style: "--k:" + n[3] }); g.dataset.n = k; var wide = n[2].length > 8 && !mini;
+      add(g, "circle", { r: 30, "class": "halo" }); if (wide) add(g, "rect", { x: -58, y: -25, width: 116, height: 50, rx: 25, "class": "disc" }); else add(g, "circle", { r: mini ? 40 : 30, "class": "disc" });
+      add(g, "text", { y: mini ? 11 : 5, "class": "nm" }, mini ? (k === "orch" ? "★" : k === "vote" ? "✓" : n[2].charAt(0)) : n[2]); ag[k] = { g: g, docs: {}, cls: "ag " + n[4], ord: [], from: {}, box: add(s, "g", { "class": "dd", style: "--k:" + n[3] }) }; });
+    /* the documents of every agent, in the order in which it reads them */
+    x.events.forEach(function (e) { if (e.k === "read") e.docs.forEach(function (d) { var o = ag[e.a]; if (o.ord.indexOf(d) < 0) { o.ord.push(d); o.from[d] = e.s; } }); });
+    Object.keys(ag).forEach(function (k) {
+      var o = ag[k], n = N[k], m = o.ord.length; if (!m) return; var big = k === "solo" || m < 4, w = big ? 32 : 24, h = big ? 36 : 24, gap = 5, cols = Math.min(m, k === "solo" ? 10 : m === 6 || m === 8 ? m / 2 : 5), rows = Math.ceil(m / cols), W = cols * (w + gap) - gap, H = rows * (h + gap) - gap;
+      var x0 = n[5] === "r" ? n[0] + 62 : n[0] - W / 2, y0 = n[5] === "d" ? n[1] + 46 : n[5] === "u" ? n[1] - 46 - H : n[1] - H / 2;
+      o.ord.forEach(function (d, i) { var g = add(o.box, "g", { transform: "translate(" + (x0 + (i % cols) * (w + gap)) + "," + (y0 + Math.floor(i / cols) * (h + gap)) + ")", "class": "d" }); add(g, "rect", { width: w, height: h, rx: 4 }); if (!mini) add(g, "text", { x: w / 2, y: h / 2 + 4 }, d); o.docs[d] = { g: g }; }); });
+    var words = add(s, "g", {}), top = add(s, "g", {}), pills = [];
+    function paint(ms) {
+      var k = 0; while (k < x.steps && at[k + 1] <= ms) k++; var end = k >= x.steps; if (end) k = x.steps - 1; var into = end ? 1e9 : ms - at[k], start = ms <= 0, think = {}, doc = {}, calls = 0, msgs = 0, wait = 0, deep = {};
+      if (!start) x.events.forEach(function (e) {
+        if (e.s > k) return; var now = e.s === k;
+        if (e.k === "msg") { msgs++; return; }
+        var m = e.k === "read" ? (now ? Math.min(e.docs.length, Math.floor(into / cur.ms)) : e.docs.length) : 1, done = e.k !== "read" || m === e.docs.length; calls += m; deep[e.s] = Math.max(deep[e.s] || 0, m);
+        if (e.k === "read") { e.docs.forEach(function (d, i) { doc[e.a + d] = i > m ? (doc[e.a + d] || "") : i === m ? "now" : e.keep && i < m - e.keep ? "gone" : e.false.indexOf(d) >= 0 ? "wrong" : e.hits.indexOf(d) >= 0 ? "hit" : e.missed.indexOf(d) >= 0 && done ? "wrong" : "read"; }); }
+        think[e.a] = { now: now && !end, bad: done && e.bad, t: done ? e.t : "reading " + cur.unit + " " + e.docs[m] + " …" }; });
+      Object.keys(deep).forEach(function (q) { wait += deep[q]; });
+      var key = k + "|" + start + end + calls;
+      if (key !== old) {
+        old = key; words.innerHTML = ""; top.innerHTML = ""; pills = []; Object.keys(wires).forEach(function (w) { wires[w].g.classList.remove("on", "bad"); });
+        Object.keys(ag).forEach(function (a) { var st = think[a], o = ag[a], n = N[a]; o.g.classList.toggle("busy", !!(st && st.now)); o.g.classList.toggle("bad", !!(st && st.bad));
+          o.ord.forEach(function (d) { o.docs[d].g.setAttribute("class", "d " + (doc[a + d] || (o.from[d] > k && o.from[d] !== o.from[o.ord[0]] ? "later" : ""))); });
+          if (st && st.now && !mini) { var ls = wrapWords(st.t, n[6][2] === "middle" ? 28 : 26), up = n[5] === "u" ? ls.length - 1 : 0; ls.forEach(function (t, i) { add(words, "text", { x: n[6][0], y: n[6][1] + (i - up) * 17, "text-anchor": n[6][2], "class": "say" + (st.bad ? " bad" : "") }, t); }); } });
+        if (!start && !end) { var ms2 = x.events.filter(function (e) { return e.k === "msg" && e.s === k; });
+          ms2.forEach(function (e, i) { var wi = wires[e.a + e.b]; if (!wi) return; wi.g.classList.add("on"); if (e.bad) wi.g.classList.add("bad"); var w = mini ? 34 : e.t.length * 7 + 18, g = add(top, "g", { "class": "pill" + (e.bad ? " bad" : "") }); add(g, "rect", { x: -w / 2, y: mini ? -17 : -13, width: w, height: mini ? 34 : 26, rx: 13 }); if (!mini) add(g, "text", { y: 4 }, e.t);
+            pills.push({ g: g, o: wi.o, rest: ms2.some(function (o) { return o.a === e.b && o.b === e.a; }) ? .42 : .55 }); }); }
+      }
+      var p = CALM ? 1 : Math.min(1, into / 1000); p = p < .5 ? 2 * p * p : 1 - Math.pow(2 - 2 * p, 2) / 2;
+      pills.forEach(function (q) { var t = p * q.rest, u = 1 - t, o = q.o; q.g.setAttribute("transform", "translate(" + (u * u * o.a[0] + 2 * u * t * o.c[0] + t * t * o.b[0]) + "," + (u * u * o.a[1] + 2 * u * t * o.c[1] + t * t * o.b[1]) + ")"); });
+      return { k: start ? -1 : k, end: end, busy: !end && x.events.some(function (e) { return e.s === k && e.k === "read" && into < e.docs.length * cur.ms; }), calls: calls, messages: msgs, depth: wait };
+    }
+    return { id: id, x: x, at: at, last: at[at.length - 1], paint: paint, svg: s,
+      spot: function (a) { s.classList.toggle("spot", !!a); each2(s, ".rel", function (e) { e.classList.remove("rel"); }); if (!a) return; ag[a].g.classList.add("rel"); s.style.setProperty("--k", N[a][3]);
+        each2(s, ".wire", function (w) { var d = w.dataset, to = d.a === a ? d.b : d.both && d.b === a ? d.a : ""; if (to) { w.classList.add("rel"); ag[to].g.classList.add("rel"); } }); } };
   }
-  subtabs($("aPick"), IDS.map(function (i) { return NAME[i]; }).concat("All five, side by side"), function (_, i) { pick(IDS[i] || "all"); }, 1);
-  $("aNext").onclick = pl.next; $("aReset").onclick = function () { pl.reset(); }; $("aSlip").onchange = function () { pl.reset(); };
+  function each2(root, sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); }
+  /* who can talk to whom, one row for each agent */
+  function talkTo(id) { var L = LAY[id], to = {}; Object.keys(L.nodes).forEach(function (n) { to[n] = []; }); L.edges.forEach(function (e) { to[e[0]].push(e[1]); if (!e[3]) to[e[1]].push(e[0]); }); return to; }
+  var locked = "";
+  function talk(id) {
+    var to = talkTo(id), N = LAY[id].nodes, ks = Object.keys(N).sort(function (a, b) { return (a === "orch" ? 0 : 1) - (b === "orch" ? 0 : 1); }); locked = "";
+    $("aTalk").innerHTML = "<b>Who can talk to whom?</b>" + (id === "single" ? '<span class="note">There is nobody to talk to.</span>' : ks.map(function (k) {
+      return '<button data-n="' + k + '" aria-pressed="false" style="--k:' + N[k][3] + '"><span class="who">' + nm(k) + "</span>" + (to[k].length ? "→ " + ks.filter(function (o) { return o !== k; }).map(function (o) { var ok = to[k].indexOf(o) >= 0; return '<span class="c' + (ok ? "" : " no") + '" style="--k:' + N[o][3] + '">' + (o.length > 1 ? nm(o) : o) + "</span>"; }).join("") : '<span class="note" style="margin:0">only listens</span>') + "</button>"; }).join("") + '<span class="note" style="margin:4px 0 0;display:block">Point at an agent, here or in the picture, to see its lines. Click to keep it.</span>');
+  }
+  function spot(a) { a = a || locked; if (shows[0] && which !== "all") shows[0].spot(a); each("#aTalk button", function (b) { b.classList.toggle("on", b.dataset.n === a); b.setAttribute("aria-pressed", b.dataset.n === locked); }); }
+  ["aTalk", "aStage"].forEach(function (h) {
+    function hit(e) { var b = e.target.closest("[data-n]"); return b && which !== "single" ? b.dataset.n : ""; }
+    $(h).addEventListener("mouseover", function (e) { spot(hit(e)); }); $(h).addEventListener("mouseleave", function () { spot(""); });
+    $(h).addEventListener("click", function (e) { var a = hit(e); if (!a) return; locked = locked === a ? "" : a; spot(locked); }); });
+
+  function longest() { return Math.max.apply(null, shows.map(function (s) { return s.last; })); }
+  function paint() {
+    var all = which === "all", rows = [];
+    shows.forEach(function (s) {
+      var c = s.paint(clock), x = s.x;
+      if (!all) { var key = c.k + "|" + c.end + c.calls + c.busy; if (key === s.key) return; s.key = key; counters($("aTiles"), c); eventLog($("aLog"), c.busy ? { events: x.events.map(function (e) { return e.s === c.k && e.k === "read" ? { s: e.s, k: "read", a: e.a, docs: e.docs, t: "…" } : e; }) } : x, c.k, nm); $("aAnswer").innerHTML = c.end ? result(x, s.id) : ""; $("aStep").textContent = "step " + (c.k + 1) + " of " + x.steps; return; }
+      rows.push(["<b>" + NAME[s.id] + "</b>", c.end ? yes(!x.wrong, "✓ ", "✗ ") + esc(x.answer) : '<span class="note">' + (clock ? "working …" : "") + "</span>", c.depth, c.calls, c.messages]); });
+    if (all) { table($("aScore"), ["team", "answer", "waiting steps", "model calls", "messages"], rows, [2, 3, 4]); $("aStep").textContent = ""; }
+    $("aNext").disabled = clock >= longest();
+  }
+  function stop() { cancelAnimationFrame(raf); clearTimeout(raf); raf = 0; $("aPlay").textContent = "Play"; }
+  function runTo(t) {
+    goal = t; var was = null;
+    if (CALM) { (function jump() { clock = next(); paint(); if (clock < goal) raf = setTimeout(jump, 1900); else stop(); })(); return; }
+    raf = requestAnimationFrame(function tick(now) { clock = Math.min(goal, clock + (was === null ? 1 : Math.min(100, now - was))); was = now; paint(); if (clock < goal) raf = requestAnimationFrame(tick); else stop(); });
+  }
+  /* the end of the step that runs now; 1 ms before the next one, so its words stay on the screen */
+  function next() { var t = longest(); shows.forEach(function (s) { s.at.forEach(function (a) { var e = a >= s.last ? a : a - 1; if (e > clock + 1 && e < t) t = e; }); }); return t; }
+  function reset() { stop(); clock = 0; spot(""); shows.forEach(function (s) { s.key = ""; }); paint(); }
+  function build() {
+    var all = which === "all"; $("aOne").style.display = all ? "none" : ""; $("aAll").style.display = all ? "" : "none";
+    if (all) { $("aAll").innerHTML = '<div class="minis">' + IDS.map(function (i) { return '<div><div class="cap" style="margin:0 0 6px"><b>' + NAME[i] + '</b></div><div class="stage" id="ms' + i + '" title="open this team"></div></div>'; }).join("") + '<div><div class="cap"><b>Same clock for everybody</b><br>Press Play: all five start at the same time. Who is finished first, and who is right? Click a picture to open that team.</div></div></div><div style="overflow-x:auto"><table class="t score" id="aScore" style="margin-top:12px"></table></div>';
+      shows = IDS.map(function (i) { $("ms" + i).onclick = function () { $("aPick").children[IDS.indexOf(i)].click(); }; return Team($("ms" + i), i, true); }); }
+    else { $("aText").innerHTML = TXT[which]; talk(which); shows = [Team($("aStage"), which)]; }
+    reset();
+  }
+  subtabs($("aTask"), TASK.map(function (q) { return q.tab; }), function (_, i) { cur = TASK[i]; $("aJob").innerHTML = '<span class="tag">' + cur.limit + '</span> <b>"' + esc(cur.q) + '"</b> ' + esc(cur.how); $("aSlipText").textContent = cur.slip; build(); });
+  subtabs($("aPick"), IDS.map(function (i) { return NAME[i]; }).concat("All five, same clock"), function (_, i) { which = IDS[i] || "all"; build(); }, 1);
+  $("aPlay").onclick = function () { if (raf) return stop(); if (clock >= longest()) reset(); $("aPlay").textContent = "Pause"; runTo(longest()); };
+  $("aNext").onclick = function () { stop(); var t = next(); if (CALM) { clock = t; paint(); } else runTo(t); }; $("aReset").onclick = reset; $("aSlip").onchange = build;
+  window.__arch = { show: function (ms) { stop(); clock = ms < 0 ? longest() : ms; paint(); }, next: function () { clock = next(); paint(); return clock; }, steps: function () { return shows[0].at; } };
 
   table($("aTable"), ["architecture", "who talks to whom", "who checks", "like", "weak point"], [["<b>One agent</b>", "nobody", "itself, in one context", "one person at a desk", "one thing at a time; the context gets full"],
-    ["<b>Independent</b>", "agent → aggregator", '<span class="no">nobody</span>', "three people post their forms in one box", "a mistake goes straight into the answer"], ["<b>Centralized</b>", "orchestrator ↔ every agent", "the orchestrator", "a project manager", "everybody waits for the orchestrator, and a bad plan reaches everybody"],
-    ["<b>Decentralized</b>", "every agent ↔ every agent", "the group, by debate and vote", "a jury", "many messages; a loud majority can be wrong"], ["<b>Hybrid</b>", "orchestrator ↔ agents, and agent ↔ agent", "neighbours, then the orchestrator", "a manager with a team that also talks at lunch", "the most expensive, and the hardest to debug"]]);
+    ["<b>Independent</b>", "agent → aggregator", '<span class="no">nobody</span>', "three people post their forms in one box", "a mistake goes straight into the answer"], ["<b>Decentralized</b>", "every agent ↔ every agent", "the group, by debate and vote", "a jury", "many messages; a loud majority can be wrong"],
+    ["<b>Centralized</b>", "orchestrator ↔ every agent", "the orchestrator", "a project manager", "everybody waits for the orchestrator, and a bad plan reaches everybody"], ["<b>Hybrid</b>", "orchestrator ↔ agents, and agent ↔ agent", "neighbours, then the orchestrator", "a manager with a team that also talks at lunch", "the most expensive, and the hardest to debug"]]);
 
   var P = r.paper, T4 = IDS.slice(1);
   $("aHeat").innerHTML = "<tr><th>kind of work</th><th>one agent solves</th>" + T4.map(function (a) { return "<th>" + NAME[a] + "</th>"; }).join("") + "</tr>" + P.benchmarks.map(function (b) {
@@ -1201,7 +1322,7 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
     subtabs($("oCase"), ["All goes well", "The plan has a hole", "B makes a mistake", "C never answers"], function (_, i) { rm = v[IDS[i]]; pl.reset(); }, 2);
   }
   var parts = document.querySelectorAll("#architectures .a-part");
-  subtabs($("aPart"), Array.prototype.map.call(parts, function (p) { return p.dataset.sub; }), function (_, i) { if (pl) pl.stop(); each("#architectures .a-part", function (p) { p.style.display = p === parts[i] ? "" : "none"; }); }, want === "orchestrator" ? 1 : 0);
+  subtabs($("aPart"), Array.prototype.map.call(parts, function (p) { return p.dataset.sub; }), function (_, i) { if (pl) pl.stop(); if ($("aPlay").textContent === "Pause") $("aPlay").click(); each("#architectures .a-part", function (p) { p.style.display = p === parts[i] ? "" : "none"; }); }, want === "orchestrator" ? 1 : 0);
 })();
 
 /* 5 */

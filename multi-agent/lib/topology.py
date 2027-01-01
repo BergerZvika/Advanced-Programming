@@ -18,6 +18,12 @@ class Room:
         """One message. An agent knows only what it was sent."""
         self.events.append({"s": self.step, "k": "msg", "a": a, "b": b, "t": text, "bad": bad})
 
+    def read(self, agent: str, docs: list, text: str, hits=(), missed=(), false=(), bad: bool = False, keep: int = 0) -> None:
+        """One agent reads documents one after the other, one model call for each. hits: has what we look for; missed: has it, and
+        the agent did not see it; false: the agent read it wrong; keep: only the last ones still fit into the window."""
+        self.events.append({"s": self.step, "k": "read", "a": agent, "docs": list(docs), "t": text, "hits": list(hits),
+                            "missed": list(missed), "false": list(false), "bad": bad, "keep": keep})
+
     def then(self) -> None:
         self.step += 1
 
@@ -26,9 +32,9 @@ class Room:
         return self
 
     def stats(self) -> dict:
-        thinks = [e for e in self.events if e["k"] == "think"]
-        return {"calls": len(thinks), "messages": len(self.events) - len(thinks),
-                "depth": len({e["s"] for e in thinks})}          # steps in which somebody has to think: the waiting time
+        work = [(e["s"], len(e.get("docs", "1"))) for e in self.events if e["k"] != "msg"]      # a thought is one call, a read is one for each document
+        waits = {s: max(n for step, n in work if step == s) for s, _ in work}                   # side by side: the longest one decides
+        return {"calls": sum(n for _, n in work), "messages": sum(e["k"] == "msg" for e in self.events), "depth": sum(waits.values())}
 
     def data(self) -> dict:
         return {"name": self.name, "events": self.events, "steps": self.step + 1, "answer": self.answer, "wrong": self.wrong, **self.stats()}

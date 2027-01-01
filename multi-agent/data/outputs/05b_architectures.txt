@@ -1,17 +1,82 @@
-nobody makes a mistake
+
+contracts: nobody makes a mistake
+  team           model calls  messages  waiting steps   answer
+  single                  31         0             31   21, 26, 29   <- wrong
+  independent             31         3             11   2, 5, 9, 14, 17, 21, 26, 29
+  decentralized           33         9             11   2, 5, 9, 14, 17, 21, 26, 29
+  centralized             32         6             12   2, 5, 9, 14, 17, 21, 26, 29
+  hybrid                  35        10             13   2, 5, 9, 14, 17, 21, 26, 29
+
+contracts: B makes a mistake
+  team           model calls  messages  waiting steps   answer
+  single                  31         0             31   21, 26, 29   <- wrong
+  independent             31         3             11   2, 5, 9, 17, 21, 26, 29   <- wrong
+  decentralized           33         9             11   2, 5, 9, 14, 17, 21, 26, 29
+  centralized             34         8             14   2, 5, 9, 14, 17, 21, 26, 29
+  hybrid                  35        10             13   2, 5, 9, 14, 17, 21, 26, 29
+
+middle: nobody makes a mistake
+  team           model calls  messages  waiting steps   answer
+  single                  21         0             21   Röntgen (document 10)
+  independent             21         3              8   Röntgen (document 10)
+  decentralized           23         9              8   Röntgen (document 10)
+  centralized             22         6              9   Röntgen (document 10)
+  hybrid                  25        10             10   Röntgen (document 10)
+
+middle: B makes a mistake
+  team           model calls  messages  waiting steps   answer
+  single                  21         0             21   nothing found   <- wrong
+  independent             21         3              8   nothing found   <- wrong
+  decentralized           40         9             14   Röntgen (document 10)
+  centralized             43        12             17   Röntgen (document 10)
+  hybrid                  42        10             16   Röntgen (document 10)
+
+suppliers: nobody makes a mistake
+  team           model calls  messages  waiting steps   answer
+  single                   9         0              9   supplier 2, 610 €
+  independent              9         3              4   supplier 2, 610 €
+  decentralized           11         9              4   supplier 2, 610 €
+  centralized             10         6              5   supplier 2, 610 €
+  hybrid                  13        10              6   supplier 2, 610 €
+
+suppliers: B makes a mistake
+  team           model calls  messages  waiting steps   answer
+  single                   9         0              9   supplier 2, 610 €
+  independent              9         3              4   supplier 5, 94 €   <- wrong
+  decentralized           11         9              4   supplier 2, 610 €
+  centralized             12         8              7   supplier 2, 610 €
+  hybrid                  13        10              6   supplier 2, 610 €
+
+bugs: nobody makes a mistake
+  team           model calls  messages  waiting steps   answer
+  single                   7         0              7   bugs 1, 2   <- wrong
+  independent             19         3              7   bugs 1, 2, 3, 4, 5
+  decentralized           21         9              7   bugs 1, 2, 3, 4, 5
+  centralized             20         6              8   bugs 1, 2, 3, 4, 5
+  hybrid                  23        10              9   bugs 1, 2, 3, 4, 5
+
+bugs: B makes a mistake
+  team           model calls  messages  waiting steps   answer
+  single                   7         0              7   bugs 1, 2, and 6 (not a bug)   <- wrong
+  independent             19         3              7   bugs 1, 2, 3, 4, 5, and 6 (not a bug)   <- wrong
+  decentralized           21         9              7   bugs 1, 2, 3, 4, 5
+  centralized             22         8             10   bugs 1, 2, 3, 4, 5
+  hybrid                  23        10              9   bugs 1, 2, 3, 4, 5
+
+revenue: nobody makes a mistake
   team           model calls  messages  waiting steps   answer
   single                   4         0              4   25%
-  independent              4         3              2   25% / 25% / 25%
-  centralized              5         6              3   25%
+  independent              4         3              2   25%
   decentralized            6         9              2   25%
+  centralized              5         6              3   25%
   hybrid                   8        10              4   25%
 
-B misreads its source
+revenue: B makes a mistake
   team           model calls  messages  waiting steps   answer
   single                   4         0              4   25%
-  independent              4         3              2   25% / 45% / 25%   <- the mistake got out
-  centralized              7         8              5   25%
+  independent              4         3              2   25% / 45% / 25%   <- wrong
   decentralized            6         9              2   25%
+  centralized              7         8              5   25%
   hybrid                   8        10              4   25%
 
 Table 2 of the paper with 3 agents, 4 steps each, 2 rounds, 1 peer round with 2 requests

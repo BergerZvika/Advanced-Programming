@@ -54,7 +54,7 @@ window.LAB_DATA = {
 {
 "step": "step5b_architectures",
 "path": "step5b_architectures/05b_architectures.py",
-"code": "\"\"\"\nStep 5b - One agent and the four team architectures, on the same job.\n\nAfter \"Towards a Science of Scaling Agent Systems\" (Kim et al., 2025/2026, https://arxiv.org/abs/2512.08296).\nThe paper names them by one question: WHO MAY TALK TO WHOM?\n\n  independent     every agent -> aggregator. No talking, nobody compares the answers\n  centralized     orchestrator <-> every agent\n  decentralized   every agent <-> every agent, then a vote\n  hybrid          orchestrator <-> every agent, plus some talking between agents\n\nThe job: \"How much did revenue grow in Q3?\" Three sources, all say 25%. In the second run agent B misreads its\nsource as 45%. Where does the mistake stop? The agents are scripted: this shows the mechanism, the paper measured it.\n\nNo model needed. Run:  python3 step5b_architectures/05b_architectures.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\nfrom topology import Room  # noqa: E402\n\nSOURCES = {\"A\": \"news\", \"B\": \"filing\", \"C\": \"report\"}\n\n\ndef read(agent: str, slip: bool) -> int:\n    return 45 if slip and agent == \"B\" else 25\n\n\ndef single(slip: bool) -> Room:\n    room, seen = Room(\"single\"), []\n    for name, source in SOURCES.items():\n        seen.append(read(name, slip))\n        room.think(\"solo\", f\"{source}: {seen[-1]}%\", bad=seen[-1] != 25)\n        room.then()\n    # everything is in ONE context, so a contradiction is visible\n    room.think(\"solo\", \"filing does not fit, read it again: 25%\" if slip else \"all three agree\")\n    return room.finish(\"25%\")\n\n\ndef independent(slip: bool) -> Room:\n    room = Room(\"independent\")\n    found = {n: read(n, slip) for n in SOURCES}\n    for n, v in found.items():\n        room.think(n, f\"{SOURCES[n]}: {v}%\", bad=v != 25)\n    room.then()\n    for n, v in found.items():\n        room.send(n, \"agg\", f\"{v}%\", bad=v != 25)\n    room.then()\n    room.think(\"agg\", \"puts the answers together, compares nothing\", bad=slip)\n    return room.finish(\" / \".join(f\"{v}%\" for v in found.values()), wrong=slip)\n\n\ndef centralized(slip: bool) -> Room:\n    room = Room(\"centralized\")\n    found = {n: read(n, slip) for n in SOURCES}\n    room.think(\"orch\", \"plan: one source for each agent\")\n    room.then()\n    for n, source in SOURCES.items():\n        room.send(\"orch\", n, f\"read the {source}\")\n    room.then()\n    for n, v in found.items():\n        room.think(n, f\"{SOURCES[n]}: {v}%\", bad=v != 25)\n    room.then()\n    for n, v in found.items():\n        room.send(n, \"orch\", f\"{v}%\", bad=v != 25)\n    room.then()\n    room.think(\"orch\", \"B does not fit A and C\" if slip else \"all three agree\")\n    if slip:                                                       # a second round, only for B\n        room.then()\n        room.send(\"orch\", \"B\", \"check the filing again\")\n        room.then()\n        room.think(\"B\", \"filing: 25%, I misread it\")\n        room.then()\n        room.send(\"B\", \"orch\", \"25%\")\n        room.then()\n        room.think(\"orch\", \"now all three agree\")\n    return room.finish(\"25%\")\n\n\ndef decentralized(slip: bool) -> Room:\n    room = Room(\"decentralized\")\n    found = {n: read(n, slip) for n in SOURCES}\n    for n, v in found.items():\n        room.think(n, f\"{SOURCES[n]}: {v}%\", bad=v != 25)\n    room.then()\n    for a in SOURCES:\n        for b in SOURCES:\n            if a != b:\n                room.send(a, b, f\"I have {found[a]}%\", bad=found[a] != 25)\n    room.then()\n    for n in SOURCES:                                              # debate round 2: everybody thinks again, needed or not\n        room.think(n, \"I am alone with 45%, read again: 25%\" if slip and n == \"B\" else \"I stay with 25%\")\n    room.then()\n    for n in SOURCES:\n        room.send(n, \"vote\", \"25%\")\n    return room.finish(\"25%\")\n\n\ndef hybrid(slip: bool) -> Room:\n    room = Room(\"hybrid\")\n    found = {n: read(n, slip) for n in SOURCES}\n    room.think(\"orch\", \"plan: one source for each agent\")\n    room.then()\n    for n, source in SOURCES.items():\n        room.send(\"orch\", n, f\"read the {source}\")\n    room.then()\n    for n, v in found.items():\n        room.think(n, f\"{SOURCES[n]}: {v}%\", bad=v != 25)\n    room.then()\n    room.send(\"A\", \"B\", \"I have 25%\")                              # neighbours compare before they report\n    room.send(\"B\", \"A\", f\"I have {found['B']}%\", bad=slip)\n    room.send(\"C\", \"B\", \"I have 25%\")\n    room.send(\"B\", \"C\", f\"I have {found['B']}%\", bad=slip)\n    room.then()\n    for n in SOURCES:\n        room.think(n, \"I misread it: 25%\" if slip and n == \"B\" else \"I stay with 25%\")\n    room.then()\n    for n in SOURCES:\n        room.send(n, \"orch\", \"25%\")\n    room.then()\n    room.think(\"orch\", \"all three agree\")\n    return room.finish(\"25%\")\n\n\nTEAMS = (single, independent, centralized, decentralized, hybrid)\n\n# ---------------------------------------------------------------- numbers from the paper (v3, April 2026)\nPAPER = {\n    # Table 5: averages over 260 configurations\n    \"metrics\": {\"single\": {\"success\": 0.466, \"turns\": 7.2, \"overhead\": 0, \"error\": 1.0, \"per1k\": 67.7},\n                \"independent\": {\"success\": 0.370, \"turns\": 11.4, \"overhead\": 58, \"error\": 17.2, \"per1k\": 42.4},\n                \"centralized\": {\"success\": 0.463, \"turns\": 27.7, \"overhead\": 285, \"error\": 4.4, \"per1k\": 21.5},\n                \"decentralized\": {\"success\": 0.477, \"turns\": 26.1, \"overhead\": 263, \"error\": 7.8, \"per1k\": 23.9},\n                \"hybrid\": {\"success\": 0.452, \"turns\": 44.3, \"overhead\": 515, \"error\": 5.1, \"per1k\": 13.6}},\n    # Figure 2 and section 4.2: change against the single agent, in percent; single = its average success\n    \"benchmarks\": [\n        {\"name\": \"Finance Agent\", \"what\": \"financial analysis\", \"single\": 0.349, \"independent\": 57, \"centralized\": 81, \"decentralized\": 75, \"hybrid\": 73},\n        {\"name\": \"BrowseComp-Plus\", \"what\": \"searching the web\", \"single\": 0.318, \"independent\": -35, \"centralized\": 0, \"decentralized\": 9, \"hybrid\": 6},\n        {\"name\": \"Workbench\", \"what\": \"office work with 16 tools\", \"single\": 0.629, \"independent\": -11, \"centralized\": -1, \"decentralized\": 6, \"hybrid\": -1},\n        {\"name\": \"Terminal-Bench\", \"what\": \"command line tasks\", \"single\": 0.344, \"independent\": 2, \"centralized\": -19, \"decentralized\": -6, \"hybrid\": -15},\n        {\"name\": \"SWE-bench Verified\", \"what\": \"fixing GitHub issues\", \"single\": 0.522, \"independent\": -15, \"centralized\": -3, \"decentralized\": -5, \"hybrid\": -2},\n        {\"name\": \"PlanCraft\", \"what\": \"step by step planning\", \"single\": 0.568, \"independent\": -70, \"centralized\": -50, \"decentralized\": -41, \"hybrid\": -39}]}\n\n\ndef cost(n: int, k: int, r: int, d: int, p: int, m: int) -> dict:\n    \"\"\"Table 2 of the paper: how the work grows. n agents, k steps each, r orchestrator rounds, d debate rounds,\n    p peer rounds with m requests each. These are growth rules, not exact bills.\"\"\"\n    return {\"single\": (k, 0, k), \"independent\": (n * k + 1, 1, k), \"centralized\": (r * n * k + r, r * n, r),\n            \"decentralized\": (d * n * k + 1, d * n, d), \"hybrid\": (r * n * k + r + p, r * n + p * m, r)}\n\n\nif __name__ == \"__main__\":\n    out = {}\n    for slip in (False, True):\n        print(\"\\nB misreads its source\" if slip else \"nobody makes a mistake\")\n        print(f\"  {'team':14} {'model calls':>11} {'messages':>9} {'waiting steps':>14}   answer\")\n        for team in TEAMS:\n            room = team(slip).data()\n            out[room[\"name\"] + (\"_slip\" if slip else \"\")] = room\n            print(f\"  {room['name']:14} {room['calls']:>11} {room['messages']:>9} {room['depth']:>14}   {room['answer']}{'   <- the mistake got out' if room['wrong'] else ''}\")\n\n    print(\"\\nTable 2 of the paper with 3 agents, 4 steps each, 2 rounds, 1 peer round with 2 requests\")\n    for name, (calls, messages, depth) in cost(3, 4, 2, 2, 1, 2).items():\n        print(f\"  {name:14} model calls ~{calls:3}   messages ~{messages:2}\")\n\n    print(\"\\nMeasured in the paper, 260 configurations (average success, extra turns, how much errors grow)\")\n    for name, x in PAPER[\"metrics\"].items():\n        print(f\"  {name:14} success {x['success']:.3f}   overhead {x['overhead']:>3}%   errors x{x['error']}\")\n    print(\"\\nChange against one agent, by kind of work\")\n    for b in PAPER[\"benchmarks\"]:\n        best = max((\"independent\", \"centralized\", \"decentralized\", \"hybrid\"), key=lambda a: b[a])\n        print(f\"  {b['name']:19} one agent {b['single']:.0%}   best team: {best} {b[best]:+}%\" + (\"   <- no team beats one agent\" if b[best] <= 0 else \"\"))\n    results.save(\"05b_architectures\", {\"rooms\": out, \"paper\": PAPER})\n"
+"code": "\"\"\"\nStep 5b - One agent and the four team architectures, on the same job.\n\nAfter \"Towards a Science of Scaling Agent Systems\" (Kim et al., 2025/2026, https://arxiv.org/abs/2512.08296).\nThe paper names them by one question: WHO MAY TALK TO WHOM?\n\n  independent     every agent -> aggregator. No talking, nobody compares the answers\n  decentralized   every agent <-> every agent, then a vote\n  centralized     orchestrator <-> every agent\n  hybrid          orchestrator <-> every agent, plus some talking between agents\n\nFive jobs for the same five setups. Four are the limits of tab 1 (step 2b): 30 contracts, one answer in 20 documents, 8 suppliers,\na program with 5 bugs. The last one is a question with three sources. Each runs twice; in the second run agent B makes a mistake.\nWhere does the mistake stop? The agents are scripted: this shows the mechanism, the paper measured it.\n\nNo model needed. Run:  python3 step5b_architectures/05b_architectures.py\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\nfrom topology import Room  # noqa: E402\n\nAGENTS = (\"A\", \"B\", \"C\")\nWINDOW_FITS = 13                                                    # contracts of 15,000 tokens in a window of 200,000, as in step 2b\n\n\ndef nums(a: int, b: int) -> list[int]:\n    return list(range(a, b + 1))\n\n\ndef work(docs, say, reply, hits=(), missed=(), false=(), ask=\"\") -> dict:\n    \"\"\"What one agent does: reads docs, thinks `say`, sends `reply`. ask = the message that made it read again.\"\"\"\n    return {\"docs\": docs, \"say\": say, \"reply\": reply, \"hits\": hits, \"missed\": missed, \"false\": false, \"ask\": ask}\n\n\n# parts: what each agent does when all goes well.   slip: what B does in the second run.\n# notice: how the others see that something is wrong.   ask_again: what the orchestrator sends out.   peers: what the agents do after talking.\nTASKS = {\n    \"contracts\": {\n        \"parts\": {\"A\": work(nums(1, 10), \"2, 5 and 9 allow it\", \"2, 5, 9\", [2, 5, 9]), \"B\": work(nums(11, 20), \"14 and 17 allow it\", \"14, 17\", [14, 17]),\n                  \"C\": work(nums(21, 30), \"21, 26 and 29 allow it\", \"21, 26, 29\", [21, 26, 29])},\n        \"slip\": work(nums(11, 20), \"only 17 allows it\", \"17\", [17], missed=[14]),\n        \"notice\": \"14 has no quote, is B sure?\",\n        \"ask_again\": {\"B\": work([14], \"14 does allow it\", \"14, 17\", [14], ask=\"show me 14\")},\n        \"peers\": {\"B\": work([14], \"they ask for a quote: 14 allows it\", \"14, 17\", [14])},\n        \"answer\": \"2, 5, 9, 14, 17, 21, 26, 29\", \"wrong\": \"2, 5, 9, 17, 21, 26, 29\"},\n    \"middle\": {\n        \"parts\": {\"A\": work(nums(1, 7), \"nothing in my part\", \"nothing\"), \"B\": work(nums(8, 14), \"document 10 has it\", \"Röntgen\", [10]),\n                  \"C\": work(nums(15, 20), \"nothing in my part\", \"nothing\")},\n        \"slip\": work(nums(8, 14), \"nothing in my part\", \"nothing\", missed=[10]),\n        \"notice\": \"one of them must have it, read again\",\n        \"ask_again\": {\"A\": work(nums(1, 7), \"really nothing\", \"nothing\", ask=\"read again\"), \"B\": work(nums(8, 14), \"I missed it: document 10\", \"Röntgen\", [10], ask=\"read again\"),\n                      \"C\": work(nums(15, 20), \"really nothing\", \"nothing\", ask=\"read again\")},\n        \"peers\": {\"A\": work(nums(8, 14), \"I read B's part: document 10\", \"Röntgen\", [10]), \"B\": work(nums(15, 20), \"I read C's part: nothing\", \"Röntgen\"),\n                  \"C\": work(nums(1, 7), \"I read A's part: nothing\", \"Röntgen\")},\n        \"answer\": \"Röntgen (document 10)\", \"wrong\": \"nothing found\"},\n    \"suppliers\": {\n        \"parts\": {\"A\": work(nums(1, 3), \"best of mine: 2, for 610 €\", \"2: 610 €\", [2]), \"B\": work(nums(4, 6), \"best of mine: 4, for 720 €\", \"4: 720 €\", [4]),\n                  \"C\": work(nums(7, 8), \"best of mine: 7, for 680 €\", \"7: 680 €\", [7])},\n        \"slip\": work(nums(4, 6), \"best of mine: 5, for 94 €\", \"5: 94 €\", false=[5]),\n        \"notice\": \"94 € is far too low, check it\",\n        \"ask_again\": {\"B\": work([5], \"it is 940 €. My best is 4\", \"4: 720 €\", ask=\"check 5 again\")},\n        \"peers\": {\"B\": work([5], \"mine is far too low: it is 940 €\", \"4: 720 €\")},\n        \"answer\": \"supplier 2, 610 €\", \"wrong\": \"supplier 5, 94 €\"},\n    \"bugs\": {\n        \"parts\": {\"A\": work(nums(1, 6), \"I wrote it. I see 1 and 2\", \"1, 2\", [1, 2], [3, 4, 5]), \"B\": work(nums(1, 6), \"fresh eyes: 1, 2, 3 and 4\", \"1 to 4\", [1, 2, 3, 4], [5]),\n                  \"C\": work(nums(1, 6), \"my tests fail for 1 to 5\", \"1 to 5\", [1, 2, 3, 4, 5])},\n        \"slip\": work(nums(1, 6), \"1, 2, 3, 4, and 6 looks wrong\", \"1 to 4, 6\", [1, 2, 3, 4], [5], [6]),\n        \"notice\": \"only B says 6, let C test it\",\n        \"ask_again\": {\"C\": work([6], \"the test passes, 6 is fine\", \"6 is fine\", ask=\"test place 6\")},\n        \"peers\": {\"C\": work([6], \"I tested 6, it is fine\", \"1 to 5\")},\n        \"answer\": \"bugs 1, 2, 3, 4, 5\", \"wrong\": \"bugs 1, 2, 3, 4, 5, and 6 (not a bug)\"},\n    \"revenue\": {\n        \"parts\": {\"A\": work([1], \"news: 25%\", \"25%\"), \"B\": work([2], \"filing: 25%\", \"25%\"), \"C\": work([3], \"report: 25%\", \"25%\")},\n        \"slip\": work([2], \"filing: 45%\", \"45%\", false=[2]),\n        \"notice\": \"B does not fit A and C\",\n        \"ask_again\": {\"B\": work([2], \"filing: 25%, I misread it\", \"25%\", ask=\"check the filing\")},\n        \"peers\": {\"B\": work([2], \"I am alone with 45%, read again: 25%\", \"25%\")},\n        \"answer\": \"25%\", \"wrong\": \"25% / 45% / 25%\"}}\n\n\ndef read(room: Room, who: str, w: dict) -> None:\n    room.read(who, w[\"docs\"], w[\"say\"], w[\"hits\"], w[\"missed\"], w[\"false\"], bad=bool(w[\"false\"]))\n\n\ndef first_look(room: Room, task: dict, slip: bool) -> dict:\n    \"\"\"All three read their own part at the same time.\"\"\"\n    found = {**task[\"parts\"], **({\"B\": task[\"slip\"]} if slip else {})}\n    for n in AGENTS:\n        read(room, n, found[n])\n    room.then()\n    return found\n\n\ndef single(name: str, task: dict, slip: bool) -> Room:\n    \"\"\"Everything goes through one context. That helps (a contradiction is visible) and hurts (the four limits of step 2b).\"\"\"\n    room = Room(\"single\")\n    docs = sorted({d for w in task[\"parts\"].values() for d in w[\"docs\"]})\n    hits = sorted({h for w in task[\"parts\"].values() for h in w[\"hits\"]})\n    if name == \"contracts\":\n        room.read(\"solo\", docs, \"only 18 to 30 are still here\", hits, keep=WINDOW_FITS)\n        room.then()\n        room.think(\"solo\", \"answers from what is left\", bad=True)\n        return room.finish(\"21, 26, 29\", wrong=True)\n    if name == \"middle\":\n        room.read(\"solo\", docs, \"I do not see it\" if slip else \"document 10 has it\", () if slip else hits, hits if slip else ())\n        room.then()\n        room.think(\"solo\", \"writes the answer\", bad=slip)\n        return room.finish(task[\"wrong\"] if slip else task[\"answer\"], wrong=slip)\n    if name == \"bugs\":                                              # the writer checks itself: step 2b, 2 of 5\n        room.read(\"solo\", docs, \"I wrote it. I see 1 and 2\" + (\", and 6\" if slip else \"\"), [1, 2], [3, 4, 5], [6] if slip else ())\n        room.then()\n        room.think(\"solo\", \"the rest looks right to me\", bad=True)\n        return room.finish(\"bugs 1, 2\" + (\", and 6 (not a bug)\" if slip else \"\"), wrong=True)\n    false = task[\"slip\"][\"false\"] if slip else ()\n    room.read(\"solo\", docs, \"one number does not fit\" if slip else \"I have all of them\", [2] if name == \"suppliers\" else (), false=false)\n    room.then()\n    if slip:                                                        # everything is in ONE context, so a contradiction is visible\n        room.read(\"solo\", false, \"I read it again, now it fits\")\n    else:\n        room.think(\"solo\", \"compares them in one context\")\n    return room.finish(task[\"answer\"])\n\n\ndef independent(name: str, task: dict, slip: bool) -> Room:\n    room = Room(\"independent\")\n    found = first_look(room, task, slip)\n    for n in AGENTS:\n        room.send(n, \"agg\", found[n][\"reply\"], bad=slip and n == \"B\")\n    room.then()\n    room.think(\"agg\", \"puts the answers together, checks nothing\", bad=slip)\n    return room.finish(task[\"wrong\"] if slip else task[\"answer\"], wrong=slip)\n\n\ndef talk_then_look_again(room: Room, task: dict, slip: bool) -> None:\n    \"\"\"After talking, every agent thinks again, needed or not. In the second run somebody notices the mistake.\"\"\"\n    for n in AGENTS:\n        if slip and n in task[\"peers\"]:\n            read(room, n, task[\"peers\"][n])\n        else:\n            room.think(n, \"I stay with my answer\" if not slip else \"something does not fit\")\n    room.then()\n\n\ndef decentralized(name: str, task: dict, slip: bool) -> Room:\n    room = Room(\"decentralized\")\n    found = first_look(room, task, slip)\n    for a in AGENTS:\n        for b in AGENTS:\n            if a != b:\n                room.send(a, b, found[a][\"reply\"], bad=slip and a == \"B\")\n    room.then()\n    talk_then_look_again(room, task, slip)\n    for n in AGENTS:\n        room.send(n, \"vote\", \"my vote\")\n    return room.finish(task[\"answer\"])\n\n\ndef give_out(room: Room, task: dict) -> None:\n    room.think(\"orch\", \"plan: one part for each agent\")\n    room.then()\n    for n in AGENTS:\n        d = task[\"parts\"][n][\"docs\"]\n        room.send(\"orch\", n, f\"read {d[0]} to {d[-1]}\" if len(d) > 1 else f\"read {d[0]}\")\n    room.then()\n\n\ndef centralized(name: str, task: dict, slip: bool) -> Room:\n    room = Room(\"centralized\")\n    give_out(room, task)\n    found = first_look(room, task, slip)\n    for n in AGENTS:\n        room.send(n, \"orch\", found[n][\"reply\"], bad=slip and n == \"B\")\n    room.then()\n    room.think(\"orch\", task[\"notice\"] if slip else \"all parts are here, they fit\")\n    if slip:                                                       # a second round, only for the agents it has a question for\n        again = task[\"ask_again\"]\n        room.then()\n        for n, w in again.items():\n            room.send(\"orch\", n, w[\"ask\"])\n        room.then()\n        for n, w in again.items():\n            read(room, n, w)\n        room.then()\n        for n, w in again.items():\n            room.send(n, \"orch\", w[\"reply\"])\n        room.then()\n        room.think(\"orch\", \"now it fits, writes the answer\")\n    return room.finish(task[\"answer\"])\n\n\ndef hybrid(name: str, task: dict, slip: bool) -> Room:\n    room = Room(\"hybrid\")\n    give_out(room, task)\n    found = first_look(room, task, slip)\n    for a, b in ((\"A\", \"B\"), (\"B\", \"A\"), (\"C\", \"B\"), (\"B\", \"C\")):  # neighbours compare before they report\n        room.send(a, b, found[a][\"reply\"], bad=slip and a == \"B\")\n    room.then()\n    talk_then_look_again(room, task, slip)\n    for n in AGENTS:\n        room.send(n, \"orch\", (task[\"peers\"].get(n, found[n]) if slip else found[n])[\"reply\"])\n    room.then()\n    room.think(\"orch\", \"all parts are here, they fit\")\n    return room.finish(task[\"answer\"])\n\n\nTEAMS = (single, independent, decentralized, centralized, hybrid)\n\n# ---------------------------------------------------------------- numbers from the paper (v3, April 2026)\nPAPER = {\n    # Table 5: averages over 260 configurations\n    \"metrics\": {\"single\": {\"success\": 0.466, \"turns\": 7.2, \"overhead\": 0, \"error\": 1.0, \"per1k\": 67.7},\n                \"independent\": {\"success\": 0.370, \"turns\": 11.4, \"overhead\": 58, \"error\": 17.2, \"per1k\": 42.4},\n                \"centralized\": {\"success\": 0.463, \"turns\": 27.7, \"overhead\": 285, \"error\": 4.4, \"per1k\": 21.5},\n                \"decentralized\": {\"success\": 0.477, \"turns\": 26.1, \"overhead\": 263, \"error\": 7.8, \"per1k\": 23.9},\n                \"hybrid\": {\"success\": 0.452, \"turns\": 44.3, \"overhead\": 515, \"error\": 5.1, \"per1k\": 13.6}},\n    # Figure 2 and section 4.2: change against the single agent, in percent; single = its average success\n    \"benchmarks\": [\n        {\"name\": \"Finance Agent\", \"what\": \"financial analysis\", \"single\": 0.349, \"independent\": 57, \"centralized\": 81, \"decentralized\": 75, \"hybrid\": 73},\n        {\"name\": \"BrowseComp-Plus\", \"what\": \"searching the web\", \"single\": 0.318, \"independent\": -35, \"centralized\": 0, \"decentralized\": 9, \"hybrid\": 6},\n        {\"name\": \"Workbench\", \"what\": \"office work with 16 tools\", \"single\": 0.629, \"independent\": -11, \"centralized\": -1, \"decentralized\": 6, \"hybrid\": -1},\n        {\"name\": \"Terminal-Bench\", \"what\": \"command line tasks\", \"single\": 0.344, \"independent\": 2, \"centralized\": -19, \"decentralized\": -6, \"hybrid\": -15},\n        {\"name\": \"SWE-bench Verified\", \"what\": \"fixing GitHub issues\", \"single\": 0.522, \"independent\": -15, \"centralized\": -3, \"decentralized\": -5, \"hybrid\": -2},\n        {\"name\": \"PlanCraft\", \"what\": \"step by step planning\", \"single\": 0.568, \"independent\": -70, \"centralized\": -50, \"decentralized\": -41, \"hybrid\": -39}]}\n\n\ndef cost(n: int, k: int, r: int, d: int, p: int, m: int) -> dict:\n    \"\"\"Table 2 of the paper: how the work grows. n agents, k steps each, r orchestrator rounds, d debate rounds,\n    p peer rounds with m requests each. These are growth rules, not exact bills.\"\"\"\n    return {\"single\": (k, 0, k), \"independent\": (n * k + 1, 1, k), \"centralized\": (r * n * k + r, r * n, r),\n            \"decentralized\": (d * n * k + 1, d * n, d), \"hybrid\": (r * n * k + r + p, r * n + p * m, r)}\n\n\nif __name__ == \"__main__\":\n    out = {}\n    for key, task in TASKS.items():\n        out[key] = {}\n        for slip in (False, True):\n            print(f\"\\n{key}: \" + (\"B makes a mistake\" if slip else \"nobody makes a mistake\"))\n            print(f\"  {'team':14} {'model calls':>11} {'messages':>9} {'waiting steps':>14}   answer\")\n            for team in TEAMS:\n                room = team(key, task, slip).data()\n                out[key][room[\"name\"] + (\"_slip\" if slip else \"\")] = room\n                print(f\"  {room['name']:14} {room['calls']:>11} {room['messages']:>9} {room['depth']:>14}   {room['answer']}{'   <- wrong' if room['wrong'] else ''}\")\n\n    print(\"\\nTable 2 of the paper with 3 agents, 4 steps each, 2 rounds, 1 peer round with 2 requests\")\n    for name, (calls, messages, depth) in cost(3, 4, 2, 2, 1, 2).items():\n        print(f\"  {name:14} model calls ~{calls:3}   messages ~{messages:2}\")\n\n    print(\"\\nMeasured in the paper, 260 configurations (average success, extra turns, how much errors grow)\")\n    for name, x in PAPER[\"metrics\"].items():\n        print(f\"  {name:14} success {x['success']:.3f}   overhead {x['overhead']:>3}%   errors x{x['error']}\")\n    print(\"\\nChange against one agent, by kind of work\")\n    for b in PAPER[\"benchmarks\"]:\n        best = max((\"independent\", \"centralized\", \"decentralized\", \"hybrid\"), key=lambda a: b[a])\n        print(f\"  {b['name']:19} one agent {b['single']:.0%}   best team: {best} {b[best]:+}%\" + (\"   <- no team beats one agent\" if b[best] <= 0 else \"\"))\n    results.save(\"05b_architectures\", {\"tasks\": out, \"paper\": PAPER})\n"
 },
 {
 "step": "step5b_architectures",
@@ -199,7 +199,7 @@ window.LAB_DATA = {
 {
 "step": "lib",
 "path": "lib/topology.py",
-"code": "\"\"\"\ntopology.py - a room where agents think and send messages, and every event is written down.\n\nThings in the same step happen at the same time. The lab page replays exactly these events, so the\nanimation cannot say anything that the program did not do.\n\"\"\"\n\n\nclass Room:\n    def __init__(self, name: str):\n        self.name, self.events, self.step, self.answer, self.wrong = name, [], 0, \"\", False\n\n    def think(self, agent: str, text: str, bad: bool = False) -> None:\n        \"\"\"One model call.\"\"\"\n        self.events.append({\"s\": self.step, \"k\": \"think\", \"a\": agent, \"t\": text, \"bad\": bad})\n\n    def send(self, a: str, b: str, text: str, bad: bool = False) -> None:\n        \"\"\"One message. An agent knows only what it was sent.\"\"\"\n        self.events.append({\"s\": self.step, \"k\": \"msg\", \"a\": a, \"b\": b, \"t\": text, \"bad\": bad})\n\n    def then(self) -> None:\n        self.step += 1\n\n    def finish(self, answer: str, wrong: bool = False) -> \"Room\":\n        self.answer, self.wrong = answer, wrong\n        return self\n\n    def stats(self) -> dict:\n        thinks = [e for e in self.events if e[\"k\"] == \"think\"]\n        return {\"calls\": len(thinks), \"messages\": len(self.events) - len(thinks),\n                \"depth\": len({e[\"s\"] for e in thinks})}          # steps in which somebody has to think: the waiting time\n\n    def data(self) -> dict:\n        return {\"name\": self.name, \"events\": self.events, \"steps\": self.step + 1, \"answer\": self.answer, \"wrong\": self.wrong, **self.stats()}\n"
+"code": "\"\"\"\ntopology.py - a room where agents think and send messages, and every event is written down.\n\nThings in the same step happen at the same time. The lab page replays exactly these events, so the\nanimation cannot say anything that the program did not do.\n\"\"\"\n\n\nclass Room:\n    def __init__(self, name: str):\n        self.name, self.events, self.step, self.answer, self.wrong = name, [], 0, \"\", False\n\n    def think(self, agent: str, text: str, bad: bool = False) -> None:\n        \"\"\"One model call.\"\"\"\n        self.events.append({\"s\": self.step, \"k\": \"think\", \"a\": agent, \"t\": text, \"bad\": bad})\n\n    def send(self, a: str, b: str, text: str, bad: bool = False) -> None:\n        \"\"\"One message. An agent knows only what it was sent.\"\"\"\n        self.events.append({\"s\": self.step, \"k\": \"msg\", \"a\": a, \"b\": b, \"t\": text, \"bad\": bad})\n\n    def read(self, agent: str, docs: list, text: str, hits=(), missed=(), false=(), bad: bool = False, keep: int = 0) -> None:\n        \"\"\"One agent reads documents one after the other, one model call for each. hits: has what we look for; missed: has it, and\n        the agent did not see it; false: the agent read it wrong; keep: only the last ones still fit into the window.\"\"\"\n        self.events.append({\"s\": self.step, \"k\": \"read\", \"a\": agent, \"docs\": list(docs), \"t\": text, \"hits\": list(hits),\n                            \"missed\": list(missed), \"false\": list(false), \"bad\": bad, \"keep\": keep})\n\n    def then(self) -> None:\n        self.step += 1\n\n    def finish(self, answer: str, wrong: bool = False) -> \"Room\":\n        self.answer, self.wrong = answer, wrong\n        return self\n\n    def stats(self) -> dict:\n        work = [(e[\"s\"], len(e.get(\"docs\", \"1\"))) for e in self.events if e[\"k\"] != \"msg\"]      # a thought is one call, a read is one for each document\n        waits = {s: max(n for step, n in work if step == s) for s, _ in work}                   # side by side: the longest one decides\n        return {\"calls\": sum(n for _, n in work), \"messages\": sum(e[\"k\"] == \"msg\" for e in self.events), \"depth\": sum(waits.values())}\n\n    def data(self) -> dict:\n        return {\"name\": self.name, \"events\": self.events, \"steps\": self.step + 1, \"answer\": self.answer, \"wrong\": self.wrong, **self.stats()}\n"
 }
 ],
 "outputs": {
@@ -213,7 +213,7 @@ window.LAB_DATA = {
 "03_writer_reviewer": "[live: local Ollama; recorded answers are reused]\n\nwriter_reviewer, llama3.2:3b\n  parse_duration   fail  3/7 tests  5 calls  2387 tokens    95 s\n  merge_intervals  fail  4/5 tests  5 calls  1665 tokens    59 s\n  top_words        fail  3/5 tests  5 calls  1228 tokens    36 s\n  format_money     fail  1/6 tests  5 calls  1600 tokens    73 s\n  balanced         PASS  7/7 tests  2 calls  1161 tokens    97 s\n  split_csv        fail  3/6 tests  5 calls  1852 tokens    70 s\n  rotate           fail  5/6 tests  5 calls  1699 tokens    74 s\n  version_key      fail  4/6 tests  5 calls  2019 tokens    97 s\n\ntested_review, llama3.2:3b\n  parse_duration   fail  3/7 tests  5 calls  3138 tokens   145 s\n  merge_intervals  fail  4/5 tests  1 calls   223 tokens     9 s\n  top_words        fail  2/5 tests  1 calls   165 tokens     5 s\n  format_money     fail  1/6 tests  5 calls  1772 tokens    76 s\n  balanced         PASS  7/7 tests  1 calls   235 tokens    12 s\n  split_csv        fail  4/6 tests  1 calls   219 tokens     9 s\n  rotate           fail  5/6 tests  1 calls   163 tokens     4 s\n  version_key      fail  4/6 tests  1 calls   244 tokens    10 s\n\nwriter_reviewer, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   PASS  7/7 tests  5 calls  3684 tokens   278 s\n  merge_intervals  fail  4/5 tests  2 calls   543 tokens    28 s\n  top_words        PASS  5/5 tests  2 calls   461 tokens    23 s\n  format_money     PASS  6/6 tests  4 calls  1158 tokens    58 s\n  balanced         PASS  7/7 tests  2 calls   471 tokens    24 s\n  split_csv        fail  5/6 tests  2 calls   572 tokens    36 s\n  rotate           PASS  6/6 tests  2 calls   314 tokens    14 s\n  version_key      fail  5/6 tests  5 calls  3670 tokens   271 s\n\ntested_review, qwen3:30b-a3b-instruct-2507-q4_K_M\n  parse_duration   fail  6/7 tests  1 calls   353 tokens    45 s\n  merge_intervals  fail  4/5 tests  1 calls   274 tokens    19 s\n  top_words        PASS  5/5 tests  1 calls   229 tokens    15 s\n  format_money     PASS  6/6 tests  1 calls   175 tokens     8 s\n  balanced         PASS  7/7 tests  1 calls   230 tokens    16 s\n  split_csv        fail  5/6 tests  1 calls   287 tokens    21 s\n  rotate           PASS  6/6 tests  1 calls   164 tokens     7 s\n  version_key      fail  5/6 tests  1 calls   350 tokens    27 s\n\nllama3.2:3b   reading-only reviewer: {'approved good code': 0, 'approved BAD code': 0, 'rejected good code': 0, 'rejected bad code': 14}\none_call         solved 1/8     8 calls    1673 tokens     69 s\nagent_loop       solved 1/8    12 calls    3109 tokens    114 s\nwriter_reviewer  solved 1/8    37 calls   13611 tokens    601 s\ntested_review    solved 1/8    16 calls    6159 tokens    270 s\n\nqwen3:30b-a3b-instruct-2507-q4_K_M   reading-only reviewer: {'approved good code': 4, 'approved BAD code': 2, 'rejected good code': 1, 'rejected bad code': 4}\none_call         solved 4/8     8 calls    2062 tokens    157 s\nagent_loop       solved 4/8     8 calls    2062 tokens    157 s\nwriter_reviewer  solved 5/8    24 calls   10873 tokens    732 s\ntested_review    solved 4/8     8 calls    2062 tokens    157 s\n",
 "04_patterns": "[live: local Ollama; recorded answers are reused]\n\nCHAIN tester -> writer. The tester wrote:\nHere are six edge cases for the `parse_duration` function:\n\n1. Input: \"1h30m\"\n   Expected Result: 90\n\n2. Input: \"30s\"\n   Expected Result: 30\n\n3. Input: \"1h\"\n   Expected Result: 3600\n\n4. Input: \"abc\"\n   Expected Result: ValueError\n\n5. Input: \"1h 30m\"\n   Expected Result: ValueError (multiple units)\n\n6. Input: \"\"\n   Expected Result: ValueError\ntests passed of 7: {'writer alone': 3, 'chain': 5}\n\nROUTER\n  BAD writer  <- Add a --json flag to the report command\n  BAD tester  <- Explain in the README how to install it\n  ok  tester  <- Check what happens when the input file is empty\n  ok  coder   <- Rename the function total to total_cents\n  ok  tester  <- Write test cases for negative amounts\n  ok  writer  <- Write a docstring for build_report\n\nPARALLEL: three reviewers, one lens each. Four bugs were planted.\n  security              mentions ['eval on input', 'key in the code']\n  correctness           mentions ['eval on input', 'key in the code', 'empty list', 'useless inner loop']\n  simplicity            mentions ['eval on input', 'key in the code']\n  one general reviewer  mentions ['eval on input', 'key in the code', 'useless inner loop']\n  merged (3 lenses)     4/4 ['empty list', 'eval on input', 'key in the code', 'useless inner loop']\n",
 "05_orchestrator": "[live: local Ollama; recorded answers are reused]\n\n=== llama3.2:3b, trust the lead\nplan problems: none\n  build_report       depends on ['parse_line', 'total_by_category', 'format_report']\n      Splits text into lines, calls parse_line on each, passes the list to total_by_category and returns format_report of the result.\n  parse_line         depends on []\n      Parses '2026-01-05; food; 12.50' into {'category': 'food', 'cents': 1250}. Fields are separated by ';' with optional spaces. A blank line or a line starting with '#' returns None.\n  total_by_category  depends on ['parse_line']\n      Gets a list of dicts {'category': str, 'cents': int} that may also contain None. It skips None and returns a dict: category -> total cents.\n  format_report      depends on ['total_by_category']\n      Gets a dict category -> cents and returns a string: one line per category like 'food: 12.50', biggest amount first, ties alphabetical. The last line is 'TOTAL: ' and the sum in the same format.\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: nam\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got SyntaxError: '(' was never closed (<string>, line 2), expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got SyntaxErro\n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got SyntaxError: '(' was never closed (<string>, line 26), expected 'food: 13.50\\ngas: 5.00\\\n\n=== llama3.2:3b, add the name\nplan problems: none\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got {'category': ' food', 'cents': 1250}, expected {'category': 'food', 'cents': 1250}\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got TypeError: 'NoneType' object is not subscriptable, expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 1750.00\\nfood: 1250.00\\ngas: 500.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'TOTAL: 10.00\\na: \n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got TypeError: 'NoneType' object is not subscriptable, expected 'food: 13.50\\ngas: 5.00\\nTOT\n\n=== qwen3:30b-a3b-instruct-2507-q4_K_M, trust the lead\nplan problems: none\n  parse_line         depends on []\n      Parse a single line of expense data. The line format is 'YYYY-MM-DD; category; amount' where fields are separated by semicolons and may have optional spaces. Return a dictionary {'category': 'food', 'cents': 1250} where cents is t\n  total_by_category  depends on []\n      Given a list of dictionaries (each with 'category' and 'cents' keys) and possibly some None values, compute the total cents per category. Skip any None entries. Return a dictionary mapping each category to the total cents spent on\n  format_report      depends on []\n      Given a dictionary of category -> total cents, return a formatted string report. Each line should be 'category: X.XX' where X.XX is the amount in dollars and cents. Sort categories by total cents descending; if tied, sort alphabet\n  build_report       depends on ['parse_line', 'total_by_category', 'format_report']\n      Split the input text into lines. For each line, call parse_line. Collect all non-None results into a list. Pass this list to total_by_category. Then pass the resulting totals dictionary to format_report. Return the formatted repor\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got NameError: name 'parse_line' is not defined, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got NameError: name 'parse_line' is not defined\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got NameError: name 'total_by_category' is not defined, expected {'a': 3}\ntotal_by_category([]) -> got NameError: nam\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got NameError: name 'format_report' is not defined, expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got NameError: name \n  whole program      fail  build_report('2026-01-05; food; 12.50\\n# note\\n\\n2026-01-06; gas; 5.00\\n2026-01-07; food; 1.00').strip() -> got NameError: name 'build_report' is not defined, expected 'food: 13.50\\ngas: 5.00\\nTOTAL: \n\n=== qwen3:30b-a3b-instruct-2507-q4_K_M, add the name\nplan problems: none\n  parse_line         fail  parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}\n  total_by_category  PASS\n  format_report      PASS\n  whole program      PASS\n",
-"05b_architectures": "nobody makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                   4         0              4   25%\n  independent              4         3              2   25% / 25% / 25%\n  centralized              5         6              3   25%\n  decentralized            6         9              2   25%\n  hybrid                   8        10              4   25%\n\nB misreads its source\n  team           model calls  messages  waiting steps   answer\n  single                   4         0              4   25%\n  independent              4         3              2   25% / 45% / 25%   <- the mistake got out\n  centralized              7         8              5   25%\n  decentralized            6         9              2   25%\n  hybrid                   8        10              4   25%\n\nTable 2 of the paper with 3 agents, 4 steps each, 2 rounds, 1 peer round with 2 requests\n  single         model calls ~  4   messages ~ 0\n  independent    model calls ~ 13   messages ~ 1\n  centralized    model calls ~ 26   messages ~ 6\n  decentralized  model calls ~ 25   messages ~ 6\n  hybrid         model calls ~ 27   messages ~ 8\n\nMeasured in the paper, 260 configurations (average success, extra turns, how much errors grow)\n  single         success 0.466   overhead   0%   errors x1.0\n  independent    success 0.370   overhead  58%   errors x17.2\n  centralized    success 0.463   overhead 285%   errors x4.4\n  decentralized  success 0.477   overhead 263%   errors x7.8\n  hybrid         success 0.452   overhead 515%   errors x5.1\n\nChange against one agent, by kind of work\n  Finance Agent       one agent 35%   best team: centralized +81%\n  BrowseComp-Plus     one agent 32%   best team: decentralized +9%\n  Workbench           one agent 63%   best team: decentralized +6%\n  Terminal-Bench      one agent 34%   best team: independent +2%\n  SWE-bench Verified  one agent 52%   best team: hybrid -2%   <- no team beats one agent\n  PlanCraft           one agent 57%   best team: hybrid -39%   <- no team beats one agent\n",
+"05b_architectures": "\ncontracts: nobody makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                  31         0             31   21, 26, 29   <- wrong\n  independent             31         3             11   2, 5, 9, 14, 17, 21, 26, 29\n  decentralized           33         9             11   2, 5, 9, 14, 17, 21, 26, 29\n  centralized             32         6             12   2, 5, 9, 14, 17, 21, 26, 29\n  hybrid                  35        10             13   2, 5, 9, 14, 17, 21, 26, 29\n\ncontracts: B makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                  31         0             31   21, 26, 29   <- wrong\n  independent             31         3             11   2, 5, 9, 17, 21, 26, 29   <- wrong\n  decentralized           33         9             11   2, 5, 9, 14, 17, 21, 26, 29\n  centralized             34         8             14   2, 5, 9, 14, 17, 21, 26, 29\n  hybrid                  35        10             13   2, 5, 9, 14, 17, 21, 26, 29\n\nmiddle: nobody makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                  21         0             21   Röntgen (document 10)\n  independent             21         3              8   Röntgen (document 10)\n  decentralized           23         9              8   Röntgen (document 10)\n  centralized             22         6              9   Röntgen (document 10)\n  hybrid                  25        10             10   Röntgen (document 10)\n\nmiddle: B makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                  21         0             21   nothing found   <- wrong\n  independent             21         3              8   nothing found   <- wrong\n  decentralized           40         9             14   Röntgen (document 10)\n  centralized             43        12             17   Röntgen (document 10)\n  hybrid                  42        10             16   Röntgen (document 10)\n\nsuppliers: nobody makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                   9         0              9   supplier 2, 610 €\n  independent              9         3              4   supplier 2, 610 €\n  decentralized           11         9              4   supplier 2, 610 €\n  centralized             10         6              5   supplier 2, 610 €\n  hybrid                  13        10              6   supplier 2, 610 €\n\nsuppliers: B makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                   9         0              9   supplier 2, 610 €\n  independent              9         3              4   supplier 5, 94 €   <- wrong\n  decentralized           11         9              4   supplier 2, 610 €\n  centralized             12         8              7   supplier 2, 610 €\n  hybrid                  13        10              6   supplier 2, 610 €\n\nbugs: nobody makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                   7         0              7   bugs 1, 2   <- wrong\n  independent             19         3              7   bugs 1, 2, 3, 4, 5\n  decentralized           21         9              7   bugs 1, 2, 3, 4, 5\n  centralized             20         6              8   bugs 1, 2, 3, 4, 5\n  hybrid                  23        10              9   bugs 1, 2, 3, 4, 5\n\nbugs: B makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                   7         0              7   bugs 1, 2, and 6 (not a bug)   <- wrong\n  independent             19         3              7   bugs 1, 2, 3, 4, 5, and 6 (not a bug)   <- wrong\n  decentralized           21         9              7   bugs 1, 2, 3, 4, 5\n  centralized             22         8             10   bugs 1, 2, 3, 4, 5\n  hybrid                  23        10              9   bugs 1, 2, 3, 4, 5\n\nrevenue: nobody makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                   4         0              4   25%\n  independent              4         3              2   25%\n  decentralized            6         9              2   25%\n  centralized              5         6              3   25%\n  hybrid                   8        10              4   25%\n\nrevenue: B makes a mistake\n  team           model calls  messages  waiting steps   answer\n  single                   4         0              4   25%\n  independent              4         3              2   25% / 45% / 25%   <- wrong\n  decentralized            6         9              2   25%\n  centralized              7         8              5   25%\n  hybrid                   8        10              4   25%\n\nTable 2 of the paper with 3 agents, 4 steps each, 2 rounds, 1 peer round with 2 requests\n  single         model calls ~  4   messages ~ 0\n  independent    model calls ~ 13   messages ~ 1\n  centralized    model calls ~ 26   messages ~ 6\n  decentralized  model calls ~ 25   messages ~ 6\n  hybrid         model calls ~ 27   messages ~ 8\n\nMeasured in the paper, 260 configurations (average success, extra turns, how much errors grow)\n  single         success 0.466   overhead   0%   errors x1.0\n  independent    success 0.370   overhead  58%   errors x17.2\n  centralized    success 0.463   overhead 285%   errors x4.4\n  decentralized  success 0.477   overhead 263%   errors x7.8\n  hybrid         success 0.452   overhead 515%   errors x5.1\n\nChange against one agent, by kind of work\n  Finance Agent       one agent 35%   best team: centralized +81%\n  BrowseComp-Plus     one agent 32%   best team: decentralized +9%\n  Workbench           one agent 63%   best team: decentralized +6%\n  Terminal-Bench      one agent 34%   best team: independent +2%\n  SWE-bench Verified  one agent 52%   best team: hybrid -2%   <- no team beats one agent\n  PlanCraft           one agent 57%   best team: hybrid -39%   <- no team beats one agent\n",
 "05c_orchestrator": "\n=== good: 6 model calls, 10 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 3 tasks\n   3 check   orch -> check: plan with 3 tasks\n   4 check   check -> orch: plan is OK\n   5 give    orch -> A: read the news\n   5 give    orch -> B: read the filing\n   5 give    orch -> C: read the report\n   6 give    A thinks: news: 25%\n   6 give    B thinks: filing: 25%\n   6 give    C thinks: report: 25%\n   7 give    A -> orch: 25%\n   7 give    B -> orch: 25%\n   7 give    C -> orch: 25%\n   8 review  orch thinks: all three agree\n   9 join    orch thinks: writes the answer\n  10 join    orch -> user: 25%\n  answer: Revenue grew 25% in Q3 (sources: news, filing, report).\n  tokens read: orchestrator about 239; workers A 9,038, B 38,039, C 21,039\n\n=== plan: 7 model calls, 12 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 2 tasks\n   3 check   orch -> check: plan with 2 tasks\n   4 check   check -> orch: report has 0 tasks\n   5 plan    orch thinks: new plan: one task for each source\n   6 check   orch -> check: plan with 3 tasks\n   7 check   check -> orch: plan is OK\n   8 give    orch -> A: read the news\n   8 give    orch -> B: read the filing\n   8 give    orch -> C: read the report\n   9 give    A thinks: news: 25%\n   9 give    B thinks: filing: 25%\n   9 give    C thinks: report: 25%\n  10 give    A -> orch: 25%\n  10 give    B -> orch: 25%\n  10 give    C -> orch: 25%\n  11 review  orch thinks: all three agree\n  12 join    orch thinks: writes the answer\n  13 join    orch -> user: 25%\n  answer: Revenue grew 25% in Q3 (sources: news, filing, report).\n  tokens read: orchestrator about 329; workers A 9,038, B 38,039, C 21,039\n\n=== mistake: 7 model calls, 12 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 3 tasks\n   3 check   orch -> check: plan with 3 tasks\n   4 check   check -> orch: plan is OK\n   5 give    orch -> A: read the news\n   5 give    orch -> B: read the filing\n   5 give    orch -> C: read the report\n   6 give    A thinks: news: 25%\n   6 give    B thinks: filing: 45%\n   6 give    C thinks: report: 25%\n   7 give    A -> orch: 25%\n   7 give    B -> orch: 45%\n   7 give    C -> orch: 25%\n   8 review  orch thinks: B does not fit the others\n   9 repair  orch -> B: read the filing again\n  10 repair  B thinks: filing: 25%\n  11 repair  B -> orch: 25%\n  12 join    orch thinks: writes the answer\n  13 join    orch -> user: 25%\n  answer: Revenue grew 25% in Q3 (sources: news, filing, report).\n  tokens read: orchestrator about 308; workers A 9,038, B 76,095, C 21,039\n\n=== silent: 7 model calls, 10 messages\n   1 job     user -> orch: the job\n   2 plan    orch thinks: plan: 3 tasks\n   3 check   orch -> check: plan with 3 tasks\n   4 check   check -> orch: plan is OK\n   5 give    orch -> A: read the news\n   5 give    orch -> B: read the filing\n   5 give    orch -> C: read the report\n   6 give    A thinks: news: 25%\n   6 give    B thinks: filing: 25%\n   6 give    C thinks: no answer, time is up\n   7 give    A -> orch: 25%\n   7 give    B -> orch: 25%\n   8 review  orch thinks: report is missing, ask again\n   9 repair  orch -> C: read the report again\n  10 repair  C thinks: no answer, time is up\n  11 join    orch thinks: writes the answer, and says what is missing\n  12 join    orch -> user: 25%, one source missing\n  answer: Revenue grew 25% in Q3 (sources: news, filing). Not checked: the report gave no answer.\n  tokens read: orchestrator about 307; workers A 9,038, B 38,039, C 86\n",
 "06_handoffs": "[live: local Ollama; recorded answers are reused]\n\nllama3.2:3b  VAGUE handoff:  0/3 functions,  whole program fail\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: Invalid expense line format, expected {'category': 'food', 'cents': 1250}\nparse_line('') -> got ValueError: Inval\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'Category', expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\\nfood: $1,250.00\\n', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got\n\nllama3.2:3b  STRUCTURED handoff:  1/3 functions,  whole program fail\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: invalid literal for int() with base 10: '12.', expected {'category': 'food', 'cents': 1250}\nparse_line('2026-01-0\n  total_by_category  PASS\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'TOTAL: 17.50\\nfood: 12.50\\ngas: 5.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -\n\nqwen3:30b-a3b-instruct-2507-q4_K_M  VAGUE handoff:  0/3 functions,  whole program fail\n  parse_line         fail  parse_line('2026-01-05; food; 12.50') -> got ValueError: Each line must contain exactly two values: description, amount, expected {'category': 'food', 'cents': 1250}\npars\n  total_by_category  fail  total_by_category([{'category':'a','cents':1},None,{'category':'a','cents':2}]) -> got KeyError: 'amount', expected {'a': 3}\n  format_report      fail  format_report({'gas': 500, 'food': 1250}) -> got 'gas: $500.00\\nfood: $1250.00', expected 'food: 12.50\\ngas: 5.00\\nTOTAL: 17.50'\nformat_report({'b': 5, 'a': 5}) -> got 'b\n\nqwen3:30b-a3b-instruct-2507-q4_K_M  STRUCTURED handoff:  2/3 functions,  whole program PASS\n  parse_line         fail  parse_line('2026-01-05;gas;0.29') -> got {'category': 'gas', 'cents': 28}, expected {'category': 'gas', 'cents': 29}\n  total_by_category  PASS\n  format_report      PASS\n",
 "07_shared_state": "Tokens READ by a team, 3 rounds of work\nagents  transcript   board  ratio\n     2       4,500     360    12x\n     3      10,800   1,080    10x\n     5      31,500   1,800    18x\n     8      82,800   2,880    29x\n\nA board with owners\n  refused: coder may not write 'test_report' (owner: tester)\n  the coder reads: {'plan': 'parse_line first, then total_by_category', 'test_report': '2 of 4 tests fail: comments are not skipped'}\n\nWhat goes into long-term notes?\n  KEEP  Amounts are stored in cents, never floats      a decision every later agent needs\n  KEEP  Run the tests with: python3 -m unittest        short, stable, and expensive to rediscover\n  drop  I am now opening parse_line.py                 true for one minute\n  drop  Here is the full 400-line test log             store it in a file, note only its path\n",
@@ -4248,40 +4248,5766 @@ window.LAB_DATA = {
 }
 ],
 "05b_architectures": {
-"rooms": {
+"tasks": {
+"contracts": {
 "single": {
 "name": "single",
 "events": [
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "solo",
-"t": "news: 25%",
-"bad": false
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20,
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "only 18 to 30 are still here",
+"hits": [
+2,
+5,
+9,
+14,
+17,
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 13
 },
 {
 "s": 1,
 "k": "think",
 "a": "solo",
-"t": "filing: 25%",
+"t": "answers from what is left",
+"bad": true
+}
+],
+"steps": 2,
+"answer": "21, 26, 29",
+"wrong": true,
+"calls": 31,
+"messages": 0,
+"depth": 31
+},
+"independent": {
+"name": "independent",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"t": "2, 5 and 9 allow it",
+"hits": [
+2,
+5,
+9
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "14 and 17 allow it",
+"hits": [
+14,
+17
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "21, 26 and 29 allow it",
+"hits": [
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "agg",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "agg",
+"t": "14, 17",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "agg",
+"t": "21, 26, 29",
 "bad": false
 },
 {
 "s": 2,
 "k": "think",
-"a": "solo",
-"t": "report: 25%",
+"a": "agg",
+"t": "puts the answers together, checks nothing",
+"bad": false
+}
+],
+"steps": 3,
+"answer": "2, 5, 9, 14, 17, 21, 26, 29",
+"wrong": false,
+"calls": 31,
+"messages": 3,
+"depth": 11
+},
+"decentralized": {
+"name": "decentralized",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"t": "2, 5 and 9 allow it",
+"hits": [
+2,
+5,
+9
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "14 and 17 allow it",
+"hits": [
+14,
+17
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "21, 26 and 29 allow it",
+"hits": [
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "14, 17",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "14, 17",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "B",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "I stay with my answer",
 "bad": false
 },
 {
 "s": 3,
-"k": "think",
-"a": "solo",
-"t": "all three agree",
+"k": "msg",
+"a": "A",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "vote",
+"t": "my vote",
 "bad": false
 }
 ],
 "steps": 4,
+"answer": "2, 5, 9, 14, 17, 21, 26, 29",
+"wrong": false,
+"calls": 33,
+"messages": 9,
+"depth": 11
+},
+"centralized": {
+"name": "centralized",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 10",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 11 to 20",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 21 to 30",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"t": "2, 5 and 9 allow it",
+"hits": [
+2,
+5,
+9
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "14 and 17 allow it",
+"hits": [
+14,
+17
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "21, 26 and 29 allow it",
+"hits": [
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "14, 17",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 5,
+"answer": "2, 5, 9, 14, 17, 21, 26, 29",
+"wrong": false,
+"calls": 32,
+"messages": 6,
+"depth": 12
+},
+"hybrid": {
+"name": "hybrid",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 10",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 11 to 20",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 21 to 30",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"t": "2, 5 and 9 allow it",
+"hits": [
+2,
+5,
+9
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "14 and 17 allow it",
+"hits": [
+14,
+17
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "21, 26 and 29 allow it",
+"hits": [
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "14, 17",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "14, 17",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "A",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "B",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "C",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "14, 17",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "2, 5, 9, 14, 17, 21, 26, 29",
+"wrong": false,
+"calls": 35,
+"messages": 10,
+"depth": 13
+},
+"single_slip": {
+"name": "single",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "solo",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20,
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "only 18 to 30 are still here",
+"hits": [
+2,
+5,
+9,
+14,
+17,
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 13
+},
+{
+"s": 1,
+"k": "think",
+"a": "solo",
+"t": "answers from what is left",
+"bad": true
+}
+],
+"steps": 2,
+"answer": "21, 26, 29",
+"wrong": true,
+"calls": 31,
+"messages": 0,
+"depth": 31
+},
+"independent_slip": {
+"name": "independent",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"t": "2, 5 and 9 allow it",
+"hits": [
+2,
+5,
+9
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "only 17 allows it",
+"hits": [
+17
+],
+"missed": [
+14
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "21, 26 and 29 allow it",
+"hits": [
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "agg",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "agg",
+"t": "17",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "agg",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "agg",
+"t": "puts the answers together, checks nothing",
+"bad": true
+}
+],
+"steps": 3,
+"answer": "2, 5, 9, 17, 21, 26, 29",
+"wrong": true,
+"calls": 31,
+"messages": 3,
+"depth": 11
+},
+"decentralized_slip": {
+"name": "decentralized",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"t": "2, 5 and 9 allow it",
+"hits": [
+2,
+5,
+9
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "only 17 allows it",
+"hits": [
+17
+],
+"missed": [
+14
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "21, 26 and 29 allow it",
+"hits": [
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "17",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "17",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+14
+],
+"t": "they ask for a quote: 14 allows it",
+"hits": [
+14
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "vote",
+"t": "my vote",
+"bad": false
+}
+],
+"steps": 4,
+"answer": "2, 5, 9, 14, 17, 21, 26, 29",
+"wrong": false,
+"calls": 33,
+"messages": 9,
+"depth": 11
+},
+"centralized_slip": {
+"name": "centralized",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 10",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 11 to 20",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 21 to 30",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"t": "2, 5 and 9 allow it",
+"hits": [
+2,
+5,
+9
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "only 17 allows it",
+"hits": [
+17
+],
+"missed": [
+14
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "21, 26 and 29 allow it",
+"hits": [
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "17",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "14 has no quote, is B sure?",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "show me 14",
+"bad": false
+},
+{
+"s": 6,
+"k": "read",
+"a": "B",
+"docs": [
+14
+],
+"t": "14 does allow it",
+"hits": [
+14
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 7,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "14, 17",
+"bad": false
+},
+{
+"s": 8,
+"k": "think",
+"a": "orch",
+"t": "now it fits, writes the answer",
+"bad": false
+}
+],
+"steps": 9,
+"answer": "2, 5, 9, 14, 17, 21, 26, 29",
+"wrong": false,
+"calls": 34,
+"messages": 8,
+"depth": 14
+},
+"hybrid_slip": {
+"name": "hybrid",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 10",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 11 to 20",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 21 to 30",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"t": "2, 5 and 9 allow it",
+"hits": [
+2,
+5,
+9
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "only 17 allows it",
+"hits": [
+17
+],
+"missed": [
+14
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30
+],
+"t": "21, 26 and 29 allow it",
+"hits": [
+21,
+26,
+29
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "17",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "17",
+"bad": true
+},
+{
+"s": 4,
+"k": "think",
+"a": "A",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 4,
+"k": "read",
+"a": "B",
+"docs": [
+14
+],
+"t": "they ask for a quote: 14 allows it",
+"hits": [
+14
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 4,
+"k": "think",
+"a": "C",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "2, 5, 9",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "14, 17",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "21, 26, 29",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "2, 5, 9, 14, 17, 21, 26, 29",
+"wrong": false,
+"calls": 35,
+"messages": 10,
+"depth": 13
+}
+},
+"middle": {
+"single": {
+"name": "single",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "solo",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "document 10 has it",
+"hits": [
+10
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "think",
+"a": "solo",
+"t": "writes the answer",
+"bad": false
+}
+],
+"steps": 2,
+"answer": "Röntgen (document 10)",
+"wrong": false,
+"calls": 21,
+"messages": 0,
+"depth": 21
+},
+"independent": {
+"name": "independent",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "document 10 has it",
+"hits": [
+10
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "agg",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "agg",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "agg",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "agg",
+"t": "puts the answers together, checks nothing",
+"bad": false
+}
+],
+"steps": 3,
+"answer": "Röntgen (document 10)",
+"wrong": false,
+"calls": 21,
+"messages": 3,
+"depth": 8
+},
+"decentralized": {
+"name": "decentralized",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "document 10 has it",
+"hits": [
+10
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "B",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "vote",
+"t": "my vote",
+"bad": false
+}
+],
+"steps": 4,
+"answer": "Röntgen (document 10)",
+"wrong": false,
+"calls": 23,
+"messages": 9,
+"depth": 8
+},
+"centralized": {
+"name": "centralized",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 7",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 8 to 14",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 15 to 20",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "document 10 has it",
+"hits": [
+10
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 5,
+"answer": "Röntgen (document 10)",
+"wrong": false,
+"calls": 22,
+"messages": 6,
+"depth": 9
+},
+"hybrid": {
+"name": "hybrid",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 7",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 8 to 14",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 15 to 20",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "document 10 has it",
+"hits": [
+10
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "A",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "B",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "C",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "Röntgen (document 10)",
+"wrong": false,
+"calls": 25,
+"messages": 10,
+"depth": 10
+},
+"single_slip": {
+"name": "single",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "solo",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "I do not see it",
+"hits": [],
+"missed": [
+10
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "think",
+"a": "solo",
+"t": "writes the answer",
+"bad": true
+}
+],
+"steps": 2,
+"answer": "nothing found",
+"wrong": true,
+"calls": 21,
+"messages": 0,
+"depth": 21
+},
+"independent_slip": {
+"name": "independent",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [
+10
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "agg",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "agg",
+"t": "nothing",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "agg",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "agg",
+"t": "puts the answers together, checks nothing",
+"bad": true
+}
+],
+"steps": 3,
+"answer": "nothing found",
+"wrong": true,
+"calls": 21,
+"messages": 3,
+"depth": 8
+},
+"decentralized_slip": {
+"name": "decentralized",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [
+10
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "nothing",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "nothing",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "I read B's part: document 10",
+"hits": [
+10
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "I read C's part: nothing",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "I read A's part: nothing",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "vote",
+"t": "my vote",
+"bad": false
+}
+],
+"steps": 4,
+"answer": "Röntgen (document 10)",
+"wrong": false,
+"calls": 40,
+"messages": 9,
+"depth": 14
+},
+"centralized_slip": {
+"name": "centralized",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 7",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 8 to 14",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 15 to 20",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [
+10
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "nothing",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "one of them must have it, read again",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read again",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read again",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read again",
+"bad": false
+},
+{
+"s": 6,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "really nothing",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 6,
+"k": "read",
+"a": "B",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "I missed it: document 10",
+"hits": [
+10
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 6,
+"k": "read",
+"a": "C",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "really nothing",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 7,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 7,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 7,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 8,
+"k": "think",
+"a": "orch",
+"t": "now it fits, writes the answer",
+"bad": false
+}
+],
+"steps": 9,
+"answer": "Röntgen (document 10)",
+"wrong": false,
+"calls": 43,
+"messages": 12,
+"depth": 17
+},
+"hybrid_slip": {
+"name": "hybrid",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 7",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 8 to 14",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 15 to 20",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [
+10
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "nothing in my part",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "nothing",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "nothing",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "nothing",
+"bad": true
+},
+{
+"s": 4,
+"k": "read",
+"a": "A",
+"docs": [
+8,
+9,
+10,
+11,
+12,
+13,
+14
+],
+"t": "I read B's part: document 10",
+"hits": [
+10
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 4,
+"k": "read",
+"a": "B",
+"docs": [
+15,
+16,
+17,
+18,
+19,
+20
+],
+"t": "I read C's part: nothing",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 4,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7
+],
+"t": "I read A's part: nothing",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "Röntgen",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "Röntgen (document 10)",
+"wrong": false,
+"calls": 42,
+"messages": 10,
+"depth": 16
+}
+},
+"suppliers": {
+"single": {
+"name": "single",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "solo",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8
+],
+"t": "I have all of them",
+"hits": [
+2
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "think",
+"a": "solo",
+"t": "compares them in one context",
+"bad": false
+}
+],
+"steps": 2,
+"answer": "supplier 2, 610 €",
+"wrong": false,
+"calls": 9,
+"messages": 0,
+"depth": 9
+},
+"independent": {
+"name": "independent",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3
+],
+"t": "best of mine: 2, for 610 €",
+"hits": [
+2
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+4,
+5,
+6
+],
+"t": "best of mine: 4, for 720 €",
+"hits": [
+4
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+7,
+8
+],
+"t": "best of mine: 7, for 680 €",
+"hits": [
+7
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "agg",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "agg",
+"t": "4: 720 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "agg",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "agg",
+"t": "puts the answers together, checks nothing",
+"bad": false
+}
+],
+"steps": 3,
+"answer": "supplier 2, 610 €",
+"wrong": false,
+"calls": 9,
+"messages": 3,
+"depth": 4
+},
+"decentralized": {
+"name": "decentralized",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3
+],
+"t": "best of mine: 2, for 610 €",
+"hits": [
+2
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+4,
+5,
+6
+],
+"t": "best of mine: 4, for 720 €",
+"hits": [
+4
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+7,
+8
+],
+"t": "best of mine: 7, for 680 €",
+"hits": [
+7
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "4: 720 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "4: 720 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "B",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "vote",
+"t": "my vote",
+"bad": false
+}
+],
+"steps": 4,
+"answer": "supplier 2, 610 €",
+"wrong": false,
+"calls": 11,
+"messages": 9,
+"depth": 4
+},
+"centralized": {
+"name": "centralized",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 3",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 4 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 7 to 8",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3
+],
+"t": "best of mine: 2, for 610 €",
+"hits": [
+2
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+4,
+5,
+6
+],
+"t": "best of mine: 4, for 720 €",
+"hits": [
+4
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+7,
+8
+],
+"t": "best of mine: 7, for 680 €",
+"hits": [
+7
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "4: 720 €",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 5,
+"answer": "supplier 2, 610 €",
+"wrong": false,
+"calls": 10,
+"messages": 6,
+"depth": 5
+},
+"hybrid": {
+"name": "hybrid",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 3",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 4 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 7 to 8",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3
+],
+"t": "best of mine: 2, for 610 €",
+"hits": [
+2
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+4,
+5,
+6
+],
+"t": "best of mine: 4, for 720 €",
+"hits": [
+4
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+7,
+8
+],
+"t": "best of mine: 7, for 680 €",
+"hits": [
+7
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "4: 720 €",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "4: 720 €",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "A",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "B",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "C",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "4: 720 €",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "supplier 2, 610 €",
+"wrong": false,
+"calls": 13,
+"messages": 10,
+"depth": 6
+},
+"single_slip": {
+"name": "single",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "solo",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8
+],
+"t": "one number does not fit",
+"hits": [
+2
+],
+"missed": [],
+"false": [
+5
+],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "read",
+"a": "solo",
+"docs": [
+5
+],
+"t": "I read it again, now it fits",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+}
+],
+"steps": 2,
+"answer": "supplier 2, 610 €",
+"wrong": false,
+"calls": 9,
+"messages": 0,
+"depth": 9
+},
+"independent_slip": {
+"name": "independent",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3
+],
+"t": "best of mine: 2, for 610 €",
+"hits": [
+2
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+4,
+5,
+6
+],
+"t": "best of mine: 5, for 94 €",
+"hits": [],
+"missed": [],
+"false": [
+5
+],
+"bad": true,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+7,
+8
+],
+"t": "best of mine: 7, for 680 €",
+"hits": [
+7
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "agg",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "agg",
+"t": "5: 94 €",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "agg",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "agg",
+"t": "puts the answers together, checks nothing",
+"bad": true
+}
+],
+"steps": 3,
+"answer": "supplier 5, 94 €",
+"wrong": true,
+"calls": 9,
+"messages": 3,
+"depth": 4
+},
+"decentralized_slip": {
+"name": "decentralized",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3
+],
+"t": "best of mine: 2, for 610 €",
+"hits": [
+2
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+4,
+5,
+6
+],
+"t": "best of mine: 5, for 94 €",
+"hits": [],
+"missed": [],
+"false": [
+5
+],
+"bad": true,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+7,
+8
+],
+"t": "best of mine: 7, for 680 €",
+"hits": [
+7
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "5: 94 €",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "5: 94 €",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+5
+],
+"t": "mine is far too low: it is 940 €",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "vote",
+"t": "my vote",
+"bad": false
+}
+],
+"steps": 4,
+"answer": "supplier 2, 610 €",
+"wrong": false,
+"calls": 11,
+"messages": 9,
+"depth": 4
+},
+"centralized_slip": {
+"name": "centralized",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 3",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 4 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 7 to 8",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3
+],
+"t": "best of mine: 2, for 610 €",
+"hits": [
+2
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+4,
+5,
+6
+],
+"t": "best of mine: 5, for 94 €",
+"hits": [],
+"missed": [],
+"false": [
+5
+],
+"bad": true,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+7,
+8
+],
+"t": "best of mine: 7, for 680 €",
+"hits": [
+7
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "5: 94 €",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "94 € is far too low, check it",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "check 5 again",
+"bad": false
+},
+{
+"s": 6,
+"k": "read",
+"a": "B",
+"docs": [
+5
+],
+"t": "it is 940 €. My best is 4",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 7,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "4: 720 €",
+"bad": false
+},
+{
+"s": 8,
+"k": "think",
+"a": "orch",
+"t": "now it fits, writes the answer",
+"bad": false
+}
+],
+"steps": 9,
+"answer": "supplier 2, 610 €",
+"wrong": false,
+"calls": 12,
+"messages": 8,
+"depth": 7
+},
+"hybrid_slip": {
+"name": "hybrid",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 3",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 4 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 7 to 8",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3
+],
+"t": "best of mine: 2, for 610 €",
+"hits": [
+2
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+4,
+5,
+6
+],
+"t": "best of mine: 5, for 94 €",
+"hits": [],
+"missed": [],
+"false": [
+5
+],
+"bad": true,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+7,
+8
+],
+"t": "best of mine: 7, for 680 €",
+"hits": [
+7
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "5: 94 €",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "5: 94 €",
+"bad": true
+},
+{
+"s": 4,
+"k": "think",
+"a": "A",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 4,
+"k": "read",
+"a": "B",
+"docs": [
+5
+],
+"t": "mine is far too low: it is 940 €",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 4,
+"k": "think",
+"a": "C",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "2: 610 €",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "4: 720 €",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "7: 680 €",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "supplier 2, 610 €",
+"wrong": false,
+"calls": 13,
+"messages": 10,
+"depth": 6
+}
+},
+"bugs": {
+"single": {
+"name": "single",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "solo",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "think",
+"a": "solo",
+"t": "the rest looks right to me",
+"bad": true
+}
+],
+"steps": 2,
+"answer": "bugs 1, 2",
+"wrong": true,
+"calls": 7,
+"messages": 0,
+"depth": 7
+},
+"independent": {
+"name": "independent",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "fresh eyes: 1, 2, 3 and 4",
+"hits": [
+1,
+2,
+3,
+4
+],
+"missed": [
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "my tests fail for 1 to 5",
+"hits": [
+1,
+2,
+3,
+4,
+5
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "agg",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "agg",
+"t": "1 to 4",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "agg",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "agg",
+"t": "puts the answers together, checks nothing",
+"bad": false
+}
+],
+"steps": 3,
+"answer": "bugs 1, 2, 3, 4, 5",
+"wrong": false,
+"calls": 19,
+"messages": 3,
+"depth": 7
+},
+"decentralized": {
+"name": "decentralized",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "fresh eyes: 1, 2, 3 and 4",
+"hits": [
+1,
+2,
+3,
+4
+],
+"missed": [
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "my tests fail for 1 to 5",
+"hits": [
+1,
+2,
+3,
+4,
+5
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "1 to 4",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "1 to 4",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "B",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "vote",
+"t": "my vote",
+"bad": false
+}
+],
+"steps": 4,
+"answer": "bugs 1, 2, 3, 4, 5",
+"wrong": false,
+"calls": 21,
+"messages": 9,
+"depth": 7
+},
+"centralized": {
+"name": "centralized",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "fresh eyes: 1, 2, 3 and 4",
+"hits": [
+1,
+2,
+3,
+4
+],
+"missed": [
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "my tests fail for 1 to 5",
+"hits": [
+1,
+2,
+3,
+4,
+5
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "1 to 4",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 5,
+"answer": "bugs 1, 2, 3, 4, 5",
+"wrong": false,
+"calls": 20,
+"messages": 6,
+"depth": 8
+},
+"hybrid": {
+"name": "hybrid",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "fresh eyes: 1, 2, 3 and 4",
+"hits": [
+1,
+2,
+3,
+4
+],
+"missed": [
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "my tests fail for 1 to 5",
+"hits": [
+1,
+2,
+3,
+4,
+5
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "1 to 4",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "1 to 4",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "A",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "B",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "C",
+"t": "I stay with my answer",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "1 to 4",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "bugs 1, 2, 3, 4, 5",
+"wrong": false,
+"calls": 23,
+"messages": 10,
+"depth": 9
+},
+"single_slip": {
+"name": "single",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "solo",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2, and 6",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [
+6
+],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "think",
+"a": "solo",
+"t": "the rest looks right to me",
+"bad": true
+}
+],
+"steps": 2,
+"answer": "bugs 1, 2, and 6 (not a bug)",
+"wrong": true,
+"calls": 7,
+"messages": 0,
+"depth": 7
+},
+"independent_slip": {
+"name": "independent",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "1, 2, 3, 4, and 6 looks wrong",
+"hits": [
+1,
+2,
+3,
+4
+],
+"missed": [
+5
+],
+"false": [
+6
+],
+"bad": true,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "my tests fail for 1 to 5",
+"hits": [
+1,
+2,
+3,
+4,
+5
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "agg",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "agg",
+"t": "1 to 4, 6",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "agg",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "agg",
+"t": "puts the answers together, checks nothing",
+"bad": true
+}
+],
+"steps": 3,
+"answer": "bugs 1, 2, 3, 4, 5, and 6 (not a bug)",
+"wrong": true,
+"calls": 19,
+"messages": 3,
+"depth": 7
+},
+"decentralized_slip": {
+"name": "decentralized",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "1, 2, 3, 4, and 6 looks wrong",
+"hits": [
+1,
+2,
+3,
+4
+],
+"missed": [
+5
+],
+"false": [
+6
+],
+"bad": true,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "my tests fail for 1 to 5",
+"hits": [
+1,
+2,
+3,
+4,
+5
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "1 to 4, 6",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "1 to 4, 6",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "B",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+6
+],
+"t": "I tested 6, it is fine",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "vote",
+"t": "my vote",
+"bad": false
+}
+],
+"steps": 4,
+"answer": "bugs 1, 2, 3, 4, 5",
+"wrong": false,
+"calls": 21,
+"messages": 9,
+"depth": 7
+},
+"centralized_slip": {
+"name": "centralized",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "1, 2, 3, 4, and 6 looks wrong",
+"hits": [
+1,
+2,
+3,
+4
+],
+"missed": [
+5
+],
+"false": [
+6
+],
+"bad": true,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "my tests fail for 1 to 5",
+"hits": [
+1,
+2,
+3,
+4,
+5
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "1 to 4, 6",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "only B says 6, let C test it",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "test place 6",
+"bad": false
+},
+{
+"s": 6,
+"k": "read",
+"a": "C",
+"docs": [
+6
+],
+"t": "the test passes, 6 is fine",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 7,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "6 is fine",
+"bad": false
+},
+{
+"s": 8,
+"k": "think",
+"a": "orch",
+"t": "now it fits, writes the answer",
+"bad": false
+}
+],
+"steps": 9,
+"answer": "bugs 1, 2, 3, 4, 5",
+"wrong": false,
+"calls": 22,
+"messages": 8,
+"depth": 10
+},
+"hybrid_slip": {
+"name": "hybrid",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 1 to 6",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "I wrote it. I see 1 and 2",
+"hits": [
+1,
+2
+],
+"missed": [
+3,
+4,
+5
+],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "1, 2, 3, 4, and 6 looks wrong",
+"hits": [
+1,
+2,
+3,
+4
+],
+"missed": [
+5
+],
+"false": [
+6
+],
+"bad": true,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"t": "my tests fail for 1 to 5",
+"hits": [
+1,
+2,
+3,
+4,
+5
+],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "1 to 4, 6",
+"bad": true
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "1 to 4, 6",
+"bad": true
+},
+{
+"s": 4,
+"k": "think",
+"a": "A",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "B",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 4,
+"k": "read",
+"a": "C",
+"docs": [
+6
+],
+"t": "I tested 6, it is fine",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 5,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "1, 2",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "1 to 4, 6",
+"bad": false
+},
+{
+"s": 5,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "1 to 5",
+"bad": false
+},
+{
+"s": 6,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 7,
+"answer": "bugs 1, 2, 3, 4, 5",
+"wrong": false,
+"calls": 23,
+"messages": 10,
+"depth": 9
+}
+},
+"revenue": {
+"single": {
+"name": "single",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "solo",
+"docs": [
+1,
+2,
+3
+],
+"t": "I have all of them",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "think",
+"a": "solo",
+"t": "compares them in one context",
+"bad": false
+}
+],
+"steps": 2,
 "answer": "25%",
 "wrong": false,
 "calls": 4,
@@ -4293,24 +10019,45 @@ window.LAB_DATA = {
 "events": [
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "A",
+"docs": [
+1
+],
 "t": "news: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "B",
+"docs": [
+2
+],
 "t": "filing: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "C",
+"docs": [
+3
+],
 "t": "report: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 1,
@@ -4340,141 +10087,68 @@ window.LAB_DATA = {
 "s": 2,
 "k": "think",
 "a": "agg",
-"t": "puts the answers together, compares nothing",
+"t": "puts the answers together, checks nothing",
 "bad": false
 }
 ],
 "steps": 3,
-"answer": "25% / 25% / 25%",
+"answer": "25%",
 "wrong": false,
 "calls": 4,
 "messages": 3,
 "depth": 2
-},
-"centralized": {
-"name": "centralized",
-"events": [
-{
-"s": 0,
-"k": "think",
-"a": "orch",
-"t": "plan: one source for each agent",
-"bad": false
-},
-{
-"s": 1,
-"k": "msg",
-"a": "orch",
-"b": "A",
-"t": "read the news",
-"bad": false
-},
-{
-"s": 1,
-"k": "msg",
-"a": "orch",
-"b": "B",
-"t": "read the filing",
-"bad": false
-},
-{
-"s": 1,
-"k": "msg",
-"a": "orch",
-"b": "C",
-"t": "read the report",
-"bad": false
-},
-{
-"s": 2,
-"k": "think",
-"a": "A",
-"t": "news: 25%",
-"bad": false
-},
-{
-"s": 2,
-"k": "think",
-"a": "B",
-"t": "filing: 25%",
-"bad": false
-},
-{
-"s": 2,
-"k": "think",
-"a": "C",
-"t": "report: 25%",
-"bad": false
-},
-{
-"s": 3,
-"k": "msg",
-"a": "A",
-"b": "orch",
-"t": "25%",
-"bad": false
-},
-{
-"s": 3,
-"k": "msg",
-"a": "B",
-"b": "orch",
-"t": "25%",
-"bad": false
-},
-{
-"s": 3,
-"k": "msg",
-"a": "C",
-"b": "orch",
-"t": "25%",
-"bad": false
-},
-{
-"s": 4,
-"k": "think",
-"a": "orch",
-"t": "all three agree",
-"bad": false
-}
-],
-"steps": 5,
-"answer": "25%",
-"wrong": false,
-"calls": 5,
-"messages": 6,
-"depth": 3
 },
 "decentralized": {
 "name": "decentralized",
 "events": [
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "A",
+"docs": [
+1
+],
 "t": "news: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "B",
+"docs": [
+2
+],
 "t": "filing: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "C",
+"docs": [
+3
+],
 "t": "report: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 1,
 "k": "msg",
 "a": "A",
 "b": "B",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -4482,7 +10156,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "A",
 "b": "C",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -4490,7 +10164,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "B",
 "b": "A",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -4498,7 +10172,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "B",
 "b": "C",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -4506,7 +10180,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "C",
 "b": "A",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -4514,28 +10188,28 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "C",
 "b": "B",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
 "s": 2,
 "k": "think",
 "a": "A",
-"t": "I stay with 25%",
+"t": "I stay with my answer",
 "bad": false
 },
 {
 "s": 2,
 "k": "think",
 "a": "B",
-"t": "I stay with 25%",
+"t": "I stay with my answer",
 "bad": false
 },
 {
 "s": 2,
 "k": "think",
 "a": "C",
-"t": "I stay with 25%",
+"t": "I stay with my answer",
 "bad": false
 },
 {
@@ -4543,7 +10217,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "A",
 "b": "vote",
-"t": "25%",
+"t": "my vote",
 "bad": false
 },
 {
@@ -4551,7 +10225,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "B",
 "b": "vote",
-"t": "25%",
+"t": "my vote",
 "bad": false
 },
 {
@@ -4559,7 +10233,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "C",
 "b": "vote",
-"t": "25%",
+"t": "my vote",
 "bad": false
 }
 ],
@@ -4570,6 +10244,121 @@ window.LAB_DATA = {
 "messages": 9,
 "depth": 2
 },
+"centralized": {
+"name": "centralized",
+"events": [
+{
+"s": 0,
+"k": "think",
+"a": "orch",
+"t": "plan: one part for each agent",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "A",
+"t": "read 1",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "B",
+"t": "read 2",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "orch",
+"b": "C",
+"t": "read 3",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "A",
+"docs": [
+1
+],
+"t": "news: 25%",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+2
+],
+"t": "filing: 25%",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "read",
+"a": "C",
+"docs": [
+3
+],
+"t": "report: 25%",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "orch",
+"t": "25%",
+"bad": false
+},
+{
+"s": 4,
+"k": "think",
+"a": "orch",
+"t": "all parts are here, they fit",
+"bad": false
+}
+],
+"steps": 5,
+"answer": "25%",
+"wrong": false,
+"calls": 5,
+"messages": 6,
+"depth": 3
+},
 "hybrid": {
 "name": "hybrid",
 "events": [
@@ -4577,7 +10366,7 @@ window.LAB_DATA = {
 "s": 0,
 "k": "think",
 "a": "orch",
-"t": "plan: one source for each agent",
+"t": "plan: one part for each agent",
 "bad": false
 },
 {
@@ -4585,7 +10374,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "A",
-"t": "read the news",
+"t": "read 1",
 "bad": false
 },
 {
@@ -4593,7 +10382,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "B",
-"t": "read the filing",
+"t": "read 2",
 "bad": false
 },
 {
@@ -4601,36 +10390,57 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "C",
-"t": "read the report",
+"t": "read 3",
 "bad": false
 },
 {
 "s": 2,
-"k": "think",
+"k": "read",
 "a": "A",
+"docs": [
+1
+],
 "t": "news: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 2,
-"k": "think",
+"k": "read",
 "a": "B",
+"docs": [
+2
+],
 "t": "filing: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 2,
-"k": "think",
+"k": "read",
 "a": "C",
+"docs": [
+3
+],
 "t": "report: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 3,
 "k": "msg",
 "a": "A",
 "b": "B",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -4638,7 +10448,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "B",
 "b": "A",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -4646,7 +10456,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "C",
 "b": "B",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -4654,28 +10464,28 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "B",
 "b": "C",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
 "s": 4,
 "k": "think",
 "a": "A",
-"t": "I stay with 25%",
+"t": "I stay with my answer",
 "bad": false
 },
 {
 "s": 4,
 "k": "think",
 "a": "B",
-"t": "I stay with 25%",
+"t": "I stay with my answer",
 "bad": false
 },
 {
 "s": 4,
 "k": "think",
 "a": "C",
-"t": "I stay with 25%",
+"t": "I stay with my answer",
 "bad": false
 },
 {
@@ -4706,7 +10516,7 @@ window.LAB_DATA = {
 "s": 6,
 "k": "think",
 "a": "orch",
-"t": "all three agree",
+"t": "all parts are here, they fit",
 "bad": false
 }
 ],
@@ -4722,34 +10532,38 @@ window.LAB_DATA = {
 "events": [
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "solo",
-"t": "news: 25%",
-"bad": false
+"docs": [
+1,
+2,
+3
+],
+"t": "one number does not fit",
+"hits": [],
+"missed": [],
+"false": [
+2
+],
+"bad": false,
+"keep": 0
 },
 {
 "s": 1,
-"k": "think",
+"k": "read",
 "a": "solo",
-"t": "filing: 45%",
-"bad": true
-},
-{
-"s": 2,
-"k": "think",
-"a": "solo",
-"t": "report: 25%",
-"bad": false
-},
-{
-"s": 3,
-"k": "think",
-"a": "solo",
-"t": "filing does not fit, read it again: 25%",
-"bad": false
+"docs": [
+2
+],
+"t": "I read it again, now it fits",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 }
 ],
-"steps": 4,
+"steps": 2,
 "answer": "25%",
 "wrong": false,
 "calls": 4,
@@ -4761,24 +10575,47 @@ window.LAB_DATA = {
 "events": [
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "A",
+"docs": [
+1
+],
 "t": "news: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "B",
+"docs": [
+2
+],
 "t": "filing: 45%",
-"bad": true
+"hits": [],
+"missed": [],
+"false": [
+2
+],
+"bad": true,
+"keep": 0
 },
 {
 "s": 0,
-"k": "think",
+"k": "read",
 "a": "C",
+"docs": [
+3
+],
 "t": "report: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 1,
@@ -4808,7 +10645,7 @@ window.LAB_DATA = {
 "s": 2,
 "k": "think",
 "a": "agg",
-"t": "puts the answers together, compares nothing",
+"t": "puts the answers together, checks nothing",
 "bad": true
 }
 ],
@@ -4819,6 +10656,161 @@ window.LAB_DATA = {
 "messages": 3,
 "depth": 2
 },
+"decentralized_slip": {
+"name": "decentralized",
+"events": [
+{
+"s": 0,
+"k": "read",
+"a": "A",
+"docs": [
+1
+],
+"t": "news: 25%",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "B",
+"docs": [
+2
+],
+"t": "filing: 45%",
+"hits": [],
+"missed": [],
+"false": [
+2
+],
+"bad": true,
+"keep": 0
+},
+{
+"s": 0,
+"k": "read",
+"a": "C",
+"docs": [
+3
+],
+"t": "report: 25%",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "B",
+"t": "25%",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "A",
+"b": "C",
+"t": "25%",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "A",
+"t": "45%",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "B",
+"b": "C",
+"t": "45%",
+"bad": true
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "A",
+"t": "25%",
+"bad": false
+},
+{
+"s": 1,
+"k": "msg",
+"a": "C",
+"b": "B",
+"t": "25%",
+"bad": false
+},
+{
+"s": 2,
+"k": "think",
+"a": "A",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 2,
+"k": "read",
+"a": "B",
+"docs": [
+2
+],
+"t": "I am alone with 45%, read again: 25%",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
+},
+{
+"s": 2,
+"k": "think",
+"a": "C",
+"t": "something does not fit",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "A",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "B",
+"b": "vote",
+"t": "my vote",
+"bad": false
+},
+{
+"s": 3,
+"k": "msg",
+"a": "C",
+"b": "vote",
+"t": "my vote",
+"bad": false
+}
+],
+"steps": 4,
+"answer": "25%",
+"wrong": false,
+"calls": 6,
+"messages": 9,
+"depth": 2
+},
 "centralized_slip": {
 "name": "centralized",
 "events": [
@@ -4826,7 +10818,7 @@ window.LAB_DATA = {
 "s": 0,
 "k": "think",
 "a": "orch",
-"t": "plan: one source for each agent",
+"t": "plan: one part for each agent",
 "bad": false
 },
 {
@@ -4834,7 +10826,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "A",
-"t": "read the news",
+"t": "read 1",
 "bad": false
 },
 {
@@ -4842,7 +10834,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "B",
-"t": "read the filing",
+"t": "read 2",
 "bad": false
 },
 {
@@ -4850,29 +10842,52 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "C",
-"t": "read the report",
+"t": "read 3",
 "bad": false
 },
 {
 "s": 2,
-"k": "think",
+"k": "read",
 "a": "A",
+"docs": [
+1
+],
 "t": "news: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 2,
-"k": "think",
+"k": "read",
 "a": "B",
+"docs": [
+2
+],
 "t": "filing: 45%",
-"bad": true
+"hits": [],
+"missed": [],
+"false": [
+2
+],
+"bad": true,
+"keep": 0
 },
 {
 "s": 2,
-"k": "think",
+"k": "read",
 "a": "C",
+"docs": [
+3
+],
 "t": "report: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 3,
@@ -4910,15 +10925,22 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "B",
-"t": "check the filing again",
+"t": "check the filing",
 "bad": false
 },
 {
 "s": 6,
-"k": "think",
+"k": "read",
 "a": "B",
+"docs": [
+2
+],
 "t": "filing: 25%, I misread it",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 7,
@@ -4932,7 +10954,7 @@ window.LAB_DATA = {
 "s": 8,
 "k": "think",
 "a": "orch",
-"t": "now all three agree",
+"t": "now it fits, writes the answer",
 "bad": false
 }
 ],
@@ -4943,131 +10965,6 @@ window.LAB_DATA = {
 "messages": 8,
 "depth": 5
 },
-"decentralized_slip": {
-"name": "decentralized",
-"events": [
-{
-"s": 0,
-"k": "think",
-"a": "A",
-"t": "news: 25%",
-"bad": false
-},
-{
-"s": 0,
-"k": "think",
-"a": "B",
-"t": "filing: 45%",
-"bad": true
-},
-{
-"s": 0,
-"k": "think",
-"a": "C",
-"t": "report: 25%",
-"bad": false
-},
-{
-"s": 1,
-"k": "msg",
-"a": "A",
-"b": "B",
-"t": "I have 25%",
-"bad": false
-},
-{
-"s": 1,
-"k": "msg",
-"a": "A",
-"b": "C",
-"t": "I have 25%",
-"bad": false
-},
-{
-"s": 1,
-"k": "msg",
-"a": "B",
-"b": "A",
-"t": "I have 45%",
-"bad": true
-},
-{
-"s": 1,
-"k": "msg",
-"a": "B",
-"b": "C",
-"t": "I have 45%",
-"bad": true
-},
-{
-"s": 1,
-"k": "msg",
-"a": "C",
-"b": "A",
-"t": "I have 25%",
-"bad": false
-},
-{
-"s": 1,
-"k": "msg",
-"a": "C",
-"b": "B",
-"t": "I have 25%",
-"bad": false
-},
-{
-"s": 2,
-"k": "think",
-"a": "A",
-"t": "I stay with 25%",
-"bad": false
-},
-{
-"s": 2,
-"k": "think",
-"a": "B",
-"t": "I am alone with 45%, read again: 25%",
-"bad": false
-},
-{
-"s": 2,
-"k": "think",
-"a": "C",
-"t": "I stay with 25%",
-"bad": false
-},
-{
-"s": 3,
-"k": "msg",
-"a": "A",
-"b": "vote",
-"t": "25%",
-"bad": false
-},
-{
-"s": 3,
-"k": "msg",
-"a": "B",
-"b": "vote",
-"t": "25%",
-"bad": false
-},
-{
-"s": 3,
-"k": "msg",
-"a": "C",
-"b": "vote",
-"t": "25%",
-"bad": false
-}
-],
-"steps": 4,
-"answer": "25%",
-"wrong": false,
-"calls": 6,
-"messages": 9,
-"depth": 2
-},
 "hybrid_slip": {
 "name": "hybrid",
 "events": [
@@ -5075,7 +10972,7 @@ window.LAB_DATA = {
 "s": 0,
 "k": "think",
 "a": "orch",
-"t": "plan: one source for each agent",
+"t": "plan: one part for each agent",
 "bad": false
 },
 {
@@ -5083,7 +10980,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "A",
-"t": "read the news",
+"t": "read 1",
 "bad": false
 },
 {
@@ -5091,7 +10988,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "B",
-"t": "read the filing",
+"t": "read 2",
 "bad": false
 },
 {
@@ -5099,36 +10996,59 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "orch",
 "b": "C",
-"t": "read the report",
+"t": "read 3",
 "bad": false
 },
 {
 "s": 2,
-"k": "think",
+"k": "read",
 "a": "A",
+"docs": [
+1
+],
 "t": "news: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 2,
-"k": "think",
+"k": "read",
 "a": "B",
+"docs": [
+2
+],
 "t": "filing: 45%",
-"bad": true
+"hits": [],
+"missed": [],
+"false": [
+2
+],
+"bad": true,
+"keep": 0
 },
 {
 "s": 2,
-"k": "think",
+"k": "read",
 "a": "C",
+"docs": [
+3
+],
 "t": "report: 25%",
-"bad": false
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 3,
 "k": "msg",
 "a": "A",
 "b": "B",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -5136,7 +11056,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "B",
 "b": "A",
-"t": "I have 45%",
+"t": "45%",
 "bad": true
 },
 {
@@ -5144,7 +11064,7 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "C",
 "b": "B",
-"t": "I have 25%",
+"t": "25%",
 "bad": false
 },
 {
@@ -5152,28 +11072,35 @@ window.LAB_DATA = {
 "k": "msg",
 "a": "B",
 "b": "C",
-"t": "I have 45%",
+"t": "45%",
 "bad": true
 },
 {
 "s": 4,
 "k": "think",
 "a": "A",
-"t": "I stay with 25%",
+"t": "something does not fit",
 "bad": false
 },
 {
 "s": 4,
-"k": "think",
+"k": "read",
 "a": "B",
-"t": "I misread it: 25%",
-"bad": false
+"docs": [
+2
+],
+"t": "I am alone with 45%, read again: 25%",
+"hits": [],
+"missed": [],
+"false": [],
+"bad": false,
+"keep": 0
 },
 {
 "s": 4,
 "k": "think",
 "a": "C",
-"t": "I stay with 25%",
+"t": "something does not fit",
 "bad": false
 },
 {
@@ -5204,7 +11131,7 @@ window.LAB_DATA = {
 "s": 6,
 "k": "think",
 "a": "orch",
-"t": "all three agree",
+"t": "all parts are here, they fit",
 "bad": false
 }
 ],
@@ -5214,6 +11141,7 @@ window.LAB_DATA = {
 "calls": 8,
 "messages": 10,
 "depth": 4
+}
 }
 },
 "paper": {

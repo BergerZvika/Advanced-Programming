@@ -21,7 +21,7 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 3 `two_agents` | writer and reviewer; an opinion against a real test |
 | 4 `patterns` | chain, router, parallel + merge |
 | 5 `orchestrator` | a model splits the job, code checks the plan |
-| 5b `architectures` | one agent, independent, centralized, decentralized, hybrid: who talks to whom, and where a mistake stops; what an orchestrator does, and how (`05c`) |
+| 5b `architectures` | one agent, independent, decentralized, centralized, hybrid, each on the tasks of step 2b: who talks to whom, and where a mistake stops; what an orchestrator does, and how (`05c`) |
 | 6 `handoffs` | a worker knows only what you pass it |
 | 7 `shared_state` | transcript, board with owners, long-term notes |
 | 8 `planning` | dependencies, critical path, replanning |
