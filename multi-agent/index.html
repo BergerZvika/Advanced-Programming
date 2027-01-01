@@ -229,6 +229,10 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 @media (max-width:760px){.led,.tri{grid-template-columns:1fr}} @media (max-width:600px){#cAmdahl,#i12Chart{overflow-x:auto} #cAmdahl svg,#i12Chart svg{min-width:760px}}
 .from{font-size:12.5px;color:var(--text-dim);margin:8px 0 0;line-height:1.5}
 /* 5b, 9b: animated teams */
+.cca text{font:500 12px Inter,sans-serif;fill:var(--text);text-anchor:middle} .cca .b{font-weight:700;font-size:13.5px} .cca .d{fill:var(--text-dim);font-size:11.5px} .cca .m{font-family:'JetBrains Mono',monospace;font-size:11.5px} .cca .l{text-anchor:start}
+.cca .ct{fill:var(--option-bg);stroke:var(--border-strong);stroke-width:1.5;stroke-dasharray:5 4} .cca .on .ct{fill:color-mix(in srgb,var(--k) 18%,var(--option-bg));stroke:var(--k);stroke-width:3;stroke-dasharray:none} .cca .ln{fill:none;stroke:var(--border-strong);stroke-width:1.5} .cca .ln.on{stroke:var(--k);stroke-width:4}
+.cca .repo{fill:var(--option-bg);stroke:var(--s3);stroke-width:3} .cca .sec{stroke:var(--border-strong);stroke-dasharray:4 4} .cca .hot{fill:color-mix(in srgb,var(--k) 16%,transparent);stroke:var(--k);stroke-width:2.5} .cca .file rect{fill:color-mix(in srgb,var(--k) 24%,var(--option-bg));stroke:var(--k);stroke-width:1.5} .cca .pk rect{fill:var(--option-bg);stroke:var(--k);stroke-width:2.5}
+#caStage{overflow-x:auto} #caStage svg{min-width:860px;display:block} .caflow{margin:12px 0 8px} .caflow .on{outline:2.5px solid var(--gold);outline-offset:1px;background:color-mix(in srgb,var(--gold) 20%,transparent)}
 .stage{background:radial-gradient(600px 260px at 50% 45%,rgba(251,191,36,.07),transparent 70%),var(--well);border:1px solid var(--border);border-radius:14px;padding:6px}
 .stage svg{display:block;width:100%;height:auto}
 .stage text{font:13px Inter,system-ui,sans-serif;fill:var(--text)}
@@ -580,8 +584,14 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
   <div class="team-panel" data-sub="A C compiler, no boss">
     <p class="from">From <a href="https://www.anthropic.com/research/building-c-compiler" target="_blank" rel="noopener">Building a C compiler with a team of parallel Claudes (Anthropic, 2026)</a>. The numbers for one session are calculated from the totals.</p>
     <div class="tiles" id="tcTiles"></div>
-    <div class="card"><h3>How 16 agents share the work without talking</h3><div class="flowline"><span>write a file in <code>current_tasks/</code></span>→<span>push: the task is mine</span>→<span>work</span>→<span>pull and merge</span>→<span>push, remove the lock</span>→<span>new session, empty context</span></div>
-      <p class="note">Each agent works in its own container, with its own copy of the repository. If two agents claim the same task, git accepts only the first push and the second agent picks something else: the atomic claim of tab 7, made with git. A new session remembers nothing, so agents keep notes and progress files for the next one.</p></div>
+    <div class="card"><h3>The architecture: independent agents, and one shared repository <span class="tag live">interactive</span> <span class="tag">example</span></h3>
+      <p style="margin:0 0 8px;line-height:1.6">There is <b>no lead</b>, and there is <b>no line between two agents</b>. This is closest to the <b>independent</b> architecture, with one addition: a git repository that everybody shares. Follow two agents that want the same task.</p>
+      <div class="row"><button class="btn primary" id="caPlay">Play</button><button class="btn" id="caNext">Next step</button><button class="btn" id="caReset">Start again</button><span class="note" id="caStep"></span></div>
+      <div class="flowline caflow" id="caFlow"><span>write a file in <code>current_tasks/</code></span>→<span>push: the task is mine</span>→<span>work</span>→<span>pull and merge</span>→<span>push, remove the lock</span>→<span>new session, empty context</span></div>
+      <div id="caSay" class="ans" role="status" style="min-height:62px"></div>
+      <div class="stage" id="caStage"></div>
+      <div class="legend" style="margin-top:8px"><span><i style="background:var(--s1)"></i>agent 3</span><span><i style="background:#9b6cf0"></i>agent 12</span><span><i style="border:1.5px dashed var(--text-dim)"></i>a container: one agent and its own copy of the code</span><span><i style="height:0;border-top:3px solid var(--text-dim);border-radius:0;width:22px"></i>git push or pull, the only connection</span><span><i style="background:var(--bad)"></i>refused</span></div>
+      <p class="note">The steps are from the article; the two agents and the file names are an example. If two agents claim the same task, git accepts only the first push: the atomic claim of tab 7, made with git.</p></div>
     <div class="card gap"><h3>The same 16 agents, three kinds of work <span class="tag live">interactive</span> <span class="tag">simulated</span></h3>
       <div class="subtabs" id="tcMode"></div><p id="tcText" style="margin:8px 0"></p>
       <div class="row"><button class="btn primary" id="tcPlay">Play</button><label class="sl">time <input type="range" id="tcT" min="1" max="24" value="1"><b id="tcTv"></b></label><span id="tcCount"></span></div>
@@ -1837,6 +1847,48 @@ function counters(host, c) { tiles(host, [["model calls", c.calls], ["messages",
   var stopAll = [];
   table($("tSide"), ["", "C compiler", "research system"], [["architecture", "no boss, no messages. Closest to <b>independent</b>, plus a shared repository", "<b>centralized</b>: a lead and its helpers"], ["who gives out the work", "nobody: each agent takes the next obvious problem", "the lead writes an order for each helper"],
     ["how agents know about each other", "lock files and the code in git", "only through the lead"], ["who checks", "tests, and GCC as the known-good answer", "the lead, then a citation agent"], ["typical mistake", "16 agents on the same bug", "two helpers do the same search"], ["the repair", "change the <b>work</b> so that it can be split", "write a better <b>order</b>"]]);
+  /* the architecture of the C compiler team: 16 containers around one repository, nothing between the agents */
+  (function () {
+    var P = "#9b6cf0", B = "var(--s1)", X = "var(--bad)", host = $("caStage"), s = svg(1000, 530); s.setAttribute("class", "cca"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "16 agents, each in its own container, are connected only to one shared git repository"); host.appendChild(s);
+    /* busy: agent -> words in its box; move: agent, direction, label, colour; files: in current_tasks; hot: section of the repository; flow: part of the cycle */
+    var F1 = "parse_if.txt", F2 = "codegen_func.txt";
+    var ST = [
+      { say: "<b>The team.</b> 16 agents, each in its own container with its own copy of the code. In the middle is the only thing they share: a git repository. Nobody gives orders, and no agent can write to another one.", files: [], busy: {} },
+      { say: "<b>Two agents choose the same task.</b> Agent 3 and agent 12 both see that <code>if</code> does not work yet. Each one writes the same small file, but only in its own copy. They do not know about each other.", files: [], busy: { 3: [B, "wants: if"], 12: [P, "wants: if"] }, flow: 0 },
+      { say: "<b>Agent 3 pushes first.</b> Git accepts it. The file is now in <code>current_tasks/</code>, and everybody can see that this task is taken.", files: [[F1, B]], busy: { 3: [B, "has: if"], 12: [P, "wants: if"] }, move: [3, "up", F1, B], hot: [0, B], flow: 1 },
+      { say: "<b>Agent 12 pushes a moment later, and git refuses.</b> The repository has changed since agent 12 made its copy. It pulls, sees the file of agent 3, and must choose something else. No boss was needed.", files: [[F1, B]], busy: { 3: [B, "has: if"], 12: [X, "refused"] }, move: [12, "up", F1, X], hot: [0, X], flow: 1 },
+      { say: "<b>Agent 12 takes another task.</b> This push is accepted. Now two agents work on two different things.", files: [[F1, B], [F2, P]], busy: { 3: [B, "has: if"], 12: [P, "has: functions"] }, move: [12, "up", F2, P], hot: [0, P], flow: 1 },
+      { say: "<b>Both work, each in its own container.</b> They write code and run the tests. There is no lead that says what is right, so <b>the tests decide</b>.", files: [[F1, B], [F2, P]], busy: { 3: [B, "code, test"], 12: [P, "code, test"] }, flow: 2 },
+      { say: "<b>Agent 3 is ready. First it pulls.</b> Other agents have changed the code in the meantime. Agent 3 merges their changes with its own, and repairs the conflicts itself.", files: [[F1, B], [F2, P]], busy: { 3: [B, "merges"], 12: [P, "code, test"] }, move: [3, "down", "new code", B], hot: [1, B], flow: 3 },
+      { say: "<b>Agent 3 pushes its code and removes its file.</b> The task is free again, and the others get the new code with their next pull.", files: [[F2, P]], busy: { 3: [B, "pushes"], 12: [P, "code, test"] }, move: [3, "up", "code for if", B], hot: [1, B], flow: 4 },
+      { say: "<b>A new session starts in the same container.</b> It remembers nothing. It reads the notes in the repository, looks for the next problem, and the circle begins again. About 2,000 sessions worked like this.", files: [[F2, P]], busy: { 3: [B, "empty context"], 12: [P, "code, test"] }, move: [3, "down", "notes", B], hot: [3, B], flow: 5 }];
+    var SEC = [["current_tasks/", "who works on what"], ["source code", "the compiler, in Rust"], ["tests", "what is right or wrong"], ["notes", "for the next session"]], RX = 110, RW = 780, RY = 176, RH = 178, SW = RW / 4;
+    function cx(i) { return 65 + (i % 8) * 124.3; }
+    function line(i) { var top = i < 8, x1 = cx(i), x2 = RX + 46 + (i % 8) * (RW - 92) / 7, y1 = top ? 76 : 454, y2 = top ? RY - 2 : RY + RH + 2, m = (y1 + y2) / 2; return "M" + x1 + " " + y1 + "C" + x1 + " " + m + " " + x2 + " " + m + " " + x2 + " " + y2; }
+    function draw(k, move) {
+      k = Math.max(0, k); var e = ST[k], h = "", i, mv = e.move;
+      $("caSay").innerHTML = e.say; $("caSay").className = "ans" + (mv && mv[3] === X ? " bad" : ""); $("caStep").textContent = "step " + (k + 1) + " of " + ST.length; $("caNext").disabled = k >= ST.length - 1;
+      Array.prototype.forEach.call($("caFlow").children, function (c, n) { c.classList.toggle("on", n === e.flow); });
+      for (i = 0; i < 16; i++) h += '<path class="ln' + (mv && mv[0] === i + 1 ? " on" : "") + '" style="--k:' + (mv ? mv[3] : "") + '" d="' + line(i) + '"/>';
+      for (i = 0; i < 16; i++) { var b = e.busy[i + 1], y = i < 8 ? 10 : 454; h += '<g class="' + (b ? "on" : "") + '" style="--k:' + (b ? b[0] : "") + '"><rect class="ct" x="' + (cx(i) - 56) + '" y="' + y + '" width="112" height="66" rx="10"/><text class="b" x="' + cx(i) + '" y="' + (y + 28) + '">agent ' + (i + 1) + '</text><text class="' + (b ? "" : "d") + '" x="' + cx(i) + '" y="' + (y + 48) + '">' + (b ? b[1] : "own copy") + "</text></g>"; }
+      h += '<rect class="repo" x="' + RX + '" y="' + RY + '" width="' + RW + '" height="' + RH + '" rx="14"/><text class="b" x="500" y="' + (RY + 25) + '">one shared git repository</text>';
+      SEC.forEach(function (q, n) { var x = RX + n * SW, hot = e.hot && e.hot[0] === n;
+        if (hot) h += '<rect class="hot" style="--k:' + e.hot[1] + '" x="' + (x + 6) + '" y="' + (RY + 38) + '" width="' + (SW - 12) + '" height="' + (RH - 46) + '" rx="9"/>';
+        if (n) h += '<line class="sec" x1="' + x + '" x2="' + x + '" y1="' + (RY + 42) + '" y2="' + (RY + RH - 12) + '"/>';
+        h += '<text class="b" x="' + (x + SW / 2) + '" y="' + (RY + 62) + '">' + q[0] + '</text><text class="d" x="' + (x + SW / 2) + '" y="' + (RY + 80) + '">' + q[1] + "</text>"; });
+      if (!e.files.length) h += '<text class="d" x="' + (RX + SW / 2) + '" y="' + (RY + 118) + '">(no files)</text>';
+      e.files.forEach(function (f, n) { h += '<g class="file" style="--k:' + f[1] + '"><rect x="' + (RX + 18) + '" y="' + (RY + 94 + n * 32) + '" width="' + (SW - 36) + '" height="26" rx="6"/><text class="m" x="' + (RX + SW / 2) + '" y="' + (RY + 111 + n * 32) + '">' + f[0] + "</text></g>"; });
+      s.innerHTML = h;
+      if (mv && move && !CALM && Element.prototype.animate) {
+        var w = mv[2].length * 7.4 + 20, g = add(s, "g", { "class": "pk", style: "--k:" + mv[3] }), p = s.querySelectorAll(".ln")[mv[0] - 1], L = p.getTotalLength(), fr = [], z, q; add(g, "rect", { x: -w / 2, y: -14, width: w, height: 28, rx: 7 }); add(g, "text", { "class": "m", y: 4 }, mv[2]);
+        for (z = 0; z <= 12; z++) { var part = mv[1] === "down" ? 1 - z / 12 : mv[3] === X && z > 8 ? (16 - z) / 12 : z / 12; q = p.getPointAtLength(L * part); fr.push({ transform: "translate(" + q.x + "px," + q.y + "px)", opacity: z === 12 ? 0 : 1 }); }
+        g.animate(fr, { duration: 1700, easing: "ease-in-out", fill: "both" }).onfinish = function () { g.remove(); };
+      }
+      var id = mv ? mv[0] : 3; if (k && host.scrollWidth > host.clientWidth) host.scrollTo({ left: (e.hot ? (cx(id - 1) + RX + (e.hot[0] + .5) * SW) / 2 : cx(id - 1)) / 1000 * s.getBoundingClientRect().width - host.clientWidth / 2, behavior: CALM ? "auto" : "smooth" });
+    }
+    var pl = Player($("caPlay"), function () { return ST.length - 1; }, draw, CALM ? 7500 : 6000); stopAll.push(pl);
+    $("caNext").onclick = function () { if (pl.at() < 0) pl.go(0); pl.next(); }; $("caReset").onclick = function () { pl.reset(0); }; pl.reset(0);
+  })();
   var c = R("09f_c_compiler");
   if (!c) noData($("tcGrid"), "09f"); else {
     tiles($("tcTiles"), [["agents", "16", "in parallel, for two weeks"], ["sessions", "about 2,000", "each starts with an empty context"], ["cost", "about $20,000", "for the API"], ["result", "100,000 lines", "of Rust; it can build Linux 6.9"]]);
