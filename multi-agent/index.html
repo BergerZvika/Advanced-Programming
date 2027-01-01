@@ -1025,6 +1025,8 @@ var ARM = { one_call: "one call", agent_loop: "one agent + tests", writer_review
       subtabs(q(".e-a"), Object.keys(EV.check), function (m) { mo = m; paint(); }); subtabs(q(".e-b"), Object.keys(EV.check["GPT-4"]), function (t) { ta = t; paint(); });
     }
     N.innerHTML += ""; var w = document.createElement("p"); w.className = "note"; w.textContent = "Models from 2023 and 2024. Newer models are better: read the direction, not the exact number."; N.after(w);
+    /* the chart's own paper is the first one in the list */
+    q(".e-q").insertAdjacentHTML("beforebegin", '<p class="note e-src" style="margin-bottom:4px">Paper: <a href="' + S.src[0][3] + '" target="_blank" rel="noopener">' + esc(S.src[0][1]) + " ↗</a> (" + esc(S.src[0][2]) + ", " + S.src[0][0] + ")</p>");
   });
 
   subtabs($("mPick"), names, function (n) { stops.forEach(function (p) { p.stop(); }); each("#limits .l-panel", function (p) { p.style.display = p.dataset.sub === n ? "" : "none"; }); });
