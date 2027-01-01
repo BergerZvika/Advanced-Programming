@@ -21,18 +21,18 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 3 `two_agents` | - | writer and reviewer; an opinion against a real test |
 | 4 `patterns` | - | chain, router, parallel + merge |
 | 5 `orchestrator` | 2 | a model splits the job, code checks the plan |
-| 5b `architectures` | 2 | one agent, independent, decentralized, centralized, hybrid, each on the tasks of step 2b: who talks to whom, and where a mistake stops; what an orchestrator does, and how (`05c`) |
-| 6 `handoffs` | 3 | a worker knows only what you pass it |
-| 7 `shared_state` | 4 | transcript, board with owners, long-term notes |
-| 8 `planning` | 5 | dependencies, critical path, replanning |
-| 9 `concurrency` | 6 | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; advanced topics, tips, quiz |
-| 9b `real_teams` | 7 | 16 agents that wrote a C compiler without a boss; a research system with a lead |
-| 10 `failures` | 8 | loops, ping-pong, false "done", error spread |
-| 11 `control` | 9 | budget, permission, approval, idempotency |
-| 12 `trace_security` | 10 | one trace for all agents; an injection that travels between agents |
-| 13 `worth_it` | 11 | the bill: every setup, two models |
-| 14 `challenge` | 12 | repair a broken team, 6 points |
-| 15 `frontier` | 13 | vote or debate, an injection that copies itself, the A2A protocol, one context or many, teams that design themselves |
+| 5b `architectures` | 2, 3 | one agent, independent, decentralized, centralized, hybrid, each on the tasks of step 2b: who talks to whom, and where a mistake stops; what an orchestrator does, and how (`05c`) |
+| 6 `handoffs` | 4 | a worker knows only what you pass it |
+| 7 `shared_state` | 5 | transcript, board with owners, long-term notes |
+| 8 `planning` | 6 | dependencies, critical path, replanning |
+| 9 `concurrency` | 7 | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; advanced topics, tips, quiz |
+| 9b `real_teams` | 8 | 16 agents that wrote a C compiler without a boss; a research system with a lead |
+| 10 `failures` | 9 | loops, ping-pong, false "done", error spread |
+| 11 `control` | 10 | budget, permission, approval, idempotency |
+| 12 `trace_security` | 11 | one trace for all agents; an injection that travels between agents |
+| 13 `worth_it` | 12 | the bill: every setup, two models |
+| 14 `challenge` | 13 | repair a broken team, 6 points |
+| 15 `frontier` | 14 | vote or debate, an injection that copies itself, the A2A protocol, one context or many, teams that design themselves |
 
 Steps 2b, 2c, 5b, 7 to 11 (with 9b), 12a, 14 and 15 use scripted agents, so every failure happens on every run. The numbers of steps 1 to 6 and 12b come from
 eight small tasks and two models: they show what can happen, they do not prove what always happens.
@@ -45,8 +45,9 @@ The Papers tab lists every source (30 papers and articles) with links.
 **Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
 sandbox against an attacker. For untrusted code use a container without network.
 
-The tabs of the lab are numbered 1 to 13; the step folders keep their own numbers (see the table). Steps 1, 2, 2c, 3 and 4 have no tab:
-run them in the terminal (step 13 uses the numbers of steps 2 and 3). Steps 5 and 5b share tab 2.
+The tabs of the lab are numbered 1 to 14; the step folders keep their own numbers (see the table). Steps 1, 2, 2c, 3 and 4 have no tab:
+run them in the terminal (step 13 uses the numbers of steps 2 and 3). Step 5b has two tabs:
+2 (the architectures and the orchestrator, with step 5) and 3 (the teams at work).
 
 After changing or recording a step: `python3 data/record_outputs.py 09a && python3 build_lab.py`.
 
