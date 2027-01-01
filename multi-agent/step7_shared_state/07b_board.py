@@ -5,10 +5,16 @@ The board is a plain Python object, not a model. Every section has ONE owner, a 
 An agent gets only the sections that it asks for, and the code refuses a write from anybody who is not the owner.
 The agents are scripted, the board is real code.
 
+Two teams use the same kind of board:
+  centralized    a lead writes the plan, a coder and a tester do the work
+  decentralized  A, B and C are equal. Each one has its own section, reads the others, and votes. Plain code counts the votes.
+
 No model needed. Run:  python3 step7_shared_state/07b_board.py
 """
 import copy
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
@@ -30,6 +36,7 @@ class Board:
         return {name: self.sections[name]["text"] for name in names}
 
 
+print("CENTRALIZED: a lead, a coder and a tester")
 board = Board({"plan": "lead", "decisions": "lead", "code": "coder", "test_report": "tester"})
 steps = []
 
@@ -65,4 +72,31 @@ read("tester", "code", why="The tester sees version 2. Its report was about vers
 write("tester", "test_report", "code v2: 4 of 4 tests pass", "The old report is gone. Nobody can read a result that is no longer true.")
 read("lead", "test_report", why="One line is enough for the lead. It never saw the code or the long test log.")
 write("lead", "plan", "done: parse_line. now: total_by_category", "The plan moves on, and the next round starts.")
-results.save("07b_board", steps)
+central = steps
+
+print("\nDECENTRALIZED: nobody is the boss. Question: why is the total of the report too small?")
+board = Board({"A": "A", "B": "B", "C": "C", "decision": "count"})
+steps = []
+
+
+def count_votes() -> str:
+    """No model: read the last vote of every agent, and count."""
+    votes = Counter(re.search(r"vote: (\w+)", text).group(1) for text in board.read("A", "B", "C").values())
+    winner, n = votes.most_common(1)[0]
+    return f"{winner} has {n} of {sum(votes.values())} votes" if n * 2 > sum(votes.values()) else "no majority yet"
+
+
+write("A", "A", "data.csv has amounts like 12.50 and like 12,50. vote: data", "Each agent looks at another file. A looks at the data, and writes what it found in its own section.")
+write("B", "B", "parser.py skips a line that it cannot read, without an error. vote: parser", "B works at the same time, on the parser. It does not ask anybody for permission.")
+write("C", "C", "report.py adds the lines. maybe it rounds wrong? vote: report", "C has only a guess. Three agents, three different votes.")
+read("A", "B", "C", why="A reads what the others found. No message was sent: the notes wait on the board.")
+write("A", "A", "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser", "A puts two facts together: its own, and the one from B. Alone, neither of them could see the reason.")
+read("B", "A", "C", why="B reads the new text of A, not the old one.")
+write("B", "B", "tested: parse('12,50') gives nothing. vote: parser", "B checks the idea of A with a test. Now there is a proof on the board, not only an opinion.")
+write("C", "decision", "the rounding is wrong", "C tries to decide for everybody. In this team nobody may do that, so the program says no.")
+read("C", "A", "B", why="So C reads the board like everybody else, and finds the proof of B.")
+write("C", "C", "the rounding is correct, I checked. vote: parser", "C changes its mind because of a proof, not because the others are more.")
+read("count", "A", "B", "C", why="This is not an agent. It is a few lines of code that read the last vote of each agent.")
+write("count", "decision", count_votes(), "The code counts and writes the result. No boss was needed.")
+read("B", "decision", why="B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.")
+results.save("07b_board", {"decentralized": steps, "centralized": central})

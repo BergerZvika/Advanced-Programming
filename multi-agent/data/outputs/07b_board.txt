@@ -1,3 +1,4 @@
+CENTRALIZED: a lead, a coder and a tester
 lead    writes   plan                   now: parse_line. next: total_by_category
 lead    writes   decisions              amounts are in cents, never floats
 coder   reads    plan + decisions       The coder asks for two sections. It does not get the rest.
@@ -11,3 +12,18 @@ tester  reads    code                   The tester sees version 2. Its report wa
 tester  writes   test_report            code v2: 4 of 4 tests pass
 lead    reads    test_report            One line is enough for the lead. It never saw the code or the long test log.
 lead    writes   plan                   done: parse_line. now: total_by_category
+
+DECENTRALIZED: nobody is the boss. Question: why is the total of the report too small?
+A       writes   A                      data.csv has amounts like 12.50 and like 12,50. vote: data
+B       writes   B                      parser.py skips a line that it cannot read, without an error. vote: parser
+C       writes   C                      report.py adds the lines. maybe it rounds wrong? vote: report
+A       reads    B + C                  A reads what the others found. No message was sent: the notes wait on the board.
+A       writes   A                      12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser
+B       reads    A + C                  B reads the new text of A, not the old one.
+B       writes   B                      tested: parse('12,50') gives nothing. vote: parser
+C       REFUSED  decision               C may not write 'decision' (owner: count)
+C       reads    A + B                  So C reads the board like everybody else, and finds the proof of B.
+C       writes   C                      the rounding is correct, I checked. vote: parser
+count   reads    A + B + C              This is not an agent. It is a few lines of code that read the last vote of each agent.
+count   writes   decision               parser has 3 of 3 votes
+B       reads    decision               B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.

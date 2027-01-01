@@ -1,420 +1,845 @@
-[
- {
-  "who": "lead",
-  "act": "write",
-  "on": [
-   "plan"
-  ],
-  "why": "The lead says what happens now, and what comes after.",
-  "error": "",
-  "code": "board.write(\"lead\", \"plan\",\n            \"now: parse_line. next: total_by_category\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 0,
-    "text": ""
-   },
-   "code": {
-    "owner": "coder",
-    "version": 0,
-    "text": ""
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 0,
-    "text": ""
+{
+ "decentralized": [
+  {
+   "who": "A",
+   "act": "write",
+   "on": [
+    "A"
+   ],
+   "why": "Each agent looks at another file. A looks at the data, and writes what it found in its own section.",
+   "error": "",
+   "code": "board.write(\"A\", \"A\",\n            \"data.csv has amounts like 12.50 and like 12,50. vote: data\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 1,
+     "text": "data.csv has amounts like 12.50 and like 12,50. vote: data"
+    },
+    "B": {
+     "owner": "B",
+     "version": 0,
+     "text": ""
+    },
+    "C": {
+     "owner": "C",
+     "version": 0,
+     "text": ""
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "B",
+   "act": "write",
+   "on": [
+    "B"
+   ],
+   "why": "B works at the same time, on the parser. It does not ask anybody for permission.",
+   "error": "",
+   "code": "board.write(\"B\", \"B\",\n            \"parser.py skips a line that it cannot read, without an error. vote: parser\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 1,
+     "text": "data.csv has amounts like 12.50 and like 12,50. vote: data"
+    },
+    "B": {
+     "owner": "B",
+     "version": 1,
+     "text": "parser.py skips a line that it cannot read, without an error. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 0,
+     "text": ""
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "C",
+   "act": "write",
+   "on": [
+    "C"
+   ],
+   "why": "C has only a guess. Three agents, three different votes.",
+   "error": "",
+   "code": "board.write(\"C\", \"C\",\n            \"report.py adds the lines. maybe it rounds wrong? vote: report\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 1,
+     "text": "data.csv has amounts like 12.50 and like 12,50. vote: data"
+    },
+    "B": {
+     "owner": "B",
+     "version": 1,
+     "text": "parser.py skips a line that it cannot read, without an error. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 1,
+     "text": "report.py adds the lines. maybe it rounds wrong? vote: report"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "A",
+   "act": "read",
+   "on": [
+    "B",
+    "C"
+   ],
+   "why": "A reads what the others found. No message was sent: the notes wait on the board.",
+   "error": "",
+   "code": "board.read(\"B\", \"C\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 1,
+     "text": "data.csv has amounts like 12.50 and like 12,50. vote: data"
+    },
+    "B": {
+     "owner": "B",
+     "version": 1,
+     "text": "parser.py skips a line that it cannot read, without an error. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 1,
+     "text": "report.py adds the lines. maybe it rounds wrong? vote: report"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "A",
+   "act": "write",
+   "on": [
+    "A"
+   ],
+   "why": "A puts two facts together: its own, and the one from B. Alone, neither of them could see the reason.",
+   "error": "",
+   "code": "board.write(\"A\", \"A\",\n            \"12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 2,
+     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
+    },
+    "B": {
+     "owner": "B",
+     "version": 1,
+     "text": "parser.py skips a line that it cannot read, without an error. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 1,
+     "text": "report.py adds the lines. maybe it rounds wrong? vote: report"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "B",
+   "act": "read",
+   "on": [
+    "A",
+    "C"
+   ],
+   "why": "B reads the new text of A, not the old one.",
+   "error": "",
+   "code": "board.read(\"A\", \"C\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 2,
+     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
+    },
+    "B": {
+     "owner": "B",
+     "version": 1,
+     "text": "parser.py skips a line that it cannot read, without an error. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 1,
+     "text": "report.py adds the lines. maybe it rounds wrong? vote: report"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "B",
+   "act": "write",
+   "on": [
+    "B"
+   ],
+   "why": "B checks the idea of A with a test. Now there is a proof on the board, not only an opinion.",
+   "error": "",
+   "code": "board.write(\"B\", \"B\",\n            \"tested: parse('12,50') gives nothing. vote: parser\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 2,
+     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
+    },
+    "B": {
+     "owner": "B",
+     "version": 2,
+     "text": "tested: parse('12,50') gives nothing. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 1,
+     "text": "report.py adds the lines. maybe it rounds wrong? vote: report"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "C",
+   "act": "refused",
+   "on": [
+    "decision"
+   ],
+   "why": "C tries to decide for everybody. In this team nobody may do that, so the program says no.",
+   "error": "C may not write 'decision' (owner: count)",
+   "code": "board.write(\"C\", \"decision\",\n            \"the rounding is wrong\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 2,
+     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
+    },
+    "B": {
+     "owner": "B",
+     "version": 2,
+     "text": "tested: parse('12,50') gives nothing. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 1,
+     "text": "report.py adds the lines. maybe it rounds wrong? vote: report"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "C",
+   "act": "read",
+   "on": [
+    "A",
+    "B"
+   ],
+   "why": "So C reads the board like everybody else, and finds the proof of B.",
+   "error": "",
+   "code": "board.read(\"A\", \"B\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 2,
+     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
+    },
+    "B": {
+     "owner": "B",
+     "version": 2,
+     "text": "tested: parse('12,50') gives nothing. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 1,
+     "text": "report.py adds the lines. maybe it rounds wrong? vote: report"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "C",
+   "act": "write",
+   "on": [
+    "C"
+   ],
+   "why": "C changes its mind because of a proof, not because the others are more.",
+   "error": "",
+   "code": "board.write(\"C\", \"C\",\n            \"the rounding is correct, I checked. vote: parser\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 2,
+     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
+    },
+    "B": {
+     "owner": "B",
+     "version": 2,
+     "text": "tested: parse('12,50') gives nothing. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 2,
+     "text": "the rounding is correct, I checked. vote: parser"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "count",
+   "act": "read",
+   "on": [
+    "A",
+    "B",
+    "C"
+   ],
+   "why": "This is not an agent. It is a few lines of code that read the last vote of each agent.",
+   "error": "",
+   "code": "board.read(\"A\", \"B\", \"C\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 2,
+     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
+    },
+    "B": {
+     "owner": "B",
+     "version": 2,
+     "text": "tested: parse('12,50') gives nothing. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 2,
+     "text": "the rounding is correct, I checked. vote: parser"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "count",
+   "act": "write",
+   "on": [
+    "decision"
+   ],
+   "why": "The code counts and writes the result. No boss was needed.",
+   "error": "",
+   "code": "board.write(\"count\", \"decision\",\n            \"parser has 3 of 3 votes\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 2,
+     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
+    },
+    "B": {
+     "owner": "B",
+     "version": 2,
+     "text": "tested: parse('12,50') gives nothing. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 2,
+     "text": "the rounding is correct, I checked. vote: parser"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 1,
+     "text": "parser has 3 of 3 votes"
+    }
+   }
+  },
+  {
+   "who": "B",
+   "act": "read",
+   "on": [
+    "decision"
+   ],
+   "why": "B owns the parser, so it reads the decision and repairs parser.py. Nobody had to give it an order.",
+   "error": "",
+   "code": "board.read(\"decision\")",
+   "board": {
+    "A": {
+     "owner": "A",
+     "version": 2,
+     "text": "12,50 cannot be read, so the parser skips it: 3 of 40 lines. vote: parser"
+    },
+    "B": {
+     "owner": "B",
+     "version": 2,
+     "text": "tested: parse('12,50') gives nothing. vote: parser"
+    },
+    "C": {
+     "owner": "C",
+     "version": 2,
+     "text": "the rounding is correct, I checked. vote: parser"
+    },
+    "decision": {
+     "owner": "count",
+     "version": 1,
+     "text": "parser has 3 of 3 votes"
+    }
    }
   }
- },
- {
-  "who": "lead",
-  "act": "write",
-  "on": [
-   "decisions"
-  ],
-  "why": "A decision that everybody needs. Without it, every agent guesses for itself.",
-  "error": "",
-  "code": "board.write(\"lead\", \"decisions\",\n            \"amounts are in cents, never floats\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 0,
-    "text": ""
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 0,
-    "text": ""
+ ],
+ "centralized": [
+  {
+   "who": "lead",
+   "act": "write",
+   "on": [
+    "plan"
+   ],
+   "why": "The lead says what happens now, and what comes after.",
+   "error": "",
+   "code": "board.write(\"lead\", \"plan\",\n            \"now: parse_line. next: total_by_category\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 0,
+     "text": ""
+    },
+    "code": {
+     "owner": "coder",
+     "version": 0,
+     "text": ""
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "lead",
+   "act": "write",
+   "on": [
+    "decisions"
+   ],
+   "why": "A decision that everybody needs. Without it, every agent guesses for itself.",
+   "error": "",
+   "code": "board.write(\"lead\", \"decisions\",\n            \"amounts are in cents, never floats\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 0,
+     "text": ""
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "coder",
+   "act": "read",
+   "on": [
+    "plan",
+    "decisions"
+   ],
+   "why": "The coder asks for two sections. It does not get the rest.",
+   "error": "",
+   "code": "board.read(\"plan\", \"decisions\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 0,
+     "text": ""
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "coder",
+   "act": "write",
+   "on": [
+    "code"
+   ],
+   "why": "Only the place of the code, not the code itself. Who needs it opens the file.",
+   "error": "",
+   "code": "board.write(\"coder\", \"code\",\n            \"parse_line is in parser.py\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 1,
+     "text": "parse_line is in parser.py"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "tester",
+   "act": "read",
+   "on": [
+    "decisions",
+    "code"
+   ],
+   "why": "The tester needs to know what to test, and what is correct.",
+   "error": "",
+   "code": "board.read(\"decisions\", \"code\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 1,
+     "text": "parse_line is in parser.py"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 0,
+     "text": ""
+    }
+   }
+  },
+  {
+   "who": "tester",
+   "act": "write",
+   "on": [
+    "test_report"
+   ],
+   "why": "The result in one line, and for which version it is true.",
+   "error": "",
+   "code": "board.write(\"tester\", \"test_report\",\n            \"code v1: 2 of 4 tests fail, comments are not skipped\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 1,
+     "text": "parse_line is in parser.py"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 1,
+     "text": "code v1: 2 of 4 tests fail, comments are not skipped"
+    }
+   }
+  },
+  {
+   "who": "coder",
+   "act": "refused",
+   "on": [
+    "test_report"
+   ],
+   "why": "The coder tries to repair the report and not the code. It is not the owner, so the program says no.",
+   "error": "coder may not write 'test_report' (owner: tester)",
+   "code": "board.write(\"coder\", \"test_report\",\n            \"all tests pass\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 1,
+     "text": "parse_line is in parser.py"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 1,
+     "text": "code v1: 2 of 4 tests fail, comments are not skipped"
+    }
+   }
+  },
+  {
+   "who": "coder",
+   "act": "read",
+   "on": [
+    "test_report"
+   ],
+   "why": "So it reads the report, and now it knows what is wrong.",
+   "error": "",
+   "code": "board.read(\"test_report\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 1,
+     "text": "parse_line is in parser.py"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 1,
+     "text": "code v1: 2 of 4 tests fail, comments are not skipped"
+    }
+   }
+  },
+  {
+   "who": "coder",
+   "act": "write",
+   "on": [
+    "code"
+   ],
+   "why": "The new text replaces the old one, and the version goes from 1 to 2.",
+   "error": "",
+   "code": "board.write(\"coder\", \"code\",\n            \"parse_line is in parser.py, comments are skipped\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 2,
+     "text": "parse_line is in parser.py, comments are skipped"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 1,
+     "text": "code v1: 2 of 4 tests fail, comments are not skipped"
+    }
+   }
+  },
+  {
+   "who": "tester",
+   "act": "read",
+   "on": [
+    "code"
+   ],
+   "why": "The tester sees version 2. Its report was about version 1, so it tests again.",
+   "error": "",
+   "code": "board.read(\"code\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 2,
+     "text": "parse_line is in parser.py, comments are skipped"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 1,
+     "text": "code v1: 2 of 4 tests fail, comments are not skipped"
+    }
+   }
+  },
+  {
+   "who": "tester",
+   "act": "write",
+   "on": [
+    "test_report"
+   ],
+   "why": "The old report is gone. Nobody can read a result that is no longer true.",
+   "error": "",
+   "code": "board.write(\"tester\", \"test_report\",\n            \"code v2: 4 of 4 tests pass\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 2,
+     "text": "parse_line is in parser.py, comments are skipped"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 2,
+     "text": "code v2: 4 of 4 tests pass"
+    }
+   }
+  },
+  {
+   "who": "lead",
+   "act": "read",
+   "on": [
+    "test_report"
+   ],
+   "why": "One line is enough for the lead. It never saw the code or the long test log.",
+   "error": "",
+   "code": "board.read(\"test_report\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 1,
+     "text": "now: parse_line. next: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 2,
+     "text": "parse_line is in parser.py, comments are skipped"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 2,
+     "text": "code v2: 4 of 4 tests pass"
+    }
+   }
+  },
+  {
+   "who": "lead",
+   "act": "write",
+   "on": [
+    "plan"
+   ],
+   "why": "The plan moves on, and the next round starts.",
+   "error": "",
+   "code": "board.write(\"lead\", \"plan\",\n            \"done: parse_line. now: total_by_category\")",
+   "board": {
+    "plan": {
+     "owner": "lead",
+     "version": 2,
+     "text": "done: parse_line. now: total_by_category"
+    },
+    "decisions": {
+     "owner": "lead",
+     "version": 1,
+     "text": "amounts are in cents, never floats"
+    },
+    "code": {
+     "owner": "coder",
+     "version": 2,
+     "text": "parse_line is in parser.py, comments are skipped"
+    },
+    "test_report": {
+     "owner": "tester",
+     "version": 2,
+     "text": "code v2: 4 of 4 tests pass"
+    }
    }
   }
- },
- {
-  "who": "coder",
-  "act": "read",
-  "on": [
-   "plan",
-   "decisions"
-  ],
-  "why": "The coder asks for two sections. It does not get the rest.",
-  "error": "",
-  "code": "board.read(\"plan\", \"decisions\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 0,
-    "text": ""
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 0,
-    "text": ""
-   }
-  }
- },
- {
-  "who": "coder",
-  "act": "write",
-  "on": [
-   "code"
-  ],
-  "why": "Only the place of the code, not the code itself. Who needs it opens the file.",
-  "error": "",
-  "code": "board.write(\"coder\", \"code\",\n            \"parse_line is in parser.py\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 1,
-    "text": "parse_line is in parser.py"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 0,
-    "text": ""
-   }
-  }
- },
- {
-  "who": "tester",
-  "act": "read",
-  "on": [
-   "decisions",
-   "code"
-  ],
-  "why": "The tester needs to know what to test, and what is correct.",
-  "error": "",
-  "code": "board.read(\"decisions\", \"code\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 1,
-    "text": "parse_line is in parser.py"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 0,
-    "text": ""
-   }
-  }
- },
- {
-  "who": "tester",
-  "act": "write",
-  "on": [
-   "test_report"
-  ],
-  "why": "The result in one line, and for which version it is true.",
-  "error": "",
-  "code": "board.write(\"tester\", \"test_report\",\n            \"code v1: 2 of 4 tests fail, comments are not skipped\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 1,
-    "text": "parse_line is in parser.py"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 1,
-    "text": "code v1: 2 of 4 tests fail, comments are not skipped"
-   }
-  }
- },
- {
-  "who": "coder",
-  "act": "refused",
-  "on": [
-   "test_report"
-  ],
-  "why": "The coder tries to repair the report and not the code. It is not the owner, so the program says no.",
-  "error": "coder may not write 'test_report' (owner: tester)",
-  "code": "board.write(\"coder\", \"test_report\",\n            \"all tests pass\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 1,
-    "text": "parse_line is in parser.py"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 1,
-    "text": "code v1: 2 of 4 tests fail, comments are not skipped"
-   }
-  }
- },
- {
-  "who": "coder",
-  "act": "read",
-  "on": [
-   "test_report"
-  ],
-  "why": "So it reads the report, and now it knows what is wrong.",
-  "error": "",
-  "code": "board.read(\"test_report\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 1,
-    "text": "parse_line is in parser.py"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 1,
-    "text": "code v1: 2 of 4 tests fail, comments are not skipped"
-   }
-  }
- },
- {
-  "who": "coder",
-  "act": "write",
-  "on": [
-   "code"
-  ],
-  "why": "The new text replaces the old one, and the version goes from 1 to 2.",
-  "error": "",
-  "code": "board.write(\"coder\", \"code\",\n            \"parse_line is in parser.py, comments are skipped\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 2,
-    "text": "parse_line is in parser.py, comments are skipped"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 1,
-    "text": "code v1: 2 of 4 tests fail, comments are not skipped"
-   }
-  }
- },
- {
-  "who": "tester",
-  "act": "read",
-  "on": [
-   "code"
-  ],
-  "why": "The tester sees version 2. Its report was about version 1, so it tests again.",
-  "error": "",
-  "code": "board.read(\"code\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 2,
-    "text": "parse_line is in parser.py, comments are skipped"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 1,
-    "text": "code v1: 2 of 4 tests fail, comments are not skipped"
-   }
-  }
- },
- {
-  "who": "tester",
-  "act": "write",
-  "on": [
-   "test_report"
-  ],
-  "why": "The old report is gone. Nobody can read a result that is no longer true.",
-  "error": "",
-  "code": "board.write(\"tester\", \"test_report\",\n            \"code v2: 4 of 4 tests pass\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 2,
-    "text": "parse_line is in parser.py, comments are skipped"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 2,
-    "text": "code v2: 4 of 4 tests pass"
-   }
-  }
- },
- {
-  "who": "lead",
-  "act": "read",
-  "on": [
-   "test_report"
-  ],
-  "why": "One line is enough for the lead. It never saw the code or the long test log.",
-  "error": "",
-  "code": "board.read(\"test_report\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 1,
-    "text": "now: parse_line. next: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 2,
-    "text": "parse_line is in parser.py, comments are skipped"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 2,
-    "text": "code v2: 4 of 4 tests pass"
-   }
-  }
- },
- {
-  "who": "lead",
-  "act": "write",
-  "on": [
-   "plan"
-  ],
-  "why": "The plan moves on, and the next round starts.",
-  "error": "",
-  "code": "board.write(\"lead\", \"plan\",\n            \"done: parse_line. now: total_by_category\")",
-  "board": {
-   "plan": {
-    "owner": "lead",
-    "version": 2,
-    "text": "done: parse_line. now: total_by_category"
-   },
-   "decisions": {
-    "owner": "lead",
-    "version": 1,
-    "text": "amounts are in cents, never floats"
-   },
-   "code": {
-    "owner": "coder",
-    "version": 2,
-    "text": "parse_line is in parser.py, comments are skipped"
-   },
-   "test_report": {
-    "owner": "tester",
-    "version": 2,
-    "text": "code v2: 4 of 4 tests pass"
-   }
-  }
- }
-]
+ ]
+}
