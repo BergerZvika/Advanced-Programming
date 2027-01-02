@@ -147,6 +147,11 @@ window.LAB_DATA = {
 "code": "\"\"\"\nStep 9j - What does the Riemann hypothesis say? Look for the first zeros of the zeta function, with plain Python.\n\n  zeta(s) = 1 + 1/2^s + 1/3^s + 1/4^s + ...        (for other s it is continued; here with Borwein's method)\n\nThe hypothesis: every zero, except the simple ones at -2, -4, -6, ..., has real part exactly 1/2.\nWe walk up the line s = 1/2 + t*i and look where the value is 0. This finds EXAMPLES. However many we find, it is never a\nproof: a proof must cover infinitely many zeros. That is what the Lean proof does.\n\nNo model needed. Run:  python3 step9b_real_teams/09j_zeta_zeros.py\n\"\"\"\nimport cmath\nimport math\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nN = 64\nD, part = [], 0\nfor j in range(N + 1):\n    part += math.factorial(N + j - 1) * 4**j // (math.factorial(N - j) * math.factorial(2 * j)) * N\n    D.append(part)\nWEIGHT = [(-1) ** k * (D[k] / D[N] - 1) for k in range(N)]\n\n\ndef zeta(s: complex) -> complex:\n    return -sum(w * (k + 1) ** (-s) for k, w in enumerate(WEIGHT)) / (1 - 2 ** (1 - s))\n\n\ndef size(t: float, re: float = 0.5) -> float:\n    return abs(zeta(complex(re, t)))\n\n\nprint(f\"check: zeta(2) = {zeta(2).real:.10f}, pi^2/6 = {math.pi ** 2 / 6:.10f}\\n\")\nzeros, step = [], 0.02\ngrid = [size(step * i) for i in range(int(50 / step) + 2)]\nfor i in range(1, len(grid) - 1):\n    if grid[i] < grid[i - 1] and grid[i] < grid[i + 1]:            # a low point: look closer\n        lo, hi = step * (i - 1), step * (i + 1)\n        for _ in range(80):\n            a, b = lo + (hi - lo) / 3, hi - (hi - lo) / 3\n            lo, hi = (lo, b) if size(a) < size(b) else (a, hi)\n        if size(lo) < 1e-6:\n            zeros.append(round(lo, 4))\nprint(\"zeros on the line, up to t = 50\")\nfor t in zeros:\n    print(f\"   1/2 + {t:8.4f} i     |zeta| here: {size(t):.4f}     a little to the right, at 0.6: {size(t, 0.6):.4f}\")\nresults.save(\"09j_zeta_zeros\", {\"zeros\": zeros})\n"
 },
 {
+"step": "step9_concurrency",
+"path": "step9_concurrency/09k_six_mechanisms.py",
+"code": "\"\"\"\nStep 9k - Six ways to protect shared data, on the same small story\n\nThe story (from https://tacnode.io/post/multi-agent-concurrency-control): 5 units of product A-1 are in stock.\nAgent 1 needs 3, agent 2 needs 4. Both read \"5\", both think for seconds, both write.\n\n  none          read, think, write: 7 units promised, 5 exist\n  lock          nobody else may even read before I have written\n  lease         a lock with an end time, and a ticket number (fencing token) that the store checks\n  version       write only if the version is still the one I read; if not, think again\n  conditional   the rule is inside the write:  ... SET qty = qty - 3 WHERE qty >= 3\n  serializable  think first, then one short transaction that checks again; on an error repeat the transaction, not the model\n  queue         agents send a request; one writer does them one by one\n\nThe database is real (SQLite). The clock is not: \"thinking\" only moves the time forward, so every run gives the same result.\n\nRun:  python3 step9_concurrency/09k_six_mechanisms.py\n\"\"\"\nimport heapq\nimport sqlite3\nimport sys\nimport tempfile\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\n\nWAYS = [\"none\", \"lock\", \"lease\", \"version\", \"conditional\", \"serializable\", \"queue\"]\nLEASE = 60                                                      # seconds; nobody is slower than this here\n\n\nclass Shop:\n    \"\"\"One row of stock, and a counter for everything we want to compare.\"\"\"\n\n    def __init__(self, folder, qty):\n        self.path = str(Path(folder) / \"shop.db\")\n        self.db = self.connect()\n        self.db.execute(\"PRAGMA journal_mode=WAL\")              # a reader sees one fixed picture during its transaction\n        self.db.execute(\"CREATE TABLE stock(sku TEXT, qty INT, version INT, token INT, owner TEXT, until REAL)\")\n        self.db.execute(\"INSERT INTO stock VALUES ('A-1', ?, 1, 0, NULL, 0)\", (qty,))\n        self.now, self.calls, self.waited, self.promised, self.retries, self.end = 0.0, 0, 0.0, 0, 0, 0.0\n        self.inbox = []\n\n    def connect(self):\n        return sqlite3.connect(self.path, isolation_level=None, timeout=0)\n\n    def one(self, sql, *args):\n        return self.db.execute(sql, args).fetchone()\n\n    def change(self, sql, *args):\n        return self.db.execute(sql, args).rowcount == 1\n\n\ndef agent(shop, way, me, need, think):\n    \"\"\"A generator: 'yield 7.1' means that 7.1 seconds pass. Other agents run in that time.\"\"\"\n    while need > 0:\n        if way in (\"lock\", \"lease\"):\n            start = shop.now\n            until = shop.now + LEASE if way == \"lease\" else 1e9\n            while not (got := shop.db.execute(\"UPDATE stock SET owner=?, until=?, token=token+1 WHERE owner IS NULL OR until<=? \"\n                                              \"RETURNING token\", (me, until, shop.now)).fetchall()):\n                yield 0.01\n                until = shop.now + LEASE if way == \"lease\" else 1e9\n            token = got[0][0]\n            shop.waited += shop.now - start\n        qty, version = shop.one(\"SELECT qty, version FROM stock\")\n        take = min(need, qty)                                   # the \"decision\" of the model: take what there is\n        if take == 0:                                           # sold out: nothing to decide\n            if way in (\"lock\", \"lease\"):\n                shop.change(\"UPDATE stock SET owner=NULL\")\n            break\n        shop.calls += 1\n        yield think                                             # the model call: no transaction is open here\n\n        if way == \"none\":\n            ok = shop.change(\"UPDATE stock SET qty=?\", qty - take)\n        elif way == \"lock\":\n            ok = shop.change(\"UPDATE stock SET qty=?, owner=NULL WHERE owner=?\", qty - take, me)\n        elif way == \"lease\":\n            ok = shop.change(\"UPDATE stock SET qty=?, owner=NULL WHERE token=?\", qty - take, token)\n        elif way == \"version\":\n            ok = shop.change(\"UPDATE stock SET qty=?, version=version+1 WHERE version=?\", qty - take, version)\n        elif way == \"conditional\":\n            ok = shop.change(\"UPDATE stock SET qty=qty-? WHERE qty>=?\", take, take)\n        elif way == \"serializable\":\n            ok = yield from short_transaction(shop, take)\n        else:\n            answer = []\n            shop.inbox.append((take, answer))\n            while not answer:\n                yield 0.01\n            ok = answer[0]\n        if ok:\n            shop.promised += take\n            shop.end = shop.now\n            return\n\n\ndef short_transaction(shop, take):\n    \"\"\"Read again and write, in one transaction. SQLite refuses the write if somebody changed the data after our read.\"\"\"\n    while True:\n        db = shop.connect()\n        try:\n            db.execute(\"BEGIN\")\n            enough = db.execute(\"SELECT qty FROM stock\").fetchone()[0] >= take\n            yield 0.01                                          # the transaction takes a moment: others may be inside one too\n            if enough:\n                db.execute(\"UPDATE stock SET qty=qty-?\", (take,))\n            db.execute(\"COMMIT\")\n            return enough\n        except sqlite3.OperationalError:                        # PostgreSQL says: SQLSTATE 40001, could not serialize access\n            shop.retries += 1\n        finally:\n            db.close()\n\n\ndef writer(shop, busy):\n    \"\"\"The only one who writes, one request after the other.\"\"\"\n    while busy():\n        if shop.inbox:\n            take, answer = shop.inbox.pop(0)\n            answer.append(shop.change(\"UPDATE stock SET qty=qty-? WHERE qty>=?\", take, take))\n        yield 0.01\n\n\ndef run(way, qty, agents):\n    \"\"\"agents: a list of (start second, units needed, seconds of thinking)\"\"\"\n    with tempfile.TemporaryDirectory() as folder:\n        shop, left = Shop(folder, qty), len(agents)\n        line = [(start, i, agent(shop, way, f\"agent {i + 1}\", need, think)) for i, (start, need, think) in enumerate(agents)]\n        if way == \"queue\":\n            line.append((0.0, len(agents), writer(shop, lambda: left > 0)))\n        heapq.heapify(line)\n        while line:\n            shop.now, i, who = heapq.heappop(line)\n            try:\n                heapq.heappush(line, (round(shop.now + next(who), 4), i, who))\n            except StopIteration:\n                left -= i < len(agents)\n        stored = shop.one(\"SELECT qty FROM stock\")[0]\n        shop.db.close()\n    return {\"way\": way, \"promised\": shop.promised, \"stored\": stored, \"calls\": shop.calls, \"waited\": round(shop.waited, 1),\n            \"end\": round(shop.end, 1), \"retries\": shop.retries, \"right\": shop.promised + stored == qty}\n\n\nif __name__ == \"__main__\":\n    print(\"5 units. Agent 1 needs 3 (thinks 7.1 s), agent 2 needs 4 (starts at 0.4 s, thinks 9.4 s)\\n\")\n    print(f\"{'':14}{'promised':>9}{'stock says':>12}{'model calls':>13}{'blocked':>9}{'finished':>10}\")\n    story = [run(w, 5, [(0.0, 3, 7.1), (0.4, 4, 9.4)]) for w in WAYS]\n    for r in story:\n        print(f\"{r['way']:14}{r['promised']:>9}{r['stored']:>12}{r['calls']:>13}{r['waited']:>7.1f} s{r['end']:>8.1f} s  {'' if r['right'] else '<- wrong'}\")\n\n    print(\"\\nMany agents, each takes 1 unit, enough for everybody, 10 s of thinking, all start together\\n\")\n    print(f\"{'':14}\" + \"\".join(f\"{str(n) + ' agents':>20}\" for n in (2, 4, 8)))\n    crowd = {w: [run(w, 100, [(0.0, 1, 10.0)] * n) for n in range(1, 13)] for w in WAYS}\n    for w in WAYS:\n        cells = [crowd[w][n - 1] for n in (2, 4, 8)]\n        print(f\"{w:14}\" + \"\".join(f\"{c['end']:>7.0f} s, {c['calls']:>2} calls\" + (\"  \" if c[\"right\"] else \" x\") for c in cells))\n    print(\"\\nx = units are lost. Lock and lease: one after the other. Version: everybody thinks again after every conflict.\")\n    results.save(\"09k_six_mechanisms\", {\"think\": 10, \"story\": story, \"crowd\": crowd})\n"
+},
+{
 "step": "step10_failures",
 "path": "step10_failures/10_failures.py",
 "code": "\"\"\"\nStep 10 - How teams fail, and the few lines of code that notice.\n\nloop           the same action with the same arguments, again and again\nping-pong      two agents hand the task back and forth\nfalse done     \"all tests pass\", and they do not\nerror spread   every step is 95% right; ten steps in a row are not\n\nThe agents here are scripted, so every failure happens every time.\nNo model needed. Run:  python3 step10_failures/10_failures.py\n\"\"\"\nfrom collections import Counter\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\"))\nimport results  # noqa: E402\nfrom team import failures, passed, run_tests  # noqa: E402\n\n\ndef find_loop(actions: list[tuple], limit: int = 3) -> str | None:\n    action, n = Counter(actions).most_common(1)[0]\n    return f\"{action} repeated {n} times\" if n >= limit else None\n\n\ndef find_ping_pong(handoffs: list[str], limit: int = 4) -> str | None:\n    \"\"\"A B A B A B: the last 'limit' handoffs use only two agents, and nothing else happened.\"\"\"\n    last = handoffs[-limit:]\n    return f\"{last[0]} <-> {last[1]}, {limit} handoffs without progress\" if len(last) == limit and len(set(last)) == 2 \\\n        and all(a != b for a, b in zip(last, last[1:])) else None\n\n\ndef check_done(claim: str, code: str, tests: list) -> str | None:\n    \"\"\"Never ask an agent whether it is done. Look at the world.\"\"\"\n    rows = run_tests(code, tests)\n    return None if passed(rows) else f\"claimed '{claim}', but {failures(rows)}\"\n\n\nfound = {\n    \"loop\": find_loop([(\"read\", \"parser.py\"), (\"run_tests\", \"\"), (\"read\", \"parser.py\"), (\"run_tests\", \"\"), (\"read\", \"parser.py\"), (\"run_tests\", \"\")]),\n    \"ping-pong\": find_ping_pong([\"lead\", \"coder\", \"tester\", \"coder\", \"tester\", \"coder\"]),\n    \"false done\": check_done(\"all tests pass\", \"def add(a, b):\\n    return a - b\", [[\"add(2, 0)\", \"2\"], [\"add(2, 2)\", \"4\"]]),\n}\nfor name, what in found.items():\n    print(f\"{name:11} {what}\")\nprint(\"\\nnormal work gives no alarm:\", find_loop([(\"read\", \"a.py\"), (\"read\", \"b.py\"), (\"run_tests\", \"\")]),\n      find_ping_pong([\"lead\", \"coder\", \"tester\", \"lead\"]), check_done(\"done\", \"def add(a, b):\\n    return a + b\", [[\"add(2, 2)\", \"4\"]]))\n\nprint(\"\\nerror spread: the chance that a whole chain is right, if errors are independent\")\nprint(\"steps      \" + \"\".join(f\"{n:>6}\" for n in (1, 3, 5, 10, 20)))\ntable = {}\nfor p in (0.99, 0.95, 0.90):\n    table[str(p)] = [round(p ** n, 3) for n in range(1, 21)]\n    print(f\"{p:.0%} each   \" + \"\".join(f\"{p ** n:>6.0%}\" for n in (1, 3, 5, 10, 20)))\nprint(\"A check after every step stops the error where it happens. That is why step 3 runs tests.\")\nresults.save(\"10_failures\", {\"found\": found, \"chain\": table})\n"
@@ -272,6 +277,7 @@ window.LAB_DATA = {
 "09h_idea_tournament": "idea C  against idea E  -> idea E  +16.0 \nidea B  against idea C  -> idea B  +15.3 \nidea A  against idea B  -> idea B  +15.3 \nidea A  against idea C  -> idea A  +15.3 \nidea C  against idea D  -> idea D  +13.9 \nidea A  against idea F  -> idea F  +16.0 \nidea B  against idea D  -> idea D  +16.8   a surprise!\nidea A  against idea D  -> idea D  +13.9 \nidea A  against idea E  -> idea A  +18.1 \nidea D  against idea E  -> idea D  +13.9 \nidea C  against idea F  -> idea C  +19.5   a surprise!\nidea E  against idea F  -> idea F  +15.4 \nidea B  against idea F  -> idea B  +15.9 \nidea D  against idea F  -> idea D  +13.2 \nidea B  against idea E  -> idea B  +13.2 \nnew idea D + B: made from idea D and idea B\nD + B   against idea E  -> D + B   +14.0 \nD + B   against idea C  -> D + B   +13.5 \nD + B   against idea F  -> D + B   +14.0 \nD + B   against idea A  -> D + B   +13.6 \nD + B   against idea B  -> D + B   +15.4 \nD + B   against idea D  -> D + B   +16.1 \n\nratings at the end\n   D + B     1286   hidden quality 8\n   idea D    1255   hidden quality 6\n   idea B    1227   hidden quality 7\n   idea A    1175   hidden quality 4\n   idea F    1169   hidden quality 5\n   idea C    1146   hidden quality 2\n   idea E    1141   hidden quality 3\n",
 "09i_proof_team": "nobody sees the whole          proved 86/96   done twice 168   refused by Lean  34   the theorem is NOT proved\na shared graph of statements   proved 96/96   done twice   0   refused by Lean  36   the theorem is proved at time 12\n",
 "09j_zeta_zeros": "check: zeta(2) = 1.6449340668, pi^2/6 = 1.6449340668\n\nzeros on the line, up to t = 50\n   1/2 +  14.1347 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.0762\n   1/2 +  21.0220 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1071\n   1/2 +  25.0109 i     |zeta| here: 0.0001     a little to the right, at 0.6: 0.1281\n   1/2 +  30.4249 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1207\n   1/2 +  32.9351 i     |zeta| here: 0.0001     a little to the right, at 0.6: 0.1274\n   1/2 +  37.5862 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1773\n   1/2 +  40.9187 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1360\n   1/2 +  43.3271 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1668\n   1/2 +  48.0052 i     |zeta| here: 0.0001     a little to the right, at 0.6: 0.1420\n   1/2 +  49.7738 i     |zeta| here: 0.0000     a little to the right, at 0.6: 0.1283\n",
+"09k_six_mechanisms": "5 units. Agent 1 needs 3 (thinks 7.1 s), agent 2 needs 4 (starts at 0.4 s, thinks 9.4 s)\n\n               promised  stock says  model calls  blocked  finished\nnone                  7           1            2    0.0 s     9.8 s  <- wrong\nlock                  5           0            2    6.7 s    16.5 s  \nlease                 5           0            2    6.7 s    16.5 s  \nversion               5           0            3    0.0 s    19.2 s  \nconditional           5           0            3    0.0 s    19.2 s  \nserializable          5           0            3    0.0 s    19.2 s  \nqueue                 5           0            3    0.0 s    19.2 s  \n\nMany agents, each takes 1 unit, enough for everybody, 10 s of thinking, all start together\n\n                          2 agents            4 agents            8 agents\nnone               10 s,  2 calls x     10 s,  4 calls x     10 s,  8 calls x\nlock               20 s,  2 calls       40 s,  4 calls       80 s,  8 calls  \nlease              20 s,  2 calls       40 s,  4 calls       80 s,  8 calls  \nversion            20 s,  3 calls       40 s, 10 calls       80 s, 36 calls  \nconditional        10 s,  2 calls       10 s,  4 calls       10 s,  8 calls  \nserializable       10 s,  2 calls       10 s,  4 calls       10 s,  8 calls  \nqueue              10 s,  2 calls       10 s,  4 calls       10 s,  8 calls  \n\nx = units are lost. Lock and lease: one after the other. Version: everybody thinks again after every conflict.\n",
 "10_failures": "loop        ('read', 'parser.py') repeated 3 times\nping-pong   tester <-> coder, 4 handoffs without progress\nfalse done  claimed 'all tests pass', but add(2, 2) -> got 0, expected 4\n\nnormal work gives no alarm: None None None\n\nerror spread: the chance that a whole chain is right, if errors are independent\nsteps           1     3     5    10    20\n99% each      99%   97%   95%   90%   82%\n95% each      95%   86%   77%   60%   36%\n90% each      90%   73%   59%   35%   12%\nA check after every step stops the error where it happens. That is why step 3 runs tests.\n",
 "11_control": "BUDGET: three agents share 10 steps and 5,000 tokens\n  used 10 steps and 4000 tokens, never more. Every agent was stopped: True\n\nPERMISSION, APPROVAL, IDEMPOTENCY\n  coder   write_file  ok: wrote parser.py\n  coder   send_email  REFUSED: not on this agent's list\n  lead    delete      REFUSED by a person\n  lead    send_email  ok: email 1 sent\n  lead    send_email  already done, same answer returned\n  the lead asked twice, emails really sent: 1\n",
 "12a_trace": "request 7f3a: build the expense report          3 ->  384 ms         \n  lead: plan                                    3 ->   91 ms    900  \n  worker parse_line                            91 ->  233 ms         \n    model call                                 91 ->  212 ms    600  \n    run tests                                 212 ->  233 ms         1 of 4 tests failed\n  worker total_by_category                     91 ->  173 ms         \n    model call                                 91 ->  152 ms    350  \n    run tests                                 152 ->  173 ms         \n  worker format_report                         92 ->  204 ms         \n    model call                                 92 ->  183 ms    500  \n    run tests                                 183 ->  204 ms         \n  worker parse_line (retry)                   233 ->  353 ms         \n    model call                                233 ->  333 ms    700  \n    run tests                                 333 ->  353 ms         \n  integration test                            354 ->  384 ms         \n\n3050 tokens, 384 ms. The slow part is the retry: it exists because of ONE failed test.\n",
@@ -18382,6 +18388,937 @@ null
 48.0052,
 49.7738
 ]
+},
+"09k_six_mechanisms": {
+"think": 10,
+"story": [
+{
+"way": "none",
+"promised": 7,
+"stored": 1,
+"calls": 2,
+"waited": 0.0,
+"end": 9.8,
+"retries": 0,
+"right": false
+},
+{
+"way": "lock",
+"promised": 5,
+"stored": 0,
+"calls": 2,
+"waited": 6.7,
+"end": 16.5,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 5,
+"stored": 0,
+"calls": 2,
+"waited": 6.7,
+"end": 16.5,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 5,
+"stored": 0,
+"calls": 3,
+"waited": 0.0,
+"end": 19.2,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 5,
+"stored": 0,
+"calls": 3,
+"waited": 0.0,
+"end": 19.2,
+"retries": 0,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 5,
+"stored": 0,
+"calls": 3,
+"waited": 0.0,
+"end": 19.2,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 5,
+"stored": 0,
+"calls": 3,
+"waited": 0.0,
+"end": 19.2,
+"retries": 0,
+"right": true
+}
+],
+"crowd": {
+"none": [
+{
+"way": "none",
+"promised": 1,
+"stored": 99,
+"calls": 1,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "none",
+"promised": 2,
+"stored": 99,
+"calls": 2,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 3,
+"stored": 99,
+"calls": 3,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 4,
+"stored": 99,
+"calls": 4,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 5,
+"stored": 99,
+"calls": 5,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 6,
+"stored": 99,
+"calls": 6,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 7,
+"stored": 99,
+"calls": 7,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 8,
+"stored": 99,
+"calls": 8,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 9,
+"stored": 99,
+"calls": 9,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 10,
+"stored": 99,
+"calls": 10,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 11,
+"stored": 99,
+"calls": 11,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+},
+{
+"way": "none",
+"promised": 12,
+"stored": 99,
+"calls": 12,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": false
+}
+],
+"lock": [
+{
+"way": "lock",
+"promised": 1,
+"stored": 99,
+"calls": 1,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 2,
+"stored": 98,
+"calls": 2,
+"waited": 10.0,
+"end": 20.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 3,
+"stored": 97,
+"calls": 3,
+"waited": 30.0,
+"end": 30.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 4,
+"stored": 96,
+"calls": 4,
+"waited": 60.0,
+"end": 40.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 5,
+"stored": 95,
+"calls": 5,
+"waited": 100.0,
+"end": 50.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 6,
+"stored": 94,
+"calls": 6,
+"waited": 150.0,
+"end": 60.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 7,
+"stored": 93,
+"calls": 7,
+"waited": 210.0,
+"end": 70.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 8,
+"stored": 92,
+"calls": 8,
+"waited": 280.0,
+"end": 80.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 9,
+"stored": 91,
+"calls": 9,
+"waited": 360.0,
+"end": 90.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 10,
+"stored": 90,
+"calls": 10,
+"waited": 450.0,
+"end": 100.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 11,
+"stored": 89,
+"calls": 11,
+"waited": 550.0,
+"end": 110.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lock",
+"promised": 12,
+"stored": 88,
+"calls": 12,
+"waited": 660.0,
+"end": 120.0,
+"retries": 0,
+"right": true
+}
+],
+"lease": [
+{
+"way": "lease",
+"promised": 1,
+"stored": 99,
+"calls": 1,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 2,
+"stored": 98,
+"calls": 2,
+"waited": 10.0,
+"end": 20.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 3,
+"stored": 97,
+"calls": 3,
+"waited": 30.0,
+"end": 30.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 4,
+"stored": 96,
+"calls": 4,
+"waited": 60.0,
+"end": 40.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 5,
+"stored": 95,
+"calls": 5,
+"waited": 100.0,
+"end": 50.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 6,
+"stored": 94,
+"calls": 6,
+"waited": 150.0,
+"end": 60.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 7,
+"stored": 93,
+"calls": 7,
+"waited": 210.0,
+"end": 70.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 8,
+"stored": 92,
+"calls": 8,
+"waited": 280.0,
+"end": 80.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 9,
+"stored": 91,
+"calls": 9,
+"waited": 360.0,
+"end": 90.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 10,
+"stored": 90,
+"calls": 10,
+"waited": 450.0,
+"end": 100.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 11,
+"stored": 89,
+"calls": 11,
+"waited": 550.0,
+"end": 110.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "lease",
+"promised": 12,
+"stored": 88,
+"calls": 12,
+"waited": 660.0,
+"end": 120.0,
+"retries": 0,
+"right": true
+}
+],
+"version": [
+{
+"way": "version",
+"promised": 1,
+"stored": 99,
+"calls": 1,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 2,
+"stored": 98,
+"calls": 3,
+"waited": 0.0,
+"end": 20.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 3,
+"stored": 97,
+"calls": 6,
+"waited": 0.0,
+"end": 30.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 4,
+"stored": 96,
+"calls": 10,
+"waited": 0.0,
+"end": 40.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 5,
+"stored": 95,
+"calls": 15,
+"waited": 0.0,
+"end": 50.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 6,
+"stored": 94,
+"calls": 21,
+"waited": 0.0,
+"end": 60.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 7,
+"stored": 93,
+"calls": 28,
+"waited": 0.0,
+"end": 70.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 8,
+"stored": 92,
+"calls": 36,
+"waited": 0.0,
+"end": 80.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 9,
+"stored": 91,
+"calls": 45,
+"waited": 0.0,
+"end": 90.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 10,
+"stored": 90,
+"calls": 55,
+"waited": 0.0,
+"end": 100.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 11,
+"stored": 89,
+"calls": 66,
+"waited": 0.0,
+"end": 110.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "version",
+"promised": 12,
+"stored": 88,
+"calls": 78,
+"waited": 0.0,
+"end": 120.0,
+"retries": 0,
+"right": true
+}
+],
+"conditional": [
+{
+"way": "conditional",
+"promised": 1,
+"stored": 99,
+"calls": 1,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 2,
+"stored": 98,
+"calls": 2,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 3,
+"stored": 97,
+"calls": 3,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 4,
+"stored": 96,
+"calls": 4,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 5,
+"stored": 95,
+"calls": 5,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 6,
+"stored": 94,
+"calls": 6,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 7,
+"stored": 93,
+"calls": 7,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 8,
+"stored": 92,
+"calls": 8,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 9,
+"stored": 91,
+"calls": 9,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 10,
+"stored": 90,
+"calls": 10,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 11,
+"stored": 89,
+"calls": 11,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "conditional",
+"promised": 12,
+"stored": 88,
+"calls": 12,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+}
+],
+"serializable": [
+{
+"way": "serializable",
+"promised": 1,
+"stored": 99,
+"calls": 1,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 2,
+"stored": 98,
+"calls": 2,
+"waited": 0.0,
+"end": 10.0,
+"retries": 1,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 3,
+"stored": 97,
+"calls": 3,
+"waited": 0.0,
+"end": 10.0,
+"retries": 3,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 4,
+"stored": 96,
+"calls": 4,
+"waited": 0.0,
+"end": 10.0,
+"retries": 6,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 5,
+"stored": 95,
+"calls": 5,
+"waited": 0.0,
+"end": 10.1,
+"retries": 10,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 6,
+"stored": 94,
+"calls": 6,
+"waited": 0.0,
+"end": 10.1,
+"retries": 15,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 7,
+"stored": 93,
+"calls": 7,
+"waited": 0.0,
+"end": 10.1,
+"retries": 21,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 8,
+"stored": 92,
+"calls": 8,
+"waited": 0.0,
+"end": 10.1,
+"retries": 28,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 9,
+"stored": 91,
+"calls": 9,
+"waited": 0.0,
+"end": 10.1,
+"retries": 36,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 10,
+"stored": 90,
+"calls": 10,
+"waited": 0.0,
+"end": 10.1,
+"retries": 45,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 11,
+"stored": 89,
+"calls": 11,
+"waited": 0.0,
+"end": 10.1,
+"retries": 55,
+"right": true
+},
+{
+"way": "serializable",
+"promised": 12,
+"stored": 88,
+"calls": 12,
+"waited": 0.0,
+"end": 10.1,
+"retries": 66,
+"right": true
+}
+],
+"queue": [
+{
+"way": "queue",
+"promised": 1,
+"stored": 99,
+"calls": 1,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 2,
+"stored": 98,
+"calls": 2,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 3,
+"stored": 97,
+"calls": 3,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 4,
+"stored": 96,
+"calls": 4,
+"waited": 0.0,
+"end": 10.0,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 5,
+"stored": 95,
+"calls": 5,
+"waited": 0.0,
+"end": 10.1,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 6,
+"stored": 94,
+"calls": 6,
+"waited": 0.0,
+"end": 10.1,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 7,
+"stored": 93,
+"calls": 7,
+"waited": 0.0,
+"end": 10.1,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 8,
+"stored": 92,
+"calls": 8,
+"waited": 0.0,
+"end": 10.1,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 9,
+"stored": 91,
+"calls": 9,
+"waited": 0.0,
+"end": 10.1,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 10,
+"stored": 90,
+"calls": 10,
+"waited": 0.0,
+"end": 10.1,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 11,
+"stored": 89,
+"calls": 11,
+"waited": 0.0,
+"end": 10.1,
+"retries": 0,
+"right": true
+},
+{
+"way": "queue",
+"promised": 12,
+"stored": 88,
+"calls": 12,
+"waited": 0.0,
+"end": 10.1,
+"retries": 0,
+"right": true
+}
+]
+}
 },
 "10_failures": {
 "found": {

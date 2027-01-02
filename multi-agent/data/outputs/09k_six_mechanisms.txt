@@ -1,0 +1,23 @@
+5 units. Agent 1 needs 3 (thinks 7.1 s), agent 2 needs 4 (starts at 0.4 s, thinks 9.4 s)
+
+               promised  stock says  model calls  blocked  finished
+none                  7           1            2    0.0 s     9.8 s  <- wrong
+lock                  5           0            2    6.7 s    16.5 s  
+lease                 5           0            2    6.7 s    16.5 s  
+version               5           0            3    0.0 s    19.2 s  
+conditional           5           0            3    0.0 s    19.2 s  
+serializable          5           0            3    0.0 s    19.2 s  
+queue                 5           0            3    0.0 s    19.2 s  
+
+Many agents, each takes 1 unit, enough for everybody, 10 s of thinking, all start together
+
+                          2 agents            4 agents            8 agents
+none               10 s,  2 calls x     10 s,  4 calls x     10 s,  8 calls x
+lock               20 s,  2 calls       40 s,  4 calls       80 s,  8 calls  
+lease              20 s,  2 calls       40 s,  4 calls       80 s,  8 calls  
+version            20 s,  3 calls       40 s, 10 calls       80 s, 36 calls  
+conditional        10 s,  2 calls       10 s,  4 calls       10 s,  8 calls  
+serializable       10 s,  2 calls       10 s,  4 calls       10 s,  8 calls  
+queue              10 s,  2 calls       10 s,  4 calls       10 s,  8 calls  
+
+x = units are lost. Lock and lease: one after the other. Version: everybody thinks again after every conflict.

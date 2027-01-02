@@ -1,0 +1,931 @@
+{
+ "think": 10,
+ "story": [
+  {
+   "way": "none",
+   "promised": 7,
+   "stored": 1,
+   "calls": 2,
+   "waited": 0.0,
+   "end": 9.8,
+   "retries": 0,
+   "right": false
+  },
+  {
+   "way": "lock",
+   "promised": 5,
+   "stored": 0,
+   "calls": 2,
+   "waited": 6.7,
+   "end": 16.5,
+   "retries": 0,
+   "right": true
+  },
+  {
+   "way": "lease",
+   "promised": 5,
+   "stored": 0,
+   "calls": 2,
+   "waited": 6.7,
+   "end": 16.5,
+   "retries": 0,
+   "right": true
+  },
+  {
+   "way": "version",
+   "promised": 5,
+   "stored": 0,
+   "calls": 3,
+   "waited": 0.0,
+   "end": 19.2,
+   "retries": 0,
+   "right": true
+  },
+  {
+   "way": "conditional",
+   "promised": 5,
+   "stored": 0,
+   "calls": 3,
+   "waited": 0.0,
+   "end": 19.2,
+   "retries": 0,
+   "right": true
+  },
+  {
+   "way": "serializable",
+   "promised": 5,
+   "stored": 0,
+   "calls": 3,
+   "waited": 0.0,
+   "end": 19.2,
+   "retries": 0,
+   "right": true
+  },
+  {
+   "way": "queue",
+   "promised": 5,
+   "stored": 0,
+   "calls": 3,
+   "waited": 0.0,
+   "end": 19.2,
+   "retries": 0,
+   "right": true
+  }
+ ],
+ "crowd": {
+  "none": [
+   {
+    "way": "none",
+    "promised": 1,
+    "stored": 99,
+    "calls": 1,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "none",
+    "promised": 2,
+    "stored": 99,
+    "calls": 2,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 3,
+    "stored": 99,
+    "calls": 3,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 4,
+    "stored": 99,
+    "calls": 4,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 5,
+    "stored": 99,
+    "calls": 5,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 6,
+    "stored": 99,
+    "calls": 6,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 7,
+    "stored": 99,
+    "calls": 7,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 8,
+    "stored": 99,
+    "calls": 8,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 9,
+    "stored": 99,
+    "calls": 9,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 10,
+    "stored": 99,
+    "calls": 10,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 11,
+    "stored": 99,
+    "calls": 11,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   },
+   {
+    "way": "none",
+    "promised": 12,
+    "stored": 99,
+    "calls": 12,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": false
+   }
+  ],
+  "lock": [
+   {
+    "way": "lock",
+    "promised": 1,
+    "stored": 99,
+    "calls": 1,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 2,
+    "stored": 98,
+    "calls": 2,
+    "waited": 10.0,
+    "end": 20.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 3,
+    "stored": 97,
+    "calls": 3,
+    "waited": 30.0,
+    "end": 30.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 4,
+    "stored": 96,
+    "calls": 4,
+    "waited": 60.0,
+    "end": 40.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 5,
+    "stored": 95,
+    "calls": 5,
+    "waited": 100.0,
+    "end": 50.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 6,
+    "stored": 94,
+    "calls": 6,
+    "waited": 150.0,
+    "end": 60.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 7,
+    "stored": 93,
+    "calls": 7,
+    "waited": 210.0,
+    "end": 70.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 8,
+    "stored": 92,
+    "calls": 8,
+    "waited": 280.0,
+    "end": 80.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 9,
+    "stored": 91,
+    "calls": 9,
+    "waited": 360.0,
+    "end": 90.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 10,
+    "stored": 90,
+    "calls": 10,
+    "waited": 450.0,
+    "end": 100.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 11,
+    "stored": 89,
+    "calls": 11,
+    "waited": 550.0,
+    "end": 110.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lock",
+    "promised": 12,
+    "stored": 88,
+    "calls": 12,
+    "waited": 660.0,
+    "end": 120.0,
+    "retries": 0,
+    "right": true
+   }
+  ],
+  "lease": [
+   {
+    "way": "lease",
+    "promised": 1,
+    "stored": 99,
+    "calls": 1,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 2,
+    "stored": 98,
+    "calls": 2,
+    "waited": 10.0,
+    "end": 20.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 3,
+    "stored": 97,
+    "calls": 3,
+    "waited": 30.0,
+    "end": 30.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 4,
+    "stored": 96,
+    "calls": 4,
+    "waited": 60.0,
+    "end": 40.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 5,
+    "stored": 95,
+    "calls": 5,
+    "waited": 100.0,
+    "end": 50.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 6,
+    "stored": 94,
+    "calls": 6,
+    "waited": 150.0,
+    "end": 60.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 7,
+    "stored": 93,
+    "calls": 7,
+    "waited": 210.0,
+    "end": 70.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 8,
+    "stored": 92,
+    "calls": 8,
+    "waited": 280.0,
+    "end": 80.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 9,
+    "stored": 91,
+    "calls": 9,
+    "waited": 360.0,
+    "end": 90.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 10,
+    "stored": 90,
+    "calls": 10,
+    "waited": 450.0,
+    "end": 100.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 11,
+    "stored": 89,
+    "calls": 11,
+    "waited": 550.0,
+    "end": 110.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "lease",
+    "promised": 12,
+    "stored": 88,
+    "calls": 12,
+    "waited": 660.0,
+    "end": 120.0,
+    "retries": 0,
+    "right": true
+   }
+  ],
+  "version": [
+   {
+    "way": "version",
+    "promised": 1,
+    "stored": 99,
+    "calls": 1,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 2,
+    "stored": 98,
+    "calls": 3,
+    "waited": 0.0,
+    "end": 20.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 3,
+    "stored": 97,
+    "calls": 6,
+    "waited": 0.0,
+    "end": 30.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 4,
+    "stored": 96,
+    "calls": 10,
+    "waited": 0.0,
+    "end": 40.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 5,
+    "stored": 95,
+    "calls": 15,
+    "waited": 0.0,
+    "end": 50.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 6,
+    "stored": 94,
+    "calls": 21,
+    "waited": 0.0,
+    "end": 60.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 7,
+    "stored": 93,
+    "calls": 28,
+    "waited": 0.0,
+    "end": 70.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 8,
+    "stored": 92,
+    "calls": 36,
+    "waited": 0.0,
+    "end": 80.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 9,
+    "stored": 91,
+    "calls": 45,
+    "waited": 0.0,
+    "end": 90.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 10,
+    "stored": 90,
+    "calls": 55,
+    "waited": 0.0,
+    "end": 100.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 11,
+    "stored": 89,
+    "calls": 66,
+    "waited": 0.0,
+    "end": 110.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "version",
+    "promised": 12,
+    "stored": 88,
+    "calls": 78,
+    "waited": 0.0,
+    "end": 120.0,
+    "retries": 0,
+    "right": true
+   }
+  ],
+  "conditional": [
+   {
+    "way": "conditional",
+    "promised": 1,
+    "stored": 99,
+    "calls": 1,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 2,
+    "stored": 98,
+    "calls": 2,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 3,
+    "stored": 97,
+    "calls": 3,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 4,
+    "stored": 96,
+    "calls": 4,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 5,
+    "stored": 95,
+    "calls": 5,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 6,
+    "stored": 94,
+    "calls": 6,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 7,
+    "stored": 93,
+    "calls": 7,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 8,
+    "stored": 92,
+    "calls": 8,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 9,
+    "stored": 91,
+    "calls": 9,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 10,
+    "stored": 90,
+    "calls": 10,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 11,
+    "stored": 89,
+    "calls": 11,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "conditional",
+    "promised": 12,
+    "stored": 88,
+    "calls": 12,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   }
+  ],
+  "serializable": [
+   {
+    "way": "serializable",
+    "promised": 1,
+    "stored": 99,
+    "calls": 1,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 2,
+    "stored": 98,
+    "calls": 2,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 1,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 3,
+    "stored": 97,
+    "calls": 3,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 3,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 4,
+    "stored": 96,
+    "calls": 4,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 6,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 5,
+    "stored": 95,
+    "calls": 5,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 10,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 6,
+    "stored": 94,
+    "calls": 6,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 15,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 7,
+    "stored": 93,
+    "calls": 7,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 21,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 8,
+    "stored": 92,
+    "calls": 8,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 28,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 9,
+    "stored": 91,
+    "calls": 9,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 36,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 10,
+    "stored": 90,
+    "calls": 10,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 45,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 11,
+    "stored": 89,
+    "calls": 11,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 55,
+    "right": true
+   },
+   {
+    "way": "serializable",
+    "promised": 12,
+    "stored": 88,
+    "calls": 12,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 66,
+    "right": true
+   }
+  ],
+  "queue": [
+   {
+    "way": "queue",
+    "promised": 1,
+    "stored": 99,
+    "calls": 1,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 2,
+    "stored": 98,
+    "calls": 2,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 3,
+    "stored": 97,
+    "calls": 3,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 4,
+    "stored": 96,
+    "calls": 4,
+    "waited": 0.0,
+    "end": 10.0,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 5,
+    "stored": 95,
+    "calls": 5,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 6,
+    "stored": 94,
+    "calls": 6,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 7,
+    "stored": 93,
+    "calls": 7,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 8,
+    "stored": 92,
+    "calls": 8,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 9,
+    "stored": 91,
+    "calls": 9,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 10,
+    "stored": 90,
+    "calls": 10,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 11,
+    "stored": 89,
+    "calls": 11,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 0,
+    "right": true
+   },
+   {
+    "way": "queue",
+    "promised": 12,
+    "stored": 88,
+    "calls": 12,
+    "waited": 0.0,
+    "end": 10.1,
+    "retries": 0,
+    "right": true
+   }
+  ]
+ }
+}

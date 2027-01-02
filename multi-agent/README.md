@@ -25,7 +25,7 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 6 `handoffs` | - | a worker knows only what you pass it |
 | 7 `shared_state` | 5 | transcript, board with owners (step by step in `07b`, for a decentralized and a centralized team), long-term notes, numbers from papers in `07c`, the same team without a board in `07d` |
 | 8 `planning` | 6 | dependencies, critical path, replanning, numbers from a paper in `08b` |
-| 9 `concurrency` | 7 | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; advanced topics, tips, quiz |
+| 9 `concurrency` | 7 | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; six mechanisms compared on one story (`09k`: lock, lease, version check, conditional write, serializable transaction, queue); advanced topics, tips, quiz |
 | 9b `real_teams` | 8 | 16 agents that wrote a C compiler without a boss; a research system with a lead; a browser by planners and workers; an idea tournament (`09h`); a proof team for Fermat in Lean (`09i`); the Riemann hypothesis in Lean (`09j`) |
 | 10 `failures` | 9 | loops, ping-pong, false "done", error spread |
 | 11 `control` | - | budget, permission, approval, idempotency |
@@ -40,7 +40,8 @@ eight small tasks and two models: they show what can happen, they do not prove w
 Sources of 5b and 9b: [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296) (the numbers marked "measured in the paper"),
 [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/research/building-c-compiler) and
 [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system). The animations are ours, not measurements.
-The Papers tab lists every source (45 papers, articles and documentation pages) with links.
+The story, the table and the questions of "Six mechanisms" (tab 7): [Multi-Agent Concurrency Control: Six Mechanisms Compared](https://tacnode.io/post/multi-agent-concurrency-control).
+The Papers tab lists every source (60 papers, articles and documentation pages) with links.
 
 **Safety.** Step 1 to 6 run code written by a model, in a separate process with a time limit and an empty folder. That is not a
 sandbox against an attacker. For untrusted code use a container without network.
