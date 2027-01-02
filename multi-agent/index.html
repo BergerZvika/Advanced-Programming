@@ -56,11 +56,6 @@ nav.tabs button{flex:none;white-space:nowrap;border:1px solid transparent;backgr
 .subtabs button.active{color:#1c1300;background:linear-gradient(135deg,var(--gold-light),var(--gold));font-weight:700}
 [data-theme=light] .subtabs button.active{color:#fff}
 .lesson{font-size:13.5px;color:var(--text-dim);margin:6px 0 10px;line-height:1.55}
-.lane{border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;min-height:200px}
-.lane.bad{border-top:4px solid var(--s2)}
-.lane.good{border-top:4px solid var(--s3)}
-.lane-h{font-weight:700;font-size:14px;margin-bottom:8px}
-.lane-body{flex:1;display:flex;flex-direction:column;gap:6px}
 .ev{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);transition:opacity .3s}
 .ev.hidden{opacity:0;height:0;padding:0;margin:0;border:0;overflow:hidden}
 .ev .who{flex:0 0 78px;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--text-dim)}
@@ -251,7 +246,6 @@ details summary{cursor:pointer;color:var(--gold-light);padding:4px 0}
 .pxfig{overflow-x:auto} .pxfig svg{display:block;width:100%;height:auto;max-width:860px} .pxfig text{fill:var(--text-dim);font:13px Inter,system-ui,sans-serif} .pxfig .gl{stroke:var(--grid)} .pxfig .b{fill:var(--text);font-weight:700} .pxfig .w{fill:#fff;font-weight:700;font-size:12px} @media (max-width:600px){.pxfig svg{min-width:600px}}
 .led{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0} .led>div{border:2px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--well);font-size:13.5px;line-height:1.5;min-width:0} .led>div.on{border-color:var(--gold)} .led h4{margin:0 0 6px;font-size:14px} .led p{margin:3px 0} .led .q{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding:3px 0} .led .q b{text-align:right}
 .stall{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 10px;flex-wrap:wrap} .stall i{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-strong)} .stall i.on{background:var(--bad);border-color:var(--bad)}
-.seats{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0} .seats>div{flex:1 1 84px;max-width:150px;border:2px dashed var(--border-strong);border-radius:10px;padding:8px;text-align:center;font-size:13px;color:var(--text-dim)} .seats>div b{display:block;color:var(--text)} .seats>div.run{border:2px solid var(--s3);background:color-mix(in srgb,var(--s3) 16%,transparent)} .seats>div.wait{border:2px solid var(--s2)}
 .share{display:flex;gap:2px;height:38px;margin:10px 0 6px} .share i{display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif;color:#fff;background:var(--k);border-radius:5px;min-width:0} .sq{display:grid;grid-template-columns:repeat(5,16px);gap:3px} .sq i{width:16px;height:16px;border-radius:3px;background:var(--k)} .sqs{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-end;margin:10px 0} .sqs b{display:block;font:700 20px 'JetBrains Mono',monospace;margin-top:8px}
 .tri{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:center} .tri label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin:7px 0;font-size:13.5px;line-height:1.45;cursor:pointer;background:var(--well)} .tri input{accent-color:var(--gold);margin-top:3px} .tri circle{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:2;transition:fill .25s} .tri circle.on{fill:var(--gold);fill-opacity:.34;stroke:var(--gold)} .tri circle.hot{fill:var(--bad);fill-opacity:.5;stroke:var(--bad)} .tri svg{display:block;width:100%} .tri text{font:700 13px Inter,sans-serif;fill:var(--text);text-anchor:middle}
 .mx td,.mx th{text-align:center!important} .mx td:first-child,.mx th:first-child{text-align:left!important} .mx .on{background:color-mix(in srgb,var(--gold) 18%,transparent)}
@@ -658,61 +652,6 @@ faster = time of one agent / time of the team</pre>
     <div class="card gap"><h3>All sources of the article, and what you find there</h3><div style="overflow-x:auto"><table class="t" id="sxLinks"></table></div></div>
   </div>
 
-  <div class="sub-panel" data-sub="Lost update">
-    <div class="card"><h3>You are the scheduler <span class="tag live">interactive</span></h3>
-      <p class="note">Two agents each add one line to <code>plan.md</code>: read, think, write. Press the buttons in any order you like. Can you lose a line? Can you still lose it with a protection?</p>
-      <div class="subtabs" id="lMode"></div>
-      <div class="grid g3" style="margin:0"><div class="lane bad"><div class="lane-h">Agent A</div><div class="lane-body" id="lA"></div><button class="btn primary" id="lAb">Run A's next step</button></div>
-        <div class="lane"><div class="lane-h">plan.md (shared)</div><pre class="out" id="lFile"></pre><p class="note" id="lLock"></p></div>
-        <div class="lane good"><div class="lane-h">Agent B</div><div class="lane-body" id="lB"></div><button class="btn primary" id="lBb">Run B's next step</button></div></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="lPrev">Previous step</button><button class="btn" id="lReset">Start again</button><b id="lMsg"></b></div></div>
-    <div class="card gap"><h3>Eight agents, real threads <span class="tag rec">recorded</span></h3><table class="t" id="l9Table"></table>
-      <p class="note">The big lock is correct but nobody works in parallel: one agent holds it during its whole model call. The version check pays for repeated thinking.
-      <b>The best answer is a better split</b>: no two agents write the same thing. For code that means one git worktree or branch per agent, and one merge step.</p></div>
-  </div>
-
-  <div class="sub-panel" data-sub="Deadlock">
-    <div class="grid g2"><div class="card"><h3>Each agent in its own order <span class="tag rec">recorded</span></h3><pre class="out" id="d9a"></pre></div><div class="card"><h3>One global order <span class="tag rec">recorded</span></h3><pre class="out" id="d9b"></pre></div></div>
-    <div class="card"><h3>Agents have a second kind: waiting for a message</h3><p>Frontend waits for the API, the API waits for the database schema, the database agent waits for the frontend to say what it needs. No lock anywhere, and nobody moves.</p>
-      <pre class="out" id="d9c"></pre><ul class="list"><li>The lead writes the <b>interface first</b>. Then everybody can work against it.</li><li>Every wait has a <b>timeout</b>, and a timeout goes to the lead, not into a retry.</li>
-      <li>Keep "who waits for whom" as data, and look for a cycle: ten lines of code in <code>09b_deadlock.py</code>.</li><li><b>Livelock</b> looks busy but is the same problem: two agents that politely hand the task back and forth (tab 9).</li></ul></div>
-  </div>
-
-  <div class="sub-panel" data-sub="How many at once?">
-    <div class="grid g2"><div class="card"><h3>One computer, one model <span class="tag rec">measured</span></h3><div class="chart" id="f9Real"></div><p class="note" id="f9RealNote"></p></div>
-    <div class="card"><h3>24 calls to a cloud API, limit 6 <span class="tag">simulated</span></h3><div class="chart" id="f9Cloud"></div><p class="note" id="f9CloudNote"></p></div></div>
-    <div class="card"><h3>The three tools</h3><table class="t" id="f9Tools"></table></div>
-    <div class="card gap"><h3>Seats, context and the waiting line <span class="tag live">interactive</span> <span class="tag">calculated</span></h3>
-      <p style="margin:0 0 8px">On your own computer, every parallel seat needs <b>its own context</b> in memory. So more seats mean more memory, and fewer seats mean a longer line.</p>
-      <div class="row"><label class="sl">agents <input type="range" id="i7A" min="1" max="12" value="6"><b id="i7Av"></b></label><label class="sl">seats <input type="range" id="i7P" min="1" max="8" value="4"><b id="i7Pv"></b></label><label class="sl">context of one agent <select id="i7C" style="width:auto"><option value="2">2K</option><option value="4">4K</option><option value="8" selected>8K</option><option value="16">16K</option><option value="32">32K</option></select></label></div>
-      <div class="seats" id="i7Seats"></div><div class="ans" id="i7Say" role="status"></div>
-      <p class="note">In Ollama the number of seats is <code>OLLAMA_NUM_PARALLEL</code>. On most computers the default is <b>1</b>: you start six agents, and five of them wait. Up to <code>OLLAMA_MAX_QUEUE</code> requests (512) may wait. The next one gets error 503.</p>
-      <p class="from">From the <a href="https://docs.ollama.com/faq" target="_blank" rel="noopener">Ollama FAQ</a>. Its own example: 2K context with 4 parallel requests is an 8K context.</p></div>
-  </div>
-
-  <div class="sub-panel" data-sub="Who takes the task?">
-    <div class="card"><h3>4 workers, 12 tasks <span class="tag rec">recorded</span></h3><table class="t" id="k9Table"></table><p class="note">"Is it open?" and "take it" must be <b>one</b> operation. A prompt that says "please check that nobody else has the task" is not a lock.</p></div>
-    <div class="grid g2 gap"><div class="card"><h3>The atomic claim</h3><pre class="out">UPDATE task SET state = 'taken', owner = ?, token = token + 1
-WHERE id = (SELECT id FROM task WHERE state = 'open' LIMIT 1)
-  AND state = 'open'
-RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back <span class="tag rec">recorded</span></h3><pre class="out wrap" id="k9Log"></pre></div></div>
-    <div class="card"><p style="margin:0"><b>Lease:</b> a claim with an end time, so a dead worker does not block the task for ever. <b>Fencing token:</b> a number that grows with every claim, so a worker that wakes up late cannot overwrite newer work.
-      <b>Idempotency:</b> a lease means a task may run twice, so running it twice must do no harm: give every action a key, and for a known key return the saved result.</p></div>
-    <div class="card gap"><h3>Why a lock is not enough <span class="tag live">interactive</span> <span class="tag">example</span></h3>
-      <p style="margin:0 0 8px">Agent A takes the lock for 5 seconds and gets ticket <b>33</b>. Then it stops: a slow model call, a sleeping laptop. Move the slider: when does A wake up and write?</p>
-      <div class="row"><label class="sl">A wakes up after <input type="range" id="i7W" min="2" max="12" step="2" value="8"><b id="i7Wv" style="min-width:44px"></b></label><label class="chk"><input type="checkbox" id="i7T">the file store checks the ticket number</label></div>
-      <div class="pxfig" id="i7Line"></div><div class="ans" id="i7Out" role="status" style="min-height:62px"></div>
-      <p class="note">"Look at the clock just before you write" does not help: the pause can come <b>between</b> the look and the write. Only the place that receives the write can be sure.</p>
-      <p class="from">After the two diagrams in <a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html" target="_blank" rel="noopener">How to do distributed locking (Martin Kleppmann, 2016)</a>. The seconds are ours.</p></div>
-  </div>
-
-  <div class="sub-panel" data-sub="Stopping agents">
-    <div class="card"><h3>What happened <span class="tag rec">recorded</span></h3><table class="t" id="e9Table"></table></div>
-    <div class="card gap"><h3>Rules</h3><ul class="list"><li>Whoever <b>starts</b> an agent also waits for it or cancels it. In Python 3.11+ <code>asyncio.TaskGroup</code> does this for you.</li>
-      <li>Cancelling is a request. Wait until the agent has really stopped, then release its locks and leases.</li><li>Cancelling your side does not always stop the bill: check what your provider does when the connection closes.</li>
-      <li>Never put <code>except Exception: pass</code> around an agent: a crash becomes a silent hole in the result.</li></ul></div>
-  </div>
-
   <div class="sub-panel" data-sub="Advanced">
     <div class="card"><h3>What comes after locks</h3><table class="t" id="v9Table"></table></div>
   </div>
@@ -721,9 +660,6 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
     <div class="card"><h3>Twelve tips</h3><table class="t" id="t9Table"></table></div>
   </div>
 
-  <div class="sub-panel" data-sub="Quiz">
-    <div class="card"><h3>Check yourself</h3><div id="q9"></div></div>
-  </div>
 </section>
 
 <section class="panel" id="realteams" data-title="8 · Real teams" data-step="step9b_real_teams">
@@ -741,7 +677,7 @@ RETURNING id</pre></div><div class="card"><h3>A worker that died, and came back 
       <div id="caSay" class="ans" role="status" style="min-height:62px"></div>
       <div class="stage" id="caStage"></div>
       <div class="legend" style="margin-top:8px"><span><i style="background:var(--s1)"></i>agent 3</span><span><i style="background:#9b6cf0"></i>agent 12</span><span><i style="border:1.5px dashed var(--text-dim)"></i>a container: one agent and its own copy of the code</span><span><i style="height:0;border-top:3px solid var(--text-dim);border-radius:0;width:22px"></i>git push or pull, the only connection</span><span><i style="background:var(--bad)"></i>refused</span></div>
-      <p class="note">The steps are from the article; the two agents and the file names are an example. If two agents claim the same task, git accepts only the first push: the atomic claim of tab 7, made with git.</p></div>
+      <p class="note">The steps are from the article; the two agents and the file names are an example. If two agents claim the same task, git accepts only the first push: the conditional write of tab 7, made with git.</p></div>
     <div class="card gap"><h3>The same 16 agents, three kinds of work <span class="tag live">interactive</span> <span class="tag">simulated</span></h3>
       <div class="subtabs" id="tcMode"></div><p id="tcText" style="margin:8px 0"></p>
       <div class="row"><button class="btn primary" id="tcPlay">Play</button><label class="sl">time <input type="range" id="tcT" min="1" max="24" value="1"><b id="tcTv"></b></label><span id="tcCount"></span></div>
@@ -932,8 +868,8 @@ lake env lean scripts/PrintAxioms.lean
   <div class="grid g2"><div class="card"><h3>The scoreboard today</h3><pre class="out" id="c14"></pre></div>
     <div class="card"><h3>How to play</h3><ol class="list"><li>Read <code>world.py</code>: what may the team call, and what does it cost?</li><li>Run <code>python3 step14_challenge/14_scoreboard.py</code>.</li><li>Fix <b>one</b> thing, predict the new score, run again.</li></ol>
       <details><summary>Hint 1: who tells the truth?</summary><p class="note">Compare <code>review()</code> with <code>test()</code>. One has an opinion, the other runs the code (tab 1).</p></details>
-      <details><summary>Hint 2: where did the modules go?</summary><p class="note">Read, think, write the whole project: tab 7, Lost update.</p></details>
-      <details><summary>Hint 3: refused calls</summary><p class="note">Nine threads, three seats: tab 7, How many at once?</p></details>
+      <details><summary>Hint 2: where did the modules go?</summary><p class="note">Read, think, write the whole project: tab 7, See the problems, Lost update.</p></details>
+      <details><summary>Hint 3: refused calls</summary><p class="note">Nine threads, three seats: tab 7, Tips, number 6. The file <code>09c_fan_out.py</code> at the end of tab 7 shows how.</p></details>
       <details><summary>Hint 4: the module that never works</summary><p class="note">Every loop needs a limit, and an honest report says what failed (tabs 6 and 9).</p></details></div></div>
   <div class="card gap"><h3>It worked once. Is it good? <span class="tag live">interactive</span> <span class="tag">calculated</span></h3>
     <p style="margin:0 0 8px">Agents do not give the same result every time. So run the same task several times, and ask the right question: is <b>one</b> success enough, or must <b>every</b> run succeed?</p>
@@ -2354,12 +2290,12 @@ function Timeline(p) {
   $("sxGoal").onclick = function (e) { var b = e.target.closest("[data-m]"); if (!b) return; pick(+b.dataset.m); show(); };
   $("sxAgain").onclick = function () { ans = []; tree(); }; tree();
 
-  table($("sxFour"), ["failure", "what happens", "see it in this tab"], [["<b>Stale read</b>", "An agent writes code for a config file. In the same minute, another agent changes that file.", "See the problems: Old plan"], ["<b>Lost update</b>", "Two agents change different functions in one file. The later write removes the first one, and nobody is told.", "Lost update"], ["<b>Stale correction</b>", "The plan was wrong and is corrected, but one agent has already started with the old plan.", "See the problems: Old plan"], ["<b>Message and world do not fit</b>", "An agent acts on a message. When it arrives, another agent has already changed the thing that it describes.", "Advanced: Ordering"]]);
+  table($("sxFour"), ["failure", "what happens", "see it in this tab"], [["<b>Stale read</b>", "An agent writes code for a config file. In the same minute, another agent changes that file.", "See the problems: Old plan"], ["<b>Lost update</b>", "Two agents change different functions in one file. The later write removes the first one, and nobody is told.", "See the problems: Lost update"], ["<b>Stale correction</b>", "The plan was wrong and is corrected, but one agent has already started with the old plan.", "See the problems: Old plan"], ["<b>Message and world do not fit</b>", "An agent acts on a message. When it arrives, another agent has already changed the thing that it describes.", "Advanced: Ordering"]]);
   var T = "https://tacnode.io/", G = T + "glossary/";
   table($("sxLinks"), ["source", "what you find there"], [
     ["<b>Start here: independent sources</b>", ""],
     [a(["https://arxiv.org/abs/2608.18092", "Position: Multi-Agent Systems Should Prioritize Concurrency Control"]) + " (2026)", "The paper behind the article. The four failures are in section 2.1. " + a(["https://arxiv.org/html/2608.18092", "Full text"]) + "."],
-    [a(["https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html", "How to do distributed locking"]) + " (2016)", "Why a lease alone is not safe, with the tickets 33 and 34. You can play with it in the part \"Who takes the task?\"."],
+    [a(["https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html", "How to do distributed locking"]) + " (2016)", "Why a lease alone is not safe, with the tickets 33 and 34. Mechanism 2 above is the same story."],
     [a(["https://www.postgresql.org/docs/current/explicit-locking.html", "PostgreSQL: Explicit locking"]), "A row lock makes other writers of this row wait. A deadlock is found by the database, and one transaction is stopped. The best protection: the same order for everybody."],
     [a(["https://www.postgresql.org/docs/current/transaction-iso.html", "PostgreSQL: Transaction isolation"]), "Why the conditional write works: the database checks the <code>WHERE</code> again after waiting. Why serializable does not make others wait more, and why your code must repeat after error 40001."],
     [a(["https://kafka.apache.org/intro/", "Kafka: Introduction"]), "Messages with the same key go into the same part of the log and keep their order."],
@@ -2406,50 +2342,6 @@ function Timeline(p) {
   }
   $("cSer").oninput = $("cCo").oninput = $("cAg").oninput = amdahl; amdahl();
 
-  /* the scheduler game */
-  var MODES = ["No protection", "Lock", "Version check"], mode = MODES[0], st, back = [];
-  function fresh() { back = []; return { file: ["# plan"], ver: 1, lock: null, msg: "", A: { pc: 0, log: [] }, B: { pc: 0, log: [] } }; }
-  function step(me) {
-    var a = st[me], other = me === "A" ? "B" : "A"; st.msg = "";
-    if (a.pc >= 3) return; back.push(JSON.stringify(st));
-    if (a.pc === 0) {
-      if (mode === "Lock") { if (st.lock === other) { st.msg = me + " must wait: " + other + " holds the lock. " + other + " is still thinking..."; return; } st.lock = me; }
-      a.copy = st.file.slice(); a.seen = st.ver; a.log.push("READ " + (a.copy.length - 1) + " line(s)" + (mode === "Version check" ? ", version " + a.seen : "")); a.pc = 1;
-    } else if (a.pc === 1) { a.log.push("THINK: adds 'task " + me + "' to its copy"); a.pc = 2; }
-    else {
-      if (mode === "Version check" && st.ver !== a.seen) { a.log.push("WRITE refused: version is " + st.ver + ", I read " + a.seen + ". Read again."); a.pc = 0; st.msg = "Nothing was lost, but " + me + " pays for thinking again."; return paint(); }
-      st.file = a.copy.concat(["- task " + me]); st.ver++; a.log.push("WRITE the whole file"); a.pc = 3; if (st.lock === me) st.lock = null;
-    }
-    if (st.A.pc === 3 && st.B.pc === 3) st.msg = st.file.length === 3 ? "Both lines are there." + (mode === "No protection" ? " Lucky order! Try again: let both read first." : "") : "One line is LOST. Nobody got an error message.";
-    paint();
-  }
-  function paint() {
-    ["A", "B"].forEach(function (n) { $("l" + n).innerHTML = st[n].log.map(function (t) { return '<div class="ev">' + esc(t) + "</div>"; }).join(""); $("l" + n + "b").disabled = st[n].pc === 3; });
-    $("lFile").textContent = st.file.join("\n"); $("lLock").textContent = mode === "Lock" ? "lock: " + (st.lock ? "held by " + st.lock : "free") : mode === "Version check" ? "version " + st.ver : "";
-    $("lPrev").disabled = !back.length; $("lMsg").textContent = st.msg; $("lMsg").style.color = st.msg.indexOf("LOST") >= 0 ? "var(--bad)" : "";
-  }
-  $("lPrev").onclick = function () { st = JSON.parse(back.pop()); paint(); };
-  $("lAb").onclick = function () { step("A"); paint(); }; $("lBb").onclick = function () { step("B"); paint(); }; $("lReset").onclick = function () { st = fresh(); paint(); };
-  subtabs($("lMode"), MODES, function (m) { mode = m; st = fresh(); paint(); });
-
-  var l = R("09a_lost_update"), W = { no_protection: "no protection", big_lock: "one big lock", version_check: "version check", own_section: "own section, then merge" };
-  if (l) table($("l9Table"), ["way", "lines kept", "time", "model calls"], l.map(function (x) { return [W[x.way], yes(x.kept === x.of, x.kept + "/" + x.of, x.kept + "/" + x.of), x.ms + " ms", x.calls]; }), [2, 3]);
-  var d = R("09b_deadlock"); if (d) { $("d9a").textContent = d.runs[0].log.join("\n"); $("d9b").textContent = d.runs[1].log.join("\n"); $("d9c").textContent = "who waits for whom:  " + d.cycle.join("  →  ") + "     a cycle: nobody can ever start"; }
-  var f = R("09c_fan_out");
-  if (f) {
-    hbars($("f9Real"), f.real.map(function (x) { return { label: x.n + " at once", value: x.seconds, note: (x.tokens / x.seconds).toFixed(1) + " tokens/s", color: "var(--s2)" }; }), { labelWidth: 90, fmt: function (v) { return v.toFixed(1) + " s"; } });
-    var a = f.real[0], z = f.real[f.real.length - 1];
-    $("f9RealNote").innerHTML = z.n + " calls take " + (z.seconds / a.seconds).toFixed(1) + "x as long as one. This Ollama handled them <b>one after the other</b>: concurrent, but not parallel. More local agents gave no speed here. Other hardware and settings (<code>OLLAMA_NUM_PARALLEL</code>) can differ, so measure yours.";
-    hbars($("f9Cloud"), f.cloud.map(function (x) { return { label: "at most " + x.cap, value: x.ms, note: x.refused + " refused", color: x.refused ? "var(--s2)" : "var(--s3)" }; }), { labelWidth: 90, fmt: function (v) { return fmt(v) + " ms"; } });
-    var bestCap = f.cloud.slice().sort(function (p, q) { return p.ms - q.ms; })[0];
-    $("f9CloudNote").innerHTML = "Fastest: at most <b>" + bestCap.cap + "</b> at once, exactly the limit. Above it, calls are refused and the waiting costs more than the extra agents bring.";
-  } else noData($("f9Real"), "09c");
-  table($("f9Tools"), ["tool", "what it does", "in Python"], [["semaphore", "at most N calls in flight, for the whole team and not per agent", code("async with asyncio.Semaphore(6):")], ["backoff + jitter", "after a refusal wait longer each time, plus a random part, so that they do not all come back together", code("0.5 * 2**attempt * (0.5 + random())")],
-    ["bounded queue", "a fast writer waits when the slow reviewer has too much to do", code("asyncio.Queue(maxsize=3)")]]);
-  var k = R("09d_claims"); if (k) { table($("k9Table"), ["way", "tasks", "executed", "wasted"], k.rows.map(function (x) { return [x.way === "look_then_take" ? "look, then take" : "atomic claim", x.tasks, x.executions, yes(!x.wasted, "0", x.wasted)]; }), [1, 2, 3]); $("k9Log").textContent = k.log.join("\n"); }
-  var e = R("09e_cancel"); if (e) table($("e9Table"), ["situation", "result", "lesson"], [["Ask three agents, take the first <b>good</b> answer", code(e.race.join("; ")) + "<br>after " + e.race_ms + " ms", "the fastest answer was bad: check it before you cancel the others"],
-    ["One of two crashes, plain <code>gather()</code>", "we got the error, and later: " + code(e.orphan.join("; ")), "the other agent kept running, and kept costing, unseen"], ["The same, <code>return_exceptions=True</code>", code(e.kept.join("; ")), "keep the good result, decide about the bad one"],
-    ["An agent hangs", e.timeout, "every wait has a limit"], ["20 drafts, slow reviewer", "waiting at the worst moment: " + e.queue["no limit"] + " without a limit, " + e.queue["limit 3"] + " with a queue of 3", "backpressure: less work in progress, less old work to throw away"]]);
   table($("v9Table"), ["topic", "the problem", "what to do"], [
     ["Semantic conflict", "A renames <code>total</code> to <code>total_cents</code>. B, at the same time, writes new code that calls <code>total</code>. Git merges both without a conflict, and the program is broken.", "Merge one at a time, and run <b>all</b> the tests after every merge, not only at the end."],
     ["Isolation", "Two coding agents in one folder: B's tests fail because A is in the middle of an edit.", "One <code>git worktree</code> per agent. Give each its own port, database and temp folder too: a worktree isolates only files."],
@@ -2460,18 +2352,10 @@ function Timeline(p) {
     ["Quorum", "You need 3 opinions but one agent is very slow.", "Ask 5, continue after the first 3 good ones, cancel the rest. Agents with the same model and prompt are not independent opinions."],
     ["Starvation", "Small tasks keep arriving; the big one never gets a turn.", "Priorities that rise with waiting time."],
     ["Ordering", "'Done' arrives before 'started'.", "Do not trust arrival order. Number the events per task and ignore old numbers."],
-    ["Nondeterminism", "The bug appears once in 20 runs, and never while you watch.", "Record every model answer and replay it with a fixed order, like this lab does. Then try the bad orders on purpose, as in the scheduler game."]]);
+    ["Nondeterminism", "The bug appears once in 20 runs, and never while you watch.", "Record every model answer and replay it with a fixed order, like this lab does. Then try the bad orders on purpose."]]);
   table($("t9Table"), ["", "do", "because"], [["1", "Split the work so that agents do not share anything they write", "the best lock is the one you do not need"], ["2", "Never hold a lock during a model call", "everybody waits for seconds"], ["3", "Put rules in code, not in the prompt", "'please wait for your turn' is a wish"], ["4", "One owner per file or section", "it is always clear who may change it"],
     ["5", "Write the interfaces before you start the agents", "nobody waits, nobody guesses"], ["6", "One limit on calls in flight for the whole team", "five polite agents together are not polite"], ["7", "A timeout on every wait", "agents hang silently"], ["8", "Claim tasks atomically, with a lease", "no double work, no lost tasks"],
     ["9", "Make every action safe to repeat", "sooner or later it will be repeated"], ["10", "Merge one at a time and test after each", "a clean merge is not a working program"], ["11", "Start with 2 or 3 agents and measure", "coordination grows faster than speed"], ["12", "Give every request one trace id", "otherwise ten mixed logs tell you nothing"]]);
-  var Q = [["Two agents read version 7 and both write. What do you see?", ["An error message", "One change is silently gone", "Both changes, in some order"], 1, "Without protection the second write replaces the first. Nobody gets an error: that is why this bug is found late."],
-    ["You put one lock around 'read, think, write'. 8 agents, 10 s per model call. How long?", ["about 10 s", "about 20 s", "about 80 s"], 2, "The model call is inside the lock, so the agents work one after the other."],
-    ["A claimed a task with a lease, hung, and B took over. Now A wakes up and writes. What protects you?", ["The lease", "The fencing token", "A longer timeout"], 1, "The lease let B start. Only the token tells the store that A's claim is old."],
-    ["Your local model answers one request at a time. You go from 2 to 6 agents. What happens?", ["3x faster", "About the same total time, each answer arrives later", "The model refuses the calls"], 1, "Concurrent is not parallel. Fan out only where the bottleneck really has room."],
-    ["Git merged both branches without a conflict. Are you done?", ["Yes", "No, run all the tests", "Only if one model wrote both"], 1, "Git compares lines, not meaning."],
-    ["Agent X says 'I checked, nobody else has this task'. Is that a lock?", ["Yes, if the prompt is strict", "No"], 1, "Between the check and the start another agent can do the same check. Claim atomically, in code."]];
-  $("q9").innerHTML = Q.map(function (q, i) { return '<div class="ans"><b>' + (i + 1) + ". " + esc(q[0]) + '</b><div class="row" style="margin-top:8px">' + q[1].map(function (o, j) { return '<button class="btn small" data-q="' + i + '" data-o="' + j + '">' + esc(o) + "</button>"; }).join("") + '</div><p class="note" id="qa' + i + '"></p></div>'; }).join("");
-  $("q9").onclick = function (ev) { var b = ev.target.closest("[data-q]"); if (!b) return; var q = Q[+b.dataset.q], ok = +b.dataset.o === q[2]; $("qa" + b.dataset.q).innerHTML = yes(ok, "Right. ", "Not quite. ") + (ok ? esc(q[3]) : "Try again."); };
 })();
 
 /* 9b */
@@ -2919,29 +2803,6 @@ function Timeline(p) {
     $("i6What").innerHTML = x[4]; $("i6What").className = "ans " + (x[5] || ""); $("i6Step").textContent = "step " + (k + 1) + " of " + ST.length;
   }, 2600, 0);
   $("i6Next").onclick = pl.next; $("i6Reset").onclick = function () { pl.reset(0); }; pl.go(0);
-
-  /* 7: concurrency */
-  function seats() {
-    var a = +$("i7A").value, n = +$("i7P").value, c = +$("i7C").value, h = ""; $("i7Av").textContent = a; $("i7Pv").textContent = n;
-    for (var i = 0; i < n; i++) h += '<div class="' + (i < a ? "run" : "") + '"><b>' + (i < a ? "agent " + (i + 1) : "empty seat") + "</b>" + c + "K context</div>";
-    for (; i < a; i++) h += '<div class="wait"><b>agent ' + (i + 1) + "</b>waits</div>";
-    $("i7Seats").innerHTML = h; var w = Math.max(0, a - n);
-    $("i7Say").innerHTML = "Context in memory: " + n + " x " + c + "K = <b>" + n * c + "K</b>. " + (w ? "<b>" + w + (w === 1 ? " agent waits" : " agents wait") + "</b> for a free seat." : a < n ? "Nobody waits, but the empty seats need memory too." : "Every agent has a seat.");
-    $("i7Say").className = "ans " + (w > n ? "bad" : "");
-  }
-  $("i7A").oninput = $("i7P").oninput = $("i7C").onchange = seats; seats();
-  function lock() {
-    var w = +$("i7W").value, t = $("i7T").checked, ok = w < 5, b = ok ? w + .6 : 5, bw = b + .8, g = svg(860, 262), X = function (v) { return 110 + 55 * v; }; $("i7Wv").textContent = w + " s";
-    [["Agent A", 45], ["Agent B", 125], ["The file", 205]].forEach(function (l) { add(g, "text", { x: 96, y: l[1] + 5, "text-anchor": "end", "class": "b" }, l[0]); add(g, "line", { x1: 110, x2: 845, y1: l[1], y2: l[1], "class": "gl", "stroke-width": 2 }); });
-    for (var i = 0; i <= 12; i += 2) add(g, "text", { x: X(i), y: 255, "text-anchor": "middle" }, i + " s");
-    function box(x0, x1, y, fill, text, o) { var r = add(g, "rect", { x: X(x0), y: y - 15, width: X(x1) - X(x0) - 2, height: 30, rx: 6, fill: fill, "fill-opacity": o || 1 }); if (text) add(g, "text", { x: (X(x0) + X(x1)) / 2, y: y + 5, "text-anchor": "middle", "class": o ? "b" : "w" }, text); return r; }
-    function write(x, y, ticket, good) { var c = good ? GRN : "var(--bad)"; add(g, "line", { x1: X(x), x2: X(x), y1: y + 15, y2: 186, stroke: c, "stroke-width": 3 }); add(g, "circle", { cx: X(x), cy: 205, r: 18, fill: c }); add(g, "text", { x: X(x), y: 210, "text-anchor": "middle", "class": "w" }, good ? ticket : t && !ok ? "✕" : ticket); }
-    var end = ok ? w : 5; box(0, end, 45, Z, "lock, ticket 33"); if (!ok) { add(g, "rect", { x: X(5), y: 30, width: X(w) - X(5) - 2, height: 30, rx: 6, fill: "none", stroke: "var(--bad)", "stroke-width": 2, "stroke-dasharray": "5 4" }); add(g, "text", { x: (X(5) + X(w)) / 2, y: 50, "text-anchor": "middle", "class": "b" }, w > 6 ? "asleep, no lock" : ""); add(g, "line", { x1: X(5), x2: X(5), y1: 14, y2: 226, stroke: "var(--gold)", "stroke-width": 2, "stroke-dasharray": "4 4" }); add(g, "text", { x: X(5) + 6, y: 20 }, "the lock ends"); }
-    box(b, b + 2.4, 125, YEL, "lock, ticket 34"); write(bw, 125, "34", true); write(w, 45, "33", ok);
-    $("i7Line").innerHTML = ""; $("i7Line").appendChild(g); $("i7Out").className = "ans " + (ok || t ? "good" : "bad");
-    $("i7Out").innerHTML = ok ? "<b>No problem.</b> A writes while it still has the lock. Then B gets the lock, with the next ticket, 34." : t ? "<b>Refused.</b> The file store has already seen ticket 34, and 33 is smaller. A gets an error, and must take the lock and read the file again. The work of B is safe." : "<b>The work of B is lost.</b> A does not know that its lock ended while it was asleep. It writes its old version over the new one, and nobody gets an error.";
-  }
-  $("i7W").oninput = $("i7T").onchange = lock; lock();
 
   /* 8: real teams */
   bars("i8Tok", [{ l: "read", n: "input tokens", v: [2000], k: Z }, { l: "written", n: "output tokens", v: [140], k: YEL }], [], { max: 2000, room: 110, fmt: function (v) { return v >= 1000 ? v / 1000 + " billion" : v + " million"; } });

@@ -25,7 +25,7 @@ set another one with `OLLAMA_STRONG`. Python 3.10+.
 | 6 `handoffs` | - | a worker knows only what you pass it |
 | 7 `shared_state` | 5 | transcript, board with owners (step by step in `07b`, for a decentralized and a centralized team), long-term notes, numbers from papers in `07c`, the same team without a board in `07d` |
 | 8 `planning` | 6 | dependencies, critical path, replanning, numbers from a paper in `08b` |
-| 9 `concurrency` | 7 | lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling; six mechanisms compared on one story (`09k`: lock, lease, version check, conditional write, serializable transaction, queue); advanced topics, tips, quiz |
+| 9 `concurrency` | 7 | nine problems of agents that work at the same time; six mechanisms compared on one story (`09k`: lock, lease, version check, conditional write, serializable transaction, queue); advanced topics, tips. Only in the terminal: lost update, deadlock, fan-out and rate limits, atomic claims and leases, cancelling (`09a` to `09e`) |
 | 9b `real_teams` | 8 | 16 agents that wrote a C compiler without a boss; a research system with a lead; a browser by planners and workers; an idea tournament (`09h`); a proof team for Fermat in Lean (`09i`); the Riemann hypothesis in Lean (`09j`) |
 | 10 `failures` | 9 | loops, ping-pong, false "done", error spread |
 | 11 `control` | - | budget, permission, approval, idempotency |
